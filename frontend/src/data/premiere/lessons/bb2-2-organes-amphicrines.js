@@ -1,4 +1,4 @@
-import { img } from '../media';
+import { img, simulatedMicrograph } from '../media';
 import appareilMasculin from '../../../assets/courses/premiere/bb2-2-organes-amphicrines/appareil-masculin.webp';
 import appareilFeminin from '../../../assets/courses/premiere/bb2-2-organes-amphicrines/appareil-feminin.webp';
 import testiculeCoupe from '../../../assets/courses/premiere/bb2-2-organes-amphicrines/testicule-coupe.webp';
@@ -9,9 +9,9 @@ import ovaireSchema from '../../../assets/courses/premiere/bb2-2-organes-amphicr
 const IMG = {
   masculin: img(appareilMasculin, 'Schéma au crayon de l’appareil reproducteur masculin vu de profil : vessie, vésicule séminale, prostate, glande de Cowper, canal déférent, urètre, pénis, épididyme, testicule et scrotum.', 'schema', 1254, 1254),
   feminin: img(appareilFeminin, 'Schéma au crayon de l’appareil reproducteur féminin vu de face : ovaires, trompes utérines et pavillons, utérus en coupe avec endomètre et myomètre, col de l’utérus et vagin.', 'schema', 1400, 933),
-  testicule: img(testiculeCoupe, 'Coupe histologique de testicule colorée à l’hématoxyline-éosine : sections de tubes séminifères remplis de cellules germinales, spermatozoïdes dans la lumière, et entre les tubes des amas de cellules de Leydig roses près de capillaires sanguins.', 'micro', 1536, 1024),
+  testicule: simulatedMicrograph(testiculeCoupe, 'Coupe histologique de testicule colorée à l’hématoxyline-éosine : sections de tubes séminifères remplis de cellules germinales, spermatozoïdes dans la lumière, et entre les tubes des amas de cellules de Leydig roses près de capillaires sanguins.', 1536, 1024),
   tube: img(tubeSeminifere, 'Schéma d’un secteur de tube séminifère : spermatogonies, spermatocytes I et II, spermatides et spermatozoïdes de la périphérie vers la lumière, cellules de Sertoli, et dans le tissu interstitiel des cellules de Leydig près d’un capillaire sanguin.', 'schema', 1400, 933),
-  ovaire: img(ovaireCoupe, 'Coupe histologique d’ovaire colorée à l’hématoxyline-éosine : petits follicules primordiaux sous la surface, un follicule secondaire et un grand follicule cavitaire dont l’ovocyte repose sur un amas de cellules folliculaires.', 'micro', 1536, 1024),
+  ovaire: simulatedMicrograph(ovaireCoupe, 'Coupe histologique d’ovaire colorée à l’hématoxyline-éosine : petits follicules primordiaux sous la surface, un follicule secondaire et un grand follicule cavitaire dont l’ovocyte repose sur un amas de cellules folliculaires.', 1536, 1024),
   ovaireSchema: img(ovaireSchema, 'Schéma d’un ovaire en coupe montrant les étapes successives : follicules primordial, primaire, secondaire, cavitaire et mûr, ovulation d’un ovocyte II, corps jaune et corps blanc.', 'schema', 1400, 933),
 };
 
@@ -22,7 +22,7 @@ const lesson = {
   hook: {
     image: IMG.ovaire,
     question: 'Comment un même organe peut-il fabriquer à la fois des cellules reproductrices et des hormones ?',
-    text: 'Sur cette coupe d’ovaire, on reconnaît des follicules de tailles très différentes : chacun abrite un ovocyte, mais leurs cellules fabriquent aussi des hormones qui passent dans le sang. Le testicule fonctionne de la même façon. Dans ce chapitre, tu apprends à décrire les appareils reproducteurs, à lire une coupe de gonade et à comprendre comment une hormone, la testostérone, contrôle la production des spermatozoïdes et les transformations de la puberté.',
+    text: 'Sur cette représentation d’une coupe d’ovaire, on reconnaît des follicules de tailles très différentes : chacun abrite un ovocyte, mais leurs cellules fabriquent aussi des hormones qui passent dans le sang. Le testicule fonctionne de la même façon. Dans ce chapitre, tu apprends à décrire les appareils reproducteurs, à lire une coupe de gonade et à comprendre comment une hormone, la testostérone, contrôle la production des spermatozoïdes et les transformations de la puberté.',
   },
   objectives: [
     'Représenter par un dessin légendé les principaux organes des appareils reproducteurs masculin et féminin.',

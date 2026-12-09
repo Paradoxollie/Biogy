@@ -1,4 +1,4 @@
-import { img } from '../media';
+import { img, simulatedMicrograph } from '../media';
 import serieBoites from '../../../assets/courses/premiere/module-4-denombrement/serie-boites.webp';
 import dilutionsSerie from '../../../assets/courses/premiere/module-4-denombrement/dilutions-serie.webp';
 import surfaceMasse from '../../../assets/courses/premiere/module-4-denombrement/surface-masse.webp';
@@ -10,7 +10,7 @@ const IMG = {
   serie: img(serieBoites, 'Quatre boîtes de gélose alignées, ensemencées avec des dilutions croissantes : la première couverte d’un tapis de colonies, la deuxième de plusieurs centaines de colonies serrées, la troisième d’environ quatre-vingts colonies bien séparées, la dernière de six colonies ; derrière, un portoir de tubes de diluant et une pipette graduée.', 'photo', 1536, 1024),
   dilutions: img(dilutionsSerie, 'Schéma d’une série de dilutions décimales : à partir de la suspension mère, 1 mL est transféré successivement dans des tubes contenant 9 mL de diluant, notés 10⁻¹, 10⁻², 10⁻³ et 10⁻⁴.', 'schema', 1400, 933),
   surfaceMasse: img(surfaceMasse, 'Schéma comparant l’ensemencement en surface (0,1 mL étalé au râteau sur une gélose coulée et solidifiée) et l’ensemencement dans la masse (1 mL déposé dans une boîte vide stérile puis recouvert de gélose fondue à 45 °C), avec les colonies obtenues après incubation.', 'schema', 1400, 933),
-  malassez: img(malassezLevures, 'Levures observées à ×400 dans un hématimètre de Malassez : quadrillage de rectangles séparés par des doubles lignes, rectangle central divisé en 20 petits carrés ; quelques levures bourgeonnent, deux sont colorées en bleu.', 'micro', 1536, 1024),
+  malassez: simulatedMicrograph(malassezLevures, 'Levures observées à ×400 dans un hématimètre de Malassez : quadrillage de rectangles séparés par des doubles lignes, rectangle central divisé en 20 petits carrés ; quelques levures bourgeonnent, deux sont colorées en bleu.', 1536, 1024),
   comptage: img(comptageColonies, 'Main gantée comptant les colonies d’une boîte de Pétri posée sur un compteur de colonies quadrillé : chaque colonie comptée est marquée d’un point au feutre.', 'photo', 1536, 1024),
   pesee: img(peseePhoto, 'Prélèvement précis à la micropipette dans un bécher posé sur une balance de précision, près d’une boîte de cônes.', 'photo', 1536, 1024),
 };
@@ -356,7 +356,7 @@ const lesson = {
         skills: ['Observer', 'Calculer', 'Exprimer un résultat'],
         context: 'Une boulangerie artisanale veut vérifier la qualité de sa levure fraîche. Au laboratoire, on prépare une suspension S de levure, que l’on dilue au 1/10. On mélange ensuite cette dilution volume à volume avec du bleu de méthylène, puis on remplit une cellule de Malassez.',
         documents: [
-          { label: 'Document 1', title: 'Observation à ×400', image: IMG.malassez, caption: 'Levures dans la cellule de Malassez après ajout de bleu de méthylène.' },
+          { label: 'Document 1', title: 'Champ de comptage reconstitué', image: IMG.malassez, caption: 'Levures dans la cellule de Malassez après ajout de bleu de méthylène.' },
           {
             label: 'Document 2',
             title: 'Comptage dans 10 rectangles',

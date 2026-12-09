@@ -1,4 +1,4 @@
-import { img } from '../media';
+import { img, simulatedMicrograph } from '../media';
 import appareilDigestif from '../../../assets/courses/premiere/bb1-2-aliments-nutriments/appareil-digestif.webp';
 import paroiTube from '../../../assets/courses/premiere/bb1-2-aliments-nutriments/paroi-tube.webp';
 import muqueuseGastrique from '../../../assets/courses/premiere/bb1-2-aliments-nutriments/muqueuse-gastrique.webp';
@@ -7,7 +7,7 @@ import digestionInVitro from '../../../assets/courses/premiere/bb1-2-aliments-nu
 const IMG = {
   appareil: img(appareilDigestif, 'Schéma annoté de l’appareil digestif humain vu de face : bouche, glandes salivaires, œsophage, foie, vésicule biliaire, estomac, pancréas, duodénum, intestin grêle, côlon, rectum, anus. Les glandes annexes sont colorées en vert.', 'schema', 933, 1400),
   paroi: img(paroiTube, 'Schéma en perspective d’un segment d’intestin grêle ouvert montrant les couches de sa paroi : lumière, villosités, muqueuse, sous-muqueuse, muscle circulaire, muscle longitudinal, séreuse.', 'schema', 1400, 933),
-  muqueuse: img(muqueuseGastrique, 'Microphotographie d’une coupe de muqueuse gastrique colorée à l’hématoxyline-éosine : cellules à mucus claires en surface, glandes tubulaires avec de grosses cellules roses et, à leur base, des cellules violettes.', 'micro', 1536, 1024),
+  muqueuse: simulatedMicrograph(muqueuseGastrique, 'Microphotographie d’une coupe de muqueuse gastrique colorée à l’hématoxyline-éosine : cellules à mucus claires en surface, glandes tubulaires avec de grosses cellules roses et, à leur base, des cellules violettes.', 1536, 1024),
   inVitro: img(digestionInVitro, 'Tubes contenant de l’empois d’amidon et une enzyme dans un bécher d’eau tiède avec un thermomètre ; à côté, une plaque à godets où l’eau iodée passe du bleu-noir au jaune.', 'photo', 1536, 1024),
 };
 

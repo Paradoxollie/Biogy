@@ -1,4 +1,4 @@
-import { img } from '../media';
+import { img, simulatedMicrograph } from '../media';
 import villositesMicro from '../../../assets/courses/open/intestinal-villi-microscope.webp';
 import villosite from '../../../assets/courses/premiere/bb1-3-absorption-devenir/villosite.webp';
 import enterocyte from '../../../assets/courses/premiere/bb1-3-absorption-devenir/enterocyte.webp';
@@ -11,8 +11,8 @@ const IMG = {
   villosite: img(villosite, 'Schéma annoté d’une villosité intestinale en coupe longitudinale : lumière intestinale, entérocytes, bordure en brosse, cellules caliciformes, chorion, capillaires sanguins, vaisseau chylifère central, artériole et veinule.', 'schema', 933, 1400),
   enterocyte: img(enterocyte, 'Schéma d’un entérocyte polarisé : microvillosités et co-transporteur dans la membrane apicale, jonctions serrées, noyau, transporteur et pompe dans la membrane basale, capillaire sanguin en dessous.', 'schema', 1400, 933),
   trajet: img(trajetNutriments, 'Schéma du trajet des nutriments : de l’intestin grêle, la veine porte hépatique conduit au foie, puis les veines hépatiques et la veine cave inférieure au cœur ; les vaisseaux lymphatiques et le canal thoracique rejoignent la veine sous-clavière gauche.', 'schema', 933, 1400),
-  adipocytes: img(adipocytes, 'Microphotographie de tissu adipeux coloré à l’hématoxyline-éosine : grandes cellules arrondies vides, au fin liseré rose, noyaux aplatis en périphérie, quelques capillaires.', 'micro', 1536, 1024),
-  foie: img(foieGlycogene, 'Microphotographie de foie colorée au PAS : travées d’hépatocytes au cytoplasme rempli de granules magenta (glycogène), noyaux bleu-violet, veine centrolobulaire.', 'micro', 1536, 1024),
+  adipocytes: simulatedMicrograph(adipocytes, 'Microphotographie de tissu adipeux coloré à l’hématoxyline-éosine : grandes cellules arrondies vides, au fin liseré rose, noyaux aplatis en périphérie, quelques capillaires.', 1536, 1024),
+  foie: simulatedMicrograph(foieGlycogene, 'Microphotographie de foie colorée au PAS : travées d’hépatocytes au cytoplasme rempli de granules magenta (glycogène), noyaux bleu-violet, veine centrolobulaire.', 1536, 1024),
 };
 
 const lesson = {
@@ -208,7 +208,7 @@ const lesson = {
           { type: 'definition', term: 'Glycogène', text: 'polyoside de réserve des cellules animales, formé de milliers de molécules de glucose en chaînes très ramifiées. Il est stocké sous forme de granules dans le cytoplasme des **hépatocytes** (cellules du foie) et des **myocytes** (cellules musculaires).' },
           { type: 'definition', term: 'Glycogénogenèse', text: 'synthèse de glycogène à partir de glucose (anabolisme). Elle a lieu après un repas, quand le glucose est abondant.' },
           { type: 'definition', term: 'Glycogénolyse', text: 'hydrolyse du glycogène en glucose (catabolisme). Dans les **hépatocytes**, le glucose libéré est **exporté dans le sang** : le foie maintient ainsi la glycémie entre les repas. Les réserves du foie (environ 100 g de glycogène) couvrent les besoins pendant une nuit, et au maximum une journée de jeûne.' },
-          { type: 'figure', image: IMG.foie, caption: 'Coupe de foie colorée au PAS, qui colore le glycogène en magenta : les hépatocytes, disposés en travées autour d’une veine (à droite), sont remplis de granules de glycogène, signe d’un prélèvement réalisé après un repas.', size: 'wide' },
+          { type: 'figure', image: IMG.foie, caption: 'Coupe de foie colorée au PAS, qui colore le glycogène en magenta : les hépatocytes, disposés en travées autour d’une veine (à droite), sont remplis de granules de glycogène, comme attendu dans le scénario de stockage après un repas.', size: 'wide' },
           { type: 'definition', term: 'Adipocyte', text: 'cellule du tissu adipeux spécialisée dans le stockage des **triglycérides**, rassemblés dans une énorme gouttelette lipidique qui occupe presque toute la cellule et repousse le noyau contre la membrane. Un adulte de corpulence normale stocke environ 10 à 15 kg de triglycérides, soit plus de 100 000 kcal : c’est de très loin la plus grande réserve d’énergie de l’organisme.' },
           { type: 'definition', term: 'Lipogenèse', text: 'synthèse d’acides gras et de triglycérides (anabolisme). Dans le foie et le tissu adipeux, le glucose en excès est transformé en acides gras, puis en triglycérides ; les adipocytes stockent aussi les acides gras apportés par les chylomicrons.' },
           { type: 'definition', term: 'Lipolyse', text: 'hydrolyse des triglycérides de réserve en **glycérol** et **acides gras** (catabolisme), libérés dans le sang lors d’un jeûne prolongé ou d’un effort d’endurance. Les acides gras sont utilisés comme source d’énergie par les muscles, le cœur et le foie.' },

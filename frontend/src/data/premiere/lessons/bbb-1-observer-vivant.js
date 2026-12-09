@@ -1,4 +1,4 @@
-import { img } from '../media';
+import { img, simulatedMicrograph } from '../media';
 import niveaux from '../../../assets/courses/premiere/bbb-1-observer-vivant/niveaux.webp';
 import celluleAnimale from '../../../assets/courses/premiere/bbb-1-observer-vivant/cellule-animale.webp';
 import celluleVegetale from '../../../assets/courses/premiere/bbb-1-observer-vivant/cellule-vegetale.webp';
@@ -11,7 +11,7 @@ const IMG = {
   niveaux: img(niveaux, 'Schéma des niveaux d’organisation emboîtés : organisme, appareil digestif, organe (intestin grêle), tissu épithélial, cellule, organite (noyau), molécule (ADN).', 'schema', 1400, 933),
   celluleAnimale: img(celluleAnimale, 'Schéma de l’ultrastructure d’une cellule animale sécrétrice : membrane plasmique, cytoplasme, noyau, nucléole, enveloppe nucléaire, pore nucléaire, réticulum endoplasmique rugueux, ribosomes, appareil de Golgi, vésicule de sécrétion, mitochondrie.', 'schema', 1400, 933),
   celluleVegetale: img(celluleVegetale, 'Schéma d’une cellule végétale chlorophyllienne : paroi, membrane plasmique, cytoplasme, noyau, grande vacuole, chloroplastes, mitochondries.', 'schema', 1400, 933),
-  met: img(metAcineuse, 'Cliché de microscopie électronique à transmission, en noir et blanc, d’une cellule acineuse du pancréas : noyau avec nucléole et enveloppe nucléaire, nombreuses citernes de réticulum endoplasmique rugueux, appareil de Golgi, mitochondries et gros grains de sécrétion très sombres.', 'micro', 1536, 1024),
+  met: simulatedMicrograph(metAcineuse, 'Cliché de microscopie électronique à transmission, en noir et blanc, d’une cellule acineuse du pancréas : noyau avec nucléole et enveloppe nucléaire, nombreuses citernes de réticulum endoplasmique rugueux, appareil de Golgi, mitochondries et gros grains de sécrétion très sombres.', 1536, 1024),
   epithelium: img(epithelium, 'Schéma de l’épithélium intestinal : entérocytes jointifs avec microvillosités au pôle apical, jonctions serrées, noyau, membrane basale et capillaire sanguin sous l’épithélium.', 'schema', 1400, 933),
   radiographie: img(radiographie, 'Radiographie d’une main et d’un poignet posée sur un négatoscope : os blancs, tissus mous gris pâle, fond noir.', 'photo', 1024, 1536),
   villosites: img(villosites, 'Coupe transversale d’intestin grêle colorée observée au microscope optique : nombreuses villosités rayonnant autour de la lumière intestinale.', 'micro', 1400, 1866),
@@ -275,7 +275,7 @@ const lesson = {
           { type: 'definition', term: 'Vésicule', text: 'petit sac sphérique délimité par une membrane, qui transporte des molécules d’un compartiment à l’autre en bourgeonnant de l’un et en fusionnant avec l’autre.' },
           { type: 'definition', term: 'Exocytose', text: 'libération du contenu d’une vésicule hors de la cellule par fusion de la membrane de la vésicule avec la membrane plasmique.' },
           { type: 'p', text: 'Ce trajet est possible parce que toutes ces membranes ont la **même structure** (une bicouche de phospholipides) : elles peuvent bourgeonner et fusionner entre elles sans laisser fuir le contenu.' },
-          { type: 'figure', image: IMG.met, caption: 'Cliché de MET d’une cellule acineuse du pancréas, qui sécrète les enzymes digestives. En bas à gauche : le noyau et son nucléole. Au centre : de nombreuses citernes de RER (lignes ponctuées de ribosomes) et l’appareil de Golgi (saccules courbes). En haut à droite : les grains de sécrétion, denses aux électrons, accumulés près du pôle apical.', size: 'wide' },
+          { type: 'figure', image: IMG.met, caption: 'Structure d’une cellule acineuse du pancréas telle que la représente une vue en coupe au MET. Cette cellule sécrète des enzymes digestives. En bas à gauche : le noyau et son nucléole. Au centre : de nombreuses citernes de RER (lignes ponctuées de ribosomes) et l’appareil de Golgi (saccules courbes). En haut à droite : les grains de sécrétion, denses aux électrons, accumulés près du pôle apical.', size: 'wide' },
           { type: 'example', title: 'une structure adaptée à la sécrétion', text: 'Une cellule acineuse du pancréas libère chaque jour de grandes quantités d’enzymes. On y observe un RER très abondant, un appareil de Golgi développé et de nombreux grains de sécrétion. La **richesse en membranes internes** est le signe d’une cellule spécialisée dans la sécrétion de protéines.' },
           {
             type: 'retenir',
@@ -387,10 +387,11 @@ const lesson = {
         context: 'Deux clichés de l’appareil digestif ont été obtenus au laboratoire d’histologie. Tu dois retrouver l’outil utilisé pour chacun et estimer la taille réelle de quelques structures.',
         documents: [
           { label: 'Document 1', title: 'Coupe d’intestin grêle', image: IMG.villosites, caption: 'Coupe transversale colorée.', credit: 'Jamilbaza — CC BY 4.0', size: 'small' },
-          { label: 'Document 2', title: 'Cellule acineuse du pancréas', image: IMG.met, caption: 'Sur le tirage papier distribué en TP, l’agrandissement est de ×10 000.' },
+          { label: 'Document 2', title: 'Cellule acineuse du pancréas', image: IMG.met, caption: 'Repère les organites sur cette reconstitution. Pour les calculs, utilise le relevé du document 3.' },
           {
             label: 'Document 3',
-            title: 'Mesures réalisées à la règle sur le tirage du document 2',
+            title: 'Relevé simulé sur une image agrandie ×10 000',
+            text: 'Ces longueurs correspondent à une impression fictive de référence. L’épaisseur de la membrane est estimée à partir de la mesure numérique de l’image.',
             blocks: [
               { type: 'table', head: ['Structure', 'Taille mesurée'], rows: [['Grain de sécrétion (diamètre)', '8 mm'], ['Mitochondrie (longueur)', '1,8 cm'], ['Épaisseur d’une membrane', 'environ 0,08 mm']] },
             ],
@@ -400,7 +401,7 @@ const lesson = {
           { text: 'Pour chacun des documents 1 et 2, indique le type de microscope utilisé. Donne deux arguments à chaque fois.', hint: 'Regarde les couleurs, le niveau de détail et ce que l’on voit à l’intérieur des cellules.', answer: 'Document 1 : microscope optique. L’image est en couleurs (coloration) et montre un organe entier en coupe avec ses villosités ; on ne distingue pas les organites. Document 2 : microscope électronique à transmission. L’image est en noir et blanc et montre l’ultrastructure : membranes du réticulum, ribosomes, crêtes des mitochondries, enveloppe nucléaire.' },
           { text: 'Calcule la taille réelle d’un grain de sécrétion et celle de la mitochondrie.', hint: 'Convertis d’abord en µm : 1 mm = 1 000 µm. Puis divise par l’agrandissement.', answer: 'Grain : 8 mm = 8 000 µm ; 8 000 ÷ 10 000 = 0,8 µm. Mitochondrie : 1,8 cm = 18 000 µm ; 18 000 ÷ 10 000 = 1,8 µm. Ces valeurs sont cohérentes (une mitochondrie mesure 1 à 2 µm).' },
           { text: 'Calcule l’épaisseur réelle d’une membrane, en nanomètres. Pourquoi est-il impossible de la voir au microscope optique ?', answer: '0,08 mm = 80 µm ; 80 ÷ 10 000 = 0,008 µm = 8 nm. La limite de résolution du microscope optique est d’environ 0,2 µm (200 nm) : une structure de 8 nm est 25 fois plus petite, elle ne peut pas être distinguée. Il faut le microscope électronique.' },
-          { text: 'Un élève photocopie le document 2 en l’agrandissant deux fois, puis refait les mesures avec l’agrandissement ×10 000. Quelle erreur commet-il ? Comment l’éviter ?', answer: 'Sur la photocopie, l’agrandissement réel est ×20 000 : en gardant ×10 000, il trouve des tailles deux fois trop grandes. Il faut utiliser une barre d’échelle, qui est agrandie en même temps que l’image, ou recalculer l’agrandissement.' },
+          { text: 'Un élève double la largeur de l’impression du document 3, puis utilise encore ×10 000 pour ses calculs. Quel résultat obtient-il ? Comment corriger son calcul ?', answer: 'Sur la nouvelle impression, l’agrandissement est ×20 000. En divisant encore par 10 000, il trouve des tailles deux fois trop grandes. Il peut utiliser une barre d’échelle redimensionnée avec l’image ou calculer avec ×20 000.' },
           { text: 'Range du plus grand au plus petit et associe à chacun l’outil d’observation adapté : ribosome, intestin grêle, villosité, noyau, entérocyte, protéine.', answer: 'Intestin grêle (≈ 3 cm, œil nu) > villosité (≈ 1 mm, loupe ou microscope optique) > entérocyte (≈ 20 µm, microscope optique) > noyau (≈ 5 à 10 µm, microscope optique) > ribosome (≈ 25 nm, microscope électronique) > protéine (≈ 5 nm, microscope électronique ou techniques biochimiques).' },
         ],
       },

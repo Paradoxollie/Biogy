@@ -1,9 +1,10 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useId, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { ArrowUpRight, CheckCircle2, Lightbulb, PenLine } from 'lucide-react';
 import RichText, { Paragraphs } from './RichText';
 import { Block, LessonFigure } from './blocks';
-import { readStorage, writeStorage } from '../../utils/storage';
+import { readStorage, studentStorageKey, writeStorage } from '../../utils/storage';
+import { useAuth } from '../../context/AuthContext';
 import { EASE } from '../ui/motion';
 
 const reveal = {
@@ -15,19 +16,18 @@ const reveal = {
 
 function useDraft(storageKey) {
   const [value, setValue] = useState(() => readStorage(storageKey, ''));
-  const timer = useRef(null);
-  useEffect(() => () => clearTimeout(timer.current), []);
+  const [saved, setSaved] = useState(true);
   const update = (next) => {
     setValue(next);
-    clearTimeout(timer.current);
-    timer.current = setTimeout(() => writeStorage(storageKey, next || null), 400);
+    setSaved(writeStorage(storageKey, next || null));
   };
-  return [value, update];
+  return [value, update, saved];
 }
 
 function Question({ question, number, storageKey }) {
+  const fieldId = useId();
   const [open, setOpen] = useState(null);
-  const [draft, setDraft] = useDraft(storageKey);
+  const [draft, setDraft, saved] = useDraft(storageKey);
   const [writing, setWriting] = useState(Boolean(draft));
   const toggle = (panel) => setOpen((current) => (current === panel ? null : panel));
   return (
@@ -69,15 +69,16 @@ function Question({ question, number, storageKey }) {
           <AnimatePresence initial={false}>
             {writing && (
               <motion.div key="draft" {...reveal} className="overflow-hidden">
-                <label className="sr-only" htmlFor={storageKey}>Ma réponse à la question {number}</label>
+                <label className="sr-only" htmlFor={fieldId}>Ma réponse à la question {number}</label>
                 <textarea
-                  id={storageKey}
+                  id={fieldId}
                   value={draft}
                   onChange={(event) => setDraft(event.target.value)}
                   rows={3}
-                  placeholder="Écris ta réponse : elle reste enregistrée sur cet appareil."
+                  placeholder="Écris ta réponse…"
                   className="paper-lined-bg mt-3 block w-full resize-y rounded-frame border border-ink-900/15 bg-white px-4 py-3 text-[15px] leading-6 text-ink-900 placeholder:text-ink-400 focus:border-biogy-600"
                 />
+                <p className="mt-1 text-xs text-ink-600" role="status">{saved ? 'Brouillon conservé sur cet appareil.' : 'Enregistrement indisponible. Copie ton texte avant de quitter.'}</p>
               </motion.div>
             )}
             {open === 'hint' && (
@@ -104,9 +105,9 @@ function Question({ question, number, storageKey }) {
 
 function LessonDocument({ document, figureNumber, onOpenImage }) {
   return (
-    <article className="rounded-frame border border-ink-900/10 bg-white shadow-soft">
+    <article className="min-w-0 rounded-frame border border-ink-900/10 bg-white shadow-soft">
       <header className="flex flex-wrap items-baseline justify-between gap-2 border-b border-ink-900/10 px-5 py-3">
-        <p className="flex items-baseline gap-3">
+        <p className="flex min-w-0 flex-wrap items-baseline gap-x-3 gap-y-1">
           <span className="tag">{document.label || 'Document'}</span>
           {document.title ? <span className="font-display text-lg text-ink-900"><RichText text={document.title} /></span> : null}
         </p>
@@ -129,6 +130,7 @@ function LessonDocument({ document, figureNumber, onOpenImage }) {
 }
 
 export default function GuidedActivity({ activity, index, lessonId, figureStart, questionStart = 1, onOpenImage }) {
+  const { userInfo } = useAuth();
   let figure = figureStart;
   return (
     <section id={`activite-${index + 1}`} className="scroll-mt-28">
@@ -148,7 +150,7 @@ export default function GuidedActivity({ activity, index, lessonId, figureStart,
       ) : null}
 
       {activity.documents?.length ? (
-        <div className={`mt-6 grid gap-4 ${activity.documents.length > 1 && !activity.documents.some((doc) => doc.image) ? 'md:grid-cols-2' : ''}`}>
+        <div className={`mt-6 grid grid-cols-1 gap-4 ${activity.documents.length > 1 && !activity.documents.some((doc) => doc.image) ? 'md:grid-cols-2' : ''}`}>
           {activity.documents.map((document, docIndex) => {
             const number = document.image ? figure++ : null;
             return <LessonDocument key={docIndex} document={document} figureNumber={number} onOpenImage={onOpenImage} />;
@@ -162,14 +164,15 @@ export default function GuidedActivity({ activity, index, lessonId, figureStart,
             {activity.instruction ? <RichText text={activity.instruction} /> : 'Questions'}
           </p>
           <ol>
-            {activity.questions.map((question, qIndex) => (
-              <Question
-                key={qIndex}
+            {activity.questions.map((question, qIndex) => {
+              const storageKey = studentStorageKey(userInfo, `biogy:reponse:${lessonId}:a${index + 1}q${qIndex + 1}`);
+              return <Question
+                key={storageKey || qIndex}
                 question={typeof question === 'string' ? { text: question } : question}
                 number={questionStart + qIndex}
-                storageKey={`biogy:reponse:${lessonId}:a${index + 1}q${qIndex + 1}`}
-              />
-            ))}
+                storageKey={storageKey}
+              />;
+            })}
           </ol>
         </div>
       ) : null}

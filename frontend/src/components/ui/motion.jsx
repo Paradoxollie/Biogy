@@ -24,23 +24,24 @@ export const EASE = [0.22, 1, 0.36, 1];
 export function Reveal({
   as = 'div',
   delay = 0,
-  y = 22,
-  blur = true,
-  duration = 0.9,
-  amount = 0.2,
+  y = 8,
+  blur = false,
+  duration = 0.35,
+  amount = 'some',
   className = '',
   children,
   ...rest
 }) {
   const Component = motion[as] || motion.div;
+  const reduce = useReducedMotion();
   return (
     <Component
       data-reveal=""
       className={className}
-      initial={{ opacity: 0, y, filter: blur ? 'blur(6px)' : 'blur(0px)' }}
+      initial={reduce ? false : { opacity: 0.85, y, filter: blur ? 'blur(1px)' : 'none' }}
       whileInView={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
       viewport={{ once: true, amount }}
-      transition={{ duration, delay, ease: EASE }}
+      transition={{ duration: reduce ? 0 : duration, delay: reduce ? 0 : delay, ease: EASE }}
       {...rest}
     >
       {children}
@@ -57,18 +58,19 @@ const staggerParent = (stagger, delay) => ({
 });
 
 const staggerChild = {
-  hidden: { opacity: 0, y: 26, filter: 'blur(6px)' },
-  visible: { opacity: 1, y: 0, filter: 'blur(0px)', transition: { duration: 0.85, ease: EASE } },
+  hidden: { opacity: .9, y: 5 },
+  visible: { opacity: 1, y: 0, transition: { duration: .3, ease: EASE } },
 };
 
-export function Stagger({ as = 'div', stagger = 0.09, delay = 0, amount = 0.15, className = '', children, ...rest }) {
+export function Stagger({ as = 'div', stagger = 0.04, delay = 0, amount = 'some', className = '', children, ...rest }) {
   const Component = motion[as] || motion.div;
+  const reduce = useReducedMotion();
   return (
     <Component
       data-reveal=""
       className={className}
-      variants={staggerParent(stagger, delay)}
-      initial="hidden"
+      variants={staggerParent(reduce ? 0 : stagger, reduce ? 0 : delay)}
+      initial={reduce ? false : 'hidden'}
       whileInView="visible"
       viewport={{ once: true, amount }}
       {...rest}
@@ -91,9 +93,12 @@ export function StaggerItem({ as = 'div', className = '', children, ...rest }) {
    SplitWords — les mots montent un à un depuis une ligne de masque
    `parts` : [{ text, className }] pour mêler romain et italique.
 ----------------------------------------------------------------------------- */
-export function SplitWords({ parts, delay = 0, stagger = 0.06, className = '' }) {
+export function SplitWords({ parts, delay = 0, stagger = 0.025, className = '' }) {
   const reduce = useReducedMotion();
   const segments = typeof parts === 'string' ? [{ text: parts }] : parts;
+  if (reduce) return <span className={className}>{segments.map((segment, i) => segment.br
+    ? <br key={i} className={segment.className} />
+    : <span key={i} className={`${segment.className || ''} ${segment.wrap || ''}`}>{segment.text}{' '}</span>)}</span>;
   let index = 0;
   return (
     <span className={className}>
@@ -110,9 +115,9 @@ export function SplitWords({ parts, delay = 0, stagger = 0.06, className = '' })
                   <span className="-mx-[0.12em] -mb-[0.28em] -mt-[0.1em] inline-block overflow-hidden px-[0.12em] pb-[0.28em] pt-[0.1em] align-bottom">
                     <motion.span
                       className={`inline-block ${segment.className || ''}`}
-                      initial={reduce ? { opacity: 0 } : { y: '108%', rotate: 2 }}
-                      animate={reduce ? { opacity: 1 } : { y: '0%', rotate: 0 }}
-                      transition={{ duration: 1.05, delay: delay + current * stagger, ease: EASE }}
+                      initial={{ y: '12%', opacity: .84 }}
+                      animate={{ y: 0, opacity: 1 }}
+                      transition={{ duration: .4, delay: delay + current * stagger, ease: EASE }}
                     >
                       {word}
                     </motion.span>
@@ -168,10 +173,10 @@ export function FocusImage({
           fetchpriority={priority ? 'high' : undefined}
           className={`h-full w-full object-cover ${zoomOnHover ? 'transition-transform duration-[1.2s] ease-lab group-hover:scale-[1.045]' : ''} ${imgClassName}`}
           style={image.position ? { objectPosition: image.position } : undefined}
-          initial={reduce ? { opacity: 0 } : { opacity: 0, scale: 1.14, filter: 'blur(16px)' }}
-          whileInView={reduce ? { opacity: 1 } : { opacity: 1, scale: 1, filter: 'blur(0px)' }}
-          viewport={{ once: true, amount: 0.15 }}
-          transition={{ duration: 1.7, ease: EASE }}
+          initial={reduce || priority ? false : { opacity: .88, scale: 1.025 }}
+          whileInView={{ opacity: 1, scale: 1 }}
+          viewport={{ once: true, amount: 'some' }}
+          transition={{ duration: reduce ? 0 : .4, ease: EASE }}
         />
       </motion.div>
     </div>
@@ -199,45 +204,28 @@ export function Figure({ image, number, className = '', frameClassName = 'aspect
 /* -----------------------------------------------------------------------------
    Pencil — dessin au crayon qui apparaît comme s'il était tracé (balayage)
 ----------------------------------------------------------------------------- */
-// Le conteneur (jamais masqué) est observé ; seule l'image est découpée.
-// Chrome considère un élément masqué par clip-path comme hors écran, d'où
-// cette séparation, et le chargement piloté à la main plutôt que loading="lazy".
 export function Pencil({ drawing, className = '', imgClassName = '', delay = 0, light = false }) {
-  const ref = useRef(null);
-  const img = useRef(null);
-  const near = useInView(ref, { once: true, margin: '0px 0px 400px 0px' });
-  const inView = useInView(ref, { once: true, amount: 0.25 });
-  const [loaded, setLoaded] = useState(false);
   const reduce = useReducedMotion();
-
-  useEffect(() => {
-    if (near && img.current?.complete) setLoaded(true);
-  }, [near]);
-
   if (!drawing) return null;
-  const show = inView && loaded;
   return (
     <div
-      ref={ref}
       data-reveal=""
       className={`pointer-events-none select-none ${className}`}
       style={{ aspectRatio: `${drawing.width} / ${drawing.height}` }}
     >
-      {near ? (
         <motion.img
-          ref={img}
           src={drawing.src}
           alt={drawing.alt || ''}
           width={drawing.width}
           height={drawing.height}
+          loading="lazy"
           decoding="async"
-          onLoad={() => setLoaded(true)}
           className={`h-full w-full object-contain ${light ? 'pencil-light' : 'pencil'} ${imgClassName}`}
-          initial={reduce ? { opacity: 0 } : { opacity: 0, clipPath: 'inset(0% 0% 100% 0%)' }}
-          animate={show ? (reduce ? { opacity: 1 } : { opacity: 1, clipPath: 'inset(0% 0% 0% 0%)' }) : undefined}
-          transition={{ duration: 2.2, delay, ease: [0.65, 0, 0.35, 1] }}
+          initial={reduce ? false : { opacity: .9 }}
+          whileInView={{ opacity: 1 }}
+          viewport={{ once: true }}
+          transition={{ duration: reduce ? 0 : .3, delay: reduce ? 0 : delay }}
         />
-      ) : null}
     </div>
   );
 }

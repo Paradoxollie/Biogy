@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { loadPremiereLesson } from '../../data/premiere';
+import { loadLesson } from '../../data/lessonRegistry';
 import LessonView from './LessonView';
 
 // Télécharge la leçon à l'ouverture du cours, puis l'affiche.
@@ -9,7 +9,7 @@ export default function LazyLesson({ id, storageId, onOpenImage }) {
   useEffect(() => {
     let active = true;
     setState({ lesson: null, error: false });
-    loadPremiereLesson(id)
+    loadLesson(id)
       .then((lesson) => { if (active) setState({ lesson, error: !lesson }); })
       .catch(() => { if (active) setState({ lesson: null, error: true }); });
     return () => { active = false; };

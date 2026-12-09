@@ -1,12 +1,12 @@
 import { img } from '../media';
 import photoRegle from '../../../assets/courses/premiere/bbd-4-utiliser-echelle/photo-regle.webp';
-import frottis from '../../../assets/courses/premiere/bbd-4-utiliser-echelle/frottis-sanguin.webp';
-import metMitochondrie from '../../../assets/courses/premiere/bbd-4-utiliser-echelle/met-mitochondrie.webp';
+import cellules from '../../../assets/courses/premiere/bbd-4-utiliser-echelle/cellules-a-mesurer.svg';
+import organite from '../../../assets/courses/premiere/bbd-4-utiliser-echelle/organite-a-mesurer.svg';
 
 const IMG = {
-  photoRegle: img(photoRegle, 'Main d’élève posant une règle transparente sur une microphotographie imprimée de cellules colorées en violet, à côté d’une calculatrice et d’un crayon ; un microscope en arrière-plan.', 'photo', 1536, 1024),
-  frottis: img(frottis, 'Microphotographie d’un frottis sanguin coloré au May-Grünwald-Giemsa : nombreuses hématies roses, un polynucléaire neutrophile au noyau violet plurilobé, quelques plaquettes ; barre d’échelle de 10 µm en bas à droite.', 'micro', 1536, 1024),
-  met: img(metMitochondrie, 'Électronographie en noir et blanc d’une mitochondrie allongée, avec sa double membrane et ses crêtes, entourée de réticulum endoplasmique granuleux et de ribosomes ; barre d’échelle de 0,5 µm en bas à droite.', 'micro', 1536, 1024),
+  photoRegle: img(photoRegle, 'Illustration de mise en situation : une élève mesure une image imprimée avec une règle.', 'photo', 1536, 1024),
+  cellules: img(cellules, 'Schéma à l’échelle. Une hématie à gauche et un polynucléaire à droite sont représentés par leur contour externe ; une barre représente 10 µm. Les longueurs chiffrées figurent dans le tableau associé.', 'schema', 1540, 590),
+  organite: img(organite, 'Schéma à l’échelle. Un organite ovale entouré de deux membranes possède des replis internes. Un point fléché représente un ribosome voisin. Barre : 0,5 µm. Les longueurs figurent dans le tableau associé.', 'schema', 1540, 780),
 };
 
 const lesson = {
@@ -15,8 +15,8 @@ const lesson = {
   duration: 'Environ 2 séances, puis réinvesti dans les modules thématiques',
   hook: {
     image: IMG.photoRegle,
-    question: 'Sur ton écran, une mitochondrie mesure 11 cm et une hématie à peine plus d’1 cm. Laquelle est la plus grande en réalité ?',
-    text: 'C’est l’hématie : environ 7 µm, contre 2,5 µm pour la mitochondrie ! Une image scientifique peut être agrandie 1 000 fois ou 50 000 fois : sans échelle, elle ne dit rien de la taille réelle. Dans cette leçon, tu apprends à passer de l’image à la réalité, à manier les micromètres et les nanomètres, et à reconnaître le microscope utilisé grâce à l’échelle d’un cliché.',
+    question: 'Sur deux documents imprimés, une mitochondrie mesure 11,5 cm et une hématie à peine plus de 1 cm. Peux-tu déjà dire laquelle est la plus grande en réalité ?',
+    text: 'Il manque l’échelle de chaque document. Avec les barres d’échelle des deux schémas de cette leçon, tu trouveras une longueur de 2,5 µm pour la mitochondrie et un diamètre de 7 µm pour l’hématie. Comment passer des centimètres de la feuille aux micromètres de la cellule ?',
   },
   objectives: [
     'Convertir les unités de longueur, du mètre au nanomètre, et utiliser les puissances de 10.',
@@ -66,7 +66,7 @@ const lesson = {
               '7 µm = 7 × 10^-6^ m, et aussi 0,007 mm.',
             ],
           },
-          { type: 'definition', term: 'Ordre de grandeur', text: 'puissance de 10 la plus proche d’une valeur. On écrit la valeur sous la forme a × 10^n^ (avec a entre 1 et 10) : si a est inférieur à 5, l’ordre de grandeur est 10^n^ ; si a est supérieur ou égal à 5, c’est 10^n+1^. Exemple : pour une hématie de 7 µm = 7 × 10^-6^ m, l’ordre de grandeur est 10^-5^ m.' },
+          { type: 'definition', term: 'Ordre de grandeur', text: 'estimation par une puissance de 10. Dans les exercices de cette leçon, on utilise la convention scolaire suivante pour une valeur a × 10^n^, avec 1 ≤ a < 10 : en dessous de 5, on retient 10^n^ ; à partir de 5, on retient la puissance suivante. Ainsi, pour une hématie de 7 µm, soit 7 × 10^-6^ m, on retient 10^-5^ m.' },
           {
             type: 'table',
             caption: 'L’échelle des tailles dans l’organisme humain',
@@ -77,8 +77,8 @@ const lesson = {
               ['Ovocyte (diamètre)', 'Environ 120 µm', '10^-4^ m', 'Microscope optique'],
               ['Cellule de l’épithélium intestinal (hauteur)', 'Environ 20 µm', '10^-5^ m', 'Microscope optique'],
               ['Hématie (diamètre)', '7 à 8 µm', '10^-5^ m', 'Microscope optique'],
-              ['Bactérie', '1 à 5 µm', '10^-6^ m', 'Microscope optique (×1 000)'],
-              ['Mitochondrie', 'Environ 1 µm de large, 1 à 10 µm de long', '10^-6^ m', 'Microscope électronique pour sa structure'],
+              ['Bactérie (exemple)', '2 µm de long', '10^-6^ m', 'Microscope optique'],
+              ['Mitochondrie (largeur)', 'Environ 1 µm', '10^-6^ m', 'Microscope électronique pour son ultrastructure'],
               ['Microvillosité (diamètre)', 'Environ 0,1 µm', '10^-7^ m', 'Microscope électronique'],
               ['Virus', '20 à 300 nm', '10^-8^ à 10^-7^ m', 'Microscope électronique'],
               ['Ribosome', 'Environ 25 nm', '10^-8^ m', 'Microscope électronique'],
@@ -86,14 +86,14 @@ const lesson = {
               ['Molécule d’ADN (largeur)', '2 nm', '10^-9^ m', 'Microscope électronique, techniques spécialisées'],
             ],
           },
-          { type: 'definition', term: 'Limite de résolution', text: 'plus petite distance entre deux points que l’on peut encore distinguer séparément avec un instrument (on parle aussi de **pouvoir séparateur**). Elle vaut environ **0,1 mm** pour l’œil, **0,2 µm** pour le microscope optique et de l’ordre du **nanomètre** pour le microscope électronique observant des échantillons biologiques (encore moins pour des matériaux).' },
-          { type: 'note', title: 'Pourquoi le microscope optique a-t-il une limite ?', text: 'La limite de résolution dépend de la longueur d’onde du rayonnement utilisé. La lumière visible a une longueur d’onde de 400 à 800 nm environ : aucun détail plus petit que 0,2 µm environ ne peut être séparé, quel que soit le grossissement. Les électrons ont une longueur d’onde bien plus courte : le microscope électronique révèle l’ultrastructure de la cellule.' },
+          { type: 'definition', term: 'Limite de résolution', text: 'plus petite distance entre deux points que l’on peut encore distinguer séparément. Elle est d’environ **0,1 mm** pour l’œil dans de bonnes conditions, **0,2 µm** en microscopie optique classique et de l’ordre du **nanomètre** pour des observations biologiques en microscopie électronique. Ces valeurs dépendent de l’instrument et des conditions d’observation.' },
+          { type: 'note', title: 'Pourquoi le microscope optique classique a-t-il une limite ?', text: 'La longueur d’onde de la lumière et l’ouverture de l’objectif limitent la résolution. Un grossissement supérieur peut agrandir deux points confondus sans les séparer. Les électrons ont une longueur d’onde bien plus courte, ce qui donne accès à des détails plus fins.' },
           {
             type: 'retenir',
             items: [
               '1 mm = 1 000 µm ; 1 µm = 1 000 nm ; 1 µm = 10^-6^ m ; 1 nm = 10^-9^ m.',
               'Cellules : de quelques µm à une centaine de µm ; organites : de quelques dizaines de nm à quelques µm ; molécules : quelques nm.',
-              'Limite de résolution : œil 0,1 mm ; microscope optique 0,2 µm ; microscope électronique de l’ordre du nanomètre.',
+              'Repères de résolution dans de bonnes conditions : œil, 0,1 mm ; microscope optique classique, 0,2 µm ; microscope électronique, de l’ordre du nanomètre.',
             ],
           },
         ],
@@ -114,7 +114,7 @@ const lesson = {
               { symbol: 'tailles', meaning: 'exprimées dans la même unité avant de diviser' },
             ],
           },
-          { type: 'warning', title: 'Un cliché « pris à ×400 » n’est pas agrandi 400 fois', text: 'Le grossissement du microscope ne dit rien de l’image finale : la même photo peut être imprimée en petit dans un manuel, en grand sur une affiche ou affichée sur un écran de téléphone. Son agrandissement change à chaque fois. C’est pourquoi les clichés scientifiques portent une **barre d’échelle**.' },
+          { type: 'warning', title: 'Un même cliché peut être imprimé en plusieurs tailles', text: 'Le grossissement de l’objectif et de l’oculaire caractérise l’observation. L’agrandissement final sur une feuille ou un écran dépend aussi de la taille d’affichage. La barre d’échelle permet de retrouver la taille réelle sur chaque support.' },
           { type: 'definition', term: 'Barre d’échelle', text: 'segment tracé sur l’image, accompagné de la longueur réelle qu’il représente (par exemple « 10 µm »).' },
           {
             type: 'compare',
@@ -140,14 +140,14 @@ const lesson = {
         intro: 'Deux méthodes, selon ce que fournit le document : une barre d’échelle ou un agrandissement.',
         blocks: [
           { type: 'p', text: '**Méthode 1 : avec une barre d’échelle.** La longueur sur l’image et la longueur réelle sont **proportionnelles** : on peut utiliser un tableau de proportionnalité (produit en croix).' },
-          { type: 'figure', image: IMG.frottis, caption: 'Frottis sanguin coloré au May-Grünwald-Giemsa, observé au microscope optique (objectif ×100 à immersion). Barre d’échelle : 10 µm.', size: 'wide' },
+          { type: 'figure', image: IMG.cellules, caption: 'Schéma de mesure à l’échelle. Mesure le diamètre extérieur de l’hématie, puis la longueur de la barre de 10 µm.', size: 'wide' },
           {
             type: 'table',
-            caption: 'Mesures à la règle sur l’image imprimée (15,4 cm de large) : taille réelle d’une hématie',
+            caption: 'Dimensions du schéma des cellules pour une impression de 15,4 cm de large, hors marges',
             head: ['', 'Barre d’échelle', 'Hématie'],
             rows: [
-              ['Longueur sur l’image', '1,8 cm', '1,3 cm'],
-              ['Longueur réelle', '10 µm', '? = 1,3 × 10 ÷ 1,8 ≈ 7,2 µm'],
+              ['Longueur sur l’image', '1,80 cm', '1,26 cm'],
+              ['Longueur représentée', '10 µm', '1,26 × 10 ÷ 1,80 = 7 µm'],
             ],
           },
           {
@@ -169,8 +169,8 @@ const lesson = {
               { symbol: 'conversion', meaning: '1 cm = 10 000 µm = 10^7^ nm' },
             ],
           },
-          { type: 'example', title: 'mitochondrie', text: 'Sur une électronographie imprimée avec un agrandissement de ×46 000, une mitochondrie mesure 11,5 cm de long. 11,5 cm = 115 000 µm. Taille réelle = 115 000 ÷ 46 000 = **2,5 µm**.' },
-          { type: 'example', title: 'calculer l’agrandissement d’une image', text: 'Sur la même électronographie, la barre d’échelle « 0,5 µm » mesure 2,3 cm. 2,3 cm = 23 000 µm. Agrandissement A = 23 000 ÷ 0,5 = **×46 000**.' },
+          { type: 'example', title: 'mesurer la mitochondrie du schéma', text: 'Sur le schéma imprimé à ×46 000, le grand axe mesure 11,5 cm, soit 115 000 µm. Longueur représentée = 115 000 ÷ 46 000 = **2,5 µm**.' },
+          { type: 'example', title: 'calculer l’agrandissement de ce schéma', text: 'Sur la même impression, la barre de 0,5 µm mesure 2,3 cm, soit 23 000 µm. Agrandissement A = 23 000 ÷ 0,5 = **×46 000**.' },
           {
             type: 'steps',
             title: 'Méthode complète',
@@ -196,9 +196,9 @@ const lesson = {
 
       {
         title: 'Associer le microscope à la taille de la structure observée',
-        intro: 'L’échelle d’un cliché trahit l’instrument qui l’a produit.',
+        intro: 'Observe le détail le plus fin et lis la légende de la préparation. Plusieurs techniques peuvent montrer le même objet à une échelle voisine.',
         blocks: [
-          { type: 'figure', image: IMG.met, caption: 'Électronographie d’une mitochondrie (microscope électronique à transmission). Barre d’échelle : 0,5 µm.', size: 'wide' },
+          { type: 'figure', image: IMG.organite, caption: 'Modèle à l’échelle d’une mitochondrie en coupe et d’un ribosome voisin. Les contours externes et la barre servent aux mesures ; les replis indiquent la structure de l’organite.', size: 'wide' },
           {
             type: 'table',
             caption: 'Trois types de microscopes',
@@ -206,7 +206,7 @@ const lesson = {
             rows: [
               ['Rayonnement', 'Lumière visible', 'Électrons qui traversent une coupe très fine', 'Électrons qui balaient la surface de l’échantillon'],
               ['Limite de résolution', 'Environ 0,2 µm', 'De l’ordre du nanomètre', 'Quelques nanomètres'],
-              ['Aspect de l’image', 'Couleurs des colorants ; cellules entières ou coupes', 'Noir et blanc ; coupe montrant l’intérieur des cellules', 'Noir et blanc, impression de relief ; surface des objets'],
+              ['Aspect possible', 'Gris ou couleurs ; cellules entières ou coupes', 'Contrastes de densité dans une coupe fine', 'Détails de surface donnant une impression de relief'],
               ['Barre d’échelle typique', '10 à 100 µm', '0,1 à quelques µm, ou en nm', 'De quelques nm à quelques dizaines de µm'],
               ['Exemples', 'Coupe d’intestin, frottis sanguin, levures', 'Mitochondries, réticulum, ribosomes, membranes', 'Microvillosités, surface de bactéries ou d’hématies'],
             ],
@@ -215,19 +215,19 @@ const lesson = {
             type: 'steps',
             title: 'Reconnaître le microscope utilisé à partir d’un cliché',
             items: [
-              { title: 'Lire la barre d’échelle', text: 'Des dizaines de micromètres orientent vers le microscope optique ; une barre en nanomètres ou inférieure au micromètre, vers le microscope électronique.' },
-              { title: 'Regarder les couleurs', text: 'Colorants (rose, violet, bleu) : microscope optique. Noir et blanc, ou couleurs ajoutées par ordinateur (« fausses couleurs ») : microscope électronique.' },
-              { title: 'Regarder l’aspect', text: 'Image plane d’une coupe : microscope optique ou MET ; impression de relief : MEB.' },
-              { title: 'Confronter à la limite de résolution', text: 'Un détail plus petit que 0,2 µm (crête mitochondriale, ribosome) ne peut provenir que d’un microscope électronique.' },
+              { title: 'Lire la légende', text: 'Une coupe ultrafine traversée par les électrons oriente vers le MET ; le balayage d’une surface par un faisceau d’électrons oriente vers le MEB.' },
+              { title: 'Repérer les détails', text: 'Une image optique peut être en niveaux de gris. Une image électronique peut être colorisée. La couleur seule ne permet donc pas d’identifier la technique.' },
+              { title: 'Mesurer un détail', text: 'Utilise la barre pour estimer la taille d’une structure fine. La longueur indiquée par la barre est choisie par l’auteur de l’image.' },
+              { title: 'Comparer à la résolution', text: 'Résoudre les deux bords d’une membrane de 7 à 8 nm dépasse les possibilités d’un microscope optique classique. Une coupe au MET permet d’étudier ces détails.' },
             ],
           },
-          { type: 'example', title: 'comparer les deux clichés de la leçon', text: 'Le frottis sanguin porte une barre de 10 µm, il est coloré et montre des cellules entières : il a été obtenu au **microscope optique**. L’électronographie porte une barre de 0,5 µm, elle est en noir et blanc et montre les crêtes d’une mitochondrie et des ribosomes d’environ 25 nm, invisibles en microscopie optique : elle a été obtenue au **microscope électronique à transmission**.' },
+          { type: 'example', title: 'choisir un instrument pour une question', text: 'Pour comparer le diamètre de deux cellules sanguines, un **microscope optique** convient. Pour distinguer des détails de quelques dizaines de nanomètres à l’intérieur d’une cellule, on peut examiner une coupe ultrafine au **microscope électronique à transmission**. C’est le détail recherché qui justifie le choix.' },
           {
             type: 'retenir',
             items: [
-              'Microscope optique : cellules et grosses structures (au mieux 0,2 µm) ; barres de l’ordre de 10 à 100 µm ; couleurs des colorants.',
-              'Microscope électronique : ultrastructure (organites, membranes, virus) ; barres inférieures au micromètre ou en nm ; noir et blanc.',
-              'Un détail plus petit que 0,2 µm ne peut être vu qu’en microscopie électronique.',
+              'En microscopie optique classique, deux points espacés d’environ 0,2 µm peuvent être distingués dans de bonnes conditions.',
+              'Le MET permet d’étudier des coupes fines. Le MEB renseigne notamment sur la surface.',
+              'Le type de préparation et les détails résolus renseignent mieux que la couleur ou la valeur de la barre à elles seules.',
             ],
           },
         ],
@@ -263,59 +263,59 @@ const lesson = {
   },
 
   guided: {
-    intro: 'Pour toutes les activités, utilise une règle graduée et une calculatrice. Les mesures indiquées ont été faites sur les images imprimées en 15,4 cm de large ; tu peux aussi mesurer sur ton écran : les rapports restent les mêmes.',
+    intro: 'Utilise les deux schémas à l’échelle et une calculatrice. Les tableaux donnent leurs dimensions pour une impression de 15,4 cm de large, sans les marges. Sur une autre impression ou à l’écran, mesure l’objet et la barre sur le même support. Le rapport reste identique. Pour les petits détails, tu peux utiliser les valeurs du tableau.',
     activities: [
       {
         title: 'Mesurer des cellules sanguines',
         duration: '25 min',
         skills: ['Mesurer', 'Calculer', 'Contrôler'],
-        context: 'Un technicien de laboratoire observe un frottis sanguin. Il veut vérifier que les hématies ont une taille normale (7 à 8 µm de diamètre) et mesurer le polynucléaire neutrophile.',
+        context: 'Sur un modèle, compare la taille d’une hématie à celle d’un polynucléaire neutrophile. Les deux cellules sont dessinées à la même échelle.',
         documents: [
-          { label: 'Document 1', title: 'Frottis sanguin (May-Grünwald-Giemsa)', image: IMG.frottis, caption: 'Microscope optique, objectif ×100 à immersion. Barre d’échelle : 10 µm.' },
+          { label: 'Document 1', title: 'Deux cellules sanguines à la même échelle', image: IMG.cellules, caption: 'Modèle géométrique de mesure. Pour chaque cellule, mesure le diamètre entre les bords externes du contour.' },
           {
             label: 'Document 2',
-            title: 'Mesures réalisées à la règle sur l’image imprimée',
+            title: 'Dimensions pour une impression du modèle de 15,4 cm de large',
             blocks: [
-              { type: 'table', head: ['Élément mesuré', 'Longueur sur l’image'], rows: [['Barre d’échelle « 10 µm »', '1,8 cm'], ['Diamètre moyen d’une hématie', '1,25 cm'], ['Diamètre du polynucléaire neutrophile', '2,7 cm']] },
+              { type: 'table', head: ['Élément mesuré', 'Longueur sur l’image'], rows: [['Barre d’échelle de 10 µm', '1,80 cm'], ['Diamètre extérieur de l’hématie', '1,26 cm'], ['Diamètre extérieur du polynucléaire', '2,70 cm']] },
             ],
           },
         ],
         questions: [
-          { text: 'Calcule le diamètre réel moyen d’une hématie.', hint: 'Taille réelle = (taille de l’objet ÷ taille de la barre) × valeur de la barre.', answer: 'Diamètre = (1,25 ÷ 1,8) × 10 ≈ 6,9 µm, soit environ 7 µm.' },
-          { text: 'Ce résultat est-il compatible avec une taille normale ? Donne son ordre de grandeur en mètre.', answer: 'Oui, environ 7 µm, ce qui correspond à la taille normale d’une hématie (7 à 8 µm ; la mesure à la règle n’est précise qu’au millimètre). 6,9 µm = 6,9 × 10^-6^ m : l’ordre de grandeur est 10^-5^ m.' },
-          { text: 'Calcule le diamètre réel du polynucléaire neutrophile et compare-le à celui d’une hématie.', answer: 'Diamètre = (2,7 ÷ 1,8) × 10 = 15 µm. Le polynucléaire est environ deux fois plus grand qu’une hématie (15 ÷ 6,9 ≈ 2,2).' },
+          { text: 'Calcule le diamètre de l’hématie représentée.', hint: 'Compare le diamètre à la longueur de la barre sur le même document.', answer: 'Diamètre représenté = (1,26 ÷ 1,80) × 10 = 7 µm.' },
+          { text: 'Écris ce diamètre en mètre, puis donne son ordre de grandeur.', answer: '7 µm = 7 × 10^-6^ m. Avec la convention de cette leçon, l’ordre de grandeur est 10^-5^ m.' },
+          { text: 'Calcule le diamètre du polynucléaire et compare-le à celui de l’hématie.', answer: 'Diamètre = (2,70 ÷ 1,80) × 10 = 15 µm. Son diamètre vaut environ 2,1 fois celui de l’hématie (15 ÷ 7 ≈ 2,14).' },
           { text: 'Calcule l’agrandissement de l’image imprimée.', hint: 'Convertis 1,8 cm en µm.', answer: '1,8 cm = 18 000 µm. A = 18 000 ÷ 10 = ×1 800.' },
-          { text: 'Le cliché a été pris au grossissement ×1 000. Explique pourquoi l’agrandissement de l’image imprimée n’est pas ×1 000, et pourquoi la barre d’échelle est plus utile que cette indication.', answer: 'L’agrandissement dépend de la taille à laquelle la photo est imprimée ou affichée : ici, elle a été agrandie davantage, d’où ×1 800. Si l’on change la taille de l’image, l’agrandissement change encore ; la barre d’échelle, elle, est redimensionnée avec l’image et reste toujours juste.' },
+          { text: 'Que devient l’agrandissement si on imprime le même modèle deux fois plus large ? Que représente alors la barre ?', answer: 'Les longueurs imprimées doublent. L’agrandissement passe de ×1 800 à ×3 600 et la barre mesure 3,60 cm. Elle représente toujours 10 µm car elle a été agrandie dans la même proportion que les cellules.' },
         ],
       },
       {
-        title: 'Mesurer un organite sur une électronographie',
+        title: 'Mesurer un organite sur une coupe schématique',
         duration: '25 min',
         skills: ['Identifier', 'Calculer', 'Convertir'],
-        context: 'Ce cliché provient d’une cellule de mammifère. On veut déterminer la taille de l’organite central et justifier le type de microscope utilisé.',
+        context: 'Le modèle représente une coupe à travers un organite et un ribosome voisin. Estime la taille des structures et choisis une technique qui permettrait d’en étudier les détails sur une préparation réelle.',
         documents: [
-          { label: 'Document 3', title: 'Électronographie', image: IMG.met, caption: 'Barre d’échelle : 0,5 µm.' },
+          { label: 'Document 3', title: 'Organite en coupe et ribosome du cytoplasme', image: IMG.organite, caption: 'Modèle de mesure. Repère les deux axes extérieurs de l’organite et le point circulaire désigné à droite. La barre vaut 0,5 µm.' },
           {
             label: 'Document 4',
-            title: 'Mesures réalisées à la règle sur l’image imprimée',
+            title: 'Dimensions pour une impression du modèle de 15,4 cm de large',
             blocks: [
               { type: 'table', head: ['Élément mesuré', 'Longueur sur l’image'], rows: [['Barre d’échelle « 0,5 µm »', '2,3 cm'], ['Longueur de l’organite central', '11,5 cm'], ['Largeur de l’organite central', '4,4 cm'], ['Diamètre d’un petit grain sombre (ribosome)', 'environ 1 mm']] },
             ],
           },
         ],
         questions: [
-          { text: 'Quel type de microscope a permis d’obtenir ce cliché ? Donne trois arguments.', answer: 'Un microscope électronique à transmission : l’image est en noir et blanc, c’est une coupe qui montre l’intérieur de la cellule, et la barre d’échelle (0,5 µm) ainsi que les détails visibles (crêtes, ribosomes) sont inférieurs à la limite de résolution du microscope optique (0,2 µm).' },
+          { text: 'Quelle technique choisirais-tu pour distinguer les détails internes et un ribosome d’environ 22 nm dans une coupe ? Justifie avec les unités.', answer: 'Un microscope électronique à transmission convient pour examiner une coupe fine. 22 nm = 0,022 µm, soit environ neuf fois moins que 0,2 µm, la limite de résolution usuelle du microscope optique classique. La barre de 0,5 µm sert seulement de référence pour mesurer.' },
           { text: 'Identifie l’organite central à l’aide de sa structure.', answer: 'C’est une mitochondrie : organite allongé, entouré d’une double membrane, dont la membrane interne forme des replis transversaux, les crêtes.' },
           { text: 'Calcule la longueur et la largeur réelles de cet organite.', answer: 'Longueur = (11,5 ÷ 2,3) × 0,5 = 2,5 µm. Largeur = (4,4 ÷ 2,3) × 0,5 ≈ 0,96 µm, soit environ 1 µm. Ces valeurs correspondent bien à une mitochondrie (environ 1 µm de large, de 1 à 10 µm de long).' },
           { text: 'Estime le diamètre d’un ribosome, en µm puis en nm.', hint: '1 mm = 0,1 cm ; 1 µm = 1 000 nm.', answer: 'Diamètre = (0,1 ÷ 2,3) × 0,5 ≈ 0,022 µm = 22 nm. C’est cohérent avec la taille d’un ribosome (20 à 30 nm), une estimation car la mesure d’un grain de 1 mm est imprécise.' },
-          { text: 'Calcule l’agrandissement de l’image imprimée et compare-le à celui du frottis sanguin (×1 800).', answer: '2,3 cm = 23 000 µm ; A = 23 000 ÷ 0,5 = ×46 000. L’électronographie est environ 25 fois plus agrandie que le frottis (46 000 ÷ 1 800 ≈ 26).' },
+          { text: 'Calcule l’agrandissement du schéma imprimé et compare-le à celui du premier document (×1 800).', answer: '2,3 cm = 23 000 µm ; A = 23 000 ÷ 0,5 = ×46 000. Sur des impressions de même largeur, ce document est environ 26 fois plus agrandi que le premier (46 000 ÷ 1 800 ≈ 25,6).' },
         ],
       },
       {
         title: 'Associer microscope et taille des structures',
         duration: '20 min',
         skills: ['Classer', 'Justifier'],
-        context: 'Des clichés ont été rassemblés pour un exposé sur l’intestin grêle, mais leurs légendes ont été perdues. Seules les barres d’échelle et une description subsistent.',
+        context: 'Pour un exposé sur l’intestin grêle, quatre descriptions de clichés sont proposées. Chaque barre occupe un dixième de la largeur de son cliché. Appuie-toi sur les préparations et les détails observés pour retrouver une technique compatible.',
         documents: [
           {
             label: 'Document 5',
@@ -325,20 +325,28 @@ const lesson = {
                 type: 'table',
                 head: ['Cliché', 'Description', 'Barre d’échelle'],
                 rows: [
-                  ['A', 'Coupe colorée en rose et violet montrant des villosités et leur épithélium', '200 µm'],
-                  ['B', 'Image en noir et blanc en relief : surface hérissée de petits cylindres serrés', '1 µm'],
-                  ['C', 'Coupe en noir et blanc : membrane plasmique formée de deux lignes sombres parallèles', '20 nm'],
-                  ['D', 'Coupe colorée : cellules de l’épithélium intestinal avec leur noyau', '20 µm'],
+                  ['A', 'Coupe de tissu colorée et observée par transmission de lumière ; villosités visibles', '200 µm'],
+                  ['B', 'Balayage de la surface par un faisceau d’électrons ; petits cylindres serrés en relief', '1 µm'],
+                  ['C', 'Coupe ultrafine traversée par des électrons ; deux lignes sombres délimitent la membrane', '20 nm'],
+                  ['D', 'Coupe de tissu observée à la lumière transmise ; cellules avec leur noyau', '20 µm'],
                 ],
               },
             ],
           },
+          {
+            label: 'Pour aller plus loin',
+            title: 'Une observation publiée : des membranes dans une cellule fossile',
+            source: 'Demoulin et coll., 2024 · figure 1 présentée par Planet-Vie',
+            text: 'La vue A montre la silhouette du fossile en microscopie optique, avec une barre de 50 µm. Les vues B et C montrent des détails de son organisation interne au MET, avec une barre de 200 nm.',
+            link: { label: 'Observer les trois clichés sur Planet-Vie', url: 'https://planet-vie.ens.fr/thematiques/evolution/histoire-de-l-evolution/les-premiers-thylakoides-datent-d-au-moins-175' },
+          },
         ],
         questions: [
-          { text: 'Associe à chaque cliché le microscope utilisé (optique, électronique à transmission, électronique à balayage). Justifie.', answer: 'A et D : microscope optique (images colorées, barres de 200 µm et 20 µm). B : microscope électronique à balayage (noir et blanc, relief de surface, barre de 1 µm : ce sont des microvillosités). C : microscope électronique à transmission (coupe en noir et blanc, barre de 20 nm, détail d’une membrane de 7 à 8 nm).' },
-          { text: 'Range les quatre clichés du plus grand champ observé au plus petit.', answer: 'A (villosités, barre de 200 µm) > D (cellules, 20 µm) > B (microvillosités, 1 µm) > C (membrane, 20 nm).' },
+          { text: 'Associe à chaque description le microscope utilisé (optique, électronique à transmission ou électronique à balayage). Justifie.', answer: 'A et D : microscope optique, car la lumière traverse le tissu. B : MEB, car le faisceau balaie la surface. C : MET, car les électrons traversent la coupe ultrafine et révèlent les détails d’une membrane de quelques nanomètres.' },
+          { text: 'Range les quatre champs du plus large au plus étroit. Pourquoi fallait-il préciser la fraction de largeur occupée par chaque barre ?', answer: 'Chaque largeur vaut dix fois sa barre : A, 2 000 µm ; D, 200 µm ; B, 10 µm ; C, 200 nm, soit 0,2 µm. L’ordre est A, D, B, C. Sans connaître la fraction de largeur de chaque barre, leurs valeurs seules ne permettraient pas de classer les champs.' },
           { text: 'Convertis chaque barre d’échelle en mètre, avec une puissance de 10.', answer: 'A : 200 µm = 2 × 10^-4^ m ; B : 1 µm = 10^-6^ m ; C : 20 nm = 2 × 10^-8^ m ; D : 20 µm = 2 × 10^-5^ m.' },
-          { text: 'Un élève affirme avoir vu, au microscope optique, les ribosomes des cellules du cliché D. Est-ce possible ?', answer: 'Non : un ribosome mesure environ 25 nm, soit 0,025 µm, bien en dessous de la limite de résolution du microscope optique (0,2 µm). Il ne peut être vu qu’au microscope électronique.' },
+          { text: 'Dans la préparation D, un élève dit avoir distingué les contours de ribosomes de 25 nm au microscope optique classique. Est-ce possible ?', answer: '25 nm = 0,025 µm. Cette dimension est environ huit fois inférieure à la résolution usuelle de 0,2 µm ; le microscope optique classique ne sépare donc pas les bords de chaque ribosome.' },
+          { text: 'Sur la figure du fossile, combien de fois la longueur représentée par la barre A dépasse-t-elle celle de la barre B ? Explique ce que le changement de technique permet aux chercheurs d’étudier.', hint: 'Commence par exprimer 50 µm et 200 nm dans la même unité.', answer: '50 µm valent 50 000 nm. Le rapport est 50 000 ÷ 200 = 250. La première vue situe le contour de la cellule. Le MET révèle des membranes internes très fines, interprétées comme des thylakoïdes par les chercheurs. Ce rapport compare les valeurs des barres ; comparer les agrandissements demanderait aussi de mesurer les barres affichées.' },
         ],
       },
       {
@@ -362,11 +370,11 @@ const lesson = {
   review: {
     keyPoints: [
       '1 mm = 1 000 µm ; 1 µm = 1 000 nm ; 1 µm = 10^-6^ m ; 1 nm = 10^-9^ m.',
-      'L’ordre de grandeur est la puissance de 10 la plus proche : cellules 10^-5^ m, bactéries et mitochondries 10^-6^ m, ribosomes et membranes 10^-8^ m.',
+      'Un ordre de grandeur donne une estimation par une puissance de dix. Comparer les tailles dans la même unité facilite le contrôle d’un calcul.',
       'Le grossissement caractérise le microscope ; l’agrandissement (A = taille sur l’image ÷ taille réelle) caractérise l’image.',
       'Avec une barre d’échelle, la taille réelle se calcule par proportionnalité ; avec un agrandissement, par division après conversion.',
       'On convertit toujours avant de calculer, puis on contrôle le résultat avec l’ordre de grandeur attendu.',
-      'Microscope optique : limite de résolution 0,2 µm, couleurs, barres de 10 à 100 µm ; microscope électronique : ultrastructure, noir et blanc, barres en nm ou inférieures au µm.',
+      'En microscopie optique classique, la résolution usuelle est de l’ordre de 0,2 µm. La nature du rayonnement, la préparation et les détails résolus aident à identifier la technique utilisée.',
       'Un dessin d’observation porte une barre d’échelle dont la longueur vaut la longueur réelle choisie multipliée par l’agrandissement.',
     ],
     method: {
@@ -382,7 +390,7 @@ const lesson = {
     vocabulary: [
       { term: 'Micromètre (µm)', definition: 'Millième de millimètre : 10^-6^ m. Unité adaptée aux cellules.' },
       { term: 'Nanomètre (nm)', definition: 'Millième de micromètre : 10^-9^ m. Unité adaptée aux molécules, membranes, virus.' },
-      { term: 'Ordre de grandeur', definition: 'Puissance de 10 la plus proche d’une valeur.' },
+      { term: 'Ordre de grandeur', definition: 'Estimation approchée d’une valeur par une puissance de dix.' },
       { term: 'Échelle', definition: 'Rapport entre une longueur représentée et la longueur réelle correspondante.' },
       { term: 'Barre d’échelle', definition: 'Segment tracé sur une image, accompagné de la longueur réelle qu’il représente.' },
       { term: 'Grossissement', definition: 'Caractéristique du microscope : G oculaire × G objectif.' },
@@ -406,8 +414,8 @@ const lesson = {
       { question: 'L’agrandissement d’une image est :', choices: ['Le produit oculaire × objectif', 'Le rapport taille sur l’image ÷ taille réelle', 'La longueur de la barre d’échelle', 'La limite de résolution'], answer: 1, explanation: 'L’agrandissement caractérise l’image : taille sur l’image ÷ taille réelle.' },
       { question: 'Sur un cliché, la barre « 10 µm » mesure 2 cm et une cellule 5 cm. La cellule mesure :', choices: ['2,5 µm', '4 µm', '25 µm', '100 µm'], answer: 2, explanation: '(5 ÷ 2) × 10 = 25 µm.' },
       { question: 'Une barre d’échelle de 2 cm représente 0,5 µm. L’agrandissement est :', choices: ['×4', '×400', '×4 000', '×40 000'], answer: 3, explanation: '2 cm = 20 000 µm ; 20 000 ÷ 0,5 = ×40 000.' },
-      { question: 'La limite de résolution du microscope optique est d’environ :', choices: ['0,2 mm', '0,2 µm', '0,2 nm', '2 nm'], answer: 1, explanation: 'Environ 0,2 µm, à cause de la longueur d’onde de la lumière visible.' },
-      { question: 'Un cliché en noir et blanc, avec une barre de 100 nm, montrant des ribosomes, provient :', choices: ['D’un microscope optique', 'D’une loupe binoculaire', 'D’un microscope électronique', 'D’un appareil photo'], answer: 2, explanation: 'Barre en nanomètres et détails inférieurs à 0,2 µm : microscope électronique.' },
+      { question: 'Dans de bonnes conditions, la limite de résolution d’un microscope optique classique est de l’ordre de :', choices: ['0,2 mm', '0,2 µm', '0,2 nm', '2 nm'], answer: 1, explanation: 'Elle vaut environ 0,2 µm, soit 200 nm, selon l’objectif et les conditions d’éclairage.' },
+      { question: 'Quelle observation justifie le choix d’un MET, parmi les techniques étudiées ?', choices: ['Une cellule en noir et blanc', 'Une barre valant 0,5 µm', 'Les deux bords d’une membrane de 8 nm sur une coupe ultrafine', 'Une hématie de 7 µm'], answer: 2, explanation: 'Les contours d’une membrane de 8 nm sont très en dessous de la résolution optique classique. La faible épaisseur de la coupe permet sa traversée par les électrons.' },
       { question: 'Pourquoi préfère-t-on une barre d’échelle à l’indication « ×G » ?', choices: ['Elle est plus jolie', 'Elle reste juste si l’image est agrandie ou réduite', 'Elle donne le grossissement du microscope', 'Elle évite de mesurer'], answer: 1, explanation: 'La barre est redimensionnée avec l’image ; l’agrandissement indiqué ne l’est pas.' },
     ],
     exercises: [
@@ -427,10 +435,10 @@ const lesson = {
       },
       {
         title: 'Choisir le bon microscope',
-        statement: 'Pour chaque structure, indique si elle peut être observée au microscope optique, en justifiant par sa taille : noyau (6 µm), microvillosité (0,1 µm de diamètre), bactérie (2 µm), membrane plasmique (7,5 nm d’épaisseur).',
+        statement: 'Peut-on distinguer les deux bords de chaque structure en microscopie optique classique ? Justifie pour le noyau (6 µm), la microvillosité (0,1 µm de diamètre), une bactérie (2 µm) et la membrane plasmique (7,5 nm d’épaisseur).',
         answer: [
           'Noyau (6 µm) et bactérie (2 µm) : oui, ils sont plus grands que la limite de résolution du microscope optique (0,2 µm).',
-          'Microvillosité (0,1 µm) et épaisseur de la membrane (7,5 nm = 0,0075 µm) : non, elles sont plus petites que 0,2 µm ; il faut un microscope électronique.',
+          'La largeur d’une microvillosité (0,1 µm) et l’épaisseur d’une membrane (0,0075 µm) sont inférieures à la limite optique. Un examen au MET peut en résoudre les bords.',
         ],
       },
     ],
@@ -445,8 +453,8 @@ const lesson = {
     ],
     sources: [
       { title: 'Programmes et ressources en série STL — Éduscol', url: 'https://eduscol.education.gouv.fr/5859/programmes-et-ressources-en-serie-stl' },
-      { title: 'Ordres de grandeur de longueur — Wikipédia', url: 'https://fr.wikipedia.org/wiki/Ordres_de_grandeur_de_longueur' },
-      { title: 'Microscopie électronique en transmission — Wikipédia', url: 'https://fr.wikipedia.org/wiki/Microscope_%C3%A9lectronique_en_transmission' },
+      { title: 'Échelles, grossissements, agrandissements — Planet-Vie, ENS de Lyon', url: 'https://planet-vie.ens.fr/thematiques/manipulations-en-svt/echelles-grossissements-agrandissements' },
+      { title: 'Ouverture numérique et résolution du microscope — Florida State University', url: 'https://micro.magnet.fsu.edu/primer/anatomy/numaperture.html' },
       { title: 'Mitochondrie — Wikipédia', url: 'https://fr.wikipedia.org/wiki/Mitochondrie' },
     ],
   },

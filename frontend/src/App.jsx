@@ -8,6 +8,9 @@ import NotFoundPage from './components/NotFoundPage';
 const Homepage = lazy(() => import('./components/Homepage'));
 const ApprendrePage = lazy(() => import('./components/ApprendrePage'));
 const LaboratoryPage = lazy(() => import('./components/LaboratoryPage'));
+const WorkshopPage = lazy(() => import('./components/WorkshopPage'));
+const BacPracticePage = lazy(() => import('./components/BacPracticePage'));
+const ClassroomPage = lazy(() => import('./components/ClassroomPage'));
 const LaboratoryActivityPage = lazy(() => import('./components/LaboratoryActivityPage'));
 const CourseLevelPage = lazy(() => import('./components/CourseLevelPage'));
 const CourseChapterPage = lazy(() => import('./components/CourseChapterPage'));
@@ -16,6 +19,7 @@ const LoginPage = lazy(() => import('./components/LoginPage'));
 const RegisterPage = lazy(() => import('./components/RegisterPage'));
 const AdminPage = lazy(() => import('./components/AdminPage'));
 const ProjectsGallery = lazy(() => import('./components/ProjectsGallery'));
+const ProjectNotebookPage = lazy(() => import('./components/ProjectNotebookPage'));
 const ScienceWatchPage = lazy(() => import('./components/ScienceWatchPage'));
 const ForumPage = lazy(() => import('./components/ForumPage'));
 const TopicPage = lazy(() => import('./components/TopicPage'));
@@ -52,6 +56,9 @@ function App() {
             <Route path="/aide" element={<HelpPage />} />
             <Route path="/change-password" element={<ChangePasswordPage />} />
             <Route path="/laboratoire" element={<LaboratoryPage />} />
+            <Route path="/laboratoire/entrainement/:workshopId" element={<WorkshopPage />} />
+            <Route path="/bac" element={<BacPracticePage />} />
+            <Route path="/classe" element={<ClassroomPage />} />
             <Route path="/laboratoire/:activityId" element={<LaboratoryActivityPage />} />
             <Route path="/apprendre/:levelId" element={<CourseLevelPage />} />
             <Route path="/apprendre/:levelId/:chapterId" element={<CourseChapterPage />} />
@@ -67,6 +74,7 @@ function App() {
             />
             <Route path="/partager-projet" element={<ShareProjectPage />} />
             <Route path="/projets" element={<ProjectsGallery />} />
+            <Route path="/projets/carnet" element={<ProjectNotebookPage />} />
             <Route path="/login" element={<LoginPage />} />
             <Route path="/register" element={<RegisterPage />} />
             <Route path="/admin" element={<AdminPage />} />

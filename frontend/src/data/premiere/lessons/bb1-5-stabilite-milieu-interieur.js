@@ -1,4 +1,4 @@
-import { img } from '../media';
+import { img, simulatedMicrograph } from '../media';
 import compartiments from '../../../assets/courses/premiere/bb1-5-stabilite-milieu-interieur/compartiments.webp';
 import glycemieLecteur from '../../../assets/courses/premiere/bb1-5-stabilite-milieu-interieur/glycemie-lecteur.webp';
 import ilotLangerhans from '../../../assets/courses/premiere/bb1-5-stabilite-milieu-interieur/ilot-langerhans.webp';
@@ -7,8 +7,8 @@ import foieGlycogene from '../../../assets/courses/premiere/bb1-3-absorption-dev
 const IMG = {
   compartiments: img(compartiments, 'Schéma annoté des compartiments liquidiens dans un tissu : cellules et liquide intracellulaire, liquide interstitiel entre les cellules (en vert), capillaire sanguin avec plasma et hématies, capillaire lymphatique contenant la lymphe ; des flèches montrent les échanges.', 'schema', 1400, 933),
   lecteur: img(glycemieLecteur, 'Mesure de la glycémie capillaire : une goutte de sang au bout du doigt est déposée sur une bandelette insérée dans un lecteur de glycémie, à côté d’un stylo autopiqueur.', 'photo', 1536, 1024),
-  ilot: img(ilotLangerhans, 'Microphotographie de pancréas colorée à l’hématoxyline-éosine : un îlot de Langerhans arrondi et pâle au centre, entouré d’acinus exocrines plus foncés.', 'micro', 1536, 1024),
-  foie: img(foieGlycogene, 'Microphotographie de foie colorée au PAS : hépatocytes remplis de granules de glycogène magenta.', 'micro', 1536, 1024),
+  ilot: simulatedMicrograph(ilotLangerhans, 'Microphotographie de pancréas colorée à l’hématoxyline-éosine : un îlot de Langerhans arrondi et pâle au centre, entouré d’acinus exocrines plus foncés.', 1536, 1024),
+  foie: simulatedMicrograph(foieGlycogene, 'Microphotographie de foie colorée au PAS : hépatocytes remplis de granules de glycogène magenta.', 1536, 1024),
 };
 
 const lesson = {

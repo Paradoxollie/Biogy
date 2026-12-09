@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { motion } from 'framer-motion';
-import { Link, Navigate, useParams, useSearchParams } from 'react-router-dom';
+import { Link, Navigate, useLocation, useParams, useSearchParams } from 'react-router-dom';
 import {
   FaBookOpen,
   FaLightbulb,
@@ -24,6 +24,7 @@ import {
 
 import StudyToolbar from './StudyToolbar';
 import LazyLesson from './lesson/LazyLesson';
+import { workshopIndex } from '../data/workshopIndex';
 
 const LEVEL_STYLES = {
   premiere: {
@@ -1412,6 +1413,7 @@ function ChapterContent({ chapter, style, onOpenImage }) {
 
 function CourseChapterPage() {
   const { levelId, chapterId, lessonId } = useParams();
+  const { search, hash } = useLocation();
   const [activeImage, setActiveImage] = useState(null);
   const resolved = resolveCourseSelection(levelId, chapterId, lessonId);
 
@@ -1419,7 +1421,7 @@ function CourseChapterPage() {
     const target = resolved.lessonId
       ? `/apprendre/${resolved.levelId}/${resolved.chapterId}/${resolved.lessonId}`
       : `/apprendre/${resolved.levelId}/${resolved.chapterId}`;
-    return <Navigate to={target} replace />;
+    return <Navigate to={{ pathname: target, search, hash }} replace />;
   }
 
   const result = getCourseChapter(resolved.levelId, resolved.chapterId);
@@ -1430,16 +1432,21 @@ function CourseChapterPage() {
   const lesson =
     getCourseLesson(level.id, chapter.id, resolved.lessonId) ||
     (!resolved.lessonId && chapter.lessons?.length === 1 ? chapter.lessons[0] : null);
+  if (resolved.lessonId && !lesson) return <Navigate to={`/apprendre/${level.id}/${chapter.id}`} replace />;
   const contentItem = lesson || (chapter.content ? chapter : null);
+  const chapterPath = `/apprendre/${level.id}/${chapter.id}`;
+  const coursePath = lesson ? `${chapterPath}/${lesson.id}` : chapterPath;
+  const workshops = workshopIndex.filter((workshop) => workshop.course.path === coursePath);
+  const nextLesson = lesson && chapter.lessons[chapter.lessons.indexOf(lesson) + 1];
 
   return (
     <div className="page py-10 md:py-14">
-      <nav className="mb-10 flex flex-wrap items-center gap-x-2 gap-y-1 font-mono text-[11px] uppercase tracking-[0.16em] text-ink-500" aria-label="Fil d'ariane">
+      <nav className="no-print mb-6 flex flex-wrap items-center gap-x-2 gap-y-1 font-mono text-[11px] uppercase tracking-[0.16em] text-ink-500" aria-label="Fil d’Ariane">
         <Link to="/apprendre" className="link-draw hover:text-ink-900">Apprendre</Link>
         <span className="text-ink-300">/</span>
         <Link to={`/apprendre/${level.id}`} className="link-draw hover:text-ink-900">{level.title}</Link>
         <span className="text-ink-300">/</span>
-        <span className="text-ink-800">{chapter.code}</span>
+        {lesson && chapter.lessons.length > 1 ? <Link to={chapterPath} className="link-draw">{chapter.code}</Link> : <span>{chapter.code}</span>}
         {lesson ? (
           <>
             <span className="text-ink-300">/</span>
@@ -1448,57 +1455,41 @@ function CourseChapterPage() {
         ) : null}
       </nav>
 
-      <header className="grid gap-10 border-b border-ink-900/10 pb-10 lg:grid-cols-12">
-        <div className="lg:col-span-8">
+      <header className="border-b border-ink-900/10 pb-6">
+        <div className="max-w-4xl">
           <div className="flex flex-wrap items-center gap-2">
             <span className={style.pill}>{level.title}</span>
             <span className="tag">{section.title}</span>
           </div>
-          <p className="mt-7 font-mono text-sm tracking-[0.08em] text-biogy-700">{chapter.code}</p>
-          <h1 className="mt-2 font-display text-display-lg text-ink-900">{chapter.title}</h1>
-          {chapter.summary ? <p className="mt-5 max-w-2xl text-[17px] leading-8 text-ink-600">{chapter.summary}</p> : null}
+          <p className="mt-5 text-sm text-biogy-800">{lesson ? `${lesson.code} · ${chapter.title}` : chapter.code}</p>
+          <h1 className="mt-2 font-display text-display-lg text-ink-900">{lesson?.title || chapter.title}</h1>
+          {(lesson?.summary || chapter.summary) && <p className="mt-4 max-w-3xl text-[17px] leading-7 text-ink-600">{lesson?.summary || chapter.summary}</p>}
         </div>
-
-        <aside className="flex flex-col justify-end gap-4 lg:col-span-4">
-          {lesson ? (
-            <div className="rounded-frame border border-biogy-200 bg-biogy-50/70 p-5">
-              <p className="flex items-center gap-2 font-mono text-[10.5px] uppercase tracking-[0.16em] text-biogy-800">
-                <FaBookOpen /> Cours sélectionné
-              </p>
-              <h2 className="mt-3 font-display text-xl leading-snug text-ink-900">
-                <span className="mr-2 font-mono text-sm text-ink-500">{lesson.code}</span>
-                {lesson.title}
-              </h2>
-              {lesson.summary ? (
-                <p className="mt-2 text-sm leading-relaxed text-ink-600">{lesson.summary}</p>
-              ) : null}
-            </div>
-          ) : null}
-          <Link
-            to={`/apprendre/${level.id}`}
-            className="group inline-flex items-center gap-2 text-sm font-semibold text-ink-700 hover:text-ink-900"
-          >
-            <FaAngleRight className="rotate-180 transition-transform group-hover:-translate-x-0.5" />
-            <span className="link-draw">Retour au sommaire</span>
-          </Link>
-        </aside>
       </header>
 
-      {contentItem?.content && <StudyToolbar path={`/apprendre/${level.id}/${chapter.id}${lesson ? `/${lesson.id}` : ''}`} title={contentItem.title} levelTitle={level.title} />}
+      {contentItem?.content && <StudyToolbar path={coursePath} title={contentItem.title} levelTitle={level.title} />}
 
-      <ChapterLessons
-        level={level}
-        chapter={chapter}
-        activeLessonId={lesson?.id || null}
-      />
+      {!lesson && <ChapterLessons level={level} chapter={chapter} activeLessonId={null} />}
+
+      {workshops.map((workshop) => (
+        <Link key={workshop.id} to={`/laboratoire/entrainement/${workshop.id}`} className="no-print group mt-5 flex items-center justify-between gap-4 rounded-frame border border-biogy-600/25 bg-biogy-50 px-5 py-4">
+          <span><span className="block text-xs font-medium text-biogy-800">Atelier associé · {workshop.duration}</span><span className="mt-1 block font-semibold text-ink-900">{workshop.title}</span></span>
+          <FaAngleRight aria-hidden="true" className="text-biogy-700" />
+        </Link>
+      ))}
 
       {contentItem?.content?.version === 2 ? (
         <LazyLesson key={contentItem.id} id={contentItem.content.id} storageId={`${level.id}/${chapter.id}${lesson ? `/${lesson.id}` : ''}`} onOpenImage={setActiveImage} />
       ) : contentItem?.content ? (
         <ChapterContent key={contentItem.id} chapter={contentItem} style={style} onOpenImage={setActiveImage} />
-      ) : (
+      ) : !chapter.lessons?.length ? (
         <ChapterOutline chapter={chapter} />
-      )}
+      ) : null}
+
+      {contentItem?.content && <nav aria-label="Poursuivre la lecture" className="no-print mt-12 flex flex-wrap items-center justify-between gap-4 border-t border-ink-900/15 pt-5">
+        <Link to={lesson && chapter.lessons.length > 1 ? chapterPath : `/apprendre/${level.id}`} className="btn-secondary"><FaAngleRight className="rotate-180" />{lesson && chapter.lessons.length > 1 ? 'Sommaire du chapitre' : `Sommaire de ${level.title}`}</Link>
+        {nextLesson?.content && <Link to={`${chapterPath}/${nextLesson.id}`} className="text-sm font-semibold text-biogy-800">Leçon suivante · {nextLesson.title} →</Link>}
+      </nav>}
 
       <ImageLightbox image={activeImage} onClose={() => setActiveImage(null)} />
     </div>

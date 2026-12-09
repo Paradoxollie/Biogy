@@ -1,4 +1,4 @@
-import { hasPremiereLesson } from './premiere';
+import { hasLesson } from './lessonRegistry';
 import { BIOBIO_LESSONS } from './premiere/biobioLessons';
 
 export const COURSE_REFERENCES = [
@@ -12,19 +12,19 @@ export const COURSE_REFERENCES = [
     id: 'premiere-biobio',
     title: 'Programme de biochimie-biologie de Première STL',
     source: 'Éduscol',
-    url: 'https://eduscol.education.fr/document/23089/download',
+    url: 'https://eduscol.education.gouv.fr/sites/default/files/document/spe645annexe11063584pdf-82689.pdf',
   },
   {
     id: 'premiere-biotech',
     title: 'Programme de biotechnologies de Première STL',
     source: 'Éduscol',
-    url: 'https://eduscol.education.fr/document/23092/download',
+    url: 'https://eduscol.education.gouv.fr/sites/default/files/document/spe645annexe222-11063862pdf-82692.pdf',
   },
   {
     id: 'terminale-bbb',
     title: 'Programme de biochimie, biologie et biotechnologies de Terminale STL',
     source: 'Éduscol',
-    url: 'https://eduscol.education.fr/document/23101/download',
+    url: 'https://eduscol.education.gouv.fr/sites/default/files/document/spe260annexe21159165pdf-82701.pdf',
   },
   {
     id: 'discipline',
@@ -75,104 +75,6 @@ export const COURSE_REFERENCES = [
     url: 'https://sms-bse-bgb.ac-normandie.fr/Dossier-decouverte-des-biotechnologies',
   },
 ];
-
-const TERMINALE_S1_CONTENT = {
-  intro:
-    'En terminale STL, les enzymes sont au coeur des transformations biochimiques du vivant. Ce chapitre installe un socle indispensable pour comprendre le metabolisme, interpreter une voie metabolique simple et relier un resultat experimental a une activite enzymatique.',
-  objectives: [
-    'Definir le role d une enzyme.',
-    'Expliquer la specificite d une enzyme.',
-    'Relier activite enzymatique et conditions du milieu.',
-    'Lire une voie metabolique simple.',
-  ],
-  diagrams: [
-    {
-      title: 'Schema - Enzyme, substrat et produit',
-      caption:
-        'Ce schema rappelle la logique generale de la reaction enzymatique : reconnaissance du substrat, formation transitoire du complexe puis liberation du produit.',
-      diagramSpec: {
-        kind: 'flow',
-        title: 'Principe d une reaction enzymatique',
-        footer: 'La specificite depend de la reconnaissance entre le substrat et le site actif.',
-        nodes: [
-          { title: 'Substrat', text: 'Molecule de depart', tone: 'blue' },
-          { title: 'Enzyme', text: 'Site actif complementaire', tone: 'teal' },
-          { title: 'Complexe', text: 'Association transitoire', tone: 'amber' },
-          { title: 'Produit', text: 'Molecule transformee', tone: 'green' },
-        ],
-      },
-    },
-    {
-      title: 'Schema - Lire une voie metabolique simple',
-      caption:
-        'Une voie metabolique se lit comme une suite de transformations reliees entre elles par des enzymes et par des etapes de regulation.',
-      diagramSpec: {
-        kind: 'flow',
-        title: 'Organisation generale d une voie metabolique',
-        footer: 'Le produit d une etape devient souvent le substrat de la suivante.',
-        nodes: [
-          { title: 'Molecule A', text: 'Substrat initial', tone: 'blue' },
-          { title: 'Enzyme 1', text: 'Premiere transformation', tone: 'teal' },
-          { title: 'Intermediaire', text: 'Produit de transition', tone: 'amber' },
-          { title: 'Enzyme 2', text: 'Nouvelle etape', tone: 'violet' },
-          { title: 'Molecule finale', text: 'Produit final', tone: 'green' },
-        ],
-      },
-    },
-  ],
-  sections: [
-    {
-      title: '1. Le role d une enzyme',
-      body: [
-        'Une enzyme est un catalyseur biologique. Elle accelere une reaction chimique sans etre consommee par cette reaction.',
-        'Dans les cellules, les enzymes rendent possibles des transformations chimiques rapides et selectives dans des conditions compatibles avec la vie.',
-      ],
-    },
-    {
-      title: '2. Specificite et substrat',
-      body: [
-        'Chaque enzyme agit sur un ou plusieurs substrats particuliers. Cette specificite est liee a la structure tridimensionnelle de l enzyme et a l organisation de son site actif.',
-        'Une reaction enzymatique n est donc pas un phenomene general et indifferent. Elle depend d une reconnaissance moleculaire precise.',
-      ],
-    },
-    {
-      title: '3. Conditions d activite',
-      body: [
-        'L activite d une enzyme depend notamment de la temperature, du pH, de la concentration en substrat et parfois de la presence de cofacteurs ou d inhibiteurs.',
-        'Quand une condition s ecarte trop de la valeur favorable, l activite diminue et peut meme devenir nulle.',
-      ],
-    },
-    {
-      title: '4. Lire une voie metabolique',
-      body: [
-        'Une voie metabolique est une succession ordonnee de reactions catalysees par des enzymes. Le produit d une reaction devient souvent le substrat de la reaction suivante.',
-        'Comprendre une voie metabolique, c est donc savoir relier molecules, enzymes et regulation.',
-      ],
-    },
-  ],
-  keyPoints: [
-    'Une enzyme est un catalyseur biologique.',
-    'Une enzyme possede une specificite d action.',
-    'L activite enzymatique depend des conditions du milieu.',
-    'Une voie metabolique organise plusieurs reactions successives.',
-  ],
-  selfCheck: [
-    'Pourquoi dit-on qu une enzyme est un catalyseur ?',
-    'Qu appelle-t-on specificite enzymatique ?',
-    'Quels facteurs peuvent modifier l activite d une enzyme ?',
-    'Comment lire une voie metabolique simple ?',
-  ],
-  sources: [
-    {
-      title: 'Programme de biochimie, biologie et biotechnologies de terminale STL',
-      url: 'https://eduscol.education.fr/document/23101/download',
-    },
-    {
-      title: 'Programmes et ressources en serie STL',
-      url: 'https://eduscol.education.fr/cid143748/stl-bac-2021.html',
-    },
-  ],
-};
 
 const COURSE_LEVELS = [
   {
@@ -476,242 +378,150 @@ const COURSE_LEVELS = [
     id: 'terminale',
     title: 'Terminale STL',
     shortTitle: 'Terminale',
-    intro:
-      'En terminale STL, les cours approfondissent les notions construites en premiere et les relient davantage au projet technologique, a l interpretation des resultats et a la preparation du baccalaureat.',
+    intro: 'Étudie les concepts de biochimie et de biologie, puis mets-les à l’épreuve dans des études de documents et des exercices corrigés.',
     sourceIds: ['stl-hub', 'terminale-bbb', 'discipline'],
     sections: [
       {
         id: 'partie-s',
-        title: 'Partie S - Corps humain et sante',
+        title: 'Partie S · Concepts scientifiques',
         chapters: [
           {
             id: 's1-enzymes-voies',
             code: 'S1',
-            title: 'Enzymes et voies metaboliques',
-            summary:
-              'Comprendre le role des enzymes et l organisation des grandes voies metaboliques.',
-            skills: [
-              'definir une enzyme',
-              'lire une voie metabolique',
-              'relier condition et activite',
-            ],
-            content: TERMINALE_S1_CONTENT,
+            title: 'Enzymes et voies métaboliques',
+            summary: 'Suivre la matière, les électrons et l’énergie dans le métabolisme cellulaire.',
+            skills: ['Relier enzyme et vitesse de réaction', 'Calculer un bilan énergétique', 'Comparer respiration et fermentation'],
           },
           {
             id: 's2-immunite',
             code: 'S2',
-            title: 'Immunite et reponse de l organisme',
-            summary:
-              'Expliquer les grandes lignes de la defense immunitaire et de ses deregulations.',
-            skills: [
-              'identifier des acteurs de l immunite',
-              'lire une reponse immunitaire',
-              'argumenter avec des documents',
-            ],
+            title: 'Immunité cellulaire et moléculaire',
+            summary: 'Relier les acteurs de l’immunité à la cinétique de deux réponses successives.',
+            skills: ['Distinguer immunité innée et adaptative', 'Interpréter un signal d’anticorps', 'Expliquer la mémoire immunitaire'],
           },
           {
             id: 's3-adn-replication',
             code: 'S3',
-            title: 'ADN, replication et expression genetique',
-            summary:
-              'Relier information genetique, duplication et expression des genes.',
-            skills: [
-              'expliquer la replication',
-              'relier gene et proteine',
-              'interpreter un schema moleculaire',
-            ],
+            title: 'Propriétés de l’ADN et réplication',
+            summary: 'Expliquer comment une cellule copie son ADN et le répartit lors de la division.',
+            skills: ['Décrire la réplication semi-conservative', 'Interpréter une quantité d’ADN', 'Distinguer chromosome et chromatide'],
           },
           {
             id: 's4-microorganismes-applications',
             code: 'S4',
-            title: 'Micro-organismes et applications en sante',
-            summary:
-              'Comprendre les usages, les limites et les risques lies aux micro-organismes.',
-            skills: [
-              'relier micro-organisme et application',
-              'analyser un contexte de sante',
-              'raisonner avec prudence',
-            ],
+            title: 'Micro-organismes et applications des biotechnologies',
+            summary: 'Comparer des organisations cellulaires et interpréter un inventaire de microbiote.',
+            skills: ['Comparer des micro-organismes', 'Distinguer proportion et effectif', 'Relier biomasse et service rendu'],
           },
         ],
       },
       {
         id: 'partie-t',
-        title: 'Partie T - Pratiques biotechnologiques',
+        title: 'Partie T · Pratiques biotechnologiques',
         chapters: [
           {
             id: 't1-diversite-vivant',
             code: 'T1',
-            title: 'Observer et comparer la diversite du vivant',
-            summary:
-              'Approfondir les comparaisons d organisations biologiques et les outils d observation.',
-            skills: [
-              'comparer des organisations',
-              'justifier une observation',
-              'mobiliser les bons outils',
-            ],
+            title: 'Observer la diversité du vivant',
+            summary: 'Interpréter une image de microscopie en tenant compte de son échelle et de sa résolution.',
+            skills: ['Utiliser une barre d’échelle', 'Comparer des documents microscopiques', 'Décrire et justifier une observation'],
           },
           {
             id: 't2-culture-croissance',
             code: 'T2',
-            title: 'Culture et croissance des micro-organismes',
-            summary:
-              'Etudier les parametres influencant la croissance et leur exploitation au laboratoire.',
-            skills: [
-              'suivre une croissance',
-              'choisir des conditions de culture',
-              'interpreter une courbe',
-            ],
+            title: 'Suivre et interpréter la croissance des micro-organismes',
+            summary: 'Modéliser une croissance de levures à partir de données et discuter les limites du modèle.',
+            skills: ['Repérer la phase exponentielle', 'Calculer un temps de doublement', 'Comparer des indicateurs de croissance'],
           },
           {
             id: 't3-identification',
             code: 'T3',
-            title: 'Strategies d identification',
-            summary:
-              'Comparer plusieurs approches d identification en biotechnologies.',
-            skills: [
-              'confronter des tests',
-              'choisir un critere',
-              'construire une conclusion',
-            ],
+            title: 'Caractériser pour identifier des micro-organismes',
+            summary: 'Confronter des profils et formuler une conclusion limitée au référentiel étudié.',
+            skills: ['Lire une matrice de caractères', 'Choisir un indice discriminant', 'Discuter une donnée manquante'],
           },
           {
             id: 't4-denombrement',
             code: 'T4',
-            title: 'Quantifier une population biologique',
-            summary:
-              'Passer d une mesure experimentale a une estimation interpretable.',
-            skills: [
-              'choisir une technique',
-              'traiter des donnees',
-              'exprimer un resultat final',
-            ],
+            title: 'Dénombrer des micro-organismes dans un produit biologique',
+            summary: 'Calculer une concentration en nombre et distinguer cellule visible et unité formant colonie.',
+            skills: ['Rapporter un comptage à un volume', 'Appliquer un facteur de dilution', 'Interpréter les unités'],
           },
           {
             id: 't5-solutions-biologie-moleculaire',
             code: 'T5',
-            title: 'Solutions, tampons et besoins de biologie moleculaire',
-            summary:
-              'Relier composition d un milieu et objectif experimental.',
-            skills: [
-              'preparer un tampon',
-              'justifier une composition',
-              'securiser les manipulations',
-            ],
+            title: 'Solutions et microvolumes au laboratoire de biologie moléculaire',
+            summary: 'Vérifier des calculs de dilution, des microvolumes et la traçabilité d’une préparation.',
+            skills: ['Convertir des microvolumes', 'Contrôler un calcul de dilution', 'Vérifier une étiquette'],
           },
           {
             id: 't6-biomolecules',
             code: 'T6',
-            title: 'Biomolecules et caracterisation',
-            summary:
-              'Utiliser differents indicateurs pour etudier des biomolecules.',
-            skills: [
-              'choisir un test',
-              'analyser un resultat',
-              'comparer plusieurs methodes',
-            ],
+            title: 'Détecter et caractériser les biomolécules',
+            summary: 'Lire un signal de détection et vérifier les témoins qui permettent de l’interpréter.',
+            skills: ['Comparer des témoins', 'Discuter une spécificité', 'Interpréter un signal'],
           },
           {
             id: 't7-extraire-separer-purifier',
             code: 'T7',
-            title: 'Extraire, separer, purifier',
-            summary:
-              'Relier une technique de traitement a la nature de l echantillon.',
-            skills: [
-              'justifier une etape',
-              'optimiser un protocole',
-              'evaluer un resultat',
-            ],
+            title: 'Extraire, séparer et purifier les composants d’un mélange',
+            summary: 'Suivre la répartition des constituants d’un mélange et évaluer une purification.',
+            skills: ['Interpréter une séparation', 'Calculer un rendement', 'Comparer des fractions'],
           },
           {
             id: 't8-concentration',
             code: 'T8',
-            title: 'Concentration et conservation des echantillons',
-            summary:
-              'Choisir une methode adaptee pour conserver la qualite d un echantillon.',
-            skills: [
-              'choisir un mode de conservation',
-              'limiter les degradations',
-              'tracer les conditions',
-            ],
+            title: 'Déterminer la concentration d’une biomolécule dans un produit biologique',
+            summary: 'Exploiter une gamme de dosage et retrouver la concentration de l’échantillon initial.',
+            skills: ['Lire une gamme d’étalonnage', 'Corriger une dilution', 'Distinguer concentration et activité'],
           },
           {
             id: 't9-technologies-adn',
             code: 'T9',
-            title: 'Technologies de l ADN',
-            summary:
-              'Mettre en relation outils moleculaires, objectifs et limites d interpretation.',
-            skills: [
-              'expliquer un principe moleculaire',
-              'lire un resultat',
-              'justifier un choix technique',
-            ],
+            title: 'Utiliser les technologies de l’ADN',
+            summary: 'Interpréter un résultat d’analyse de l’ADN, ses témoins et ses limites.',
+            skills: ['Lire un profil de fragments', 'Vérifier des témoins', 'Formuler une conclusion bornée'],
           },
           {
             id: 't10-technologies-vegetales',
             code: 'T10',
-            title: 'Technologies vegetales',
-            summary:
-              'Decouvrir les applications biotechnologiques liees au vegetal.',
-            skills: [
-              'comparer des applications',
-              'expliquer une technique',
-              'relier science et usage',
-            ],
+            title: 'Découvrir les technologies cellulaires végétales',
+            summary: 'Relier développement végétal, diversité des cellules et applications biotechnologiques.',
+            skills: ['Interpréter des observations', 'Comparer des lots', 'Discuter les limites d’une conclusion'],
           },
         ],
       },
       {
         id: 'partie-l',
-        title: 'Partie L - Laboratoire et projet',
+        title: 'Partie L · Travailler ensemble au laboratoire',
         chapters: [
           {
             id: 'l1-projet',
             code: 'L1',
-            title: 'Conduire et presenter un projet technologique',
-            summary:
-              'Structurer une demarche de projet, justifier ses choix et communiquer ses resultats.',
-            skills: [
-              'organiser un projet',
-              'argumenter une demarche',
-              'presenter un resultat',
-            ],
+            title: 'Conduire un projet en biotechnologies',
+            summary: 'Transformer une question en hypothèse vérifiable et communiquer une conclusion argumentée.',
+            skills: ['Définir un objectif', 'Planifier un projet', 'Défendre une conclusion'],
           },
           {
             id: 'l2-risques',
             code: 'L2',
-            title: 'Maitriser les risques et les responsabilites',
-            summary:
-              'Ancrer les pratiques de securite dans un contexte professionnel et scolaire.',
-            skills: [
-              'evaluer un risque',
-              'mettre en place une prevention',
-              'agir avec responsabilite',
-            ],
+            title: 'Prévenir les risques au laboratoire',
+            summary: 'Relier une situation de travail, une exposition possible et des mesures de prévention.',
+            skills: ['Repérer un danger', 'Décrire une exposition', 'Hiérarchiser des mesures de prévention'],
           },
           {
             id: 'l3-mesures',
             code: 'L3',
-            title: 'Valider une mesure et un resultat',
-            summary:
-              'Travailler la fiabilite, la reproductibilite et la communication d un resultat.',
-            skills: [
-              'comparer des mesures',
-              'discuter une variabilite',
-              'valider une conclusion',
-            ],
+            title: 'Obtenir des résultats de mesure fiables',
+            summary: 'Examiner fidélité, justesse et incertitude avant de valider un résultat.',
+            skills: ['Comparer des mesures', 'Interpréter une dispersion', 'Exprimer un résultat avec son incertitude'],
           },
           {
             id: 'l4-numerique',
             code: 'L4',
-            title: 'Numerique, donnees et communication scientifique',
-            summary:
-              'Traiter des donnees et produire des supports clairs pour l oral et l ecrit.',
-            skills: [
-              'traiter un jeu de donnees',
-              'representer une information',
-              'communiquer clairement',
-            ],
+            title: 'Mobiliser les outils numériques en biotechnologies',
+            summary: 'Organiser des données brutes, justifier une représentation et conserver la provenance des informations.',
+            skills: ['Choisir des axes', 'Distinguer valeur nulle et valeur manquante', 'Documenter la provenance des données'],
           },
         ],
       },
@@ -719,14 +529,14 @@ const COURSE_LEVELS = [
   },
 ];
 
-// Les leçons réécrites au format 2 remplacent l'ancien contenu (Première).
+// Le catalogue référence les cahiers d’élève des deux niveaux par identifiant.
 // Le contenu est un repère léger : la leçon complète est chargée à l'ouverture.
 const lessonStub = (id) => ({ version: 2, lazy: true, id });
 const applyRewrittenLessons = (levels) => {
   levels.forEach((level) => level.sections.forEach((section) => section.chapters.forEach((chapter) => {
-    if (hasPremiereLesson(chapter.id)) chapter.content = lessonStub(chapter.id);
+    if (hasLesson(chapter.id)) chapter.content = lessonStub(chapter.id);
     (chapter.lessons || []).forEach((lesson) => {
-      if (hasPremiereLesson(lesson.id)) lesson.content = lessonStub(lesson.id);
+      if (hasLesson(lesson.id)) lesson.content = lessonStub(lesson.id);
     });
   })));
 };

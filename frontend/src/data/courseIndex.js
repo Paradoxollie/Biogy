@@ -1,5 +1,5 @@
 import { getCourseLevels } from './stlCurriculum';
-import { loadAllPremiereLessons } from './premiere';
+import { loadAllLessons } from './lessonRegistry';
 
 export const normalizeSearch = (text) => String(text || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLocaleLowerCase('fr').replace(/[’']/g, ' ');
 
@@ -21,7 +21,7 @@ export const courseIndex = getCourseLevels().flatMap((level) => level.sections.f
 let fullText = null;
 export function loadFullTextIndex() {
   if (!fullText) {
-    fullText = loadAllPremiereLessons().then((lessons) => {
+    fullText = loadAllLessons().then((lessons) => {
       courseIndex.forEach((item) => {
         const lesson = item.content?.lazy ? lessons[item.content.id] : null;
         if (lesson) item.search = normalizeSearch([item.code, item.title, item.summary, item.sectionTitle, searchableText(lesson)].join(' '));

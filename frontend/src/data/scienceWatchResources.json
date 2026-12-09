@@ -1,0 +1,58 @@
+[
+  {
+    "biotechColor": "red",
+    "source": "Inserm",
+    "title": "Le microbiote intestinal",
+    "link": "https://www.inserm.fr/dossier/microbiote-intestinal-flore-intestinale/",
+    "description": "Un dossier pour relier microbiote, digestion et immunité. Repère un rôle décrit comme établi et une piste de recherche encore ouverte."
+  },
+  {
+    "biotechColor": "red",
+    "source": "Inserm",
+    "title": "Le diabète de type 1",
+    "link": "https://www.inserm.fr/dossier/diabete-type-1/",
+    "description": "Reconstitue le lien entre cellules du pancréas, insuline et glycémie à partir des explications du dossier."
+  },
+  {
+    "biotechColor": "green",
+    "source": "INRAE",
+    "title": "Les légumineuses au champ",
+    "link": "https://www.inrae.fr/dossiers/quand-grand-retour-legumineuses/au-champ-atouts-valoriser",
+    "description": "Repère les deux partenaires d’une symbiose et explique comment elle intervient dans le cycle de l’azote."
+  },
+  {
+    "biotechColor": "white",
+    "source": "INRAE",
+    "title": "Comprendre les aliments fermentés",
+    "link": "https://www.inrae.fr/dossiers/potentiel-insoupconne-aliments-fermentes",
+    "description": "Choisis un aliment du dossier et relève une transformation de ses propriétés que l’auteur attribue à la fermentation."
+  },
+  {
+    "biotechColor": "blue",
+    "source": "Fondation Tara Océan",
+    "title": "Quel rôle joue le plancton ?",
+    "link": "https://fondationtaraocean.org/education/escale-plancton/",
+    "description": "Ouvre la fiche lycée et identifie un document qui permet d’expliquer la place du plancton dans un réseau alimentaire."
+  },
+  {
+    "biotechColor": "blue",
+    "source": "Fondation Tara Océan",
+    "title": "Étudier la répartition du plancton",
+    "link": "https://fondationtaraocean.org/education/kit-de-donnee-biogeographie-du-plancton/",
+    "description": "Le kit propose des données issues d’expéditions. Identifie la grandeur représentée sur une carte et les limites géographiques de l’échantillonnage."
+  },
+  {
+    "biotechColor": "yellow",
+    "source": "ADEME",
+    "title": "Lire le schéma d’un méthaniseur",
+    "link": "https://recherche.ademe.fr/sites/default/files/2025-07/Elena_Methaniseurs_0701-Web.pdf#page=3",
+    "description": "À la page 3 du dossier PDF, suis les flèches du schéma pour distinguer matières entrantes, biogaz et digestat."
+  },
+  {
+    "biotechColor": "multi",
+    "source": "CLEMI",
+    "title": "Identifier la source d’une information",
+    "link": "https://www.clemi.fr/sites/default/files/clemi/Dossier%20P%C3%A9dagogique/DP2026/SPME2026_int%C3%A9gral_interactif%20v5.1.pdf#page=10",
+    "description": "La fiche sur les sources, dans ce dossier PDF, aide à distinguer le média qui publie une information de la personne ou de l’étude qui l’a produite."
+  }
+]

@@ -65,7 +65,7 @@ discussionSchema.virtual('replies', {
 });
 
 // Middleware pour mettre à jour l'activité du sujet
-discussionSchema.pre('save', async function(next) {
+discussionSchema.pre('save', async function updateTopicActivity() {
   if (this.isNew) {
     try {
       // Mettre à jour lastActivity du topic parent
@@ -77,7 +77,6 @@ discussionSchema.pre('save', async function(next) {
       console.error('Erreur lors de la mise à jour de lastActivity:', error);
     }
   }
-  next();
 });
 
 discussionSchema.index({ topic: 1, parentDiscussion: 1, createdAt: 1 });

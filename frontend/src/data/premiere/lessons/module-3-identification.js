@@ -1,4 +1,4 @@
-import { img } from '../media';
+import { img, simulatedMicrograph } from '../media';
 import kefirPaillasse from '../../../assets/courses/premiere/module-3-identification/kefir-paillasse.webp';
 import dendrogramme from '../../../assets/courses/premiere/module-3-identification/dendrogramme.webp';
 import etatFraisKefir from '../../../assets/courses/premiere/module-3-identification/etat-frais-kefir.webp';
@@ -10,11 +10,11 @@ import gramMelange from '../../../assets/courses/premiere/module-1-diversite/gra
 const IMG = {
   kefir: img(kefirPaillasse, 'Bocal de kéfir de lait sur une paillasse, cuillère portant deux grains de kéfir, lame et lamelle avec une goutte de kéfir, microscope en arrière-plan.', 'photo', 1536, 1024),
   dendrogramme: img(dendrogramme, 'Dendrogramme simplifié de six espèces bactériennes avec un axe de pourcentage de similitude de 70 à 100 % : Staphylococcus aureus et Staphylococcus epidermidis réunis au nœud A (96 %), rejoints par Bacillus subtilis au nœud B (85 %) ; Escherichia coli et Salmonella enterica réunis au nœud C (93 %), rejoints par Klebsiella pneumoniae au nœud D (91 %) ; les deux groupes réunis au nœud E (75 %).', 'schema', 1400, 894),
-  etatFrais: img(etatFraisKefir, 'État frais de kéfir observé à ×400 : grosses levures ovales, plusieurs en bourgeonnement, nombreuses petites bactéries en bâtonnets et en chaînettes de coques, et globules de matière grasse ronds.', 'micro', 1536, 1024),
-  streptocoques: img(gramStreptocoques, 'Coloration de Gram observée à ×1 000 : coques violets d’environ 1 µm, groupés en longues chaînettes et par paires.', 'micro', 1536, 1024),
-  bacillus: img(gramBacillus, 'Coloration de Gram observée à ×1 000 : grands bacilles violets à bouts carrés, isolés ou en chaînettes, certains contenant une spore ovale non colorée.', 'micro', 1536, 1024),
+  etatFrais: simulatedMicrograph(etatFraisKefir, 'État frais de kéfir observé à ×400 : grosses levures ovales, plusieurs en bourgeonnement, nombreuses petites bactéries en bâtonnets et en chaînettes de coques, et globules de matière grasse ronds.', 1536, 1024),
+  streptocoques: simulatedMicrograph(gramStreptocoques, 'Coloration de Gram observée à ×1 000 : coques violets d’environ 1 µm, groupés en longues chaînettes et par paires.', 1536, 1024),
+  bacillus: simulatedMicrograph(gramBacillus, 'Coloration de Gram observée à ×1 000 : grands bacilles violets à bouts carrés, isolés ou en chaînettes, certains contenant une spore ovale non colorée.', 1536, 1024),
   morphologies: img(morphologies, 'Planche des formes et groupements bactériens : coques, diplocoques, streptocoques en chaînette, staphylocoques en amas, bacilles, coccobacilles, vibrions, spirilles.', 'schema', 1400, 933),
-  gramMelange: img(gramMelange, 'Coloration de Gram d’un mélange de deux souches observée à ×1 000 : coques violets groupés en amas et petits bacilles roses isolés.', 'micro', 1536, 1024),
+  gramMelange: simulatedMicrograph(gramMelange, 'Coloration de Gram d’un mélange de deux souches observée à ×1 000 : coques violets groupés en amas et petits bacilles roses isolés.', 1536, 1024),
 };
 
 const lesson = {
@@ -296,9 +296,9 @@ const lesson = {
         skills: ['Observer', 'Décrire', 'Argumenter'],
         context: 'Un laboratoire de contrôle a isolé quatre souches pures (A, B, C et D) à partir de différents produits. Une coloration de Gram a été réalisée sur chacune ; les souches C et D figurent sur la même lame, photographiée pour les comparer.',
         documents: [
-          { label: 'Document 4', title: 'Souche A, isolée d’un yaourt (×1 000)', image: IMG.streptocoques, caption: 'Coloration de Gram de la souche A.' },
-          { label: 'Document 5', title: 'Souche B, isolée d’un échantillon de terre (×1 000)', image: IMG.bacillus, caption: 'Coloration de Gram de la souche B.' },
-          { label: 'Document 6', title: 'Souches C (prélèvement de peau) et D (eau de rivière) sur la même lame (×1 000)', image: IMG.gramMelange, caption: 'Coloration de Gram des souches C et D.' },
+          { label: 'Document 4', title: 'Cas A · échantillon de yaourt', image: IMG.streptocoques, caption: 'Coloration de Gram de la souche A.' },
+          { label: 'Document 5', title: 'Cas B · échantillon de terre', image: IMG.bacillus, caption: 'Coloration de Gram de la souche B.' },
+          { label: 'Document 6', title: 'Cas C (peau) et D (eau de rivière) sur une lame reconstituée', image: IMG.gramMelange, caption: 'Coloration de Gram des souches C et D.' },
           {
             label: 'Document 7',
             title: 'Mesures à l’oculaire micrométrique',

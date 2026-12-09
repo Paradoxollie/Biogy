@@ -1,4 +1,4 @@
-import { img } from '../media';
+import { img, simulatedMicrograph } from '../media';
 import microscopeSchema from '../../../assets/courses/premiere/module-1-diversite/microscope-schema.webp';
 import etatFrais from '../../../assets/courses/premiere/module-1-diversite/etat-frais.webp';
 import gram from '../../../assets/courses/premiere/module-1-diversite/gram.webp';
@@ -15,16 +15,16 @@ import microscopePhoto from '../../../assets/visuals/photo-microscope-lg.webp';
 
 const IMG = {
   microscope: img(microscopeSchema, 'Schéma annoté du microscope optique : oculaire, tube optique, revolver, objectif, platine, valet, condenseur, diaphragme, source lumineuse, vis macrométrique, vis micrométrique, potence.', 'schema', 933, 1400),
-  etatFrais: img(etatFrais, 'Microphotographie d’un état frais : petites bactéries en bâtonnet et quelques levures ovales, non colorées.', 'micro', 1536, 1024),
-  gram: img(gram, 'Frottis coloré par la méthode de Gram : coques violettes en amas et bacilles roses.', 'micro', 1536, 1024),
+  etatFrais: simulatedMicrograph(etatFrais, 'Microphotographie d’un état frais : petites bactéries en bâtonnet et quelques levures ovales, non colorées.', 1536, 1024),
+  gram: simulatedMicrograph(gram, 'Frottis coloré par la méthode de Gram : coques violettes en amas et bacilles roses.', 1536, 1024),
   morphologies: img(morphologies, 'Planche des formes et groupements bactériens : coques, diplocoques, streptocoques, staphylocoques, bacilles, coccobacilles, vibrions, spirilles.', 'schema', 1400, 933),
   dessinMoisissure: img(dessinMoisissure, 'Dessin d’observation légendé de l’appareil sporifère d’une moisissure Aspergillus, avec barre d’échelle.', 'schema', 933, 1400),
-  moisissure: img(moisissureMicro, 'Microphotographie d’Aspergillus coloré au bleu coton : hyphes, conidiophores et têtes aspergillaires.', 'micro', 1536, 1024),
+  moisissure: simulatedMicrograph(moisissureMicro, 'Microphotographie d’Aspergillus coloré au bleu coton : hyphes, conidiophores et têtes aspergillaires.', 1536, 1024),
   cellules: img(cellules, 'Schéma comparé d’une bactérie (procaryote) et d’une levure (eucaryote) avec leurs structures légendées.', 'schema', 1400, 933),
   arbre: img(arbre, 'Arbre du vivant simplifié : ancêtre commun, bactéries, archées, eucaryotes (champignons, végétaux et micro-algues, animaux).', 'schema', 1400, 933),
-  microAlgues: img(microAlgues, 'Microphotographie d’un échantillon d’eau douce : micro-algues vertes sphériques, desmidiées et diatomée.', 'micro', 1536, 1024),
-  levures: img(levures, 'Microphotographie de levures de boulanger colorées au bleu de méthylène, certaines en bourgeonnement.', 'micro', 1536, 1024),
-  met: img(metBacterie, 'Cliché de microscopie électronique à transmission d’une coupe de bactérie, en noir et blanc.', 'micro', 1536, 1024),
+  microAlgues: simulatedMicrograph(microAlgues, 'Microphotographie d’un échantillon d’eau douce : micro-algues vertes sphériques, desmidiées et diatomée.', 1536, 1024),
+  levures: simulatedMicrograph(levures, 'Microphotographie de levures de boulanger colorées au bleu de méthylène, certaines en bourgeonnement.', 1536, 1024),
+  met: simulatedMicrograph(metBacterie, 'Cliché de microscopie électronique à transmission d’une coupe de bactérie, en noir et blanc.', 1536, 1024),
   malassez: img(hemocytometer, 'Quadrillage d’un hématimètre de type Neubauer observé au microscope.', 'photo', 1280, 1024),
   microscopePhoto: img(microscopePhoto, 'Microscope optique éclairé par la lumière d’une fenêtre, une lame colorée sur la platine.', 'photo', 1024, 1536),
 };
@@ -135,7 +135,7 @@ const lesson = {
               'Après l’observation, jeter la lame dans le récipient de désinfection prévu.',
             ],
           },
-          { type: 'figure', image: IMG.etatFrais, caption: 'État frais observé à ×400 : petites bactéries en bâtonnet et levures ovales, plus grosses. Les cellules ne sont pas colorées.', size: 'wide' },
+          { type: 'figure', image: IMG.etatFrais, caption: 'Aspect d’un état frais au microscope optique : petites bactéries en bâtonnet et levures ovales, plus grosses. Les cellules ne sont pas colorées.', size: 'wide' },
           { type: 'definition', term: 'Mobilité bactérienne', text: 'déplacement propre d’une bactérie, dans **toutes les directions**, souvent grâce à un ou plusieurs flagelles. Il ne faut pas la confondre avec le **mouvement brownien** (agitation sur place de toutes les particules) ni avec un **courant** (toutes les cellules emportées dans la même direction).' },
           { type: 'p', text: 'Pour voir plus de détails, on colore les cellules. Une **coloration simple** (par exemple au bleu de méthylène) colore toutes les cellules de la même couleur. Une **coloration différentielle** donne des couleurs différentes selon la nature des cellules : c’est le cas de la coloration de Gram, la plus utilisée en microbiologie.' },
           { type: 'definition', term: 'Coloration de Gram', text: 'coloration différentielle qui classe les bactéries en deux groupes selon la structure de leur **paroi** : les bactéries **Gram positif**, colorées en **violet**, et les bactéries **Gram négatif**, colorées en **rose**.' },
@@ -366,7 +366,7 @@ const lesson = {
         skills: ['Représenter', 'Communiquer'],
         context: 'Tu dois produire, dans ton cahier, un dessin d’observation de l’appareil sporifère d’une moisissure à partir de la microphotographie.',
         documents: [
-          { label: 'Document 6', title: 'Aspergillus coloré au bleu coton (×400)', image: IMG.moisissure, caption: 'Microphotographie d’une moisissure du genre Aspergillus.' },
+          { label: 'Document 6', title: 'Aspergillus coloré au bleu coton (×400)', image: IMG.moisissure, caption: 'Repère les structures représentées chez cette moisissure.' },
         ],
         questions: [
           { text: 'Réalise le dessin d’un appareil sporifère en respectant les règles du dessin d’observation.', hint: 'Choisis un seul appareil sporifère bien net, dessine grand, au crayon, sans ombres.', answer: 'Compare ton dessin au modèle de la Partie 4 : traits nets et continus, proportions respectées, un seul appareil sporifère, taille suffisante.' },
@@ -379,14 +379,14 @@ const lesson = {
         title: 'Classer des micro-organismes',
         duration: '25 min',
         skills: ['Observer', 'Classer', 'Justifier'],
-        context: 'Voici trois clichés obtenus au laboratoire et dans une revue scientifique.',
+        context: 'Compare les deux reconstitutions et appuie-toi sur les structures représentées pour classer les organismes.',
         documents: [
-          { label: 'Document 7', title: 'Échantillon d’eau douce (×400)', image: IMG.microAlgues, caption: 'Microphotographie d’un échantillon d’eau de mare.' },
-          { label: 'Document 8', title: 'Coupe d’une cellule', image: IMG.met, caption: 'Cliché publié dans une revue scientifique.' },
+          { label: 'Document 7', title: 'Diversité des micro-algues d’eau douce', image: IMG.microAlgues, caption: 'Exemples de formes cellulaires rencontrées dans une mare.' },
+          { label: 'Document 8', title: 'Coupe d’une cellule', image: IMG.met, caption: 'Vue pédagogique de l’organisation interne d’une bactérie.' },
         ],
         questions: [
           { text: 'Le document 7 montre des micro-algues. Relève deux critères visibles qui le justifient.', answer: 'Les cellules sont vertes, ce qui indique la présence de chloroplastes (photosynthèse) ; on distingue des formes variées (sphères, diatomée) et des structures internes.' },
-          { text: 'Le document 8 a-t-il été obtenu en microscopie optique ou électronique ? Donne deux arguments.', hint: 'Regarde les couleurs et le niveau de détail.', answer: 'En microscopie électronique : l’image est en noir et blanc et montre des détails très fins de l’intérieur de la cellule (paroi, membranes), invisibles au microscope optique.' },
+          { text: 'Quel microscope permettrait d’examiner l’épaisseur d’une membrane sur une coupe réelle comparable au document 8 ?', hint: 'Compare une épaisseur de quelques nanomètres à la résolution de 200 nm en microscopie optique classique.', answer: 'Un microscope électronique à transmission permet d’observer une coupe fine et d’y résoudre des détails de quelques nanomètres. La couleur de la figure, à elle seule, ne permettrait pas de choisir le microscope.' },
           { text: 'La cellule du document 8 est-elle procaryote ou eucaryote ? Justifie.', answer: 'Procaryote : on ne voit pas de noyau entouré d’une membrane, l’ADN occupe une zone claire (nucléoïde) dans le cytoplasme. C’est une bactérie.' },
           { text: 'Place une levure, une micro-algue et une bactérie dans les trois domaines du vivant.', answer: 'La bactérie appartient au domaine des Bactéries ; la levure (champignon) et la micro-algue appartiennent au domaine des Eucaryotes.' },
         ],

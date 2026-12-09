@@ -1,0 +1,192 @@
+import micrograph from '../../../assets/courses/open/mitosis-onion-root.jpg';
+
+export default {
+  version: 2,
+  id: "s3-adn-replication",
+  duration: "35 à 45 min, travail guidé compris",
+  hook: {
+    question: "Comment deux cellules filles peuvent-elles recevoir la même information alors que l’ADN n’est copié qu’une fois ?",
+    text: "Suis la quantité d’ADN et le devenir des brins à deux échelles distinctes, celle de la molécule et celle de la cellule."
+  },
+  objectives: [
+    "Relier complémentarité et réplication semi-conservative.",
+    "Distinguer quantité d’ADN, chromosomes et chromatides.",
+    "Argumenter à partir d’un profil de cycle cellulaire."
+  ],
+  prerequisites: ["Reconnaître les nucléotides et les bases de l’ADN.","Distinguer une cellule et son noyau."],
+  program: ["S3 étudie les propriétés des acides nucléiques, leur réplication et les relations entre cycle cellulaire, cancer et cellules souches."],
+  course: {
+    parts: [
+      {
+        title: "Deux brins complémentaires",
+        blocks: [
+          {
+            type: "p",
+            text: "Dans l’ADN, deux chaînes antiparallèles sont associées par complémentarité des bases, A avec T et G avec C. Les nucléotides d’un même brin sont unis par des liaisons covalentes. La séparation des brins rompt les interactions entre bases complémentaires et conserve normalement le squelette de chaque chaîne."
+          },
+          {
+            type: "p",
+            text: "Avant une division, chaque ancien brin sert de matrice pour un nouveau brin complémentaire. La synthèse du nouveau brin se fait dans le sens 5′ vers 3′. Chaque molécule fille possède donc un ancien et un nouveau brin."
+          },
+          {
+            type: "flow",
+            steps: [
+              "Une double hélice parentale",
+              "Séparation des deux matrices",
+              "Deux doubles hélices semi-conservées"
+            ]
+          }
+        ]
+      },
+      {
+        title: "Lire le cycle cellulaire",
+        blocks: [
+          {
+            type: "figure",
+            image: { src: micrograph, kind: "micro", width: 1400, height: 1050, alt: "Cellules jointives d’une racine d’oignon avec des noyaux ronds et, dans une cellule, des chromosomes condensés alignés." },
+            caption: "Racine d’oignon. Repère la cellule en division en recherchant ses chromosomes condensés. La quantité totale d’ADN n’est pas directement mesurée sur ce cliché.",
+            credit: "Natalierussell77 · CC BY-SA 4.0"
+          },
+          {
+            type: "p",
+            text: "En G1, un chromosome comporte une chromatide. La phase S double la quantité d’ADN. En G2, un chromosome comprend deux chromatides sœurs reliées. Lors de la mitose, elles se séparent et sont réparties entre les noyaux fils."
+          },
+          {
+            type: "example",
+            title: "Compter sur une cellule simplifiée",
+            text: "Une cellule diploïde à quatre chromosomes compte quatre chromatides en G1. En G2 elle possède toujours quatre chromosomes, mais huit chromatides. Après division, chaque cellule fille retrouve quatre chromosomes à une chromatide."
+          }
+        ]
+      },
+      {
+        title: "Relier division, différenciation et régulation",
+        blocks: [
+          {
+            type: "p",
+            text: "Une cellule souche peut s’autorenouveler et engendrer des cellules qui se différencient. La spécialisation d’une cellule dépend largement des gènes qu’elle exprime. La prolifération dépend de signaux et de contrôles du cycle."
+          },
+          {
+            type: "p",
+            text: "Des altérations successives peuvent perturber ces contrôles et favoriser une prolifération anormale. Une quantité d’ADN élevée dans une cellule prise isolément peut simplement correspondre à la phase G2 du cycle normal."
+          }
+        ]
+      }
+    ]
+  },
+  guided: {
+    activities: [
+      {
+        title: "Attribuer trois populations à des phases du cycle",
+        context: "Des cellules d’une même population diploïde sont classées selon un signal proportionnel à leur quantité d’ADN. Les débris et doublets sont écartés dans ce modèle.",
+        documents: [
+          {
+            label: "Document",
+            title: "Répartition de 200 cellules",
+            source: "Données pédagogiques simulées",
+            blocks: [
+              {
+                type: "table",
+                caption: "",
+                head: [
+                  "Signal par cellule (u.a.)",
+                  "Nombre de cellules"
+                ],
+                rows: [
+                  [
+                    "2",
+                    "100"
+                  ],
+                  [
+                    "Entre 2 et 4",
+                    "54"
+                  ],
+                  [
+                    "4",
+                    "46"
+                  ]
+                ]
+              }
+            ]
+          }
+        ],
+        questions: [
+          {
+            text: "Associe une phase ou un ensemble de phases à chaque classe de signal.",
+            hint: "La copie de l’ADN est progressive.",
+            answer: "Signal 2 : G1. Signal intermédiaire : S, pendant la synthèse. Signal 4 : G2 ou mitose avant répartition complète. La seule quantité d’ADN ne sépare pas ces deux dernières étapes."
+          },
+          {
+            text: "Quelle fraction des cellules est en train de répliquer son ADN ?",
+            hint: "Divise l’effectif intermédiaire par l’effectif total.",
+            answer: "54/200 = 0,27, soit 27 %. Il s’agit d’une proportion à l’instant de l’observation."
+          }
+        ]
+      }
+    ]
+  },
+  review: {
+    keyPoints: [
+      "La réplication conserve un brin parental dans chaque molécule fille.",
+      "En S, c’est la quantité d’ADN qui double.",
+      "Certaines phases du cycle ont la même quantité d’ADN et nécessitent d’autres indices."
+    ],
+    vocabulary: [
+      {
+        term: "Chromatide",
+        definition: "Chacune des copies d’un chromosome répliqué, constituée d’une molécule d’ADN double brin associée à des protéines."
+      },
+      {
+        term: "Réplication semi-conservative",
+        definition: "Copie de l’ADN qui associe, dans chaque molécule fille, un ancien brin et un nouveau."
+      },
+      {
+        term: "Cellule souche",
+        definition: "Cellule capable de s’autorenouveler et de produire des cellules différenciées."
+      }
+    ],
+    exercises: [
+      {
+        title: "Suivre une marque",
+        statement: "Les deux brins d’une molécule initiale sont marqués. Les nouveaux brins restent non marqués. Après deux réplications, combien des quatre molécules portent encore un ancien brin marqué ?",
+        answer: "Deux sur quatre. Les deux brins marqués initiaux se trouvent chacun dans une molécule différente."
+      },
+      {
+        title: "Changer d’échelle",
+        statement: "Une cellule en G1 contient 6 pg d’ADN. Donne la quantité en fin de S, puis dans chaque cellule fille après mitose.",
+        answer: "12 pg avant division, puis 6 pg dans chaque cellule fille si la répartition est égale."
+      }
+    ],
+    quiz: [
+      {
+        question: "Une cellule diploïde à 12 chromosomes en G1 en possède en G2…",
+        choices: [
+          "6",
+          "12",
+          "24"
+        ],
+        answer: 1,
+        explanation: "Les chromosomes portent alors deux chromatides sœurs, mais on compte toujours douze chromosomes."
+      },
+      {
+        question: "Qu’est-ce qui établit la complémentarité d’une nouvelle chaîne ?",
+        choices: [
+          "L’identité de toutes les bases",
+          "L’appariement A-T et G-C",
+          "Le nombre de cellules filles"
+        ],
+        answer: 1,
+        explanation: "L’ordre des bases de la matrice détermine celui des bases complémentaires."
+      }
+    ],
+    sources: [
+      {
+        title: "Photographie originale · Natalierussell77 · CC BY-SA 4.0",
+        url: "https://commons.wikimedia.org/wiki/File:Mitosis_in_Onion_Root_various_stages_(Metaphase).jpg"
+      },
+      {
+        title: "Programme de Terminale STL · S3",
+        url: "https://cache.media.education.gouv.fr/file/SPE8_MENJ_25_7_2019/16/5/spe260_annexe2_1159165.pdf#page=17"
+      }
+    ]
+  }
+};

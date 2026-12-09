@@ -1,4 +1,4 @@
-import { img } from '../media';
+import { img, simulatedMicrograph } from '../media';
 import metMembrane from '../../../assets/courses/premiere/bba-4-membranes/met-membrane.webp';
 import phospholipide from '../../../assets/courses/premiere/bba-4-membranes/phospholipide.webp';
 import micelleBicouche from '../../../assets/courses/premiere/bba-4-membranes/micelle-bicouche.webp';
@@ -6,7 +6,7 @@ import mosaique from '../../../assets/courses/premiere/bba-4-membranes/mosaique-
 import transportRecepteur from '../../../assets/courses/premiere/bba-4-membranes/transporteur-recepteur.webp';
 
 const IMG = {
-  met: img(metMembrane, 'Cliché de microscopie électronique à transmission en noir et blanc : les membranes plasmiques de deux cellules voisines apparaissent chacune comme deux fines lignes sombres séparées par une ligne claire.', 'micro', 1536, 1024),
+  met: simulatedMicrograph(metMembrane, 'Cliché de microscopie électronique à transmission en noir et blanc : les membranes plasmiques de deux cellules voisines apparaissent chacune comme deux fines lignes sombres séparées par une ligne claire.', 1536, 1024),
   phospholipide: img(phospholipide, 'Schéma au crayon d’un phospholipide : tête hydrophile (groupement phosphate et glycérol, en vert) et deux queues hydrophobes d’acides gras, dont une coudée ; à côté, son symbole simplifié.', 'schema', 933, 1400),
   micelleBicouche: img(micelleBicouche, 'Schéma au crayon de molécules amphiphiles dans l’eau : une micelle, une bicouche phospholipidique et un liposome, têtes hydrophiles tournées vers l’eau.', 'schema', 1400, 933),
   mosaique: img(mosaique, 'Schéma au crayon d’un fragment de membrane plasmique en perspective : bicouche phospholipidique, protéine transmembranaire, canal, protéine périphérique, glycoprotéine et cholestérol.', 'schema', 1400, 933),
@@ -122,7 +122,7 @@ const lesson = {
         intro: 'La membrane plasmique délimite la cellule. Les membranes du noyau, des mitochondries et des autres organites sont construites sur le même modèle.',
         blocks: [
           { type: 'p', text: 'Au **microscope électronique à transmission**, une membrane apparaît comme deux fines lignes sombres séparées par une ligne claire, sur une épaisseur totale d’environ **7,5 nm**. Elle est invisible au microscope optique, dont la limite de résolution est d’environ 0,2 µm (200 nm).' },
-          { type: 'figure', image: IMG.met, caption: 'Membranes plasmiques de deux cellules voisines observées au microscope électronique à transmission (environ ×300 000). Chaque membrane présente l’aspect de « rails de chemin de fer » : deux lignes sombres (zones des têtes hydrophiles et des protéines) et une ligne claire (cœur hydrophobe de la bicouche).', size: 'wide' },
+          { type: 'figure', image: IMG.met, caption: 'Aspect caractéristique de deux membranes voisines en coupe. Chaque membrane est représentée par deux liserés sombres séparés par une bande plus claire.', size: 'wide' },
           {
             type: 'list',
             title: 'Composition de la membrane plasmique',
@@ -259,14 +259,14 @@ const lesson = {
         skills: ['Observer', 'Calculer', 'Schématiser'],
         context: 'Les premières images de membranes ont été obtenues au microscope électronique dans les années 1950. Elles ont permis de proposer des modèles de leur organisation.',
         documents: [
-          { label: 'Document 5', title: 'Membranes plasmiques de deux cellules voisines (MET)', image: IMG.met, caption: 'Cliché de microscopie électronique à transmission.' },
-          { label: 'Document 6', title: 'Données', text: ['Sur le cliché imprimé, le grandissement est de ×300 000. L’épaisseur d’une membrane, d’un bord sombre à l’autre, mesure 2,25 mm sur le cliché.', 'Pour obtenir ce cliché, l’échantillon est traité par un composé contenant un métal lourd (l’osmium), qui se fixe surtout sur les parties polaires (têtes des phospholipides, protéines) et les rend sombres.'] },
+          { label: 'Document 5', title: 'Membranes plasmiques de deux cellules voisines', image: IMG.met, caption: 'Représentation de l’aspect des membranes en coupe au MET. Utilise le document 6 pour le calcul.' },
+          { label: 'Document 6', title: 'Données simulées pour le calcul', text: ['On considère une photographie imprimée à un agrandissement de ×300 000. L’épaisseur d’une membrane sur cette impression vaut 2,25 mm. Ces deux valeurs suffisent pour le calcul.', 'Sur une coupe contrastée, les deux bords de la membrane peuvent apparaître plus sombres que sa zone centrale. Ce contraste dépend de la préparation de l’échantillon.'] },
         ],
         questions: [
-          { text: 'Décris l’aspect d’une membrane sur le cliché.', answer: 'Chaque membrane apparaît comme deux fines lignes sombres parallèles, séparées par une ligne claire : un aspect en « rails de chemin de fer ».' },
+          { text: 'Décris l’aspect d’une membrane sur le document 5.', answer: 'Chaque membrane apparaît comme deux fines lignes sombres parallèles, séparées par une bande claire.' },
           { text: 'Calcule l’épaisseur réelle de la membrane, en nanomètres.', hint: 'Taille réelle = taille sur le cliché ÷ grandissement ; 1 mm = 1 000 000 nm.', answer: '2,25 mm = 2 250 000 nm. Épaisseur réelle = 2 250 000 ÷ 300 000 = 7,5 nm.' },
           { text: 'Pourquoi cette structure est-elle invisible au microscope optique ?', answer: 'Sa limite de résolution est d’environ 0,2 µm, soit 200 nm : une membrane de 7,5 nm d’épaisseur est beaucoup trop fine pour être distinguée. Il faut le microscope électronique, dont la résolution atteint le nanomètre.' },
-          { text: 'À l’aide du document 6, relie les lignes sombres et la ligne claire à l’organisation de la bicouche.', answer: 'Les deux lignes sombres correspondent aux zones polaires (têtes hydrophiles des phospholipides et protéines), qui fixent l’osmium : il y en a une de chaque côté de la membrane. La ligne claire centrale correspond au cœur hydrophobe formé par les queues d’acides gras, qui fixe peu l’osmium.' },
+          { text: 'Situe les parties hydrophiles et hydrophobes des phospholipides par rapport aux deux bords visibles.', answer: 'Les têtes hydrophiles se trouvent aux deux interfaces avec les milieux aqueux. Les chaînes hydrophobes occupent le cœur de la bicouche. Le motif sombre–clair–sombre renseigne sur les limites de la membrane ; sa composition moléculaire s’interprète à partir du modèle de la bicouche.' },
           { text: 'Réalise le schéma légendé d’une membrane dans son environnement aqueux, selon le modèle de la mosaïque fluide.', hint: 'Suis la méthode de la partie 3 du cours : milieux, bicouche, protéines, glucides, légendes, titre.', answer: 'Compare ton schéma à la figure de la mosaïque fluide : milieu extracellulaire et cytoplasme indiqués ; bicouche de phospholipides (têtes vers l’eau, queues au centre) ; au moins une protéine transmembranaire et une protéine périphérique ; glucides sur la face externe seulement ; légendes à la règle et titre complet.' },
         ],
       },

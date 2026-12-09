@@ -1,0 +1,51 @@
+.classroom { color: rgb(var(--ink-900)); }
+.classroom-printed-feedback { display: none; }
+.classroom-title, .classroom-heading, .classroom-step h3 { font-family: var(--font-display, Georgia), Georgia, serif; line-height: 1.12; }
+.classroom-title { font-size: clamp(2.8rem, 6vw, 5.2rem); margin: .25rem 0 0; }
+.classroom-heading { font-size: clamp(2rem, 4vw, 3.65rem); margin: .55rem 0; }
+.classroom-layout { display: grid; grid-template-columns: minmax(13rem, 1fr) minmax(0, 3.2fr); align-items: start; gap: clamp(1.25rem, 4vw, 3.75rem); }
+.classroom-nav { display: grid; gap: 1.25rem; }
+.classroom-nav h2, .classroom-meta { font-weight: 650; color: rgb(var(--biogy-800)); }
+.classroom-meta { display: flex; align-items: center; gap: .45rem; font-size: .83rem; letter-spacing: .035em; }
+.classroom-nav a { display: flex; align-items: center; justify-content: space-between; gap: .5rem; border-bottom: 1px solid rgb(var(--paper-300)); padding: .8rem .6rem; line-height: 1.35; }
+.classroom-nav a small { display: block; margin-top: .2rem; color: rgb(var(--ink-600)); }
+.classroom-nav a[aria-current] { background: rgb(var(--biogy-100)); box-shadow: inset 3px 0 rgb(var(--biogy-700)); font-weight: 650; }
+.classroom-sheet { background: rgb(var(--paper-50)); border: 1px solid rgb(var(--paper-300)); padding: clamp(1rem, 3vw, 2.4rem); border-radius: .75rem; }
+.classroom-tools { display: flex; flex-wrap: wrap; align-items: center; gap: .55rem; margin-top: 1rem; }
+.classroom-document { background: #183f3b; color: #fffdf0; padding: clamp(1rem, 2.5vw, 1.65rem); border-radius: .6rem; margin: 1.4rem 0; }
+.classroom-document h3 { display: inline; font-weight: 700; }
+.classroom-document span { display: inline-block; font-size: .8em; margin-left: .7rem; color: #d3e2d3; }
+.classroom-document p, .classroom-step p, .classroom-feedback p { line-height: 1.65; }
+.classroom-document p, .classroom-feedback p { margin-top: .55rem; }
+.classroom-step { padding: 1.1rem 0; border-top: 1px solid rgb(var(--paper-300)); }
+.classroom-step h3 { font-size: clamp(1.5rem, 2.5vw, 2rem); margin: .35rem 0 .65rem; }
+.classroom-trace { margin-top: .55rem; border-left: 2px solid #b47939; padding-left: .75rem; }
+.classroom-trace strong { display: block; font-size: .88em; }
+.classroom-feedback { margin: 1rem 0; padding: .9rem 1rem; background: rgb(var(--biogy-50)); border-radius: .4rem; }
+.classroom-feedback summary { cursor: pointer; font-weight: 650; }
+.classroom-projection { max-width: 68rem; }
+.classroom-projection .classroom-step { margin-top: 1.5rem; font-size: clamp(1.2rem, 2vw, 1.8rem); }
+.classroom-projection .classroom-step h3 { font-size: clamp(2rem, 4vw, 3.4rem); }
+.classroom-projection .classroom-document { font-size: clamp(1.1rem, 1.5vw, 1.4rem); }
+@media (max-width: 48rem) {
+  .classroom-layout { grid-template-columns: 1fr; }
+  .classroom-nav { grid-template-columns: 1fr 1fr; gap: .75rem; }
+  .classroom-nav a { font-size: .88rem; }
+  .classroom-nav a svg { display: none; }
+}
+@media print {
+  .classroom-layout { display: block; margin: 0; }
+  .classroom, .classroom-sheet { padding: 0; background: white; color: black; border: 0; }
+  .classroom-meta { color: #333; }
+  .classroom-sheet { font-size: 11pt; }
+  .classroom-sheet .classroom-heading { font-size: 23pt; }
+  .classroom-sheet .classroom-step { padding: 3mm 0; }
+  .classroom-sheet .classroom-step h3 { font-size: 15pt; margin: 1mm 0; }
+  .classroom-sheet .classroom-step p, .classroom-sheet .classroom-document p { line-height: 1.45; }
+  .classroom-document { margin: 3mm 0; padding: 3mm 4mm; border: 1px solid #444; color: black; background: white; }
+  .classroom-document span { color: #444; }
+  .classroom-step, .classroom-document, .classroom-feedback { break-inside: avoid; }
+  .print-with-feedback .classroom-printed-feedback { display: block; break-before: page; color: black; }
+  .classroom-printed-feedback h2 { margin: .4rem 0 1rem; font-size: 1.7rem; }
+  .classroom-printed-feedback p { line-height: 1.6; }
+}

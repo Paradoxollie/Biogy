@@ -15,13 +15,14 @@ export function LessonFigure({ figure, number, onOpenImage }) {
   const { image, caption, credit, size = 'normal' } = figure;
   if (!image?.src) return null;
   const onPaper = image.kind === 'schema' || image.kind === 'pencil';
-  const open = () => onOpenImage?.({ src: image.src, alt: image.alt, title: caption, footer: credit });
+  const footer = [image.provenance, credit].filter(Boolean).join(' · ');
+  const open = () => onOpenImage?.({ src: image.src, alt: image.alt, title: caption, footer });
   return (
     <figure className={`my-8 ${FIGURE_WIDTH[size] || FIGURE_WIDTH.normal}`}>
       <button
         type="button"
         onClick={open}
-        className={`group relative block w-full overflow-hidden rounded-frame border border-ink-900/10 ${onPaper ? 'bg-[#fbfaf6] p-3 sm:p-5' : 'bg-ink-900/5'}`}
+        className={`lesson-print-figure group relative block w-full overflow-hidden rounded-frame border border-ink-900/10 ${onPaper ? 'bg-[#fbfaf6] p-3 sm:p-5' : 'bg-ink-900/5'}`}
         aria-label={`Agrandir : ${caption || image.alt || 'illustration'}`}
       >
         <img
@@ -37,7 +38,7 @@ export function LessonFigure({ figure, number, onOpenImage }) {
           <Expand size={14} />
         </span>
       </button>
-      {(caption || credit) && (
+      {(caption || footer) && (
         <figcaption className="mt-3 flex flex-col gap-1 sm:flex-row sm:items-baseline sm:gap-3">
           {caption ? (
             <span className="text-sm leading-6 text-ink-700">
@@ -45,7 +46,7 @@ export function LessonFigure({ figure, number, onOpenImage }) {
               <RichText text={caption} />
             </span>
           ) : null}
-          {credit ? <span className="font-mono text-[10px] uppercase tracking-[0.12em] text-ink-500 sm:ml-auto">{credit}</span> : null}
+          {footer ? <span className="text-sm font-medium leading-6 text-ink-600 sm:ml-auto">{footer}</span> : null}
         </figcaption>
       )}
     </figure>
@@ -201,9 +202,9 @@ export function Block({ block, figureNumber, onOpenImage }) {
     case 'table':
       return (
         <div className="my-8">
-          {block.caption ? <p className="mb-3 font-display text-lg text-ink-900"><RichText text={block.caption} /></p> : null}
-          <div className="overflow-x-auto rounded-frame border border-ink-900/10 bg-white">
-            <table className="w-full min-w-[480px] border-collapse text-left text-[15px]">
+          <div className="overflow-x-auto rounded-frame border border-ink-900/10 bg-white" tabIndex={block.head.length > 2 ? 0 : undefined} role={block.head.length > 2 ? 'region' : undefined} aria-label={block.head.length > 2 ? (block.caption || 'Tableau de données') : undefined}>
+            <table className={`w-full border-collapse text-left text-[15px] ${block.head.length > 2 ? 'min-w-[480px]' : ''}`}>
+              {block.caption && <caption className="px-4 pb-2 pt-3 text-left font-display text-lg text-ink-900"><RichText text={block.caption} /></caption>}
               <thead>
                 <tr className="bg-paper-200/70">
                   {block.head.map((cell, index) => (

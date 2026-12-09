@@ -1,4 +1,4 @@
-import { img } from '../media';
+import { img, simulatedMicrograph } from '../media';
 import communication from '../../../assets/courses/premiere/bbc-1-communication-hormonale/communication.webp';
 import modesAction from '../../../assets/courses/premiere/bbc-1-communication-hormonale/modes-action.webp';
 import ilot from '../../../assets/courses/premiere/bbc-1-communication-hormonale/ilot.webp';
@@ -7,7 +7,7 @@ import berthold from '../../../assets/courses/premiere/bbc-1-communication-hormo
 const IMG = {
   communication: img(communication, 'Schéma de la communication hormonale : une glande endocrine sécrète une hormone dans un vaisseau sanguin ; l’hormone se fixe sur les récepteurs d’une cellule cible mais pas sur une cellule non cible dépourvue de récepteurs.', 'schema', 1400, 933),
   modes: img(modesAction, 'Schéma comparant le mode d’action d’une hormone hydrophile, fixée sur un récepteur membranaire et déclenchant une réponse rapide, et celui d’une hormone stéroïdienne, qui traverse la membrane, se lie à un récepteur intracellulaire puis agit sur l’ADN dans le noyau pour déclencher la synthèse de protéines.', 'schema', 1400, 933),
-  ilot: img(ilot, 'Coupe de pancréas colorée à l’hématoxyline-éosine : un îlot de Langerhans clair, traversé de capillaires, entouré d’acini exocrines plus foncés.', 'micro', 1536, 1024),
+  ilot: simulatedMicrograph(ilot, 'Coupe de pancréas colorée à l’hématoxyline-éosine : un îlot de Langerhans clair, traversé de capillaires, entouré d’acini exocrines plus foncés.', 1536, 1024),
   berthold: img(berthold, 'Planche au crayon de trois volailles : un coq normal à grande crête qui chante, un chapon à petite crête, et un coq castré ayant reçu une greffe de testicule dans l’abdomen, de nouveau doté d’une grande crête.', 'pencil', 1400, 933),
 };
 

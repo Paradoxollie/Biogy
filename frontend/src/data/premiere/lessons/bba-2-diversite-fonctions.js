@@ -1,4 +1,4 @@
-import { img } from '../media';
+import { img, simulatedMicrograph } from '../media';
 import drepanocytose from '../../../assets/courses/premiere/bba-2-diversite-fonctions/drepanocytose.webp';
 import polyosides from '../../../assets/courses/premiere/bba-2-diversite-fonctions/polyosides.webp';
 import amidonLugol from '../../../assets/courses/premiere/bba-2-diversite-fonctions/amidon-lugol.webp';
@@ -7,9 +7,9 @@ import liaisons from '../../../assets/courses/premiere/bba-2-diversite-fonctions
 import blancOeuf from '../../../assets/courses/premiere/bba-2-diversite-fonctions/blanc-oeuf.webp';
 
 const IMG = {
-  drepanocytose: img(drepanocytose, 'Frottis sanguin coloré au microscope optique : hématies rondes et nombreuses hématies allongées en forme de faucille, un granulocyte au noyau violet.', 'micro', 1536, 1024),
+  drepanocytose: simulatedMicrograph(drepanocytose, 'Frottis sanguin coloré au microscope optique : hématies rondes et nombreuses hématies allongées en forme de faucille, un granulocyte au noyau violet.', 1536, 1024),
   polyosides: img(polyosides, 'Schéma au crayon de trois polymères du glucose : amylose en hélice, amylopectine peu ramifiée, glycogène très ramifié ; les points de ramification sont en vert.', 'schema', 1400, 933),
-  amidonLugol: img(amidonLugol, 'Microphotographie de grains d’amidon de pomme de terre colorés en bleu-violet foncé par le lugol, certains montrant des stries concentriques.', 'micro', 1536, 1024),
+  amidonLugol: simulatedMicrograph(amidonLugol, 'Microphotographie de grains d’amidon de pomme de terre colorés en bleu-violet foncé par le lugol, certains montrant des stries concentriques.', 1536, 1024),
   niveaux: img(niveaux, 'Schéma au crayon des quatre niveaux de structure d’une protéine : chaîne d’acides aminés, hélice α et feuillet β, chaîne repliée, assemblage de quatre sous-unités.', 'schema', 1400, 933),
   liaisons: img(liaisons, 'Schéma au crayon d’une chaîne polypeptidique repliée montrant un pont disulfure, une liaison ionique, une liaison hydrogène et un cœur d’interactions hydrophobes.', 'schema', 1400, 933),
   blancOeuf: img(blancOeuf, 'Deux tubes à essai : à gauche du blanc d’œuf cru transparent, à droite du blanc d’œuf chauffé, blanc et solide ; un bain-marie en arrière-plan.', 'photo', 1536, 1024),
@@ -112,7 +112,7 @@ const lesson = {
               ['Coloration au lugol', '**Bleu-noir**', '**Brun-rouge** (acajou)'],
             ],
           },
-          { type: 'figure', image: IMG.amidonLugol, caption: 'Grains d’amidon de pomme de terre colorés par le lugol (eau iodée), observés au microscope optique (×400) : l’amidon prend une teinte bleu-violet foncé.', size: 'wide' },
+          { type: 'figure', image: IMG.amidonLugol, caption: 'Aspect de grains d’amidon de pomme de terre après coloration au lugol (eau iodée) : l’amidon prend une teinte bleu-violet foncé.', size: 'wide' },
           {
             type: 'list',
             title: 'Pourquoi ces structures sont-elles adaptées à la réserve ?',
@@ -399,7 +399,7 @@ const lesson = {
         skills: ['Comparer des séquences', 'Expliquer', 'Argumenter'],
         context: 'La drépanocytose est la maladie génétique la plus fréquente en France ; elle fait l’objet d’un dépistage à la naissance. Elle touche l’hémoglobine, protéine des globules rouges.',
         documents: [
-          { label: 'Document 6', title: 'Frottis sanguin d’une personne atteinte de drépanocytose', image: IMG.drepanocytose, caption: 'Frottis coloré observé au microscope optique (×1 000).' },
+          { label: 'Document 6', title: 'Aspect du frottis sanguin dans un cas de drépanocytose', image: IMG.drepanocytose, caption: 'Compare les formes des hématies représentées.' },
           {
             label: 'Document 7',
             title: 'Début de la séquence de la chaîne β de l’hémoglobine',

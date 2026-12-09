@@ -31,7 +31,16 @@ function Sommaire({ items, label }) {
   const active = useActiveSection(items.map((item) => item.id));
   const activeIndex = Math.max(0, items.findIndex((item) => item.id === active));
   return (
-    <nav aria-label={label} className="no-print sticky top-24 hidden lg:block">
+    <>
+    <details className="no-print rounded-frame border border-ink-900/15 bg-paper-50 px-4 py-3 lg:hidden">
+      <summary className="cursor-pointer font-semibold text-ink-800">{label}</summary>
+      <nav aria-label={label} className="mt-2">
+        <ol className="divide-y divide-ink-900/10">
+          {items.map((item) => <li key={item.id}><a className="block py-2 text-sm text-biogy-800" href={`#${item.id}`}>{item.title}</a></li>)}
+        </ol>
+      </nav>
+    </details>
+    <nav aria-label={label} className="no-print sticky top-36 hidden lg:block">
       <p className="font-mono text-[10.5px] uppercase tracking-[0.18em] text-ink-500">{label}</p>
       <div className="relative mt-4">
         <span className="absolute left-[7px] top-1 h-[calc(100%-8px)] w-px bg-ink-900/10" aria-hidden="true" />
@@ -63,6 +72,7 @@ function Sommaire({ items, label }) {
         </ol>
       </div>
     </nav>
+    </>
   );
 }
 
@@ -77,9 +87,16 @@ function LessonIntro({ lesson, onOpenImage }) {
         <Reveal className="lg:col-span-7">
           <div className="relative h-full overflow-hidden rounded-frame border border-ink-900/10 bg-white">
             {hook.image ? (
-              <button type="button" onClick={() => onOpenImage?.({ src: hook.image.src, alt: hook.image.alt, title: hook.caption })} className="block w-full" aria-label="Agrandir l’illustration d’accroche">
-                <img src={hook.image.src} alt={hook.image.alt || ''} width={hook.image.width} height={hook.image.height} className="aspect-[16/8] w-full object-cover" />
-              </button>
+              <figure>
+                <button type="button" onClick={() => onOpenImage?.({ src: hook.image.src, alt: hook.image.alt, title: hook.caption, footer: [hook.image.provenance, hook.credit].filter(Boolean).join(' · ') })} className="block w-full" aria-label="Agrandir l’illustration d’accroche">
+                  <img src={hook.image.src} alt={hook.image.alt || ''} width={hook.image.width} height={hook.image.height} className="aspect-[16/8] w-full object-cover" />
+                </button>
+                {(hook.image.provenance || hook.caption || hook.credit) && (
+                  <figcaption className="mt-2 px-6 text-sm leading-6 text-ink-600 sm:px-7">
+                    {[hook.image.provenance, hook.caption, hook.credit].filter(Boolean).join(' · ')}
+                  </figcaption>
+                )}
+              </figure>
             ) : null}
             <div className="p-6 sm:p-7">
               <p className="font-mono text-[10.5px] uppercase tracking-[0.18em] text-biogy-700">Pour commencer</p>
@@ -195,7 +212,7 @@ export default function LessonView({ lesson, storageId, onOpenImage }) {
       <LessonIntro lesson={lesson} onOpenImage={onOpenImage} />
 
       <div ref={tabsRef} className="scroll-mt-4" />
-      <div className="sticky top-3 z-20 mt-12 flex w-full flex-wrap gap-1 rounded-pill border border-ink-900/10 bg-paper/90 p-1 shadow-soft backdrop-blur-md sm:w-fit" role="tablist" aria-label="Parties de la leçon">
+      <div className="lesson-tabs sticky top-[74px] z-20 mt-8 flex w-full flex-wrap gap-1 rounded-pill border border-ink-900/10 bg-paper/95 p-1 shadow-soft backdrop-blur-md sm:w-fit" role="tablist" aria-label="Parties de la leçon">
         {tabs.map((tab, index) => {
           const Icon = tab.icon;
           const selected = tab.id === activeTab;
@@ -221,7 +238,7 @@ export default function LessonView({ lesson, storageId, onOpenImage }) {
         })}
       </div>
 
-      <div className="mt-10 grid gap-10 lg:grid-cols-[230px_minmax(0,1fr)] xl:gap-14">
+      <div className="mt-6 grid gap-6 lg:mt-10 lg:grid-cols-[230px_minmax(0,1fr)] lg:gap-10 xl:gap-14">
         <aside>
           <Sommaire key={activeTab} items={sommaire[activeTab] || []} label={activeTab === 'cours' ? 'Plan du cours' : activeTab === 'guide' ? 'Activités' : 'Bilan'} />
         </aside>

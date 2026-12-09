@@ -1,4 +1,4 @@
-import { img } from '../media';
+import { img, simulatedMicrograph } from '../media';
 import compartiments from '../../../assets/courses/premiere/bbc-2-transport-molecules/compartiments.webp';
 import tubeSang from '../../../assets/courses/premiere/bbc-2-transport-molecules/tube-sang.webp';
 import circulation from '../../../assets/courses/premiere/bbc-2-transport-molecules/circulation.webp';
@@ -10,7 +10,7 @@ const IMG = {
   tubeSang: img(tubeSang, 'Tube de sang centrifugé : plasma jaune paille en haut, fine couche blanchâtre au milieu, culot rouge sombre d’hématies en bas.', 'photo', 1024, 1536),
   circulation: img(circulation, 'Schéma simplifié du trajet des nutriments : l’aorte conduit le sang du cœur à l’intestin grêle ; la veine porte hépatique relie l’intestin au foie ; la veine cave inférieure ramène le sang du foie au cœur ; le canal thoracique conduit la lymphe de l’intestin à la veine sous-clavière.', 'schema', 933, 1400),
   transports: img(transports, 'Schéma des transports membranaires à travers une bicouche de phospholipides : diffusion simple, diffusion facilitée par un canal ou un transporteur, transport actif par une pompe utilisant l’ATP.', 'schema', 1400, 933),
-  plasmolyse: img(plasmolyse, 'Microphotographie d’épiderme d’oignon rouge placé dans une solution salée concentrée : la vacuole violette s’est rétractée et décollée des parois (plasmolyse).', 'micro', 1536, 1024),
+  plasmolyse: simulatedMicrograph(plasmolyse, 'Microphotographie d’épiderme d’oignon rouge placé dans une solution salée concentrée : la vacuole violette s’est rétractée et décollée des parois (plasmolyse).', 1536, 1024),
 };
 
 const lesson = {
@@ -356,7 +356,7 @@ const lesson = {
         skills: ['Expérimenter', 'Interpréter', 'Calculer'],
         context: 'En TP, tu observes l’effet de solutions plus ou moins concentrées sur des cellules végétales, puis tu réalises une mesure quantitative avec des cylindres de pomme de terre.',
         documents: [
-          { label: 'Document 7', title: 'Épiderme d’oignon rouge après 10 minutes dans une solution de NaCl à 30 g/L (×400)', image: IMG.plasmolyse, caption: 'Microphotographie réalisée en TP.' },
+          { label: 'Document 7', title: 'Scénario de plasmolyse d’un épiderme d’oignon rouge (10 minutes dans une solution de NaCl à 30 g/L)', image: IMG.plasmolyse, caption: 'Dans cette reconstitution, repère la paroi et la vacuole rétractée.' },
           {
             label: 'Document 8',
             title: 'Cylindres de pomme de terre (résultats de TP)',

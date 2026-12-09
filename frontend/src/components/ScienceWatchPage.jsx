@@ -1,599 +1,199 @@
-import React, { useState, useEffect, useCallback, useRef } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
-import { FaLeaf, FaHeartbeat, FaIndustry, FaGlobe, FaWater, FaExclamationTriangle, FaFilter, FaSync, FaExternalLinkAlt, FaChevronLeft, FaChevronRight, FaArrowRight } from 'react-icons/fa';
-import { BiCategory } from 'react-icons/bi';
-import PageHero from './ui/PageHero';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
+import { Link, useSearchParams } from 'react-router-dom';
+import { ArrowRight, ArrowUpRight, BookOpen, Factory, HeartPulse, Layers, Leaf, Newspaper, RefreshCw, Search, Sprout, Waves } from 'lucide-react';
+import resources from '../data/scienceWatchResources.json';
 import { PHOTOS } from '../data/visuals';
+import ScienceReadingSheet from './ScienceReadingSheet';
 
-const SmartImage = ({ src, alt, colorData, className }) => {
-  const [failedSource, setFailedSource] = useState(null);
-  if (!src || failedSource === src) {
-    return <div className={`flex h-full w-full items-center justify-center ${colorData.gradientFallback} ${className}`}>{colorData.whiteIcon}</div>;
-  }
-  return <img src={src} alt={alt} className={className} loading="lazy" onError={() => setFailedSource(src)} />;
+const topics = {
+  red: { label: 'Santé', Icon: HeartPulse },
+  green: { label: 'Agriculture', Icon: Sprout },
+  white: { label: 'Industrie', Icon: Factory },
+  yellow: { label: 'Environnement', Icon: Leaf },
+  blue: { label: 'Océan', Icon: Waves },
+  multi: { label: 'Sciences et société', Icon: Layers },
 };
+const dateFormat = new Intl.DateTimeFormat('fr-FR', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Europe/Paris' });
+const timeFormat = new Intl.DateTimeFormat('fr-FR', { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit', timeZone: 'Europe/Paris' });
+const normalize = text => String(text).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+const validDate = value => Boolean(value) && Number.isFinite(Date.parse(value));
+const countLabel = (n, singular, plural) => n + ' ' + (n > 1 ? plural : singular);
 
-function ScienceWatchPage() {
-  const [articles, setArticles] = useState([]);
-  const [loading, setLoading] = useState(false);
-  const [error, setError] = useState(null);
-  const [selectedColor, setSelectedColor] = useState(null);
-  const [biotechOnly, setBiotechOnly] = useState(true);
-  const [updatedAt, setUpdatedAt] = useState(null);
-  const [usesFallback, setUsesFallback] = useState(false);
-  const requestRef = useRef(null);
-  const [currentSlide, setCurrentSlide] = useState(0);
+function ArticleCard({ article, isResource, first }) {
+  const { Icon, label } = topics[article.biotechColor] || topics.multi;
+  const [failedImage, setFailedImage] = useState(false);
+  const date = !isResource && validDate(article.pubDate) ? dateFormat.format(new Date(article.pubDate)) : null;
+  const image = !isResource && !failedImage && article.imageUrl;
+  return (
+    <article className={'min-w-0 border-b border-ink-900/15 py-5 sm:py-6' + (first ? ' pt-2 sm:pt-3' : '')}>
+      <div className={image ? 'grid grid-cols-[minmax(0,1fr)_5rem] items-start gap-3 sm:grid-cols-[minmax(0,1fr)_9rem] sm:gap-6' : ''}>
+        <div className="min-w-0">
+          <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[13px] leading-5 text-ink-600">
+            <span className="inline-flex items-center gap-1.5 font-semibold text-biogy-800"><Icon size={15} aria-hidden="true" />{label}</span>
+            <span>{article.source}</span>
+            {!isResource && (date ? <time dateTime={article.pubDate}>{date}</time> : <span>Date non communiquée</span>)}
+          </div>
+          <h3 className="mt-2 font-display text-[clamp(1.35rem,2.1vw,1.9rem)] leading-tight tracking-tight text-ink-900">
+            <a href={article.link} target="_blank" rel="noopener noreferrer" className="hover:underline">
+              {article.title}<ArrowUpRight size={17} className="ml-1 inline align-baseline text-biogy-700" aria-hidden="true" />
+              <span className="sr-only"> (source originale, nouvel onglet)</span>
+            </a>
+          </h3>
+        </div>
+        {image && <img src={article.imageUrl} alt="" className="aspect-[4/3] w-full rounded-frame object-cover" loading="lazy" decoding="async" referrerPolicy="no-referrer" onError={() => setFailedImage(true)} />}
+      </div>
+      {article.description && <p className="mt-2 max-w-prose text-sm leading-6 text-ink-700 sm:text-[15px]">{article.description}</p>}
+      <ScienceReadingSheet article={article} publicationDate={date} />
+    </article>
+  );
+}
 
-  // Editorial color palette with actual topics instead of "color names" as requested
-  const biotechColors = {
-    red: {
-      name: 'Santé & Médecine',
-      badgeLabel: 'Santé',
-      description: 'Pharmaceutique, thérapie génique, vaccins',
-      color: 'rose',
-      bgColor: 'bg-rose-600',
-      textColor: 'text-rose-700',
-      bgColorLight: 'bg-rose-50/50',
-      accentColor: 'text-rose-600',
-      gradientFallback: 'bg-gradient-to-br from-rose-800 to-rose-600',
-      icon: <FaHeartbeat className="text-rose-600 text-2xl" />,
-      whiteIcon: <FaHeartbeat className="text-white opacity-20 text-6xl" />
-    },
-    green: {
-      name: 'Agro & Végétal',
-      badgeLabel: 'Agro',
-      description: 'Production végétale, biomatériaux, énergie verte',
-      color: 'emerald',
-      bgColor: 'bg-emerald-600',
-      textColor: 'text-emerald-700',
-      bgColorLight: 'bg-emerald-50/50',
-      accentColor: 'text-emerald-600',
-      gradientFallback: 'bg-gradient-to-br from-emerald-800 to-emerald-600',
-      icon: <FaLeaf className="text-emerald-600 text-2xl" />,
-      whiteIcon: <FaLeaf className="text-white opacity-20 text-6xl" />
-    },
-    white: {
-      name: 'Industrie',
-      badgeLabel: 'Industrie',
-      description: 'Procédés biologiques, biocatalyse',
-      color: 'slate',
-      bgColor: 'bg-slate-700',
-      textColor: 'text-slate-800',
-      bgColorLight: 'bg-slate-50/50',
-      accentColor: 'text-slate-600',
-      gradientFallback: 'bg-gradient-to-br from-slate-800 to-slate-600',
-      icon: <FaIndustry className="text-slate-600 text-2xl" />,
-      whiteIcon: <FaIndustry className="text-white opacity-20 text-6xl" />
-    },
-    yellow: {
-      name: 'Environnement',
-      badgeLabel: 'Environnement',
-      description: 'Traitement des pollutions, bioremédiation',
-      color: 'amber',
-      bgColor: 'bg-amber-500',
-      textColor: 'text-amber-800',
-      bgColorLight: 'bg-amber-50/50',
-      accentColor: 'text-amber-600',
-      gradientFallback: 'bg-gradient-to-br from-amber-600 to-yellow-500',
-      icon: <FaGlobe className="text-amber-600 text-2xl" />,
-      whiteIcon: <FaGlobe className="text-white opacity-20 text-6xl" />
-    },
-    blue: {
-      name: 'Océan',
-      badgeLabel: 'Océan',
-      description: 'Biodiversité marine, aquaculture',
-      color: 'blue',
-      bgColor: 'bg-blue-600',
-      textColor: 'text-blue-700',
-      bgColorLight: 'bg-blue-50/50',
-      accentColor: 'text-blue-600',
-      gradientFallback: 'bg-gradient-to-br from-blue-800 to-blue-600',
-      icon: <FaWater className="text-blue-600 text-2xl" />,
-      whiteIcon: <FaWater className="text-white opacity-20 text-6xl" />
-    },
-    multi: {
-      name: 'Actualités Multiples',
-      badgeLabel: 'Général',
-      description: 'Actualités transversales',
-      color: 'indigo',
-      bgColor: 'bg-gray-800',
-      textColor: 'text-gray-800',
-      bgColorLight: 'bg-gray-50/50',
-      accentColor: 'text-gray-600',
-      gradientFallback: 'bg-gradient-to-br from-gray-900 to-gray-700',
-      icon: <BiCategory className="text-gray-600 text-2xl" />,
-      whiteIcon: <BiCategory className="text-white opacity-20 text-6xl" />
-    }
-  };
-
-  const fetchArticles = useCallback(async (colorKey, { hardRefresh = false } = {}) => {
-    requestRef.current?.abort();
+function useNewsFeed(topic, biotechOnly, active) {
+  const filter = topic + ':' + biotechOnly;
+  const request = useRef(null);
+  const saved = useRef(new Map());
+  const [state, setState] = useState({ key: '', loading: true, error: false, data: null });
+  const fetchFeed = useCallback(async (refresh = false) => {
+    request.current?.abort();
     const controller = new AbortController();
-    requestRef.current = controller;
-    setLoading(true);
-    setError(null);
-    setCurrentSlide(0); // Reset carousel on new fetch
-
+    request.current = controller;
+    const previous = saved.current.get(filter) || null;
+    setState({ key: filter, loading: true, error: false, data: previous });
+    const timer = setTimeout(() => controller.abort(), 15000);
     try {
-      let url = '/.netlify/functions/biotech-veille';
-      const params = new URLSearchParams();
-      if (colorKey) params.append('color', colorKey);
-      params.append('biotechOnly', biotechOnly.toString());
-      params.append('max', '25');
-      // refresh=true cote serveur => Cache-Control: no-store, donc on force
-      // un nouveau fetch RSS uniquement si l utilisateur le demande
-      // explicitement. Sinon on profite du cache CDN (s-maxage=1800).
-      if (hardRefresh) params.append('refresh', 'true');
-
-      const fullUrl = `${url}${params.toString() ? '?' + params.toString() : ''}`;
-
-      const timeoutId = setTimeout(() => controller.abort(), 15000);
-
-      try {
-        const response = await fetch(fullUrl, {
-          signal: controller.signal,
-        });
-
-        if (!response.ok) {
-          if (response.status === 502 || response.status === 504) {
-             throw new Error('Les sources mettent du temps à répondre. Réessaie dans un instant.');
-          }
-          throw new Error(`Erreur réseau: ${response.status}`);
-        }
-
-        if (!response.headers.get('content-type')?.includes('application/json')) {
-          throw new Error('La veille scientifique est momentanément indisponible. Réessaie dans un instant.');
-        }
-        const data = await response.json();
-        clearTimeout(timeoutId);
-        if (requestRef.current !== controller) return;
-
-        if (data.error) throw new Error(data.error);
-
-        if (data.articles && Array.isArray(data.articles)) {
-          setArticles(data.articles);
-          setUsesFallback(Boolean(data.usesFallback));
-          const fetchedAt = data.fetchedAt ? new Date(data.fetchedAt) : null;
-          setUpdatedAt(fetchedAt && !Number.isNaN(fetchedAt.getTime()) ? fetchedAt : null);
-        } else {
-          throw new Error("Format de données incorrect");
-        }
-      } catch (fetchError) {
-        clearTimeout(timeoutId);
-        if (fetchError.name === 'AbortError') throw new Error("La requête a pris trop de temps. Veuillez réessayer plus tard.");
-        throw fetchError;
-      }
-    } catch (err) {
-      if (requestRef.current === controller) setError(err.message);
+      const query = new URLSearchParams({ biotechOnly: String(biotechOnly), max: '25' });
+      if (topic) query.set('color', topic);
+      if (refresh) query.set('refresh', 'true');
+      const response = await fetch('/.netlify/functions/biotech-veille?' + query, { signal: controller.signal });
+      if (!response.ok || !response.headers.get('content-type')?.includes('application/json')) throw new Error();
+      const data = await response.json();
+      if (!Array.isArray(data.articles)) throw new Error();
+      if (request.current !== controller) return;
+      saved.current.set(filter, data);
+      setState({ key: filter, loading: false, error: false, data });
+    } catch {
+      if (request.current === controller) setState({ key: filter, loading: false, error: true, data: previous });
     } finally {
-      if (requestRef.current === controller) setLoading(false);
+      clearTimeout(timer);
     }
-  }, [biotechOnly]);
+  }, [topic, biotechOnly, filter]);
 
   useEffect(() => {
-    fetchArticles(selectedColor);
-    return () => { requestRef.current?.abort(); requestRef.current = null; };
-  }, [fetchArticles, selectedColor]);
+    if (active) fetchFeed();
+    return () => { const current = request.current; request.current = null; current?.abort(); };
+  }, [active, fetchFeed]);
 
-  const handleColorSelect = (color) => {
-    setSelectedColor((current) => current === color ? null : color);
-  };
+  return { ...(state.key === filter ? state : { loading: true, error: false, data: null }), refresh: () => fetchFeed(true) };
+}
 
-  const organizeArticlesByColor = (articleList) => {
-    const organizedByColor = Object.keys(biotechColors).reduce((acc, color) => {
-        acc[color] = [];
-        return acc;
-    }, { unclassified: [] });
+export default function ScienceWatchPage() {
+  const [params, setParams] = useSearchParams();
+  const [filtersOpen, setFiltersOpen] = useState(false);
+  const topic = Object.hasOwn(topics, params.get('theme')) ? params.get('theme') : '';
+  const isResource = params.get('lecture') === 'ressources';
+  const biotechOnly = params.get('selection') !== 'large';
+  const query = params.get('q') || '';
+  const period = ['30', '365'].includes(params.get('jours')) ? params.get('jours') : '';
+  const feed = useNewsFeed(topic, biotechOnly, !isResource);
 
-    articleList.forEach(article => {
-      const color = article.biotechColor && biotechColors[article.biotechColor] ? article.biotechColor : 'unclassified';
-      if (organizedByColor[color]) {
-        organizedByColor[color].push(article);
-      } else {
-        organizedByColor.unclassified.push(article);
-      }
-    });
-    return organizedByColor;
-  };
+  function change(values) {
+    const next = new URLSearchParams(params);
+    for (const [key, value] of Object.entries(values)) {
+      if (value) next.set(key, value);
+      else next.delete(key);
+    }
+    setParams(next, { replace: true, preventScrollReset: true });
+  }
+  const queryWords = normalize(query.trim()).split(/\s+/).filter(Boolean);
+  const news = (feed.data?.articles || []).filter(article => !article.fallback);
+  const selected = (isResource ? resources : news).filter(article => {
+    if (topic && article.biotechColor !== topic) return false;
+    if (!isResource && period) {
+      const published = Date.parse(article.pubDate);
+      const age = Date.now() - published;
+      if (!Number.isFinite(age) || age < 0 || age > Number(period) * 86400000) return false;
+    }
+    const haystack = normalize([article.title, article.source, article.description].join(' '));
+    return queryWords.every(word => haystack.includes(word));
+  });
+  const updated = feed.data?.fetchedAt;
+  const feeds = feed.data?.feeds;
 
-  const articlesByBiotechColor = organizeArticlesByColor(articles);
+  return (
+    <div className="page pb-14 pt-6 sm:pt-9">
+      <header className="grid items-center gap-4 border-b border-ink-900/20 pb-5 sm:grid-cols-[1fr_auto] sm:gap-8 sm:pb-7">
+        <div>
+          <p className="eyebrow">Veille scientifique</p>
+          <h1 className="mt-2 font-display text-[clamp(2.1rem,5vw,4.2rem)] leading-tight tracking-tight text-ink-900">L’actualité des <em className="text-biogy-700">biotechnologies</em></h1>
+          <p className="mt-2 max-w-2xl text-base leading-7 text-ink-700">Choisis un sujet, remonte à sa source et prépare une fiche de lecture pour en discuter en classe.</p>
+        </div>
+        <img src={PHOTOS.veille.src} srcSet={PHOTOS.veille.srcSet} sizes="210px" alt={PHOTOS.veille.alt} width={PHOTOS.veille.width} height={PHOTOS.veille.height} className="hidden h-28 w-44 rounded-frame object-cover sm:block lg:h-32 lg:w-52" />
+      </header>
 
-  const handleRefresh = () => {
-    setArticles([]);
-    // Bouton Actualiser = on demande explicitement un nouveau fetch RSS
-    // (le serveur renverra Cache-Control: no-store). Sans ce flag on
-    // garderait simplement la reponse en cache CDN, ce qui est ce qu on
-    // veut pour l affichage initial.
-    fetchArticles(selectedColor, { hardRefresh: true });
-  };
-
-  // Format date helper
-  const formatDate = (dateString, format = 'long') => {
-      if (!dateString) return '';
-      const date = new Date(dateString);
-      if (Number.isNaN(date.getTime())) return 'Date non précisée';
-      if (format === 'short') {
-          return date.toLocaleDateString('fr-FR', { day: '2-digit', month: '2-digit' });
-      }
-      return date.toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' });
-  };
-
-  // Carousel Navigation Functions
-  const nextSlide = (maxSlides) => {
-      setCurrentSlide((prev) => (prev + 1) % maxSlides);
-  };
-
-  const prevSlide = (maxSlides) => {
-      setCurrentSlide((prev) => (prev === 0 ? maxSlides - 1 : prev - 1));
-  };
-
-  // The Top Navigation / Category Ribbon
-  const renderCategoryRibbon = () => (
-    <div className="sticky top-16 z-30 bg-white/95 backdrop-blur-md border-b border-gray-100 py-4 mb-10 overflow-x-auto hide-scrollbar shadow-sm">
-      <div className="page flex items-center space-x-2 md:space-x-8">
-        <button
-            aria-pressed={selectedColor === null}
-            onClick={() => handleColorSelect(null)}
-            className={`flex-shrink-0 px-5 py-2 text-sm font-bold uppercase tracking-wider rounded-lg transition-all ${
-                selectedColor === null
-                ? 'bg-ink-900 text-paper shadow-md'
-                : 'text-gray-500 hover:text-gray-900 hover:bg-gray-100'
-            }`}
-        >
-            À la une
-        </button>
-
-        {/* Divider */}
-        <div className="w-px h-8 bg-gray-200 hidden md:block"></div>
-
-        {Object.entries(biotechColors).filter(([key]) => key !== 'multi').map(([key, data]) => (
-          <button
-            key={key}
-            aria-pressed={selectedColor === key}
-            onClick={() => handleColorSelect(key)}
-            className={`flex-shrink-0 group flex flex-col items-center justify-center relative py-1 px-3 transition-all duration-300 ${
-              selectedColor === key
-                ? `${data.textColor} font-black`
-                : 'text-gray-500 hover:text-gray-900 font-medium'
-            }`}
-          >
-            <span className="text-sm tracking-wide">{data.name}</span>
-            {/* Animated highlight indicator */}
-            <span className={`absolute -bottom-4 h-1 rounded-t-lg transition-all duration-300 ${
-                selectedColor === key ? `w-full ${data.bgColor}` : 'w-0 group-hover:w-1/2 bg-gray-300'
-            }`}></span>
+      <div role="group" aria-label="Type de lecture" className="mt-5 flex flex-wrap gap-2">
+        {[[false, Newspaper, 'Actualités'], [true, BookOpen, 'Ressources pédagogiques']].map(([value, Icon, label]) => (
+          <button type="button" aria-pressed={isResource === value} key={label} onClick={() => change({ lecture: value ? 'ressources' : '' })} className={'inline-flex min-h-11 items-center gap-2 rounded-pill border px-3.5 py-2 text-sm font-semibold ' + (isResource === value ? 'border-ink-900 bg-ink-900 text-paper' : 'border-ink-300 text-ink-800 hover:border-ink-900')}>
+            <Icon size={16} aria-hidden="true" />{label}
           </button>
         ))}
       </div>
-    </div>
-  );
 
-  // Tools Ribbon (Refresh, Filters)
-  const renderToolbar = () => (
-      <div className="flex flex-col sm:flex-row justify-between items-center py-4 mb-8">
-          <div className="text-sm text-gray-600 font-medium mb-4 sm:mb-0">
-              {updatedAt ? `Sources consultées le ${updatedAt.toLocaleDateString('fr-FR')} à ${updatedAt.toLocaleTimeString('fr-FR', {hour: '2-digit', minute:'2-digit'})}` : 'Sélection de sources scientifiques'}
-          </div>
-          <div className="flex items-center gap-6 bg-gray-50 px-4 py-2 rounded-xl border border-gray-100">
-            <button
-                onClick={handleRefresh}
-                disabled={loading}
-                className="group flex items-center text-sm font-semibold text-gray-600 hover:text-gray-900 transition-colors disabled:opacity-50"
-            >
-                <FaSync className={`mr-2 w-3.5 h-3.5 ${loading ? 'animate-spin text-gray-800' : 'group-hover:rotate-180 transition-transform duration-500'}`} />
-                {loading ? 'Recherche...' : 'Actualiser'}
-            </button>
-            <div className="w-px h-4 bg-gray-300"></div>
-            <label className="flex items-center cursor-pointer group">
-                <input type="checkbox" className="mr-2 h-4 w-4 accent-biogy-700" checked={biotechOnly} onChange={(event) => setBiotechOnly(event.target.checked)} />
-                <span className={`text-sm font-semibold transition-colors mr-3 ${biotechOnly ? 'text-gray-900' : 'text-gray-500'}`}><FaFilter className="inline w-3 h-3 mr-1 -mt-0.5" /> Thèmes biotech</span>
-                <div className={`relative w-9 h-5 rounded-full transition-colors duration-300 ${biotechOnly ? 'bg-blue-600' : 'bg-gray-300'}`}>
-                    <div className={`absolute left-0.5 top-0.5 bg-white w-4 h-4 rounded-full transition-transform duration-300 shadow-sm ${biotechOnly ? 'translate-x-4' : ''}`}></div>
-                </div>
-            </label>
-        </div>
-      </div>
-  );
 
-  // Standard List Article - "Cards" - removed heavy underlines, fixed fallbacks
-  const renderListItem = (article, colorData, index) => (
-      <motion.article
-        initial={{ opacity: 0, y: 15 }}
-        whileInView={{ opacity: 1, y: 0 }}
-        viewport={{ once: true, margin: "-50px" }}
-        transition={{ duration: 0.5, delay: index * 0.05 }}
-        key={index}
-        className="group mb-8 bg-white border border-gray-200 rounded-2xl overflow-hidden hover:shadow-[0_8px_30px_rgb(0,0,0,0.06)] transition-all duration-300 flex flex-col md:flex-row"
-      >
-          {/* Thumbnail Image (Left side on desktop, top on mobile) */}
-          <div className="md:w-1/3 h-56 md:h-auto overflow-hidden relative bg-gray-100 border-r border-gray-100 flex-shrink-0">
-               <a href={article.link} target="_blank" rel="noopener noreferrer" className="block w-full h-full">
-                   <div className={`absolute inset-0 opacity-0 group-hover:opacity-10 transition-opacity duration-300 mix-blend-multiply ${colorData.bgColor}`}></div>
-                   <SmartImage
-                      src={article.imageUrl}
-                      alt={article.title}
-                      colorData={colorData}
-                      className="w-full h-full object-cover transform scale-100 transition-transform duration-700 ease-out"
-                   />
-              </a>
-              {/* Floating Badge on Image */}
-              <div className="absolute top-4 left-4">
-                  <span className={`px-3 py-1.5 text-xs font-bold uppercase tracking-widest text-white shadow-md rounded-md ${colorData.bgColor}`}>
-                     {colorData.badgeLabel}
-                  </span>
-              </div>
-          </div>
-
-          {/* Core Content */}
-          <div className="p-6 md:p-8 flex flex-col justify-between w-full">
-              <div>
-                  <div className="flex items-center space-x-3 mb-3 text-sm">
-                      <span className="font-semibold text-gray-600">{article.fallback ? 'Ressource pédagogique' : formatDate(article.pubDate) || 'Date non précisée'}</span>
-                      <span className="w-1 h-1 rounded-full bg-gray-300"></span>
-                      <span className="font-bold text-gray-800 tracking-wide uppercase">{article.source || 'Source externe'}</span>
-                  </div>
-
-                  {/* Clean title without underlines */}
-                  <h3 className="text-xl md:text-2xl font-serif font-bold text-gray-900 mb-4 leading-snug group-hover:text-blue-700 transition-colors">
-                     <a href={article.link} target="_blank" rel="noopener noreferrer" className="focus:outline-none block no-underline">
-                         {article.title}
-                     </a>
-                  </h3>
-                  <p className="text-gray-600 leading-relaxed font-serif line-clamp-3 mb-6 relative z-10">
-                      {article.description}
-                  </p>
-              </div>
-
-              <div className="mt-auto">
-                 <a href={article.link} target="_blank" rel="noopener noreferrer" className="inline-flex items-center text-sm font-bold text-blue-600 hover:text-blue-800 transition-colors uppercase tracking-widest group/btn no-underline">
-                     {article.fallback ? 'Consulter la ressource' : 'Lire l’article'}
-                     <FaArrowRight className="ml-2 w-3 h-3 transition-transform group-hover/btn:translate-x-1" />
-                 </a>
-              </div>
-          </div>
-      </motion.article>
-  );
-
-  // The Top Carousel for Featured Articles - clean, no underlines
-  const renderFeaturedCarousel = (featuredArticles) => {
-      if (!featuredArticles || featuredArticles.length === 0) return null;
-
-      const maxSlides = featuredArticles.length;
-      const currentArticle = featuredArticles[currentSlide];
-      const colorData = biotechColors[currentArticle.colorKey] || biotechColors.multi;
-
-      return (
-          <div className="relative w-full mb-16 group/carousel bg-night rounded-frame overflow-hidden shadow-2xl h-[65vh] min-h-[500px] max-h-[700px]">
-
-              <AnimatePresence mode="wait">
-                  <motion.div
-                      key={currentSlide}
-                      initial={{ opacity: 0, scale: 1.05 }}
-                      animate={{ opacity: 1, scale: 1 }}
-                      exit={{ opacity: 0 }}
-                      transition={{ duration: 0.7, ease: "easeInOut" }}
-                      className="absolute inset-0"
-                  >
-                      <SmartImage
-                          src={currentArticle.imageUrl}
-                          alt={currentArticle.title}
-                          colorData={colorData}
-                          className="w-full h-full object-cover opacity-60"
-                      />
-
-                      {/* Dual gradient for maximum text legibility */}
-                      <div className="absolute inset-0 bg-gradient-to-t from-night via-night/40 to-transparent"></div>
-                      <div className="absolute inset-0 bg-gradient-to-r from-night/80 via-transparent to-transparent"></div>
-
-                      <div className="absolute bottom-0 left-0 w-full p-8 md:p-16 md:w-4/5 lg:w-2/3">
-                          <motion.div initial={{ y: 20, opacity: 0 }} animate={{ y: 0, opacity: 1 }} transition={{ delay: 0.3, duration: 0.5 }}>
-                              <div className="flex flex-wrap items-center gap-3 mb-5">
-                                  <span className={`px-4 py-1.5 rounded-full text-xs font-black uppercase tracking-widest text-white shadow-lg ${colorData.bgColor}`}>
-                                      {colorData.badgeLabel}
-                                  </span>
-                                  <span className="px-3 py-1.5 rounded-full bg-chalk/15 backdrop-blur-md text-white text-xs font-bold uppercase tracking-widest">
-                                      {currentArticle.source}
-                                  </span>
-                                  <span className="text-chalk/70 text-sm font-medium">
-                                      {currentArticle.fallback ? 'Ressource pédagogique' : formatDate(currentArticle.pubDate, 'short') || 'Date non précisée'}
-                                  </span>
-                              </div>
-                              <a href={currentArticle.link} target="_blank" rel="noopener noreferrer" className="block focus:outline-none no-underline">
-                                  {/* Refined title, no underline just color shift */}
-                                  <h2 className="text-3xl md:text-5xl lg:text-6xl font-serif font-medium text-white leading-tight mb-6 drop-shadow-xl hover:text-mint transition-colors">
-                                      {currentArticle.title}
-                                  </h2>
-                              </a>
-                              <p className="text-chalk/85 text-lg md:text-xl font-serif line-clamp-2 md:line-clamp-3 mb-8 drop-shadow-md">
-                                  {currentArticle.description}
-                              </p>
-                              <a href={currentArticle.link} target="_blank" rel="noopener noreferrer" className="inline-flex items-center px-8 py-3.5 bg-chalk text-night font-bold rounded-pill hover:bg-mint transition-colors shadow-lg group/link no-underline">
-                                  {currentArticle.fallback ? 'Consulter la ressource' : 'Lire l’intégralité'}
-                                  <FaExternalLinkAlt className="ml-3 w-3 h-3 opacity-50 transition-opacity group-hover/link:opacity-100" />
-                              </a>
-                          </motion.div>
-                      </div>
-                  </motion.div>
-              </AnimatePresence>
-
-              {/* Carousel Controls */}
-              {maxSlides > 1 && (
-                  <div className="absolute right-6 bottom-8 md:right-12 md:bottom-12 flex space-x-3 z-10">
-                      <button
-                          aria-label="Article précédent"
-                          onClick={() => prevSlide(maxSlides)}
-                          className="w-12 h-12 rounded-full border border-white/30 bg-black/30 backdrop-blur-sm text-white flex items-center justify-center hover:bg-chalk hover:text-night transition-all"
-                      >
-                          <FaChevronLeft className="w-4 h-4" />
-                      </button>
-                      <button
-                          aria-label="Article suivant"
-                          onClick={() => nextSlide(maxSlides)}
-                          className="w-12 h-12 rounded-full border border-white/30 bg-black/30 backdrop-blur-sm text-white flex items-center justify-center hover:bg-chalk hover:text-night transition-all"
-                      >
-                          <FaChevronRight className="w-4 h-4" />
-                      </button>
-                  </div>
-              )}
-
-              {/* Dots indicator */}
-              {maxSlides > 1 && (
-                  <div className="absolute left-1/2 bottom-6 -translate-x-1/2 flex space-x-2 z-10">
-                      {featuredArticles.map((_, idx) => (
-                          <button
-                              key={idx}
-                              aria-label={`Afficher l’article ${idx + 1}`}
-                              aria-pressed={currentSlide === idx}
-                              onClick={() => setCurrentSlide(idx)}
-                              className="flex h-11 w-11 items-center justify-center rounded-full focus-visible:outline focus-visible:outline-2 focus-visible:outline-white"
-                          ><span aria-hidden="true" className={`h-1.5 rounded-full transition-all duration-300 ${currentSlide === idx ? 'w-8 bg-white' : 'w-2 bg-white/40'}`} /></button>
-                      ))}
-                  </div>
-              )}
-          </div>
-      );
-  };
-
-  // The main rendering logic for the articles
-  const renderArticlesContent = () => {
-    // Collect all articles we want to display into a flat array first for easy indexing
-    let displayArticles = [];
-
-    if (selectedColor && articlesByBiotechColor[selectedColor]) {
-        // Just the selected color
-        displayArticles = articlesByBiotechColor[selectedColor].map(a => ({ ...a, colorKey: selectedColor }));
-    } else {
-        // All articles (À la une), flat map them
-        Object.entries(articlesByBiotechColor).forEach(([colorKey, colorArticles]) => {
-            colorArticles.forEach(a => {
-                displayArticles.push({...a, colorKey: colorKey});
-            });
-        });
-        // Sort them by date
-        displayArticles.sort((a, b) => Number(Boolean(a.fallback)) - Number(Boolean(b.fallback)) || (Date.parse(b.pubDate) || 0) - (Date.parse(a.pubDate) || 0));
-    }
-
-    if (displayArticles.length === 0) return null;
-
-    // Split into Carousel (Top 4) and List (The rest)
-    const featuredArticles = displayArticles.slice(0, Math.min(4, displayArticles.length));
-    const restArticles = displayArticles.slice(featuredArticles.length);
-
-    return (
-        <div>
-            {/* Carousel */}
-            {renderFeaturedCarousel(featuredArticles)}
-
-            {/* Section Header for the List */}
-            {restArticles.length > 0 && (
-                <div className="mb-10 flex items-center justify-between border-b 2 border-gray-900 pb-4">
-                    <h2 className="text-3xl font-serif font-black text-gray-900">
-                        {selectedColor ? `À explorer · ${biotechColors[selectedColor].name}` : 'Pour aller plus loin'}
-                    </h2>
-                    <span className="text-gray-500 font-medium bg-gray-100 px-3 py-1 rounded-full text-sm">
-                        {restArticles.length} articles
-                    </span>
-                </div>
-            )}
-
-            {/* Structured Card List */}
-            <div className="max-w-5xl mx-auto">
-                {restArticles.map((article, idx) =>
-                   renderListItem(article, biotechColors[article.colorKey] || biotechColors.multi, idx)
-                )}
+      <div className="mt-5 grid items-start gap-6 lg:mt-7 lg:grid-cols-[15rem_minmax(0,1fr)] lg:gap-10">
+        <aside aria-label="Filtrer la veille" className="rounded-frame border border-surface-line bg-paper-50 p-4">
+          <button type="button" className="flex min-h-9 w-full items-center justify-between gap-2 text-sm font-semibold text-ink-900 lg:hidden" aria-controls="veille-filtres" aria-expanded={filtersOpen} onClick={() => setFiltersOpen(!filtersOpen)}>
+            Filtrer la sélection <span className="text-biogy-800">{filtersOpen ? 'Masquer' : 'Afficher'}</span>
+          </button>
+          <div id="veille-filtres" className={(filtersOpen ? 'mt-3 block' : 'hidden') + ' lg:mt-0 lg:block'}>
+            <label htmlFor="veille-theme" className="block text-sm font-semibold text-ink-900">Domaine</label>
+            <select id="veille-theme" value={topic} onChange={event => change({ theme: event.target.value })} className="mt-1 w-full rounded-frame border border-ink-300 bg-white px-2 py-2.5 text-sm text-ink-900">
+              <option value="">Tous les domaines</option>
+              {Object.entries(topics).map(([id, value]) => <option key={id} value={id}>{value.label}</option>)}
+            </select>
+            {!isResource && <p className="mt-1 text-xs leading-5 text-ink-600">Le domaine correspond à la rubrique du flux.</p>}
+            <label htmlFor="veille-recherche" className="mt-4 block text-sm font-semibold text-ink-900">Rechercher dans la sélection</label>
+            <div className="relative mt-1">
+              <Search size={16} aria-hidden="true" className="pointer-events-none absolute left-2.5 top-3 text-ink-500" />
+              <input id="veille-recherche" type="search" value={query} onChange={event => change({ q: event.target.value })} placeholder="Mot ou source" className="w-full rounded-frame border border-ink-300 bg-white py-2.5 pl-8 pr-2 text-sm text-ink-900 dark:placeholder:text-ink-500" />
             </div>
-        </div>
-    );
-  };
+            {!isResource && <>
+              <label htmlFor="veille-periode" className="mt-4 block text-sm font-semibold text-ink-900">Date de publication</label>
+              <select id="veille-periode" value={period} onChange={event => change({ jours: event.target.value })} className="mt-1 w-full rounded-frame border border-ink-300 bg-white px-2 py-2.5 text-sm text-ink-900">
+                <option value="">Toutes les dates</option><option value="30">30 derniers jours</option><option value="365">12 derniers mois</option>
+              </select>
+              <label className="mt-4 flex items-start gap-2 text-sm leading-5 text-ink-700">
+                <input type="checkbox" checked={biotechOnly} onChange={event => change({ selection: event.target.checked ? '' : 'large' })} className="mt-0.5 h-4 w-4 shrink-0 accent-biogy-700" />
+                Limiter aux mots-clés biotech
+              </label>
+            </>}
+            {(topic || query || (!isResource && (period || !biotechOnly))) && <button type="button" className="mt-3 min-h-9 text-sm font-semibold text-biogy-800 underline" onClick={() => change({ theme: '', q: '', jours: '', selection: '' })}>Effacer les filtres</button>}
+          </div>
+        </aside>
 
-  return (
-    <div className="min-h-screen">
-      <PageHero
-        eyebrow="Veille scientifique"
-        title={[{ text: 'Le vivant fait' }, { text: 'l’actualité.', className: 'accent-italic' }]}
-        lead="Explore les biotechnologies à travers des articles de presse et de recherche. Ouvre la source pour lire l’article complet et vérifier sa date."
-        image={PHOTOS.veille}
-        figureNumber={5}
-        className="mb-8"
-      />
-
-      {/* The sticky ribbon for navigation directly matching names */}
-      {renderCategoryRibbon()}
-
-      <div className="page pb-24">
-
-        {/* Tools */}
-         {renderToolbar()}
-
-        {usesFallback && !loading && <p role="status" className="mb-8 rounded-xl border border-biogy-200 bg-biogy-50 px-5 py-4 text-sm leading-relaxed text-biogy-900">Des ressources pédagogiques complètent les actualités disponibles. Elles sont signalées comme telles et ne correspondent pas à des nouvelles du jour.</p>}
-
-        {error && (
-          <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="bg-red-50 text-red-800 p-6 shadow-sm mb-10 border-l-4 border-red-600 rounded-r-xl">
-            <h3 className="font-bold flex items-center mb-2"><FaExclamationTriangle className="mr-2"/> Erreur de chargement</h3>
-            <p className="font-serif">{error}</p>
-          </motion.div>
-        )}
-
-        {loading ? (
-           // Minimalist Skeleton Loader matching new layout
-           <div className="animate-pulse">
-               {/* Carousel Skeleton */}
-               <div className="w-full h-[65vh] bg-gray-200 rounded-[2rem] mb-16 relative overflow-hidden">
-                   <div className="absolute bottom-16 left-16 w-2/3">
-                      <div className="flex space-x-3 mb-6">
-                           <div className="h-8 bg-gray-300 rounded-full w-24"></div>
-                           <div className="h-8 bg-gray-300 rounded-full w-32"></div>
-                      </div>
-                      <div className="h-12 bg-gray-300 rounded-xl w-full mb-3"></div>
-                      <div className="h-12 bg-gray-300 rounded-xl w-4/5 mb-6"></div>
-                      <div className="h-6 bg-gray-300 w-3/4 mb-10"></div>
-                      <div className="h-12 bg-gray-300 rounded-xl w-48"></div>
-                   </div>
-               </div>
-
-               {/* List Skeletons */}
-               <div className="max-w-5xl mx-auto space-y-8">
-                   <div className="h-8 w-48 bg-gray-200 mb-10 border-b-2 border-gray-300"></div>
-                   {[1, 2, 3].map(i => (
-                       <div key={i} className="flex flex-col md:flex-row gap-8 bg-white border border-gray-100 rounded-2xl p-6">
-                           <div className="md:w-1/3 h-56 bg-gray-200 rounded-xl flex-shrink-0"></div>
-                           <div className="w-full flex flex-col justify-center">
-                               <div className="h-4 bg-gray-200 w-1/3 mb-4 rounded"></div>
-                               <div className="h-8 bg-gray-200 w-full mb-3 rounded"></div>
-                               <div className="h-8 bg-gray-200 w-5/6 mb-6 rounded"></div>
-                               <div className="h-4 bg-gray-100 w-full mb-2 rounded"></div>
-                               <div className="h-4 bg-gray-100 w-2/3 mb-8 rounded"></div>
-                               <div className="h-5 bg-gray-200 w-32 mt-auto rounded"></div>
-                           </div>
-                       </div>
-                   ))}
-               </div>
-           </div>
-        ) : (
-            <>
-                {articles.length === 0 && !error ? (
-                    <div className="text-center bg-gray-50 border border-gray-200 rounded-3xl py-32 px-4 shadow-sm">
-                        <FaFilter className="mx-auto text-4xl text-gray-300 mb-6" />
-                        <h3 className="text-2xl font-serif font-black text-gray-800 mb-2">Aucun article disponible</h3>
-                        <p className="text-gray-500 font-serif italic text-lg max-w-md mx-auto">
-                            Nous n'avons pas trouvé de nouvelles récentes pour cette catégorie avec les critères actuels.
-                        </p>
-                        <button
-                            aria-pressed={selectedColor === null}
-            onClick={() => handleColorSelect(null)}
-                            className="mt-8 px-6 py-3 bg-ink-900 text-paper rounded-xl font-bold hover:bg-gray-800 transition-colors no-underline"
-                        >
-                            Retour à la une
-                        </button>
-                    </div>
-                ) : (
-                    renderArticlesContent()
-                )}
-            </>
-        )}
+        <section className="min-w-0">
+          <div className="mb-1 flex flex-wrap items-start justify-between gap-3">
+            <div className="min-w-0">
+              <h2 className="font-display text-3xl leading-tight text-ink-900">{isResource ? 'Dossiers pour approfondir' : 'Dernières publications'}</h2>
+              {isResource ? <p className="mt-1 max-w-prose text-sm leading-6 text-ink-600">Des documents de référence sélectionnés pour la classe, avec une piste de lecture pour chacun.</p>
+                : validDate(updated) && <p className="mt-1 text-xs leading-5 text-ink-600">Flux consultés le <time dateTime={updated}>{timeFormat.format(new Date(updated))}</time> (Paris){Number.isInteger(feeds?.successful) && Number.isInteger(feeds?.total) && ' · ' + feeds.successful + '/' + feeds.total + ' flux accessibles'}.</p>}
+            </div>
+            {!isResource && <button type="button" disabled={feed.loading} onClick={feed.refresh} className="btn-secondary min-h-10 disabled:opacity-60"><RefreshCw size={15} aria-hidden="true" className={feed.loading ? 'motion-safe:animate-spin' : ''} /> Actualiser</button>}
+          </div>
+          {!isResource && feed.error && <p role="alert" className="mt-3 rounded-frame border border-accent-500 bg-accent-50 px-4 py-3 text-sm text-ink-900">Les flux d’actualité sont momentanément indisponibles. {feed.data ? 'La dernière sélection chargée reste affichée.' : 'Tu peux réessayer ou utiliser les dossiers de référence.'}</p>}
+          <p role="status" aria-live="polite" className="my-4 text-sm text-ink-600">
+            {!isResource && feed.loading ? 'Consultation des sources en cours…' : isResource ? countLabel(selected.length, 'ressource', 'ressources') : feed.error && !feed.data ? '' : countLabel(selected.length, 'publication', 'publications')}
+          </p>
+          {selected.map((article, index) => <ArticleCard key={article.link} article={article} isResource={isResource} first={index === 0} />)}
+          {selected.length === 0 && (isResource || !feed.loading) && (
+            <div className="rounded-frame border border-dashed border-ink-300 bg-paper-50 p-5">
+              <h3 className="font-display text-xl text-ink-900">{query || (!isResource && period) ? 'Aucun résultat avec ces filtres' : isResource ? 'Aucune ressource dans ce domaine' : 'Aucune publication à afficher'}</h3>
+              <p className="mt-1 text-sm leading-6 text-ink-700">{query || (!isResource && period) ? 'Essaie un autre mot, une période plus large ou un autre domaine.' : 'Les dossiers permettent de poursuivre le travail de lecture.'}</p>
+              {!isResource && <button className="mt-2 inline-flex min-h-10 items-center gap-2 text-sm font-semibold text-biogy-800" onClick={() => change({ lecture: 'ressources', q: '' })} type="button">Voir les ressources pédagogiques <ArrowRight size={15} aria-hidden="true" /></button>}
+            </div>
+          )}
+          <Link to="/apprendre/terminale/l4-numerique" className="mt-6 inline-flex min-h-10 items-center gap-2 text-sm font-semibold text-biogy-800">Retrouver et citer une donnée scientifique <ArrowRight size={15} aria-hidden="true" /></Link>
+        </section>
       </div>
     </div>
   );
 }
-
-export default ScienceWatchPage;

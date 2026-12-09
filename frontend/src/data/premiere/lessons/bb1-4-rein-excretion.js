@@ -1,4 +1,4 @@
-import { img } from '../media';
+import { img, simulatedMicrograph } from '../media';
 import appareilUrinaire from '../../../assets/courses/premiere/bb1-4-rein-excretion/appareil-urinaire.webp';
 import coupeRein from '../../../assets/courses/premiere/bb1-4-rein-excretion/coupe-rein.webp';
 import nephron from '../../../assets/courses/premiere/bb1-4-rein-excretion/nephron.webp';
@@ -9,7 +9,7 @@ const IMG = {
   appareil: img(appareilUrinaire, 'Schéma annoté de l’appareil urinaire vu de face : deux reins, artères et veines rénales, aorte, veine cave inférieure, uretères, vessie et urètre, devant la colonne vertébrale et le bassin.', 'schema', 933, 1400),
   coupe: img(coupeRein, 'Schéma d’une coupe longitudinale de rein : capsule, cortex (en vert), médulla formée de pyramides rénales, calices, bassinet, uretère, artère et veine rénales.', 'schema', 1400, 933),
   nephron: img(nephron, 'Schéma annoté d’un néphron : artérioles afférente et efférente, glomérule, capsule de Bowman, tube contourné proximal, anse de Henlé, tube contourné distal, tube collecteur, capillaires péritubulaires, limite cortex-médulla.', 'schema', 933, 1400),
-  corpuscule: img(corpuscule, 'Microphotographie de cortex rénal colorée à l’hématoxyline-éosine : un corpuscule rénal arrondi, avec son peloton de capillaires entouré d’un espace clair, au milieu de coupes de tubes.', 'micro', 1536, 1024),
+  corpuscule: simulatedMicrograph(corpuscule, 'Microphotographie de cortex rénal colorée à l’hématoxyline-éosine : un corpuscule rénal arrondi, avec son peloton de capillaires entouré d’un espace clair, au milieu de coupes de tubes.', 1536, 1024),
   dialyse: img(hemodialyse, 'Hémodialyseur fixé sur un générateur de dialyse : cylindre transparent rempli de fibres creuses, tubulures de sang rouge aux extrémités et tubulures de dialysat sur le côté.', 'photo', 1536, 1024),
 };
 

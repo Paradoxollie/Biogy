@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1540" height="590" viewBox="0 0 1540 590" role="img" aria-labelledby="titre texte">
+  <title id="titre">Deux cellules sanguines à comparer</title>
+  <desc id="texte">Le contour d’une hématie mesure sept dixièmes de la barre d’échelle, et celui d’un polynucléaire neutrophile une fois et demie cette barre de dix micromètres.</desc>
+  <rect width="1540" height="590" fill="#faf8ef"/>
+  <g font-family="system-ui, sans-serif" fill="#16382e">
+    <text x="66" y="71" font-size="33" font-weight="650">Cellules sanguines · vue de dessus</text>
+    <path d="M66 100H1474" stroke="#c6cec2" stroke-width="2"/>
+    <circle cx="394" cy="290" r="63" fill="#863e4b"/>
+    <circle cx="394" cy="290" r="58" fill="#df8890"/>
+    <ellipse cx="394" cy="290" rx="33" ry="29" fill="#f3bfba"/>
+    <circle cx="896" cy="290" r="135" fill="#475674"/>
+    <circle cx="896" cy="290" r="130" fill="#e1e6f0"/>
+    <g fill="#68587c">
+      <path d="M836 245Q860 223 883 252T916 284Q946 269 967 280L960 296Q925 288 911 307Q898 296 881 279T844 260Z"/>
+      <ellipse cx="837" cy="253" rx="27" ry="38" transform="rotate(-23 837 253)"/>
+      <ellipse cx="897" cy="300" rx="27" ry="41" transform="rotate(-18 897 300)"/>
+      <ellipse cx="955" cy="298" rx="30" ry="41" transform="rotate(29 955 298)"/>
+    </g>
+    <text x="394" y="477" text-anchor="middle" font-size="33">Hématie</text>
+    <text x="896" y="477" text-anchor="middle" font-size="33">Polynucléaire neutrophile</text>
+    <rect x="1230" y="499" width="180" height="9" fill="#16382e"/>
+    <text x="1320" y="558" text-anchor="middle" font-size="34" font-weight="600">10 µm</text>
+  </g>
+</svg>

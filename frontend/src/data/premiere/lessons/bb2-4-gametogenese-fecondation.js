@@ -1,4 +1,4 @@
-import { img } from '../media';
+import { img, simulatedMicrograph } from '../media';
 import ovocyteMicro from '../../../assets/courses/premiere/bb2-4-gametogenese-fecondation/ovocyte-micro.webp';
 import caryotypes from '../../../assets/courses/premiere/bb2-4-gametogenese-fecondation/caryotypes-fecondation.webp';
 import mitose from '../../../assets/courses/premiere/bb2-4-gametogenese-fecondation/mitose.webp';
@@ -13,7 +13,7 @@ import tubeSeminifere from '../../../assets/courses/premiere/bb2-2-organes-amphi
 import testiculeCoupe from '../../../assets/courses/premiere/bb2-2-organes-amphicrines/testicule-coupe.webp';
 
 const IMG = {
-  ovocyte: img(ovocyteMicro, 'Microphotographie d’un ovocyte humain entouré de sa zone pellucide translucide, avec un petit globule polaire sous la zone, quelques cellules folliculaires et plusieurs spermatozoïdes accrochés à la surface.', 'micro', 1254, 1254),
+  ovocyte: simulatedMicrograph(ovocyteMicro, 'Microphotographie d’un ovocyte humain entouré de sa zone pellucide translucide, avec un petit globule polaire sous la zone, quelques cellules folliculaires et plusieurs spermatozoïdes accrochés à la surface.', 1254, 1254),
   caryotypes: img(caryotypes, 'Garnitures chromosomiques schématiques : spermatozoïde à 23 chromosomes gris dont un Y, ovocyte à 23 chromosomes verts dont un X, et cellule-œuf à 46 chromosomes formant 23 paires, chaque paire associant un chromosome gris et un vert.', 'schema', 1400, 943),
   mitose: img(mitose, 'Schéma des étapes de la mitose d’une cellule à 2n = 4 chromosomes : prophase, métaphase, anaphase avec séparation des chromatides sœurs, télophase, puis deux cellules filles identiques.', 'schema', 1400, 446),
   meiose: img(meiose, 'Schéma des étapes de la méiose d’une cellule à 2n = 4 chromosomes : appariement des homologues, métaphase I, séparation des homologues, deux cellules haploïdes, métaphase II, séparation des chromatides et quatre cellules haploïdes.', 'schema', 1400, 1036),
@@ -24,7 +24,7 @@ const IMG = {
   trisomie: img(trisomie, 'Caryotype schématique d’un garçon porteur de trisomie 21 : 22 paires d’autosomes dont la paire 21 comporte trois chromosomes, encadrée en vert, et les chromosomes X et Y.', 'schema', 1400, 840),
   arbreMito: img(arbreMito, 'Arbre généalogique sur trois générations : les enfants des femmes porteuses de la mutation mitochondriale sont tous porteurs, alors que les enfants des hommes porteurs ne le sont jamais.', 'schema', 1300, 760),
   tube: img(tubeSeminifere, 'Schéma d’un secteur de tube séminifère : spermatogonies, spermatocytes I et II, spermatides et spermatozoïdes de la périphérie vers la lumière, cellules de Sertoli et cellules de Leydig.', 'schema', 1400, 933),
-  testicule: img(testiculeCoupe, 'Coupe histologique de testicule : tubes séminifères avec leurs couches de cellules germinales et spermatozoïdes dans la lumière, tissu interstitiel avec cellules de Leydig.', 'micro', 1536, 1024),
+  testicule: simulatedMicrograph(testiculeCoupe, 'Coupe histologique de testicule : tubes séminifères avec leurs couches de cellules germinales et spermatozoïdes dans la lumière, tissu interstitiel avec cellules de Leydig.', 1536, 1024),
 };
 
 const lesson = {
@@ -390,7 +390,7 @@ const lesson = {
         skills: ['Observer', 'Ordonner', 'Expliquer'],
         context: 'Dans un laboratoire de fécondation in vitro, une biologiste observe un ovocyte au microscope, quelques heures après l’avoir mis en présence de spermatozoïdes.',
         documents: [
-          { label: 'Document 7', title: 'Ovocyte observé au microscope (×400)', image: IMG.ovocyte, caption: 'Microphotographie en contraste de modulation.' },
+          { label: 'Document 7', title: 'Ovocyte et cellules environnantes', image: IMG.ovocyte, caption: 'La reconstitution illustre l’aspect d’un ovocyte en contraste de modulation.' },
           { label: 'Document 8', title: 'Étapes de la fécondation (dans le désordre)', text: ['A. Les granules corticaux libèrent leur contenu et la zone pellucide se modifie.', 'B. Le spermatozoïde se fixe à la zone pellucide et libère les enzymes de son acrosome.', 'C. Deux pronucléus sont visibles dans le cytoplasme.', 'D. Les membranes du spermatozoïde et de l’ovocyte fusionnent.', 'E. Le deuxième globule polaire est expulsé.', 'F. Les spermatozoïdes traversent les cellules de la corona radiata.'] },
         ],
         questions: [

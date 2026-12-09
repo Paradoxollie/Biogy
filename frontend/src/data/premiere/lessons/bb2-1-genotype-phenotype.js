@@ -1,11 +1,11 @@
-import { img } from '../media';
+import { img, simulatedMicrograph } from '../media';
 import hematies from '../../../assets/courses/premiere/bb2-1-genotype-phenotype/hematies-falciformes.webp';
 import expression from '../../../assets/courses/premiere/bb2-1-genotype-phenotype/expression-genetique.webp';
 import chromosomes from '../../../assets/courses/premiere/bb2-1-genotype-phenotype/chromosomes-alleles.webp';
 import echelles from '../../../assets/courses/premiere/bb2-1-genotype-phenotype/drepanocytose-echelles.webp';
 
 const IMG = {
-  hematies: img(hematies, 'Frottis sanguin coloré au May-Grünwald-Giemsa : hématies rondes à centre clair et nombreuses hématies allongées en forme de faucille, un granulocyte neutrophile à noyau violet plurilobé.', 'micro', 1536, 1024),
+  hematies: simulatedMicrograph(hematies, 'Frottis sanguin coloré au May-Grünwald-Giemsa : hématies rondes à centre clair et nombreuses hématies allongées en forme de faucille, un granulocyte neutrophile à noyau violet plurilobé.', 1536, 1024),
   expression: img(expression, 'Schéma au crayon de l’expression d’un gène : dans le noyau, un gène de l’ADN est transcrit en ARN messager, qui sort par un pore nucléaire ; dans le cytoplasme, un ribosome traduit l’ARN messager en chaîne d’acides aminés qui se replie en protéine.', 'schema', 1400, 933),
   chromosomes: img(chromosomes, 'Schéma d’une paire de chromosomes homologues portant au même locus l’allèle A et l’allèle a, avec un agrandissement de la double hélice d’ADN et de ses nucléotides.', 'schema', 1400, 933),
   echelles: img(echelles, 'Tableau dessiné comparant sang normal et drépanocytose à trois échelles : molécules d’hémoglobine A libres ou hémoglobine S formant des fibres, hématie normale ou falciforme, capillaire où circulent les hématies ou capillaire obstrué.', 'schema', 1400, 933),
@@ -18,7 +18,7 @@ const lesson = {
   hook: {
     image: IMG.hematies,
     question: 'Un seul nucléotide changé sur les trois milliards de notre ADN peut-il déformer nos globules rouges et provoquer une maladie ?',
-    text: 'Sur ce frottis sanguin, certaines hématies ont la forme d’une faucille : c’est la drépanocytose, la maladie génétique la plus fréquente en France. Sa cause tient en une « lettre » modifiée dans un gène. Dans ce chapitre, tu suis le chemin qui mène de l’ADN à la protéine, puis de la protéine au caractère visible : c’est le passage du génotype au phénotype.',
+    text: 'Sur cette représentation d’un frottis sanguin, certaines hématies ont la forme d’une faucille : c’est la drépanocytose, la maladie génétique la plus fréquente en France. Sa cause tient en une « lettre » modifiée dans un gène. Dans ce chapitre, tu suis le chemin qui mène de l’ADN à la protéine, puis de la protéine au caractère visible : c’est le passage du génotype au phénotype.',
   },
   objectives: [
     'Définir et utiliser correctement gène, locus, allèle, génotype et phénotype.',
@@ -197,7 +197,7 @@ const lesson = {
             ],
           },
           { type: 'figure', image: IMG.echelles, caption: 'Le phénotype de la drépanocytose aux trois échelles : hémoglobine S formant des fibres, hématie falciforme, capillaire obstrué.', size: 'wide' },
-          { type: 'figure', image: IMG.hematies, caption: 'Frottis sanguin d’une personne atteinte de drépanocytose (coloration de May-Grünwald-Giemsa, ×1 000) : hématies normales et hématies falciformes.', size: 'wide' },
+          { type: 'figure', image: IMG.hematies, caption: 'Frottis sanguin illustrant la drépanocytose (aspect d’une coloration de May-Grünwald-Giemsa) : hématies normales et hématies falciformes.', size: 'wide' },
           { type: 'p', text: 'Seules les personnes de génotype (Hb^S^//Hb^S^) sont malades. Une personne hétérozygote (Hb^A^//Hb^S^) fabrique les deux hémoglobines ; elle n’a en général aucun symptôme, car son hémoglobine A suffit : on dit qu’elle est **porteuse saine**. À l’échelle de l’organisme, l’allèle Hb^S^ se comporte donc comme un allèle **récessif**, alors qu’à l’échelle moléculaire les deux hémoglobines sont présentes.' },
           { type: 'note', title: 'Le phénotype dépend aussi de l’environnement', text: 'Chez une personne malade, les crises sont favorisées par le manque de dioxygène (altitude, effort intense), la déshydratation, le froid ou les infections. Une bonne hydratation, la vaccination et un suivi médical réduisent les complications. Le phénotype résulte donc du génotype **et** des conditions de vie.' },
           { type: 'p', text: '**Exemple 2 : l’albinisme.** La **mélanine** est le pigment qui colore la peau, les cheveux et l’iris. Elle est fabriquée dans des cellules spécialisées, les **mélanocytes**, à partir d’un acide aminé, la tyrosine. Les premières étapes sont catalysées par une enzyme, la **tyrosinase**, codée par le gène **TYR** (chromosome 11).' },
@@ -251,7 +251,7 @@ const lesson = {
             ],
             source: 'Séquences du gène HBB humain',
           },
-          { label: 'Document 2', title: 'Sang de la personne 2 (×1 000)', image: IMG.hematies, caption: 'Frottis sanguin coloré au May-Grünwald-Giemsa.' },
+          { label: 'Document 2', title: 'Aspect du sang de la personne 2 dans l’étude de cas', image: IMG.hematies, caption: 'Frottis sanguin coloré au May-Grünwald-Giemsa.' },
         ],
         questions: [
           { text: 'Compare les deux séquences du document 1 : localise la différence et nomme le type de mutation.', hint: 'Compare codon par codon.', answer: 'Les séquences diffèrent par un seul nucléotide, dans le 4e codon du fragment (codon 6 du gène) : CTC chez la personne 1, CAC chez la personne 2. Un T est remplacé par un A sur le brin transcrit : c’est une mutation ponctuelle par substitution.' },

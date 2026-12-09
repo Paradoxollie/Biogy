@@ -1,0 +1,37 @@
+.notebook-section {
+  margin-top: 2rem;
+  scroll-margin-top: 6rem;
+  padding-top: 1.5rem;
+  border-top: 1px solid rgb(var(--paper-300));
+}
+.notebook-field { margin-top: 1.15rem; }
+.notebook-print-text { display: none; }
+.notebook-measures input { min-width: 0; }
+.notebook :where(textarea, input) { max-width: 100%; }
+@media print {
+  .notebook, .notebook * {
+    color: #141414 !important;
+    background: transparent !important;
+    border-color: #aaa !important;
+  }
+  .notebook { font-size: 10pt; line-height: 1.35; }
+  .notebook h1 { font-size: 25pt; }
+  .notebook h2 { font-size: 19pt; }
+  .notebook header { margin-top: 0; }
+  .notebook-section + .notebook-section { break-before: page; margin-top: 0; }
+  .notebook-field { margin-top: 3.5mm; }
+  .notebook-print-text {
+    display: block;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    min-height: 0;
+  }
+  .notebook-print-text:not(.compact) {
+    margin-top: 2mm;
+    padding-bottom: 1mm;
+    border-bottom: 1px solid;
+  }
+  .notebook-print-text:not(.compact):empty { min-height: 17mm; }
+  .notebook-field .notebook-print-text.compact:empty { min-height: 5mm; border-bottom: 1px solid; }
+  .notebook-measures, .notebook fieldset { break-inside: avoid; }
+}

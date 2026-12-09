@@ -1,8 +1,10 @@
 import React, { useState } from 'react';
+import { Link } from 'react-router-dom';
 import { AnimatePresence, motion } from 'framer-motion';
 import { ArrowRight, ArrowUpRight, Check, CheckCircle2, RotateCcw, X, XCircle } from 'lucide-react';
 import RichText, { Paragraphs } from './RichText';
-import { readStorage, writeStorage } from '../../utils/storage';
+import { readStorage, studentStorageKey, writeStorage } from '../../utils/storage';
+import { useAuth } from '../../context/AuthContext';
 import { EASE } from '../ui/motion';
 
 export function SectionTitle({ id, eyebrow, title }) {
@@ -15,7 +17,7 @@ export function SectionTitle({ id, eyebrow, title }) {
 }
 
 /* ---------------------------------------------------------------- Quiz --- */
-function Quiz({ items, lessonId }) {
+function Quiz({ items, storageKey }) {
   const [answers, setAnswers] = useState({});
   const [round, setRound] = useState(0);
   const answered = Object.keys(answers).length;
@@ -28,8 +30,8 @@ function Quiz({ items, lessonId }) {
     setAnswers(next);
     if (Object.keys(next).length === items.length) {
       const total = items.reduce((sum, item, i) => sum + (next[i] === item.answer ? 1 : 0), 0);
-      const best = readStorage(`biogy:quiz:${lessonId}`, 0);
-      if (total > best) writeStorage(`biogy:quiz:${lessonId}`, total);
+      const best = readStorage(storageKey, 0);
+      if (total > best) writeStorage(storageKey, total);
     }
   };
 
@@ -59,7 +61,7 @@ function Quiz({ items, lessonId }) {
                       type="button"
                       disabled={isAnswered}
                       onClick={() => choose(index, choiceIndex)}
-                      className={`flex min-h-12 items-center gap-3 rounded-frame border px-4 py-2.5 text-left text-[15px] leading-6 transition-colors duration-200 disabled:cursor-default ${style}`}
+                      className={`lesson-print-choice flex min-h-12 items-center gap-3 rounded-frame border px-4 py-2.5 text-left text-[15px] leading-6 transition-colors duration-200 disabled:cursor-default ${style}`}
                     >
                       <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full border border-current font-mono text-[11px]">
                         {isAnswered && isRight ? <Check size={13} /> : isAnswered && isPicked ? <X size={13} /> : String.fromCharCode(65 + choiceIndex)}
@@ -80,7 +82,7 @@ function Quiz({ items, lessonId }) {
                     {picked === item.answer
                       ? <CheckCircle2 size={18} className="mt-0.5 shrink-0 text-biogy-600" />
                       : <XCircle size={18} className="mt-0.5 shrink-0 text-[#a3263a]" />}
-                    <span><RichText text={item.explanation} /></span>
+                    <span role="status"><strong>{picked === item.answer ? 'Bonne réponse. ' : 'À corriger. '}</strong><RichText text={item.explanation} /></span>
                   </motion.p>
                 ) : null}
               </AnimatePresence>
@@ -126,13 +128,12 @@ function Exercise({ exercise, number }) {
 }
 
 /* ------------------------------------------------------- Autoévaluation --- */
-function SelfCheck({ items, lessonId }) {
-  const key = `biogy:autoeval:${lessonId}`;
-  const [checked, setChecked] = useState(() => readStorage(key, []));
+function SelfCheck({ items, storageKey }) {
+  const [checked, setChecked] = useState(() => readStorage(storageKey, []));
   const toggle = (index) => {
     const next = checked.includes(index) ? checked.filter((value) => value !== index) : [...checked, index];
     setChecked(next);
-    writeStorage(key, next);
+    writeStorage(storageKey, next);
   };
   return (
     <div>
@@ -173,6 +174,9 @@ export function reviewSections(review) {
 }
 
 export default function Review({ review, lessonId }) {
+  const { userInfo } = useAuth();
+  const quizKey = studentStorageKey(userInfo, `biogy:quiz:${lessonId}`);
+  const selfCheckKey = studentStorageKey(userInfo, `biogy:autoeval:${lessonId}`);
   return (
     <div className="space-y-16">
       {review.keyPoints?.length ? (
@@ -239,7 +243,7 @@ export default function Review({ review, lessonId }) {
         <section>
           <SectionTitle id="qcm" eyebrow="Je m’entraîne" title="QCM autocorrigé" />
           <p className="mt-3 text-[15px] text-ink-600">Clique sur une réponse : la correction s’affiche aussitôt.</p>
-          <div className="mt-6"><Quiz items={review.quiz} lessonId={lessonId} /></div>
+          <div className="mt-6"><Quiz key={quizKey} items={review.quiz} storageKey={quizKey} /></div>
         </section>
       ) : null}
 
@@ -255,7 +259,7 @@ export default function Review({ review, lessonId }) {
       {review.selfCheck?.length ? (
         <section>
           <SectionTitle id="autoevaluation" eyebrow="Autoévaluation" title="Je vérifie que je sais…" />
-          <div className="mt-6"><SelfCheck items={review.selfCheck} lessonId={lessonId} /></div>
+          <div className="mt-6"><SelfCheck key={selfCheckKey} items={review.selfCheck} storageKey={selfCheckKey} /></div>
         </section>
       ) : null}
 
@@ -275,9 +279,9 @@ export default function Review({ review, lessonId }) {
         </section>
       ) : null}
 
-      <p className="flex items-center gap-2 text-sm text-ink-600">
-        <ArrowRight size={15} /> Pour réviser ce chapitre plus tard, utilise les cartes de la page Réviser.
-      </p>
+      <Link to={`/revisions?${new URLSearchParams({ niveau: lessonId.split('/')[0], cours: lessonId.split('/').at(-1), mode: 'cartes' })}`} className="btn-secondary no-print">
+        Réviser cette leçon avec les cartes <ArrowRight size={15} />
+      </Link>
     </div>
   );
 }

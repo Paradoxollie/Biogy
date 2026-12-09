@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1540" height="780" viewBox="0 0 1540 780" role="img" aria-labelledby="titre texte">
+  <title id="titre">Coupe schématique d’un organite à mesurer</title>
+  <desc id="texte">Un organite allongé entouré de deux membranes possède des replis internes. Ses deux axes se mesurent entre les bords externes. Dans le cytoplasme, un point repéré représente un ribosome. La barre d’échelle vaut un demi-micromètre.</desc>
+  <rect width="1540" height="780" fill="#faf8ef"/>
+  <g font-family="system-ui, sans-serif" fill="#16382e">
+    <text x="66" y="71" font-size="33" font-weight="650">Coupe d’un organite · contours à mesurer</text>
+    <path d="M66 100H1474" stroke="#c6cec2" stroke-width="2"/>
+    <ellipse cx="765" cy="396" rx="575" ry="220" fill="#36584f"/>
+    <ellipse cx="765" cy="396" rx="570" ry="215" fill="#e8e4c9"/>
+    <ellipse cx="765" cy="396" rx="549" ry="197" fill="#a9c5ad" stroke="#456e60" stroke-width="6"/>
+    <g fill="#e8e4c9" stroke="#456e60" stroke-width="5" stroke-linejoin="round">
+      <path d="M484 226Q500 294 517 355Q524 372 531 358Q538 345 523 296L509 220"/>
+      <path d="M705 201Q706 268 721 339Q727 355 737 340Q743 329 734 262L733 200"/>
+      <path d="M945 211Q957 269 976 322Q985 334 991 318Q993 301 978 249L970 214"/>
+      <path d="M590 583Q605 515 631 455Q640 438 651 448Q657 456 649 480Q630 544 621 587"/>
+      <path d="M838 592Q855 520 879 460Q885 444 897 449Q904 454 899 476Q879 546 871 589"/>
+      <path d="M1080 558Q1088 518 1104 481Q1111 466 1121 471Q1129 477 1122 494L1107 550"/>
+    </g>
+    <path d="M1202 220L1237 177H1299" stroke="#58675f" stroke-width="2" fill="none"/>
+    <circle cx="1195" cy="225" r="5" fill="#172a27"/>
+    <text x="1310" y="184" font-size="26">Ribosome</text>
+    <rect x="1140" y="669" width="230" height="9" fill="#16382e"/>
+    <text x="1255" y="732" font-size="34" text-anchor="middle" font-weight="600">0,5 µm</text>
+  </g>
+</svg>

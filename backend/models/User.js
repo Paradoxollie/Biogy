@@ -39,13 +39,10 @@ const userSchema = new mongoose.Schema({
   timestamps: true,
 });
 
-userSchema.pre('save', async function savePassword(next) {
-  if (!this.isModified('password')) {
-    return next();
+userSchema.pre('save', async function savePassword() {
+  if (this.isModified('password')) {
+    this.password = await bcrypt.hash(this.password, 10);
   }
-
-  this.password = await bcrypt.hash(this.password, 10);
-  return next();
 });
 
 userSchema.methods.matchPassword = function matchPassword(password) {

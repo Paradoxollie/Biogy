@@ -1,26 +1,26 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useRef } from 'react';
 import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom';
-import { AnimatePresence, MotionConfig, motion } from 'framer-motion';
-import { ArrowRight, ArrowUpRight } from 'lucide-react';
+import { MotionConfig } from 'framer-motion';
+import { ArrowRight, ArrowUpRight, BookOpen, ClipboardList, FolderOpen, Layers3, Menu, MessagesSquare, Microscope, Newspaper, X } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import SystemStatusBanner from './SystemStatusBanner';
-import { EASE, Pencil } from './ui/motion';
 import ThemeToggle from './ui/ThemeToggle';
-import { PENCILS } from '../data/visuals';
+import './notebook-shell.css';
 
 const NAV_ITEMS = [
-  { name: 'Apprendre', path: '/apprendre' },
-  { name: 'Réviser', path: '/revisions' },
-  { name: 'Laboratoire', path: '/laboratoire' },
-  { name: 'Projets', path: '/projets' },
-  { name: 'Actualités', path: '/actualites' },
-  { name: 'Forum', path: '/forum' },
+  { name: 'Apprendre', path: '/apprendre', Icon: BookOpen },
+  { name: 'Réviser', path: '/revisions', Icon: Layers3 },
+  { name: 'Laboratoire', path: '/laboratoire', Icon: Microscope },
+  { name: 'En classe', path: '/classe', Icon: ClipboardList },
+  { name: 'Projets', path: '/projets', Icon: FolderOpen },
+  { name: 'Actualités', path: '/actualites', Icon: Newspaper },
+  { name: 'Forum', path: '/forum', Icon: MessagesSquare },
 ];
 
 export function Wordmark({ light = false, className = '' }) {
   return (
     <span className={`group/mark inline-flex items-center gap-2.5 ${className}`}>
-      <svg viewBox="0 0 28 28" className={`h-7 w-7 shrink-0 transition-transform duration-700 ease-lab group-hover/mark:rotate-[100deg] ${light ? 'text-chalk' : 'text-ink-900'}`} aria-hidden="true">
+      <svg viewBox="0 0 28 28" className={`h-7 w-7 shrink-0 transition-transform duration-700 ease-lab motion-safe:group-hover/mark:rotate-12 ${light ? 'text-chalk' : 'text-ink-900'}`} aria-hidden="true">
         <circle cx="14" cy="14" r="12.25" fill="none" stroke="currentColor" strokeWidth="1.25" />
         <circle cx="14" cy="14" r="9" fill="none" stroke="currentColor" strokeWidth="0.6" strokeDasharray="1.2 2.2" opacity="0.55" />
         <circle cx="11" cy="12.5" r="2.1" fill="#4c9a76" />
@@ -35,48 +35,50 @@ export function Wordmark({ light = false, className = '' }) {
   );
 }
 
-function useHeaderState() {
-  const [scrolled, setScrolled] = useState(false);
-  const [hidden, setHidden] = useState(false);
-  const last = useRef(0);
-  useEffect(() => {
-    const onScroll = () => {
-      const y = window.scrollY;
-      setScrolled(y > 12);
-      setHidden(y > 160 && y > last.current + 4);
-      if (y < last.current - 4 || y <= 160) setHidden(false);
-      last.current = y;
-    };
-    onScroll();
-    window.addEventListener('scroll', onScroll, { passive: true });
-    return () => window.removeEventListener('scroll', onScroll);
-  }, []);
-  return { scrolled, hidden };
-}
-
 function Layout({ children }) {
-  const { scrolled, hidden } = useHeaderState();
-  const [mobileOpen, setMobileOpen] = useState(false);
-  const [hovered, setHovered] = useState(null);
-  const location = useLocation();
   const { userInfo, logout, loadingAuth } = useAuth();
   const navigate = useNavigate();
-  const menuButton = useRef(null);
-
+  const location = useLocation();
+  const dialog = useRef(null);
+  const openButton = useRef(null);
+  const openMenu = () => {
+    if (!dialog.current || dialog.current.open) return;
+    dialog.current.showModal();
+    openButton.current?.setAttribute('aria-expanded', 'true');
+  };
+  const closeMenu = () => {
+    if (dialog.current?.open) dialog.current.close();
+  };
   useEffect(() => {
-    setMobileOpen(false);
-    if (!location.hash) window.scrollTo({ top: 0, behavior: 'instant' });
+    closeMenu();
     const main = document.getElementById('main-content');
-    main?.focus({ preventScroll: true });
+    if (!location.hash) {
+      window.scrollTo({ top: 0, behavior: 'instant' });
+      main?.focus({ preventScroll: true });
+      return undefined;
+    }
+    if (!main) return undefined;
+    let id = location.hash.slice(1);
+    try { id = decodeURIComponent(id); } catch { /* L’identifiant peut déjà contenir un signe %. */ }
+    const revealTarget = () => {
+      const target = document.getElementById(id);
+      if (!target || !main.contains(target)) return false;
+      target.scrollIntoView({ block: 'start', behavior: 'instant' });
+      return true;
+    };
+    if (revealTarget()) return undefined;
+    const observer = new MutationObserver(() => { if (revealTarget()) observer.disconnect(); });
+    observer.observe(main, { childList: true, subtree: true });
+    return () => observer.disconnect();
   }, [location.pathname, location.hash]);
-
   useEffect(() => {
-    if (!mobileOpen) return undefined;
-    document.body.style.overflow = 'hidden';
-    const close = (event) => { if (event.key === 'Escape') { setMobileOpen(false); menuButton.current?.focus(); } };
-    window.addEventListener('keydown', close);
-    return () => { document.body.style.overflow = ''; window.removeEventListener('keydown', close); };
-  }, [mobileOpen]);
+    const wide = window.matchMedia('(min-width: 1280px)');
+    const resize = () => { if (wide.matches) closeMenu(); };
+    wide.addEventListener('change', resize);
+    return () => {
+      wide.removeEventListener('change', resize);
+    };
+  }, []);
 
   useEffect(() => {
     const updateTitle = () => {
@@ -91,155 +93,71 @@ function Layout({ children }) {
   }, [location.pathname]);
 
   const handleLogout = () => {
+    closeMenu();
     logout();
     navigate('/login');
   };
 
-  const section = `/${location.pathname.split('/')[1] || ''}`;
-
+  const accountLinks = userInfo ? (
+    <>
+      <Link to="/mes-copies" className="btn-secondary min-w-0"><span className="max-w-32 truncate">Mes copies</span></Link>
+      <Link to="/profile" className="btn-ghost">Mon profil</Link>
+      {userInfo.role === 'admin' && <Link to="/admin" className="btn-secondary">Admin</Link>}
+      <button type="button" onClick={handleLogout} className="btn-ghost">Se déconnecter</button>
+    </>
+  ) : (
+    <>
+      <Link to="/login" className="btn-primary">Se connecter</Link>
+      <Link to="/register" className="btn-secondary">Créer mon compte</Link>
+    </>
+  );
   return (
     <MotionConfig reducedMotion="user">
       <div className="flex min-h-screen flex-col bg-paper text-ink-900">
         <a href="#main-content" className="skip-link">Aller au contenu</a>
-
-        <header
-          className={`site-header sticky top-0 z-50 w-full transition-[transform,background-color,border-color,box-shadow] duration-500 ease-lab ${
-            hidden && !mobileOpen ? '-translate-y-full' : ''
-          } ${mobileOpen ? 'border-b border-ink-900/10 bg-paper' : scrolled ? 'border-b border-ink-900/10 bg-paper/85 backdrop-blur-md backdrop-saturate-150' : 'border-b border-transparent bg-paper'}`}
-        >
-          <div className="page flex h-[72px] items-center justify-between gap-6">
-            <Link to="/" aria-label="Accueil Biogy" className="shrink-0">
-              <Wordmark />
-            </Link>
-
-            <nav className="hidden items-center lg:flex" aria-label="Navigation principale" onMouseLeave={() => setHovered(null)}>
-              {NAV_ITEMS.map((item) => {
-                const active = section === item.path;
-                return (
-                  <NavLink
-                    key={item.name}
-                    to={item.path}
-                    onMouseEnter={() => setHovered(item.path)}
-                    onFocus={() => setHovered(item.path)}
-                    onBlur={() => setHovered(null)}
-                    className={`relative rounded-pill px-3.5 py-2 text-[14px] font-medium transition-colors duration-300 ${active || hovered === item.path ? 'text-ink-900' : 'text-ink-600'}`}
-                  >
-                    {hovered === item.path && (
-                      <motion.span
-                        layoutId="nav-hover"
-                        className="absolute inset-0 rounded-pill bg-ink-900/[0.07]"
-                        transition={{ type: 'spring', stiffness: 520, damping: 40 }}
-                      />
-                    )}
-                    <span className="relative">{item.name}</span>
-                    {active && (
-                      <motion.span
-                        layoutId="nav-indicator"
-                        className="absolute bottom-0.5 left-1/2 h-[3px] w-[3px] -translate-x-1/2 rounded-full bg-biogy-600"
-                        transition={{ type: 'spring', stiffness: 380, damping: 34 }}
-                      />
-                    )}
-                  </NavLink>
-                );
-              })}
+        <header className="site-header notebook-header">
+          <div className="page flex min-h-16 items-center gap-2 sm:gap-4">
+            <Link to="/" aria-label="Accueil Biogy" className="mr-auto shrink-0 xl:mr-1"><Wordmark /></Link>
+            <nav aria-label="Navigation principale" className="hidden flex-1 items-center justify-center gap-0.5 xl:flex">
+              {NAV_ITEMS.map(({name, path}) => <NavLink key={path} to={path} className="notebook-nav-link">{name}</NavLink>)}
             </nav>
-
-            <div className="hidden items-center gap-1.5 lg:flex" aria-busy={loadingAuth}>
-              <ThemeToggle className="mr-1" />
-              {userInfo ? (
-                <>
-                  <Link
-                    to="/mes-copies"
-                    className="flex max-w-40 items-center gap-2 truncate rounded-pill px-3 py-2 text-sm font-medium text-ink-700 transition-colors hover:bg-ink-900/[0.05] hover:text-ink-900"
-                  >
-                    <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-biogy-600 font-mono text-[10px] uppercase text-white">
-                      {userInfo.username?.slice(0, 1)}
-                    </span>
-                    <span className="truncate">{userInfo.username}</span>
-                  </Link>
-                  {userInfo.role === 'admin' && (
-                    <Link to="/admin" className="btn-secondary min-h-9 px-4 py-1.5">Admin</Link>
-                  )}
-                  <button onClick={handleLogout} className="btn-ghost min-h-9 px-3 py-1.5" aria-label="Se déconnecter">Quitter</button>
-                </>
-              ) : (
-                <Link to="/login" className="btn-primary min-h-10 py-2">
-                  Mon espace <ArrowRight size={15} className="btn-arrow" />
-                </Link>
-              )}
-            </div>
-
-            <ThemeToggle className="ml-auto lg:hidden" />
-            <button
-              ref={menuButton}
-              type="button"
-              onClick={() => setMobileOpen((value) => !value)}
-              className="relative inline-flex h-11 w-11 items-center justify-center rounded-full text-ink-900 transition-colors hover:bg-ink-900/[0.06] lg:hidden"
-              aria-label={mobileOpen ? 'Fermer le menu' : 'Ouvrir le menu'}
-              aria-expanded={mobileOpen}
-              aria-controls="mobile-navigation"
-            >
-              <span className={`absolute h-px w-5 bg-current transition-transform duration-500 ease-lab ${mobileOpen ? 'rotate-45' : '-translate-y-[4px]'}`} />
-              <span className={`absolute h-px w-5 bg-current transition-transform duration-500 ease-lab ${mobileOpen ? '-rotate-45' : 'translate-y-[4px]'}`} />
+            <nav aria-label="Accès rapides" className="hidden items-center gap-1 md:flex xl:hidden">
+              {NAV_ITEMS.slice(0, 4).map(({name, path}) => <NavLink key={path} to={path} className="notebook-nav-link">{name}</NavLink>)}
+            </nav>
+            <ThemeToggle className="shrink-0" />
+            <Link to={userInfo ? '/mes-copies' : '/login'} aria-busy={loadingAuth}
+              className="btn-primary hidden min-h-10 shrink-0 px-4 py-2 xl:inline-flex">
+              {userInfo ? 'Mes copies' : 'Mon espace'}<ArrowRight size={14} aria-hidden="true" />
+            </Link>
+            <button type="button" ref={openButton} onClick={openMenu} aria-label="Ouvrir le menu"
+              aria-controls="mobile-navigation" aria-expanded="false" aria-haspopup="dialog"
+              className={`notebook-menu-button ${userInfo ? '' : 'xl:hidden'}`}>
+              <Menu size={17} aria-hidden="true" /><span>Menu</span>
             </button>
           </div>
-
-          <AnimatePresence>
-            {mobileOpen && (
-              <motion.nav
-                id="mobile-navigation"
-                aria-label="Navigation mobile"
-                className="fixed inset-x-0 bottom-0 top-[72px] overflow-y-auto bg-paper lg:hidden"
-                initial={{ opacity: 0 }}
-                animate={{ opacity: 1 }}
-                exit={{ opacity: 0 }}
-                transition={{ duration: 0.35, ease: EASE }}
-              >
-                <div className="page flex min-h-full flex-col pb-10 pt-6">
-                  <ul className="border-t border-ink-900/10">
-                    {NAV_ITEMS.map((item, index) => (
-                      <motion.li
-                        key={item.name}
-                        initial={{ opacity: 0, y: 18 }}
-                        animate={{ opacity: 1, y: 0 }}
-                        transition={{ duration: 0.6, delay: 0.05 + index * 0.05, ease: EASE }}
-                        className="border-b border-ink-900/10"
-                      >
-                        <NavLink to={item.path} className="flex items-baseline justify-between py-4">
-                          <span className={`font-display text-[2rem] leading-none tracking-tight ${section === item.path ? 'italic text-biogy-700' : 'text-ink-900'}`}>{item.name}</span>
-                          <span className="font-mono text-[11px] text-ink-400">{String(index + 1).padStart(2, '0')}</span>
-                        </NavLink>
-                      </motion.li>
-                    ))}
-                  </ul>
-                  <motion.div
-                    className="mt-8 grid gap-2"
-                    initial={{ opacity: 0, y: 12 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    transition={{ duration: 0.6, delay: 0.4, ease: EASE }}
-                  >
-                    {userInfo ? (
-                      <>
-                        <Link to="/mes-copies" className="btn-secondary w-full justify-between">Mes copies — {userInfo.username}<ArrowUpRight size={16} /></Link>
-                        <Link to="/profile" className="btn-ghost w-full justify-between">Mon profil<ArrowUpRight size={16} /></Link>
-                        {userInfo.role === 'admin' && <Link to="/admin" className="btn-primary w-full">Panneau admin</Link>}
-                        <button onClick={handleLogout} className="btn-ghost w-full text-biotech-red">Se déconnecter</button>
-                      </>
-                    ) : (
-                      <>
-                        <Link to="/login" className="btn-primary w-full">Se connecter</Link>
-                        <Link to="/register" className="btn-secondary w-full">Créer mon compte</Link>
-                      </>
-                    )}
-                  </motion.div>
-                  <div className="mt-auto pt-10">
-                    <Pencil drawing={PENCILS.microbes} className="mx-auto w-40 opacity-70" />
-                  </div>
-                </div>
-              </motion.nav>
-            )}
-          </AnimatePresence>
         </header>
+        <dialog ref={dialog} id="mobile-navigation" aria-labelledby="menu-title" className="notebook-menu"
+          onClose={() => {
+            if (!dialog.current?.open) openButton.current?.setAttribute('aria-expanded', 'false');
+          }}
+          onClick={event => {
+            if (event.target === event.currentTarget || event.target.closest('a')) closeMenu();
+          }}>
+          <div className="notebook-menu-inner">
+            <div className="flex items-center justify-between gap-5">
+              <h2 id="menu-title" className="font-display text-[2rem] leading-tight">Menu Biogy</h2>
+              <button type="button" autoFocus aria-label="Fermer le menu" onClick={closeMenu} className="notebook-menu-button"><X size={18} aria-hidden="true" />Fermer</button>
+            </div>
+            <nav aria-label="Tous les espaces" className="my-5 border-t border-surface-line">
+              {NAV_ITEMS.map(({name, path, Icon}) => (
+                <NavLink key={path} to={path} className="notebook-menu-link">
+                  <Icon size={19} aria-hidden="true" /><span>{name}</span><ArrowUpRight size={16} aria-hidden="true" className="ml-auto" />
+                </NavLink>
+              ))}
+            </nav>
+            <div className="flex flex-wrap gap-2" aria-label="Mon compte" aria-busy={loadingAuth}>{accountLinks}</div>
+          </div>
+        </dialog>
 
         <SystemStatusBanner />
         {userInfo?.mustChangePassword && location.pathname !== '/change-password' && (
@@ -248,63 +166,24 @@ function Layout({ children }) {
           </div>
         )}
 
-        <main id="main-content" tabIndex={-1} className="min-w-0 flex-grow outline-none">
-          <motion.div
-            key={location.pathname}
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            transition={{ duration: 0.45, ease: EASE }}
-          >
-            {children}
-          </motion.div>
-        </main>
 
-        <footer className="relative mt-24 overflow-hidden bg-night text-chalk">
-          <div className="pointer-events-none absolute -right-16 top-10 hidden w-[360px] opacity-40 md:block lg:right-10" aria-hidden="true">
-            <Pencil drawing={PENCILS.microscope} light />
-          </div>
-          <div className="page relative pb-10 pt-20">
-            <p className="font-mono text-[11px] uppercase tracking-[0.22em] text-chalk/50">Biogy · Lycée · STL Biotechnologies</p>
-            <p className="mt-6 max-w-3xl font-display text-[clamp(2.2rem,5vw,4rem)] leading-[1.02] tracking-[-0.03em]">
-              Observer, mesurer, <em className="font-[520] text-mint">comprendre</em> le vivant.
-            </p>
-            <div className="mt-8 flex flex-wrap gap-3">
-              <Link to="/apprendre" className="btn-chalk">Ouvrir les cours <ArrowRight size={16} className="btn-arrow" /></Link>
-              <Link to="/laboratoire" className="btn-outline-chalk">Le laboratoire</Link>
+        <main id="main-content" tabIndex={-1} className="min-w-0 flex-grow outline-none">{children}</main>
+        <footer className="notebook-footer no-print">
+          <div className="page grid gap-8 py-9 sm:grid-cols-[1fr_auto_auto] sm:gap-10">
+            <div>
+              <Link to="/" aria-label="Accueil Biogy"><Wordmark light /></Link>
+              <p className="mt-4 max-w-sm text-sm leading-6 text-chalk/75">Les biotechnologies en Première et Terminale STL.</p>
             </div>
-
-            <div className="mt-20 grid gap-10 border-t border-chalk/15 pt-10 sm:grid-cols-2 md:grid-cols-4">
-              <div className="md:col-span-2">
-                <Wordmark light />
-                <p className="mt-5 max-w-sm text-sm leading-7 text-chalk/60">
-                  Cours, travaux pratiques, révisions et veille scientifique pour les élèves de Sciences et
-                  Technologies de Laboratoire, spécialité biotechnologies.
-                </p>
-              </div>
-              <div>
-                <h3 className="font-mono text-[11px] uppercase tracking-[0.2em] text-chalk/45">Parcours</h3>
-                <ul className="mt-4 space-y-2.5 text-sm">
-                  <li><Link to="/apprendre" className="link-draw text-chalk/80 hover:text-chalk">Apprendre</Link></li>
-                  <li><Link to="/revisions" className="link-draw text-chalk/80 hover:text-chalk">Réviser</Link></li>
-                  <li><Link to="/laboratoire" className="link-draw text-chalk/80 hover:text-chalk">Laboratoire</Link></li>
-                  <li><Link to="/actualites" className="link-draw text-chalk/80 hover:text-chalk">Veille scientifique</Link></li>
-                </ul>
-              </div>
-              <div>
-                <h3 className="font-mono text-[11px] uppercase tracking-[0.2em] text-chalk/45">Communauté</h3>
-                <ul className="mt-4 space-y-2.5 text-sm">
-                  <li><Link to="/projets" className="link-draw text-chalk/80 hover:text-chalk">Galerie de projets</Link></li>
-                  <li><Link to="/partager-projet" className="link-draw text-chalk/80 hover:text-chalk">Partager un projet</Link></li>
-                  <li><Link to="/forum" className="link-draw text-chalk/80 hover:text-chalk">Forum</Link></li>
-                  <li><Link to="/aide" className="link-draw text-chalk/80 hover:text-chalk">Aide & utilisation</Link></li>
-                </ul>
-              </div>
-            </div>
-
-            <div className="mt-14 flex flex-col gap-3 border-t border-chalk/15 pt-6 text-xs text-chalk/45 sm:flex-row sm:items-center sm:justify-between">
-              <p>© {new Date().getFullYear()} Biogy — Ressource pédagogique STL Biotechnologies.</p>
-              <p className="font-mono uppercase tracking-[0.16em]">Au laboratoire, la sécurité d’abord.</p>
-            </div>
+            <nav aria-label="Étudier" className="notebook-footer-links">
+              <h2>Pour étudier</h2>
+              <Link to="/apprendre/premiere">Cours de Première</Link><Link to="/apprendre/terminale">Cours de Terminale</Link>
+              <Link to="/laboratoire">Laboratoire</Link><Link to="/revisions">Révisions</Link>
+            </nav>
+            <nav aria-label="Travailler ensemble" className="notebook-footer-links">
+              <h2>Avec la classe</h2>
+              <Link to="/classe">Séances en classe</Link><Link to="/projets">Projets</Link>
+              <Link to="/forum">Forum</Link><Link to="/aide">Aide</Link>
+            </nav>
           </div>
         </footer>
       </div>

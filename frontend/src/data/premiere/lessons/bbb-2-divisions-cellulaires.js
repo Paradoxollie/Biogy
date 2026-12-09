@@ -1,4 +1,4 @@
-import { img } from '../media';
+import { img, simulatedMicrograph } from '../media';
 import chromosome from '../../../assets/courses/premiere/bbb-2-divisions-cellulaires/chromosome.webp';
 import mitose from '../../../assets/courses/premiere/bbb-2-divisions-cellulaires/mitose.webp';
 import courbe from '../../../assets/courses/premiere/bbb-2-divisions-cellulaires/courbe-adn.webp';
@@ -10,7 +10,7 @@ const IMG = {
   mitose: img(mitose, 'Schéma des quatre phases de la mitose d’une cellule animale à 2n = 4 chromosomes : prophase, métaphase avec fuseau mitotique et plaque équatoriale, anaphase, télophase.', 'schema', 1400, 933),
   courbe: img(courbe, 'Courbe de la quantité d’ADN par cellule en fonction du temps : palier à Q en G1, augmentation jusqu’à 2Q en S, palier à 2Q en G2, chute verticale à Q à la fin de la mitose.', 'schema', 1400, 933),
   meiose: img(meiose, 'Schéma des deux divisions de la méiose d’une cellule à 2n = 4 : la méiose I sépare les chromosomes homologues, la méiose II sépare les chromatides ; on obtient quatre cellules à n = 2.', 'schema', 1400, 933),
-  racine: img(racine, 'Microphotographie d’un écrasement d’extrémité de racine d’oignon coloré à l’orcéine acétique : nombreuses cellules en interphase et quelques cellules en division à différentes phases.', 'micro', 1536, 1024),
+  racine: simulatedMicrograph(racine, 'Microphotographie d’un écrasement d’extrémité de racine d’oignon coloré à l’orcéine acétique : nombreuses cellules en interphase et quelques cellules en division à différentes phases.', 1536, 1024),
 };
 
 const lesson = {
@@ -292,7 +292,7 @@ const lesson = {
               },
             ],
           },
-          { label: 'Document 2', title: 'Observation au microscope (×400)', image: IMG.racine, caption: 'Écrasement d’extrémité de racine d’oignon coloré à l’orcéine acétique.' },
+          { label: 'Document 2', title: 'Figures de division dans une racine d’oignon', image: IMG.racine, caption: 'Écrasement d’extrémité de racine d’oignon coloré à l’orcéine acétique.' },
           {
             label: 'Document 3',
             title: 'Comptage réalisé sur 200 cellules',

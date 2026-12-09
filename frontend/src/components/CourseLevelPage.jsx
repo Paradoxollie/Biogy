@@ -1,132 +1,138 @@
 import React from 'react';
-import { Link, Navigate, useParams } from 'react-router-dom';
-import { ArrowUpRight } from 'lucide-react';
-import {
-  getCourseLevel,
-  getCourseReferencesForLevel,
-} from '../data/stlCurriculum';
-import PageHero from './ui/PageHero';
-import { Reveal, Stagger, StaggerItem } from './ui/motion';
+import { Link, Navigate, useParams, useSearchParams } from 'react-router-dom';
+import { ArrowLeft, ArrowRight, ArrowUpRight, Check, GraduationCap } from 'lucide-react';
+import { getCourseLevel, getCourseReferencesForLevel } from '../data/stlCurriculum';
+import { FocusImage } from './ui/motion';
 import { LEVEL_VISUALS } from '../data/visuals';
 
 const LEVEL_LEAD = {
-  premiere: 'Les cours sont rangés par modules : biotechnologies, biochimie-biologie et repères transversaux à mobiliser dans les deux spécialités.',
-  terminale: 'Les cours approfondissent les notions de Première et les relient au projet technologique, à l’interprétation des résultats et à la préparation du baccalauréat.',
+  premiere: 'Retrouve les notions de biochimie-biologie et les méthodes de biotechnologies vues en classe.',
+  terminale: 'Relie les mécanismes du vivant aux résultats de laboratoire et prépare ton projet technologique.',
 };
+
+const SECTION_LABELS = {
+  'biotechnologies-transversal': 'Travail au laboratoire',
+  'biotechnologies-fondamentaux': 'Techniques de biotechnologies',
+  'biochimie-biologie-thematiques': 'Nutrition et reproduction',
+  'biochimie-biologie-transversaux': 'Cellules, molécules et méthodes',
+  'partie-s': 'Mécanismes du vivant',
+  'partie-t': 'Technologies',
+  'partie-l': 'Laboratoire et projet',
+};
+
+function ChapterRow({ levelId, chapter }) {
+  const lessons = chapter.lessons || [];
+  const written = lessons.filter((lesson) => lesson.content).length;
+  const hasContent = Boolean(chapter.content || written);
+  return (
+    <li>
+      <Link to={`/apprendre/${levelId}/${chapter.id}`}
+        className="group grid grid-cols-[2.4rem_minmax(0,1fr)_1rem] items-start gap-3 border-b border-surface-line px-1 py-4 transition-colors hover:bg-paper-50 sm:grid-cols-[3.5rem_minmax(0,1fr)_1.2rem] sm:gap-4 sm:px-4">
+        <span className="mt-0.5 flex min-h-7 items-center justify-center rounded border border-ink-900/15 bg-paper-50 px-1 font-mono text-xs font-medium text-ink-700">{chapter.code}</span>
+        <span>
+          <span className="block font-display text-[1.4rem] leading-tight text-ink-900 group-hover:text-biogy-700">{chapter.title}</span>
+          {chapter.summary && <span className="mt-1.5 block text-sm leading-6 text-ink-600">{chapter.summary}</span>}
+          {lessons.length > 1 && written > 0 && (
+            <span className="mt-2 block text-xs font-medium text-biogy-700">
+              {written < lessons.length ? `${written} sur ${lessons.length}` : written} leçon{written > 1 ? 's' : ''} disponible{written > 1 ? 's' : ''}
+            </span>
+          )}
+          {!hasContent && <span className="pill-neutral mt-2">En préparation</span>}
+        </span>
+        <ArrowRight size={16} aria-hidden="true" className="mt-1 text-biogy-700" />
+      </Link>
+    </li>
+  );
+}
 
 function CourseLevelPage() {
   const { levelId } = useParams();
+  const [params, setParams] = useSearchParams();
   const level = getCourseLevel(levelId);
-
-  if (!level) {
-    return <Navigate to="/apprendre" replace />;
-  }
+  if (!level) return <Navigate to="/apprendre" replace />;
 
   const references = getCourseReferencesForLevel(level);
-  const chapterCount = level.sections.reduce((total, section) => total + section.chapters.length, 0);
-  const availableCount = level.sections.reduce((total, section) => total + section.chapters.filter(
-    (chapter) => chapter.content || (chapter.lessons || []).some((lesson) => lesson.content),
-  ).length, 0);
+  const selected = level.sections.find((section) => section.id === params.get('theme'));
+  const sections = selected ? [selected] : level.sections;
+  const chapterCount = sections.reduce((total, section) => total + section.chapters.length, 0);
+
+  function chooseSection(id) {
+    const next = new URLSearchParams(params);
+    if (id) next.set('theme', id);
+    else next.delete('theme');
+    setParams(next, { preventScrollReset: true });
+  }
 
   return (
-    <>
-      <PageHero
-        crumbs={[{ label: 'Apprendre', to: '/apprendre' }, { label: level.title }]}
-        eyebrow={`Sommaire · ${level.title}`}
-        title={[{ text: level.shortTitle, className: 'accent-italic' }, { text: 'STL' }]}
-        lead={LEVEL_LEAD[level.id] || level.intro}
-        image={LEVEL_VISUALS[level.id]}
-        figureNumber={level.id === 'premiere' ? 2 : 3}
-        meta={(
-          <dl className="flex flex-wrap gap-x-10 gap-y-4 border-t border-ink-900/15 pt-5">
-            {[[level.sections.length, 'thèmes'], [chapterCount, 'chapitres'], [availableCount, 'chapitres disponibles']].map(([value, label]) => (
-              <div key={label}>
-                <dt className="sr-only">{label}</dt>
-                <dd className="font-display text-4xl leading-none tracking-tight">{value}</dd>
-                <dd aria-hidden="true" className="mt-1.5 text-[12.5px] text-ink-500">{label}</dd>
-              </div>
-            ))}
-          </dl>
-        )}
-      />
+    <div className="page pb-12 pt-6 md:pb-16 md:pt-8">
+      <Link to="/apprendre" className="group inline-flex min-h-11 items-center gap-2 text-sm text-ink-700">
+        <ArrowLeft size={16} aria-hidden="true" /><span className="link-draw">Tous les cours</span>
+      </Link>
+      <header className="mt-3 grid items-center gap-4 border-y border-ink-900/15 py-5 sm:grid-cols-[1fr_30%] sm:gap-8">
+        <div>
+          <p className="eyebrow">Sommaire des cours</p>
+          <h1 className="mt-3 font-display text-display-xl text-ink-900"><span className="accent-italic">{level.shortTitle}</span> STL</h1>
+          <p className="mt-3 max-w-2xl text-[17px] leading-7 text-ink-700">{LEVEL_LEAD[level.id] || level.intro}</p>
+          {level.id === 'terminale' && (
+            <Link to="/bac" className="btn-secondary mt-4">
+              <GraduationCap size={17} aria-hidden="true" />Préparer l’écrit et l’oral<ArrowRight size={15} aria-hidden="true" />
+            </Link>
+          )}
+        </div>
+        <FocusImage image={LEVEL_VISUALS[level.id]} className="hidden aspect-[2/1] rounded-frame sm:block" parallax={0} priority sizes="(min-width: 640px) 25vw, 1px" />
+      </header>
 
-      <div className="page mt-14 space-y-16">
-        {level.sections.map((section, sectionIdx) => (
-          <section key={section.id} aria-labelledby={`section-${section.id}`} className="grid gap-8 lg:grid-cols-12">
-            <Reveal className="lg:col-span-4">
-              <div className="lg:sticky lg:top-28">
-                <span className="font-display text-[4.5rem] font-light leading-none tracking-tight text-ink-200">
-                  {String(sectionIdx + 1).padStart(2, '0')}
-                </span>
-                <h2 id={`section-${section.id}`} className="mt-3 font-display text-[1.9rem] leading-tight tracking-tight text-ink-900">
-                  {section.title}
-                </h2>
-                <p className="mt-3 font-mono text-[11px] uppercase tracking-[0.16em] text-ink-500">
-                  {section.chapters.length} chapitre{section.chapters.length > 1 ? 's' : ''}
-                </p>
-              </div>
-            </Reveal>
+      <fieldset className="mt-6 min-w-0">
+        <legend className="text-sm font-semibold text-ink-800">Filtrer les chapitres par thème</legend>
+        <div className="mt-3 flex flex-wrap gap-2">
+          {[{ id: '', title: 'Tous les thèmes' }, ...level.sections].map(({ id, title }) => {
+            const active = (selected?.id || '') === id;
+            return (
+              <button
+                type="button" key={id} aria-pressed={active} onClick={() => chooseSection(id)}
+                className={`inline-flex min-h-11 items-center gap-1.5 rounded-pill border px-3.5 py-2 text-left text-sm font-medium leading-tight transition-colors ${active
+                  ? 'border-ink-900 bg-ink-900 text-paper'
+                  : 'border-surface-line bg-white text-ink-700 hover:border-biogy-700 hover:text-biogy-700'}`}
+              >
+                {active && <Check size={15} aria-hidden="true" className="shrink-0" />}
+                {SECTION_LABELS[id] || title}
+              </button>
+            );
+          })}
+        </div>
+      </fieldset>
 
-            <Stagger as="ul" className="border-t border-ink-900/15 lg:col-span-8" stagger={0.05}>
-              {section.chapters.map((chapter) => {
-                const availableLessons = (chapter.lessons || []).filter((l) => l.content).length;
-                const totalLessons = chapter.lessons?.length || 0;
-                const hasContent = Boolean(chapter.content || availableLessons);
-
-                return (
-                  <StaggerItem as="li" key={chapter.id} className="border-b border-ink-900/10">
-                    <Link
-                      to={`/apprendre/${level.id}/${chapter.id}`}
-                      className="group grid grid-cols-[4.5rem_1fr_auto] items-start gap-4 py-5 transition-colors duration-300 hover:bg-white/70 sm:grid-cols-[6rem_1fr_auto] sm:px-3"
-                    >
-                      <span className="pt-1 font-mono text-[11px] uppercase tracking-[0.14em] text-ink-500">{chapter.code}</span>
-                      <span className="min-w-0">
-                        <span className="block font-display text-[1.35rem] leading-snug text-ink-900 transition-colors group-hover:text-biogy-700">
-                          {chapter.title}
-                        </span>
-                        {chapter.summary ? (
-                          <span className="mt-1.5 block text-sm leading-6 text-ink-600 line-clamp-2">{chapter.summary}</span>
-                        ) : null}
-                        <span className="mt-3 inline-flex">
-                          {hasContent ? (
-                            <span className="pill-biogy">{totalLessons ? `${availableLessons}/${totalLessons} cours rédigés` : 'Disponible'}</span>
-                          ) : (
-                            <span className="pill-neutral">En préparation</span>
-                          )}
-                        </span>
-                      </span>
-                      <ArrowUpRight size={18} className="mt-1 text-ink-400 transition-all duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-ink-900" />
-                    </Link>
-                  </StaggerItem>
-                );
-              })}
-            </Stagger>
-          </section>
-        ))}
-
-        {references?.length ? (
-          <section className="rounded-frame border border-surface-line bg-white p-7 md:p-10" aria-label="Références officielles">
-            <p className="eyebrow">Références officielles</p>
-            <h2 className="mt-4 font-display text-[2rem] leading-tight">Les textes et programmes de référence</h2>
-            <ul className="mt-7 grid gap-3 md:grid-cols-2">
-              {references.map((reference) => (
-                <li key={reference.id}>
-                  <a
-                    href={reference.url}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="group flex items-center justify-between gap-3 rounded-card border border-surface-line bg-paper-50 p-4 transition-colors hover:border-ink-300"
-                  >
-                    <span className="text-sm text-ink-800">{reference.title}</span>
-                    <ArrowUpRight size={16} className="shrink-0 text-ink-500 transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
-                  </a>
-                </li>
-              ))}
+      <p className="mt-6 text-sm text-ink-600" role="status" aria-atomic="true">
+        {chapterCount} chapitre{chapterCount > 1 ? 's' : ''}{selected ? ` · ${SECTION_LABELS[selected.id] || selected.title}` : ' au sommaire'}
+      </p>
+      <div className="mt-4 space-y-8 md:space-y-12">
+        {sections.map((section) => (
+          <section key={section.id} aria-labelledby={`section-${section.id}`} className="grid items-start gap-3 lg:grid-cols-[minmax(0,1fr)_minmax(0,2.1fr)] lg:gap-10">
+            <h2 id={`section-${section.id}`} className="border-t-2 border-biogy-700 pt-3 font-display text-[1.65rem] leading-tight text-ink-900 lg:sticky lg:top-24 lg:pt-4 lg:text-[1.9rem]">{section.title}</h2>
+            <ul className="border-t border-surface-line">
+              {section.chapters.map((chapter) => <ChapterRow key={chapter.id} levelId={level.id} chapter={chapter} />)}
             </ul>
           </section>
-        ) : null}
+        ))}
       </div>
-    </>
+
+      {references?.length > 0 && (
+        <details className="mt-10 rounded-card border border-surface-line bg-white px-4 sm:px-6">
+          <summary className="cursor-pointer py-4 text-sm font-semibold text-ink-800">Programmes et ressources de référence</summary>
+          <ul className="grid gap-2 border-t border-surface-line py-4 md:grid-cols-2">
+            {references.map((reference) => (
+              <li key={reference.id}>
+                <a href={reference.url} target="_blank" rel="noopener noreferrer"
+                  className="group flex min-h-11 items-start justify-between gap-2 rounded-card p-2 text-sm text-ink-700 hover:bg-paper-50">
+                  <span><span className="font-medium">{reference.source}</span> · {reference.title}<span className="sr-only"> (nouvel onglet)</span></span>
+                  <ArrowUpRight size={16} aria-hidden="true" className="shrink-0 text-biogy-700" />
+                </a>
+              </li>
+            ))}
+          </ul>
+        </details>
+      )}
+    </div>
   );
 }
 

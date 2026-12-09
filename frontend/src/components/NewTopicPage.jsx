@@ -1,231 +1,195 @@
-import React, { useState } from 'react';
-import { Link, useNavigate, Navigate } from 'react-router-dom';
+import React, { useEffect, useRef, useState } from 'react';
+import { Link, Navigate, useLocation, useNavigate } from 'react-router-dom';
+import { ArrowLeft, Send } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
-import { BROWSER_API_URL } from '../config';
+import { apiRequest } from '../services/request';
+import { readStorage, studentStorageKey, writeStorage } from '../utils/storage';
+import { forumCategories, loginToForum } from './ForumPage';
 
-function NewTopicPage() {
-  const [title, setTitle] = useState('');
-  const [content, setContent] = useState('');
-  const [category, setCategory] = useState('general');
-  const [tags, setTags] = useState('');
+export default function NewTopicPage() {
+  const { userInfo } = useAuth();
+  const { search, pathname } = useLocation();
+  if (!userInfo) return <Navigate to={loginToForum(pathname + search)} replace />;
+  return <TopicForm key={userInfo._id} user={userInfo} search={search} />;
+}
+
+function TopicForm({ user, search }) {
+  const key = studentStorageKey(user, 'biogy:forum:nouveau');
+  const navigate = useNavigate();
+  const alive = useRef(true);
+  useEffect(() => {
+    alive.current = true;
+    return () => {
+      alive.current = false;
+    };
+  }, []);
+  const [form, setForm] = useState(() => {
+    const saved = readStorage(key);
+    const category = saved?.category || new URLSearchParams(search).get('categorie');
+    return {
+      title: typeof saved?.title === 'string' ? saved.title : '',
+      content: typeof saved?.content === 'string' ? saved.content : '',
+      tags: typeof saved?.tags === 'string' ? saved.tags : '',
+      category: Object.hasOwn(forumCategories, category) ? category : 'question',
+    };
+  });
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(null);
-  
-  const { userInfo } = useAuth();
-  const navigate = useNavigate();
-  
-  // Catégories disponibles
-  const categories = [
-    { id: 'general', name: 'Général', color: 'lab-blue' },
-    { id: 'question', name: 'Questions', color: 'lab-purple' },
-    { id: 'projet', name: 'Projets', color: 'lab-teal' },
-    { id: 'methode', name: 'Méthodes', color: 'lab-green' },
-    { id: 'actualite', name: 'Actualités', color: 'amber-700' },
-    { id: 'autre', name: 'Autre', color: 'gray-600' }
-  ];
-  
-  // Vérifier si l'utilisateur est connecté
-  if (!userInfo) {
-    return <Navigate to="/login?redirect=%2Fforum%2Fnouveau" replace />;
+  const [draftSaved, setDraftSaved] = useState(null);
+  const [clearConfirm, setClearConfirm] = useState(false);
+  const back = '/forum' + search;
+  function change(field, value) {
+    const next = { ...form, [field]: value };
+    setForm(next);
+    setDraftSaved(writeStorage(key, next));
+    setClearConfirm(false);
   }
-  
-  // Gérer la soumission du formulaire
-  const handleSubmit = async (e) => {
-    e.preventDefault();
-    
-    // Validation de base
-    if (!title.trim()) {
-      setError('Le titre est requis');
+  async function submit(event) {
+    event.preventDefault();
+    if (loading) return;
+    if (!form.title.trim() || !form.content.trim()) {
+      setError({ message: 'Écris un titre et un message avant de publier.' });
       return;
     }
-    
-    if (!content.trim()) {
-      setError('Le contenu est requis');
-      return;
-    }
-    
+    setError(null);
+    setLoading(true);
     try {
-      setLoading(true);
-      setError(null);
-      
-      const response = await fetch(`${BROWSER_API_URL}/forum/topics`, {
+      const topic = await apiRequest('/forum/topics', {
         method: 'POST',
-        signal: AbortSignal.timeout(15000),
-        headers: {
-          'Content-Type': 'application/json',
-          'Authorization': `Bearer ${userInfo.token}`
-        },
+        headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + user.token },
         body: JSON.stringify({
-          title: title.trim(),
-          content: content.trim(),
-          category,
-          tags: tags.trim()
-        })
+          title: form.title.trim(),
+          content: form.content.trim(),
+          category: form.category,
+          tags: form.tags.trim(),
+        }),
       });
-      
-      if (!response.ok) {
-        const data = await response.json();
-        throw new Error(data.message || 'Erreur lors de la création du sujet');
-      }
-      
-      const data = await response.json();
-      
-      // Rediriger vers le nouveau sujet
-      navigate(`/forum/${data._id}`);
-    } catch (error) {
-      console.error('Error creating topic:', error);
-      setError(error.message);
+      if (!topic._id)
+        throw new Error('La publication n’a pas été confirmée. Vérifie la liste des sujets avant un nouvel envoi.');
+      writeStorage(key, null);
+      if (alive.current) navigate('/forum/' + topic._id + search, { replace: true });
+    } catch (e) {
+      if (alive.current) setError(e);
     } finally {
-      setLoading(false);
+      if (alive.current) setLoading(false);
     }
-  };
-  
+  }
   return (
-    <div className="container mx-auto px-4 py-8">
-      {/* En-tête */}
-      <div className="mb-6">
-        <div className="flex items-center mb-2">
-          <Link to="/forum" className="text-biogy-700 hover:underline flex items-center">
-            <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5 mr-1" viewBox="0 0 20 20" fill="currentColor">
-              <path fillRule="evenodd" d="M9.707 16.707a1 1 0 01-1.414 0l-6-6a1 1 0 010-1.414l6-6a1 1 0 011.414 1.414L5.414 9H17a1 1 0 110 2H5.414l4.293 4.293a1 1 0 010 1.414z" clipRule="evenodd" />
-            </svg>
-            Retour au forum
-          </Link>
-        </div>
-        
-        <h1 className="text-2xl font-bold text-gray-800">Créer un nouveau sujet</h1>
-        <p className="text-gray-600 mt-1">
-          Partagez vos idées, posez vos questions ou lancez une discussion
-        </p>
-      </div>
-      
-      {/* Formulaire */}
-      <div className="bg-white rounded-lg shadow-md p-6 sketch-container">
-        {error && (
-          <div className="mb-4 p-3 bg-red-50 text-red-500 rounded-md">
-            {error}
-          </div>
-        )}
-        
-        <form onSubmit={handleSubmit}>
-          {/* Titre */}
-          <div className="mb-4">
-            <label htmlFor="title" className="block text-gray-700 font-medium mb-2">
-              Titre <span className="text-red-500">*</span>
-            </label>
+    <div className="page max-w-3xl py-7 sm:py-10">
+      <Link to={back} className="inline-flex items-center gap-2 text-sm text-biogy-700">
+        <ArrowLeft size={16} /> Retour aux discussions
+      </Link>
+      <h1 className="mt-4 font-display text-display-md">Ouvrir un sujet</h1>
+      <p className="mt-3 leading-7 text-ink-700">
+        Donne un titre précis et indique ce que tu as déjà essayé. Les visiteurs peuvent lire ton message après
+        publication.
+      </p>
+      <form className="card mt-5 p-5 sm:p-7" onSubmit={submit} aria-busy={loading}>
+        <fieldset disabled={loading} className="grid gap-4">
+          <label className="grid gap-1 text-sm font-semibold">
+            Titre du sujet
             <input
-              type="text"
-              id="title"
-              value={title}
-              onChange={(e) => setTitle(e.target.value)}
-              className="w-full p-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-lab-purple focus:border-transparent"
-              placeholder="Titre de votre sujet"
               required
+              maxLength={100}
+              className="input"
+              value={form.title}
+              onChange={(e) => change('title', e.target.value)}
+              placeholder="Ex. Comment choisir l’unité sur mon graphique ?"
             />
-          </div>
-          
-          {/* Catégorie */}
-          <div className="mb-4">
-            <label htmlFor="category" className="block text-gray-700 font-medium mb-2">
-              Catégorie
-            </label>
+          </label>
+          <label className="grid gap-1 text-sm font-semibold">
+            <span id="topic-category-label">Catégorie</span>
             <select
-              id="category"
-              value={category}
-              onChange={(e) => setCategory(e.target.value)}
-              className="w-full p-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-lab-purple focus:border-transparent"
+              aria-labelledby="topic-category-label"
+              className="input"
+              value={form.category}
+              onChange={(e) => change('category', e.target.value)}
             >
-              {categories.map((cat) => (
-                <option key={cat.id} value={cat.id}>
-                  {cat.name}
+              {Object.entries(forumCategories).map(([id, label]) => (
+                <option key={id} value={id}>
+                  {label}
                 </option>
               ))}
             </select>
-          </div>
-          
-          {/* Tags */}
-          <div className="mb-4">
-            <label htmlFor="tags" className="block text-gray-700 font-medium mb-2">
-              Tags (séparés par des virgules)
-            </label>
-            <input
-              type="text"
-              id="tags"
-              value={tags}
-              onChange={(e) => setTags(e.target.value)}
-              className="w-full p-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-lab-purple focus:border-transparent"
-              placeholder="ex: biologie, adn, pcr"
-            />
-          </div>
-          
-          {/* Contenu */}
-          <div className="mb-6">
-            <label htmlFor="content" className="block text-gray-700 font-medium mb-2">
-              Contenu <span className="text-red-500">*</span>
-            </label>
+          </label>
+          <label className="grid gap-1 text-sm font-semibold">
+            Ton message
             <textarea
-              id="content"
-              value={content}
-              onChange={(e) => setContent(e.target.value)}
-              className="w-full p-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-lab-purple focus:border-transparent"
-              rows="10"
-              placeholder="Détaillez votre sujet ici..."
               required
-            ></textarea>
-          </div>
-          
-          {/* Boutons */}
-          <div className="flex justify-end space-x-4">
-            <Link
-              to="/forum"
-              className="px-4 py-2 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 transition-colors duration-300"
-            >
-              Annuler
-            </Link>
-            <button
-              type="submit"
-              disabled={loading}
-              className="px-4 py-2 bg-biogy-600 hover:bg-biogy-500 text-white rounded-lg shadow-md hover:shadow-soft transition-all duration-300 disabled:opacity-50 disabled:cursor-not-allowed"
-            >
-              {loading ? (
-                <span className="flex items-center">
-                  <svg className="animate-spin -ml-1 mr-2 h-4 w-4 text-white" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
-                    <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
-                    <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
-                  </svg>
-                  Création en cours...
-                </span>
-              ) : (
-                'Créer le sujet'
+              maxLength={5000}
+              rows={7}
+              className="input resize-y"
+              value={form.content}
+              onChange={(e) => change('content', e.target.value)}
+              placeholder="Dans l’exercice… J’ai trouvé… Voilà ce que je ne comprends pas…"
+            />
+            <span className="text-right text-xs font-normal text-ink-600">
+              {form.content.length} / 5 000 caractères
+            </span>
+          </label>
+          <label className="grid gap-1 text-sm font-semibold">
+            Mots-clés (facultatifs)
+            <input
+              className="input"
+              value={form.tags}
+              onChange={(e) => change('tags', e.target.value)}
+              placeholder="Ex. unités, graphique"
+            />
+            <span className="text-xs font-normal text-ink-600">Sépare les mots-clés par une virgule.</span>
+          </label>
+          {error && (
+            <div role="alert" className="rounded-lg bg-accent-50 p-3 text-accent-900">
+              {error.message}
+              {error.status === 401 && (
+                <Link className="ml-2 underline" to={loginToForum('/forum/nouveau' + search)}>
+                  Me reconnecter
+                </Link>
               )}
+            </div>
+          )}
+          <div className="flex flex-wrap items-center gap-3">
+            <button type="submit" className="btn-primary">
+              <Send size={16} />
+              {loading ? 'Publication…' : 'Publier le sujet'}
             </button>
+            <Link className="btn-secondary" to={back}>
+              Revenir au forum
+            </Link>
           </div>
-        </form>
-      </div>
-      
-      {/* Styles spécifiques pour l'effet crayon/schéma */}
-      <style jsx="true">{`
-        .sketch-container {
-          position: relative;
-          box-shadow: 2px 2px 5px rgba(0,0,0,0.1);
-        }
-        
-        .sketch-container:before {
-          content: "";
-          position: absolute;
-          top: 0;
-          left: 0;
-          right: 0;
-          bottom: 0;
-          border: 2px solid #333;
-          border-radius: 0.5rem;
-          opacity: 0.08;
-          pointer-events: none;
-          transform: translate(2px, 2px);
-        }
-      `}</style>
+        </fieldset>
+        <div className="mt-4 flex flex-wrap items-center gap-3 text-sm text-ink-600">
+          <span>
+            {draftSaved === false
+              ? 'Sauvegarde locale indisponible. Copie ton brouillon avant de quitter.'
+              : 'Ton brouillon est conservé sur cet appareil pour ton compte.'}
+          </span>
+          {Boolean(form.title || form.content || form.tags) &&
+            !loading &&
+            (clearConfirm ? (
+              <>
+                <span>Effacer le brouillon ?</span>
+                <button
+                  className="font-semibold underline"
+                  type="button"
+                  onClick={() => {
+                    setForm({ title: '', content: '', category: 'question', tags: '' });
+                    setDraftSaved(writeStorage(key, null));
+                    setClearConfirm(false);
+                  }}
+                >
+                  Oui, effacer
+                </button>
+                <button className="underline" type="button" onClick={() => setClearConfirm(false)}>
+                  Garder le brouillon
+                </button>
+              </>
+            ) : (
+              <button type="button" className="underline" onClick={() => setClearConfirm(true)}>
+                Effacer mon brouillon
+              </button>
+            ))}
+        </div>
+      </form>
     </div>
   );
 }
-
-export default NewTopicPage;

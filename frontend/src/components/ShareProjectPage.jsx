@@ -1,281 +1,119 @@
-import React, { useState, useEffect } from 'react';
-import { useNavigate } from 'react-router-dom';
+import React, { useEffect, useState } from 'react';
+import { Link, useSearchParams } from 'react-router-dom';
+import { ArrowLeft, ArrowRight, BookOpen, CheckCircle2, ImagePlus } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { BROWSER_API_URL } from '../config';
-// import axios from 'axios'; // On utilisera fetch pour l'instant, mais axios est une option
+import { readStorage, studentStorageKey, writeStorage } from '../utils/storage';
+import { notebookKey, personalProjectKey } from '../data/projectNotebook';
 
-// Icône SVG pour l'upload (style crayonné)
-const UploadIcon = () => (
-  <svg className="mx-auto h-12 w-12 text-gray-500" stroke="currentColor" fill="none" viewBox="0 0 48 48" aria-hidden="true">
-    <path d="M28 8H12a4 4 0 00-4 4v20m32-12v8a4 4 0 01-4 4H12a4 4 0 01-4-4v-4m32-4l-3.172-3.172a4 4 0 00-5.656 0L28 28M8 32l9.172-9.172a4 4 0 015.656 0L28 28m0 0l4 4m4-24h8m-4-4v8" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" strokeDasharray="3 2" />
-  </svg>
-);
+const captionLimit = 500;
+const fileLimit = 50 * 1024 * 1024;
+const galleryLink = <Link to="/projets" className="inline-flex min-h-11 items-center gap-2 text-sm text-ink-600"><ArrowLeft size={15} /> Projets</Link>;
 
-// Icône SVG pour l'aperçu vidéo (style crayonné)
-const VideoIcon = () => (
-    <svg className="mx-auto h-12 w-12 text-gray-500" stroke="currentColor" fill="none" viewBox="0 0 48 48" aria-hidden="true">
-        <path d="M14.5 10.5L33.5 24.5L14.5 38.5V10.5Z" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" strokeDasharray="3 2" />
-    </svg>
-);
-
-function ShareProjectPage() {
+function SubmissionForm({ user, personal }) {
+  const key = studentStorageKey(user, personal ? 'biogy:projet:legende:libre:v1' : 'biogy:projet:legende:v1');
+  const [caption, setCaption] = useState(() => {
+    const stored = readStorage(key);
+    return typeof stored === 'string' ? stored : '';
+  });
+  const [book] = useState(() => readStorage(studentStorageKey(user, personal ? personalProjectKey : notebookKey)));
+  const conclusion = typeof book?.conclusion === 'string' ? book.conclusion.trim() : '';
   const [file, setFile] = useState(null);
-  const [caption, setCaption] = useState('');
-  const [preview, setPreview] = useState(null);
+  const [preview, setPreview] = useState('');
   const [error, setError] = useState('');
-  const [success, setSuccess] = useState('');
-  const [loading, setLoading] = useState(false);
-  const [consent, setConsent] = useState(false); // Pour le consentement RGPD
-  const { userInfo, loadingAuth } = useAuth(); // Obtenir userInfo ET loadingAuth depuis le contexte
-  const navigate = useNavigate();
-
-
+  const [status, setStatus] = useState('editing');
+  const [stored, setStored] = useState(true);
+  const [consent, setConsent] = useState(false);
+  const sending = status === 'sending';
   useEffect(() => {
+    if (!file) { setPreview(''); return undefined; }
+    const url = URL.createObjectURL(file);
+    setPreview(url);
+    return () => URL.revokeObjectURL(url);
+  }, [file]);
 
-    // Attendre que l'authentification soit chargée avant de vérifier
-    if (!loadingAuth) {
-
-      if (!userInfo || !userInfo.token) {
-
-        setError('Vous devez être connecté pour partager un projet. Redirection vers la page de connexion...');
-        
-        const redirectTimer = setTimeout(() => {
-          navigate('/login');
-        }, 3000);
-        
-        return () => clearTimeout(redirectTimer);
-      } else {
-         // Si l'utilisateur est connecté, s'assurer qu'il n'y a pas de message d'erreur de connexion
-         setError('');
-      }
-    } else {
-
-    }
-  }, [userInfo, loadingAuth, navigate]); // Ajouter loadingAuth aux dépendances
-
-  // Gérer la sélection de fichier et l'aperçu
-  const handleFileChange = (e) => {
-    const selectedFile = e.target.files[0];
-    setFile(selectedFile);
-    setError(''); // Réinitialiser l'erreur lors de la sélection
-    setSuccess(''); // Réinitialiser le succès
-
-    if (selectedFile) {
-      // Vérifier le type pour l'aperçu
-      if (selectedFile.type.startsWith('image/')) {
-        const reader = new FileReader();
-        reader.onloadend = () => {
-          setPreview(reader.result);
-        };
-        reader.readAsDataURL(selectedFile);
-      } else if (selectedFile.type.startsWith('video/')) {
-        setPreview('video'); // Indiquer qu'il s'agit d'une vidéo
-      } else {
-        setPreview(null); // Pas d'aperçu pour d'autres types
-        setError('Type de fichier non supporté pour l\'aperçu.');
-      }
-    } else {
-      setPreview(null);
-    }
-  };
-
-  // Gérer la soumission du formulaire
-  const handleSubmit = async (e) => {
-    e.preventDefault();
+  function editCaption(value) {
+    setCaption(value);
+    setStored(writeStorage(key, value || null));
+  }
+  function selectFile(event) {
+    const selected = event.target.files?.[0];
+    if (!selected) return;
+    const invalid = !/^(image|video)\//.test(selected.type) ? 'Choisis une image ou une vidéo.'
+      : selected.size > fileLimit ? 'Le fichier dépasse la limite de 50 Mo. Choisis une version plus légère.' : '';
+    setError(invalid);
+    setFile(invalid ? null : selected);
+    setConsent(false);
+    if (invalid) event.target.value = '';
+  }
+  async function submit(event) {
+    event.preventDefault();
+    if (sending || !file || !consent || caption.length > captionLimit) return;
+    setStatus('sending');
     setError('');
-    setSuccess('');
-
-
-    if (!file) {
-      setError('Veuillez sélectionner un fichier (image ou vidéo).');
-      return;
-    }
-    
-    if (!consent) {
-      setError('Vous devez accepter les conditions pour partager votre projet.');
-      return;
-    }
-    
-    // Vérifier à nouveau si l'utilisateur est connecté (cette vérification est toujours utile)
-    if (!userInfo || !userInfo.token) {
-      setError('Vous devez être connecté pour partager un projet.');
-      navigate('/login');
-      return;
-    }
-    
-    setLoading(true);
-
-
-    const formData = new FormData();
-    formData.append('file', file);
-    formData.append('caption', caption);
-
+    const body = new FormData();
+    body.append('file', file);
+    body.append('caption', caption.trim());
     try {
-      const apiUrl = BROWSER_API_URL;
-      const postUrl = `${apiUrl}/posts`;
-
-      
-      const response = await fetch(postUrl, { 
-        method: 'POST',
-        headers: {
-          'Authorization': `Bearer ${userInfo.token}`,
-        },
-        body: formData,
-      });
-
-      const data = await response.json();
-
-
-      if (!response.ok) {
-        throw new Error(data.message || 'Erreur lors de l\'upload');
-      }
-
-      setSuccess('Projet envoyé avec succès ! Il est en attente de modération.');
+      const res = await fetch(`${BROWSER_API_URL}/posts`, { method: 'POST', headers: { Authorization: `Bearer ${user.token}` }, body });
+      const data = await res.json().catch(() => null);
+      if (!res.ok || !data) throw Error(data?.message || 'L’envoi n’a pas abouti. Ton brouillon est toujours disponible.');
       setFile(null);
-      setCaption('');
-      setPreview(null);
+      editCaption('');
       setConsent(false);
-      if(document.getElementById('file-input')) {
-        document.getElementById('file-input').value = '';
-      }
-
-    } catch (err) {
-      console.error('Erreur d\'upload:', err);
-      setError(err.message || 'Une erreur est survenue.');
-    } finally {
-      setLoading(false);
+      setStatus('sent');
+    } catch (reason) {
+      setError(reason instanceof TypeError ? 'Connexion interrompue. Vérifie ta connexion avant de réessayer.' : reason.message);
+      setStatus('editing');
     }
-  };
-
-  // Afficher un état de chargement si l'authentification n'est pas encore prête
-   if (loadingAuth) {
-    return (
-      <div className="container mx-auto max-w-3xl p-6 md:p-10 my-10 flex justify-center items-center">
-        <p className="text-lg text-gray-600">Chargement des informations d'authentification...</p>
-         {/* Optionnel: ajouter un spinner ici */}
-      </div>
-    );
   }
-
-  // Si l'utilisateur n'est pas connecté APRÈS le chargement, afficher le message d'erreur
-  if (!userInfo || !userInfo.token) {
-    return (
-      <div className="container mx-auto max-w-3xl p-6 md:p-10 my-10 bg-gradient-to-br from-yellow-50/50 via-amber-50/50 to-orange-50/50 rounded-xl shadow-soft border-t-4 border-amber-600 relative overflow-hidden text-lg">
-        <h1 className="text-4xl font-bold text-center mb-10 text-amber-800/90 tracking-wide font-handwriting">
-          Partager une Expérience
-        </h1>
-        
-        <p className="bg-red-200/50 border border-red-400 text-red-800 p-3 rounded mb-6 text-center text-lg">
-          ⚠️ {error || 'Vous devez être connecté pour partager un projet.'}
-        </p>
+  if (status === 'sent') return <section role="status" className="mt-6 rounded-frame border border-biogy-300 bg-biogy-50 p-6 sm:p-8">
+    <CheckCircle2 className="text-biogy-700" size={30} />
+    <h2 className="mt-3 font-display text-3xl">Contribution en attente de validation</h2>
+    <p className="mt-2 leading-7 text-ink-700">L’enseignant a reçu ton fichier et ta légende. Ta contribution apparaîtra dans la galerie publique après son accord.</p>
+    <div className="mt-4 flex flex-wrap gap-3"><Link to="/projets" className="btn-primary">Voir la galerie <ArrowRight size={16} /></Link><button type="button" className="btn-secondary" onClick={() => setStatus('editing')}>Préparer un autre envoi</button></div>
+  </section>;
+  return <form onSubmit={submit} aria-busy={sending} className="mt-7 space-y-5">
+    <fieldset disabled={sending} className="min-w-0 space-y-5">
+      <div className="rounded-frame border border-surface-line bg-white p-5 sm:p-7">
+        <label htmlFor="file-input" className="inline-flex items-center gap-2 font-display text-2xl"><ImagePlus size={21} /> Image ou vidéo du projet</label>
+        <p id="file-help" className="mt-2 text-sm leading-6 text-ink-600">Choisis un document qui montre ton résultat. Taille maximale de 50 Mo.</p>
+        <input id="file-input" name="file" type="file" accept="image/*,video/*" aria-describedby="file-help" onChange={selectFile} required className="mt-4 block max-w-full text-sm file:mr-3 file:cursor-pointer file:rounded-pill file:border file:border-surface-line file:bg-paper-50 file:px-3 file:py-2 file:text-ink-900" />
+        {file && preview && <figure className="mt-4 grid place-items-center rounded-card bg-paper-200 p-3">
+          {file.type.startsWith('video/') ? <video src={preview} controls playsInline preload="metadata" aria-label="Aperçu de la vidéo choisie" className="max-h-64 max-w-full" /> : <img src={preview} alt="Aperçu du fichier choisi" className="max-h-64 max-w-full object-contain" />}
+          <figcaption className="mt-2 break-all text-sm text-ink-600">{file.name}</figcaption>
+        </figure>}
       </div>
-    );
-  }
-
-  // Si l'utilisateur est connecté et l'auth chargée, afficher le formulaire
-  return (
-    <div className="container mx-auto max-w-3xl p-6 md:p-10 my-10 bg-gradient-to-br from-yellow-50/50 via-amber-50/50 to-orange-50/50 rounded-xl shadow-soft border-t-4 border-amber-600 relative overflow-hidden text-lg">
-      {/* Fond texturé papier/carnet */}
-      <div className="absolute inset-0 bg-[url('data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI0MCIgaGVpZ2h0PSI0MCIgdmlld0JveD0iMCAwIDQwIDQwIj48ZyBmaWxsPSIjZmVmMmU4IiBmaWxsLW9wYWNpdHk9IjAuMSI+PHJlY3QgeD0iMCIgeT0iMCIgd2lkdGg9IjQwIiBoZWlnaHQ9IjQwIi8+PHJlY3QgeD0iMTAiIHk9IjAiIHdpZHRoPSIxMCIgaGVpZ2h0PSIxMCIvPjxyZWN0IHg9IjMwIiB5PSIwIiB3aWR0aD0iMTAiIGhlaWdodD0iMTAiLz48cmVjdCB4PSIwIiB5PSIxMCIgd2lkdGg9IjEwIiBoZWlnaHQ9IjEwIi8+PHJlY3QgeD0iMjAiIHk9IjEwIiB3aWR0aD0iMTAiIGhlaWdodD0iMTAiLz48cmVjdCB4PSIwIiB5PSIyMCIgd2lkdGg9IjEwIiBoZWlnaHQ9IjEwIi8+PHJlY3QgeD0iMjAiIHk9IjIwIiB3aWR0aD0iMTAiIGhlaWdodD0iMTAiLz48cmVjdCB4PSIxMCIgeT0iMzAiIHdpZHRoPSIxMCIgaGVpZ2h0PSIxMCIvPjxyZWN0IHg9IjMwIiB5PSIzMCIgd2lkdGg9IjEwIiBoZWlnaHQ9IjEwIi8+PC9nPjwvc3ZnPg==')] opacity-30 -z-10"></div>
-      <div className="absolute inset-0 border-l-4 border-red-300/50 -z-10 ml-10"></div>{/* Marge de cahier */}
-
-      <h1 className="text-4xl font-bold text-center mb-10 text-amber-800/90 tracking-wide font-handwriting">
-        Partager une Expérience
-      </h1>
-      
-      {error && <p className="bg-red-200/50 border border-red-400 text-red-800 p-3 rounded mb-6 text-center text-lg">⚠️ {error}</p>}
-      {success && <p className="bg-green-200/50 border border-green-400 text-green-800 p-3 rounded mb-6 text-center text-lg">✅ {success}</p>}
-
-      <form onSubmit={handleSubmit} className="space-y-8 text-lg text-gray-700">
-        {/* Input Fichier stylisé "schéma" */}
-        <div>
-          <label htmlFor="file-input" className="block font-medium text-amber-800/90 mb-2 ml-1">
-            Pièce Jointe (Image/Vidéo):
-          </label>
-          <div className="mt-1 flex justify-center px-6 pt-8 pb-8 border-2 border-gray-400/50 border-dashed rounded-lg bg-white/30 backdrop-blur-sm">
-            <div className="space-y-2 text-center">
-              {preview === 'video' && <VideoIcon />}
-              {preview && preview !== 'video' && (
-                <img src={preview} alt="Aperçu" className="mx-auto h-32 w-auto object-contain mb-3 border border-gray-300 p-1 bg-white rounded shadow-sm" />
-              )}
-              {!preview && <UploadIcon />}
-              
-              <div className="flex justify-center text-base">
-                <label htmlFor="file-input" className="relative cursor-pointer bg-amber-100/50 rounded-md py-1 px-3 font-medium text-amber-700 hover:text-amber-900 hover:bg-amber-100 focus-within:outline-none focus-within:ring-2 focus-within:ring-offset-2 focus-within:ring-amber-500 border border-amber-300 shadow-sm text-lg">
-                  <span>Choisir un fichier...</span>
-                  <input id="file-input" name="file" type="file" className="sr-only" onChange={handleFileChange} accept="image/*,video/*" />
-                </label>
-              </div>
-              <p className="text-base text-gray-500 pt-1">Max 50MB.</p>
-              {file && <p className="text-base text-gray-600 font-medium mt-2 pt-2 border-t border-gray-200">Fichier: {file.name}</p>}
-            </div>
-          </div>
-        </div>
-
-        {/* Légende */}
-        <div>
-          <label htmlFor="caption" className="block font-medium text-amber-800/90 mb-1 ml-1">
-            Description / Légende (optionnel):
-          </label>
-          <div className="mt-1">
-            <textarea
-              id="caption"
-              name="caption"
-              rows={4} 
-              className="text-lg shadow-inner focus:ring-amber-500 focus:border-amber-500 block w-full border border-gray-300/80 rounded-md p-3 bg-white/50 backdrop-blur-sm placeholder:text-gray-400"
-              placeholder="Racontez votre TP, décrivez l'image/vidéo..."
-              value={caption}
-              onChange={(e) => setCaption(e.target.value)}
-              maxLength={500}
-            ></textarea>
-            <p className="text-base text-gray-500 mt-1 text-right pr-1">{caption.length}/500</p>
-          </div>
-        </div>
-        
-        {/* Case à cocher RGPD stylisée */}
-        <div className="relative flex items-start p-4 border border-dashed border-gray-400/60 rounded-md bg-amber-50/30">
-            <div className="flex items-center h-5 mt-1">
-                <input
-                id="consent"
-                aria-describedby="consent-description"
-                name="consent"
-                type="checkbox"
-                checked={consent}
-                onChange={(e) => setConsent(e.target.checked)}
-                className="focus:ring-amber-500 h-5 w-5 text-amber-600 border-gray-400 rounded cursor-pointer"
-                />
-            </div>
-            <div className="ml-4 text-base">
-                <label htmlFor="consent" className="font-medium text-amber-800/90 cursor-pointer">J'accepte les conditions</label>
-                <p id="consent-description" className="text-gray-600/90 text-base mt-1">
-                    Je comprends que ma contribution sera vérifiée avant publication.
-                    J'autorise Biogy à stocker et afficher ce contenu (voir politique de confidentialité).
-                </p>
-            </div>
-        </div>
-
-        {/* Bouton de soumission stylisé */}
-        <div>
-          <button
-            type="submit"
-            disabled={loading || !file || !consent}
-            className={`w-full flex justify-center py-3 px-5 border border-transparent rounded-lg shadow-md text-xl font-bold text-white 
-                       ${loading || !file || !consent
-                         ? 'bg-gray-400/80 cursor-not-allowed' 
-                         : 'bg-gradient-to-r from-green-600 to-teal-600 hover:from-green-700 hover:to-teal-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-green-500 transform hover:scale-[1.02] transition-all duration-150 ease-in-out'}
-                       `}
-          >
-            {loading ? (
-                <svg className="animate-spin -ml-1 mr-3 h-5 w-5 text-white" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
-                    <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
-                    <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
-                </svg>
-            ) : 'Envoyer ma Contribution'}
-          </button>
-        </div>
-      </form>
-    </div>
-  );
+      <div className="rounded-frame border border-surface-line bg-white p-5 sm:p-7">
+        <label htmlFor="caption" className="font-display text-2xl">Légende du résultat <span className="font-sans text-sm font-normal text-ink-600">(facultatif)</span></label>
+        <p id="caption-help" className="mt-2 text-sm leading-6 text-ink-600">Indique ce que tu as comparé, cite une valeur avec son unité si elle en a une, puis explique ce que tu en conclus.</p>
+        {conclusion && !caption && <button type="button" onClick={() => editCaption(conclusion)} className="btn-secondary mt-3"><BookOpen size={15} /> Reprendre ma conclusion du carnet</button>}
+        <textarea id="caption" rows={4} maxLength={captionLimit} aria-describedby="caption-help caption-count" aria-invalid={caption.length > captionLimit} className="input mt-3 w-full resize-y leading-7" value={caption} onChange={event => editCaption(event.target.value)} />
+        <div className="mt-2 flex flex-wrap justify-between gap-2 text-sm text-ink-600"><span>{stored ? 'Brouillon de légende sur cet appareil.' : 'La sauvegarde locale est indisponible.'}</span><span id="caption-count">{caption.length} / {captionLimit}</span></div>
+        {caption.length > captionLimit && <p role="status" className="mt-2 font-semibold text-accent-800">Raccourcis ta conclusion à 500 caractères pour l’envoyer.</p>}
+      </div>
+      <label className="flex items-start gap-3 rounded-frame border border-surface-line bg-paper-50 p-5 text-sm leading-6 text-ink-700">
+        <input id="consent" type="checkbox" className="mt-1 h-4 w-4 shrink-0" checked={consent} onChange={event => setConsent(event.target.checked)} required />
+        <span>J’autorise Biogy à enregistrer le fichier et sa légende et à les afficher dans la galerie publique avec mon identifiant après validation par l’enseignant.</span>
+      </label>
+    </fieldset>
+    {error && <p role="alert" className="rounded-frame border border-accent-300 bg-accent-50 p-4 text-accent-900">{error}</p>}
+    <button type="submit" className="btn-primary" disabled={sending || !file || !consent || caption.length > captionLimit}>{sending ? 'Envoi en cours…' : 'Envoyer à l’enseignant pour validation'} <ArrowRight size={16} /></button>
+  </form>;
 }
 
-export default ShareProjectPage; 
+export default function ShareProjectPage() {
+  const { userInfo, loadingAuth } = useAuth();
+  const [params] = useSearchParams();
+  const personal = params.get('sujet') === 'libre';
+  const query = personal ? '?sujet=libre' : '';
+  return <article className="page max-w-3xl pb-12 pt-6">
+    {galleryLink}
+    <p className="eyebrow mt-4">Projet de classe</p>
+    <h1 className="mt-3 font-display text-display-lg">Proposer une contribution</h1>
+    <p className="mt-3 leading-7 text-ink-600">Tu choisis le fichier et la légende à transmettre. Les autres pages de ton carnet restent sur cet appareil.</p>
+    {loadingAuth ? <p role="status" className="mt-5">Vérification de la connexion…</p> : userInfo?.token
+      ? <SubmissionForm key={`${userInfo._id || userInfo.username}-${personal}`} user={userInfo} personal={personal} />
+      : <section className="mt-6 rounded-frame border border-surface-line bg-white p-6"><h2 className="font-display text-2xl">Connecte-toi pour envoyer ton projet</h2><p className="mt-2 leading-7 text-ink-600">Ton identifiant permet à l’enseignant de retrouver ta contribution. Tu peux aussi travailler dans le carnet en visiteur.</p><div className="mt-4 flex flex-wrap gap-3"><Link to={`/login?redirect=${encodeURIComponent('/partager-projet' + query)}`} className="btn-primary">Se connecter</Link><Link to={`/projets/carnet${query}`} className="btn-secondary">Ouvrir le carnet</Link></div></section>}
+  </article>;
+}

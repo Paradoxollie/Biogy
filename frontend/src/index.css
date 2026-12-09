@@ -40,6 +40,7 @@
 
   /* Nuit : les échelles neutres s'inversent, les couleurs restent lisibles
      (600 = fond de bouton sous texte blanc, 700+ = texte clair). */
+  @media screen {
   .dark {
     color-scheme: dark;
     --paper: 14 20 18;
@@ -66,6 +67,7 @@
     --cobalt-800: 193 205 239; --cobalt-900: 221 228 247; --cobalt-950: 239 243 252;
 
     --grain-opacity: 0.03;
+  }
   }
 
   html {
@@ -316,6 +318,9 @@
   body::before { display: none !important; }
   body, #root, main { background: white !important; color: black !important; }
   header.site-header, footer, .no-print, .skip-link, [role="tablist"], button { display: none !important; }
+  button.lesson-print-figure { display: block !important; break-inside: avoid; }
+  button.lesson-print-choice, button[role="checkbox"] { display: flex !important; }
+  .lesson-print-figure img { max-height: 100mm; object-fit: contain; }
   .page, .page-narrow { max-width: none !important; padding: 0 !important; }
   .card, .card-flat { box-shadow: none !important; break-inside: avoid; }
   .print-answer { display: block !important; }

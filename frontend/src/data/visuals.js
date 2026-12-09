@@ -40,8 +40,8 @@ const photo = (sm, lg, format, alt, caption, position) => ({
 
 export const PHOTOS = {
   hero: photo(heroSm, heroLg, PORTRAIT,
-    'Main gantée distribuant un liquide ambré à la micropipette dans un tube à essai, boîtes de Petri ensemencées au premier plan.',
-    'Prélèvement à la micropipette et isolements en stries sur gélose — salle de TP', 'center 40%'),
+    'Microscope binoculaire près d’une fenêtre, ses objectifs au-dessus d’une lame posée sur la platine.',
+    'Paillasse de microscopie · Illustration d’ambiance générée', 'center 33%'),
   premiere: photo(premiereSm, premiereLg, LANDSCAPE,
     'Boîtes de Petri présentant des colonies bactériennes isolées par la méthode des quadrants, anse d’ensemencement à côté.',
     'Isolement en quadrants : colonies crème, jaunes et orangées'),

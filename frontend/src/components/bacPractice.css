@@ -1,0 +1,18 @@
+@media print {
+  .bac-practice { max-width: none; padding: 0; font-size: 10pt; }
+  .bac-practice header { margin-top: 0; padding-bottom: 3mm; }
+  .bac-practice h1 { font-size: 21pt; }
+  .bac-practice h2 { font-size: 16pt; }
+  .bac-practice h3 { font-size: 13pt; }
+  .bac-practice :is(h1, h2, h3, .section-eyebrow, label) { break-after: avoid; }
+  .bac-practice p { margin-top: 2mm; line-height: 1.35; }
+  .bac-practice :is(#copie, #oral, section[aria-labelledby="documents"]) { margin-top: 5mm; }
+  .bac-practice section > .grid { display: block; margin-top: 2mm; }
+  .bac-practice article { margin: 2mm 0 0; padding: 3mm; box-shadow: none; }
+  .bac-practice section[aria-labelledby="documents"] article { break-inside: avoid; }
+  .bac-practice table { margin-top: 2mm; font-size: 9pt; }
+  .bac-practice :is(td, th) { padding: 1mm 2mm; }
+  .bac-practice .print-answer { min-height: 13mm; margin-top: 0; overflow-wrap: anywhere; }
+  .bac-practice details:not([open]) { display: none; }
+  .bac-practice #oral { padding: 3mm; break-inside: avoid; }
+}
