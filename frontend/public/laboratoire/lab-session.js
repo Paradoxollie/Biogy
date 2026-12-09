@@ -26,11 +26,13 @@
 
     return '/api';
   })();
-  const draftKey = `biogy:lab:${activityId}:draft`;
+  const legacyDraftKey = `biogy:lab:${activityId}:draft`;
 
 
   let autosaveTimer = null;
   let messageTimer = null;
+  let lastSavedContents;
+  let reloading = false;
 
   const storageGet = (key) => { try { return localStorage.getItem(key); } catch { return null; } };
   const storageSet = (key, value) => { try { localStorage.setItem(key, value); return true; } catch { return false; } };
@@ -52,6 +54,43 @@
     .replace(/'/g, '&#39;');
 
   const getAuth = () => safeJsonParse(storageGet(authStorageKey));
+  const guestKey = `biogy:invite:lab:${activityId}:draft`;
+  const handoffKey = guestKey + ':reprise';
+  const ownerOf = (auth) => auth?.token ? (auth._id ? String(auth._id) : null) : '';
+  const owner = ownerOf(getAuth());
+  const accountPrefix = owner ? `biogy:eleve:${encodeURIComponent(owner)}:lab:${activityId}` : null;
+  const receiptKey = accountPrefix && accountPrefix + ':last-submission';
+  const tabRead = (key) => { try { return safeJsonParse(sessionStorage.getItem(key)); } catch { return null; } };
+  const tabWrite = (key, value) => { try { sessionStorage.setItem(key, JSON.stringify(value)); return true; } catch { return false; } };
+  const tabRemove = (key) => { try { sessionStorage.removeItem(key); } catch {} };
+  const writeDraft = (state) => {
+    if (owner === '') return tabWrite(guestKey, state);
+    return Boolean(accountPrefix && storageSet(accountPrefix + ':draft', JSON.stringify(state)));
+  };
+  const readDraft = () => {
+    if (owner === '') return tabRead(guestKey);
+    if (!accountPrefix) return null;
+    const saved = safeJsonParse(storageGet(accountPrefix + ':draft'));
+    if (saved) return saved;
+    const previous = safeJsonParse(storageGet(legacyDraftKey));
+    if (previous?.fields && String(previous.ownerId || previous.userId || '') === owner) {
+      if (writeDraft(previous)) storageRemove(legacyDraftKey);
+      return previous;
+    }
+    return null;
+  };
+  const contentsOf = state => JSON.stringify([state.fields, state.targetPoints || []]);
+  function checkIdentity() {
+    if (!reloading && ownerOf(getAuth()) === owner) return true;
+    if (!reloading) {
+      reloading = true;
+      document.documentElement.style.visibility = 'hidden';
+      clearTimeout(autosaveTimer);
+      saveDraft();
+      window.location.reload();
+    }
+    return false;
+  }
   const persistAuth = (value) => {
     if (value?.token) {
       storageSet(authStorageKey, JSON.stringify(value));
@@ -244,7 +283,11 @@
 
   const saveDraft = (message) => {
     const state = collectState();
-    if (!storageSet(draftKey, JSON.stringify(state))) { updateMessage('La sauvegarde locale est indisponible. Exporte ta copie avant de quitter la page.', 'error'); return state; }
+    const contents = contentsOf(state);
+    if (lastSavedContents !== contents) {
+      if (!writeDraft(state)) { updateMessage('La sauvegarde locale est indisponible. Télécharge ta copie avant de quitter la page.', 'error'); return state; }
+      lastSavedContents = contents;
+    }
     updateMessage(message || `Brouillon enregistré à ${new Date().toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' })}.`, 'info');
     updateSessionPills(state);
     return state;
@@ -334,6 +377,7 @@
   };
 
   const downloadFilledCopy = () => {
+    if (!checkIdentity()) return;
     const userInfo = getAuth() || { username: 'copie-eleve' };
     const html = createReadonlySubmissionHtml(userInfo);
     const blob = new Blob([html], { type: 'text/html;charset=utf-8' });
@@ -348,16 +392,24 @@
     updateMessage('Copie téléchargée sur cet appareil.', 'success');
   };
 
-  const redirectToLogin = () => {
-    saveDraft('Brouillon enregistré avant la connexion.');
-    window.location.assign(`/login?redirect=${encodeURIComponent(window.location.pathname)}`);
+  const redirectToLogin = (accountPath = '/login') => {
+    if (!checkIdentity()) return;
+    const state = saveDraft('Brouillon enregistré avant la connexion.');
+    const next = new URL(window.location.pathname, window.location.origin);
+    if (owner === '' && contentsOf(state) !== contentsOf(blankState)) {
+      const ticket = crypto.randomUUID();
+      if (tabWrite(handoffKey, { state, ticket, expiresAt: Date.now() + 15 * 60 * 1000 })) {
+        next.searchParams.set('reprise', ticket);
+      }
+    }
+    window.location.assign(`${accountPath}?redirect=${encodeURIComponent(next.pathname + next.search)}`);
   };
 
   const submitCopy = async () => {
-    if (submitting) return;
+    if (submitting || !checkIdentity()) return;
     const userInfo = getAuth();
 
-    if (!userInfo?.token) {
+    if (!userInfo?.token || !owner) {
       updateMessage('Connecte-toi pour envoyer ta copie. Ton brouillon a été conservé.', 'info');
       redirectToLogin();
       return;
@@ -390,9 +442,11 @@
       });
       const data = await response.json();
 
+      if (!checkIdentity() || getAuth()?.token !== userInfo.token) return;
       if (response.status === 401) {
-        updateMessage('La session a expiré. Reconnecte-toi pour envoyer ta copie.', 'error');
-        redirectToLogin();
+        saveDraft();
+        clearAuth();
+        window.location.assign('/login?redirect=' + encodeURIComponent(window.location.pathname));
         return;
       }
 
@@ -400,26 +454,30 @@
         throw new Error(data.message || 'Erreur lors de l envoi de la copie.');
       }
 
-      storageSet(`biogy:lab:${activityId}:last-submission`, JSON.stringify({
-        submittedAt: new Date().toISOString(),
-        username: userInfo.username,
+      if (!data.submission?._id || !data.submission.lastSubmittedAt) throw new Error('L’envoi n’a pas été confirmé. Vérifie « Mes TP envoyés » avant de réessayer.');
+      if (receiptKey) storageSet(receiptKey, JSON.stringify({
+        submittedAt: data.submission.lastSubmittedAt,
+        version: data.submission.version,
       }));
+      updateSessionPills(state);
 
-      updateMessage('Copie envoyée avec succès. Elle est maintenant disponible dans le tableau de correction.', 'success');
+      updateMessage('Envoi confirmé. Retrouve la remise et le retour de ton enseignant dans « Mes TP envoyés ».', 'success');
     } catch (error) {
+      if (!checkIdentity() || getAuth()?.token !== userInfo.token) return;
       console.error(error);
       updateMessage(error.name === 'TimeoutError' ? 'La confirmation n’est pas arrivée. Ton brouillon est conservé ; réessaie pour mettre à jour la même copie.' : error.message || 'Erreur lors de l’envoi de la copie.', 'error');
     } finally { submitting = false; toolbar.querySelector('#biogySubmitButton').disabled = false; }
   };
 
   const unlockTeacherMode = async () => {
-    if (teacherRequestPending) return;
+    if (teacherRequestPending || !checkIdentity()) return;
     const auth = getAuth();
     if (!auth?.token) { updateMessage('Connecte-toi avec ton compte professeur pour ouvrir les corrections.', 'info'); redirectToLogin(); return; }
     teacherRequestPending = true;
     try {
       const response = await fetch(`${apiBaseUrl}/lab/activities/${encodeURIComponent(activityId)}/corrections`, { headers: { Authorization: `Bearer ${auth.token}` }, signal: AbortSignal.timeout(15000) });
       const data = await response.json();
+      if (!checkIdentity() || getAuth()?.token !== auth.token) return;
       if (!response.ok) throw new Error(response.status === 403 ? 'Les corrections sont réservées au compte professeur.' : data.message || 'Corrections temporairement indisponibles.');
       Object.entries(data.corrections).forEach(([key, html]) => {
         const slot = document.querySelector(`[data-teacher-slot="${key}"]`);
@@ -482,8 +540,8 @@
         </div>
       </div>
       <div class="biogy-session-toolbar__help">
-        <span>La séance reste utilisable sans compte tant que tu ne demandes pas l envoi.</span>
-        <span>Le brouillon est conservé automatiquement sur cet appareil.</span>
+        <span>${owner ? 'Ton brouillon est enregistré sur cet appareil pour ce compte.' : 'En mode invité, garde cet onglet ouvert pour retrouver ton brouillon.'}</span>
+        <a href="/mes-copies">Mes TP envoyés</a>
       </div>
     </div>
   `;
@@ -501,17 +559,12 @@
   introBanner.className = 'biogy-session-banner';
   introBanner.dataset.biogyRuntime = 'banner';
   introBanner.innerHTML = `
-    <strong>Séance Biogy prête pour la classe.</strong>
-    Les élèves peuvent compléter toute l activité sans connexion, puis s authentifier uniquement au moment de l envoi de la copie.
+    <strong>TP à rendre.</strong>
+    Complète les champs puis sélectionne « Envoyer ma copie » pour remettre ton travail.
   `;
 
   const authPill = toolbar.querySelector('#biogyAuthPill');
   const teacherPill = toolbar.querySelector('#biogyTeacherPill');
-  const headerAuthDesktop = document.querySelector('#biogyHeaderAuthDesktop');
-  const headerAuthMobile = document.querySelector('#biogyHeaderAuthMobile');
-  const headerMenuToggle = document.querySelector('#biogyNavToggle');
-  const headerMobileMenu = document.querySelector('#biogyNavMobileMenu');
-
   document.querySelectorAll('.site-nav-link[href="/actualites"], .site-mobile-link[href="/actualites"]').forEach((link) => {
     link.textContent = 'Actualités';
   });
@@ -538,26 +591,6 @@
     }
   }
 
-  function updateSessionPills(state) {
-    const userInfo = getAuth();
-    const lastSubmission = safeJsonParse(storageGet(`biogy:lab:${activityId}:last-submission`));
-
-    if (userInfo?.username) {
-      authPill.textContent = `Connecté : ${userInfo.username}`;
-    } else {
-      authPill.textContent = 'Connexion non requise pour travailler';
-    }
-
-    if (state) {
-      const answered = `${state.answerCount}/${state.fieldCount || 0}`;
-      authPill.textContent += ` · ${answered} champs renseignés`;
-    }
-
-    if (lastSubmission?.submittedAt) {
-      authPill.textContent += ` · Dernier envoi ${new Date(lastSubmission.submittedAt).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' })}`;
-    }
-  }
-
   function updateTeacherStatus() {
     if (document.body.classList.contains('prof-mode')) {
       teacherPill.textContent = 'Mode professeur actif';
@@ -577,7 +610,7 @@
 
   function updateSessionPills(state) {
     const userInfo = getAuth();
-    const lastSubmission = safeJsonParse(storageGet(`biogy:lab:${activityId}:last-submission`));
+    const lastSubmission = receiptKey && safeJsonParse(storageGet(receiptKey));
 
     if (userInfo?.username) {
       authPill.textContent = `Connecté : ${userInfo.username}`;
@@ -595,29 +628,6 @@
     }
   }
 
-  function setHeaderMenuState(isOpen) {
-    if (!headerMenuToggle || !headerMobileMenu) {
-      return;
-    }
-
-    headerMenuToggle.setAttribute('aria-expanded', String(isOpen));
-    headerMobileMenu.hidden = !isOpen;
-    headerMobileMenu.classList.toggle('is-open', isOpen);
-  }
-
-  function closeHeaderMenu() {
-    setHeaderMenuState(false);
-  }
-
-  window.toggleBiogyLabMenu = (event) => {
-    if (event) {
-      event.preventDefault();
-      event.stopPropagation();
-    }
-
-    setHeaderMenuState(headerMenuToggle?.getAttribute('aria-expanded') !== 'true');
-  };
-
   function handleHeaderLogout(event) {
     event.preventDefault();
     saveDraft('Brouillon enregistré avant la déconnexion.');
@@ -626,52 +636,6 @@
     updateSessionPills(collectState());
     closeHeaderMenu();
     window.location.assign('/login');
-  }
-
-  function bindHeaderActions() {
-    [headerAuthDesktop, headerAuthMobile].forEach((root) => {
-      if (!root) {
-        return;
-      }
-
-      root.querySelectorAll('a').forEach((link) => {
-        link.addEventListener('click', closeHeaderMenu);
-      });
-
-      root.querySelectorAll('[data-biogy-action="logout"]').forEach((button) => {
-        button.addEventListener('click', handleHeaderLogout);
-      });
-    });
-  }
-
-  function renderHeaderAuth(userInfo) {
-    if (headerAuthDesktop) {
-      headerAuthDesktop.innerHTML = userInfo?.username
-        ? `
-          <a class="site-profile-link" href="/profile">Bonjour, ${escapeHtml(userInfo.username)}!</a>
-          ${userInfo.role === 'admin' ? '<a class="site-admin-button" href="/admin">Admin</a>' : ''}
-          <button type="button" class="site-logout-button" data-biogy-action="logout">Déconnexion</button>
-        `
-        : `
-          <a class="site-auth-link" href="/login">Se connecter</a>
-          <a class="site-auth-button" href="/register">S'inscrire</a>
-        `;
-    }
-
-    if (headerAuthMobile) {
-      headerAuthMobile.innerHTML = userInfo?.username
-        ? `
-          <a class="site-mobile-link" href="/profile">Mon profil</a>
-          ${userInfo.role === 'admin' ? '<a class="site-mobile-link site-mobile-link--admin" href="/admin">Admin</a>' : ''}
-          <button type="button" class="site-mobile-button" data-biogy-action="logout">Déconnexion</button>
-        `
-        : `
-          <a class="site-mobile-link" href="/login">Se connecter</a>
-          <a class="site-mobile-link site-mobile-link--register" href="/register">S'inscrire</a>
-        `;
-    }
-
-    bindHeaderActions();
   }
 
   async function refreshAuthState(state) {
@@ -690,8 +654,10 @@
         },
       });
 
+      if (!checkIdentity() || getAuth()?.token !== storedUser.token) return null;
       if (response.ok) {
         const profile = await response.json();
+        if (!checkIdentity() || getAuth()?.token !== storedUser.token) return null;
         const nextUser = {
           ...storedUser,
           _id: profile._id || storedUser._id,
@@ -700,6 +666,7 @@
         };
 
         persistAuth(nextUser);
+        if (!checkIdentity()) return null;
         renderHeaderAuth(nextUser);
         updateSessionPills(state);
         return nextUser;
@@ -707,6 +674,7 @@
 
       if (response.status === 401) {
         clearAuth();
+        if (!checkIdentity()) return null;
         renderHeaderAuth(null);
         updateSessionPills(state);
         return null;
@@ -766,6 +734,9 @@
         link.addEventListener('click', closeHeaderMenu);
       });
 
+      root.querySelectorAll('[data-biogy-action="login"]').forEach(link => {
+        link.addEventListener('click', event => { event.preventDefault(); redirectToLogin(link.pathname); });
+      });
       root.querySelectorAll('[data-biogy-action="logout"]').forEach((button) => {
         button.addEventListener('click', handleHeaderLogout);
       });
@@ -779,12 +750,12 @@
       authDesktop.innerHTML = userInfo?.username
         ? `
           <a class="site-profile-link" href="/profile">Bonjour, ${escapeHtml(userInfo.username)}!</a>
-          ${userInfo.role === 'admin' ? '<a class="site-admin-button" href="/admin">Admin</a>' : ''}
+          ${userInfo.role === 'admin' ? '<a class="site-admin-button" href="/admin?onglet=lab">Corriger les TP</a>' : '<a class="site-auth-link" href="/mes-copies">Mes TP envoyés</a>'}
           <button type="button" class="site-logout-button" data-biogy-action="logout">Déconnexion</button>
         `
         : `
-          <a class="site-auth-link" href="/login">Se connecter</a>
-          <a class="site-auth-button" href="/register">S'inscrire</a>
+          <a class="site-auth-link" href="/login" data-biogy-action="login">Se connecter</a>
+          <a class="site-auth-button" href="/register" data-biogy-action="login">Créer mon compte</a>
         `;
     }
 
@@ -792,12 +763,12 @@
       authMobile.innerHTML = userInfo?.username
         ? `
           <a class="site-mobile-link" href="/profile">Mon profil</a>
-          ${userInfo.role === 'admin' ? '<a class="site-mobile-link site-mobile-link--admin" href="/admin">Admin</a>' : ''}
+          ${userInfo.role === 'admin' ? '<a class="site-mobile-link site-mobile-link--admin" href="/admin?onglet=lab">Corriger les TP</a>' : '<a class="site-mobile-link" href="/mes-copies">Mes TP envoyés</a>'}
           <button type="button" class="site-mobile-button" data-biogy-action="logout">Déconnexion</button>
         `
         : `
-          <a class="site-mobile-link" href="/login">Se connecter</a>
-          <a class="site-mobile-link site-mobile-link--register" href="/register">S'inscrire</a>
+          <a class="site-mobile-link" href="/login" data-biogy-action="login">Se connecter</a>
+          <a class="site-mobile-link site-mobile-link--register" href="/register" data-biogy-action="login">Créer mon compte</a>
         `;
     }
 
@@ -866,40 +837,72 @@
   });
 
   window.addEventListener('storage', (event) => {
-    if (event.key === authStorageKey) {
+    if (event.key === authStorageKey || event.key === null) {
+      if (!checkIdentity()) return;
       lockTeacherMode();
       renderHeaderAuth(getAuth());
       updateSessionPills(collectState());
     }
   });
 
-  const savedDraft = safeJsonParse(storageGet(draftKey));
+  // Browsers may restore form values on back navigation. Start from document defaults.
+  getFields().forEach(field => {
+    if (field.tagName === 'SELECT') {
+      const index = Array.from(field.options).findIndex(option => option.defaultSelected);
+      field.selectedIndex = index < 0 ? 0 : index;
+    } else if (field.type === 'checkbox' || field.type === 'radio') {
+      field.checked = field.defaultChecked;
+    } else {
+      field.value = field.defaultValue;
+    }
+  });
+  window.biogySetTargetPoints?.([]);
+  const blankState = collectState();
+  const savedDraft = readDraft();
   if (savedDraft) {
     restoreState(savedDraft);
     updateMessage('Brouillon restauré automatiquement.', 'info');
   }
 
   const initialState = savedDraft || collectState();
+  lastSavedContents = contentsOf(collectState());
   const initialUser = getAuth();
-  const desktopAuthRoot = document.getElementById('biogyHeaderAuthDesktop');
-  const mobileAuthRoot = document.getElementById('biogyHeaderAuthMobile');
-
-  if (initialUser?.username && desktopAuthRoot) {
-    desktopAuthRoot.innerHTML = `
-      <a class="site-profile-link" href="/profile">Bonjour, ${escapeHtml(initialUser.username)}!</a>
-      ${initialUser.role === 'admin' ? '<a class="site-admin-button" href="/admin">Admin</a>' : ''}
-      <button type="button" class="site-logout-button" data-biogy-action="logout">Déconnexion</button>
-    `;
+  function offerGuestTransfer() {
+    if (!owner) return;
+    const url = new URL(window.location.href);
+    const ticket = url.searchParams.get('reprise');
+    const request = tabRead(handoffKey);
+    if (!request || !ticket || ticket !== request.ticket || request.expiresAt < Date.now()
+        || !request.state?.fields || (request.owner && request.owner !== owner)) return;
+    request.owner = owner;
+    if (!tabWrite(handoffKey, request)) return;
+    const panel = document.createElement('section');
+    panel.className = 'biogy-draft-transfer biogy-session-banner';
+    panel.dataset.biogyRuntime = 'draft-transfer';
+    panel.innerHTML = '<strong>Reprendre ton brouillon invité ?</strong><p>Tu as commencé ce TP avant de te connecter dans cet onglet. Tu peux reprendre ces réponses sur ton compte.</p><div class="biogy-draft-transfer__actions"><button type="button" class="biogy-session-button biogy-session-button--primary">Reprendre mon brouillon invité</button><button type="button" class="biogy-session-button biogy-session-button--secondary">Garder mon TP actuel</button></div>';
+    introBanner.insertAdjacentElement('afterend', panel);
+    const finish = () => {
+      tabRemove(handoffKey);
+      url.searchParams.delete('reprise');
+      window.history.replaceState(null, '', url.pathname + url.search + url.hash);
+      panel.remove();
+    };
+    const [accept, decline] = panel.querySelectorAll('button');
+    decline.addEventListener('click', () => { if (checkIdentity()) finish(); });
+    accept.addEventListener('click', () => {
+      if (!checkIdentity()) return;
+      if (contentsOf(collectState()) !== contentsOf(blankState) && !window.confirm('Remplacer ton brouillon actuel par le brouillon invité ?')) return;
+      if (!writeDraft(request.state)) { updateMessage('Reprise impossible. Télécharge ton brouillon avant de quitter cette page.', 'error'); return; }
+      restoreState(blankState);
+      restoreState(request.state);
+      lastSavedContents = contentsOf(collectState());
+      tabRemove(guestKey);
+      finish();
+      updateSessionPills(collectState());
+      updateMessage('Brouillon repris sur ton compte.', 'success');
+    });
   }
-
-  if (initialUser?.username && mobileAuthRoot) {
-    mobileAuthRoot.innerHTML = `
-      <a class="site-mobile-link" href="/profile">Mon profil</a>
-      ${initialUser.role === 'admin' ? '<a class="site-mobile-link site-mobile-link--admin" href="/admin">Admin</a>' : ''}
-      <button type="button" class="site-mobile-button" data-biogy-action="logout">Déconnexion</button>
-    `;
-  }
-
+  offerGuestTransfer();
   renderHeaderAuth(initialUser);
   updateSessionPills(initialState);
   refreshAuthState(initialState);
@@ -911,7 +914,8 @@
   toolbar.querySelector('#biogySubmitButton').addEventListener('click', submitCopy);
 
   window.addEventListener('pagehide', () => saveDraft());
-  document.addEventListener('visibilitychange', () => { if (document.hidden) saveDraft(); });
+  document.addEventListener('visibilitychange', () => { if (checkIdentity() && document.hidden) saveDraft(); });
+  window.addEventListener('pageshow', checkIdentity);
 
   getFields().forEach((field) => {
     field.addEventListener('input', scheduleAutosave);
