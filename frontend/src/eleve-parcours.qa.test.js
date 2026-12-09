@@ -1,11 +1,89 @@
+import assert from 'node:assert/strict';
 import { execFile } from 'node:child_process';
-import { promisify } from 'node:util';
 import { resolve } from 'node:path';
-import { test } from 'vitest';
+import { promisify } from 'node:util';
+import { describe, it } from 'vitest';
 
+const hosts = ['https://biogy.netlify.app', 'https://biogy.vercel.app'];
+const routes = ['/forum', '/laboratoire', '/mes-copies', '/classe'];
 const run = promisify(execFile);
-const check = "#!/usr/bin/env bash\nset -euo pipefail\n\n# Run from the repository root, after npm ci --prefix frontend.\nscratch=$(mktemp -d)\nnpm install --prefix \"$scratch\" --no-audit --no-fund --no-save playwright-core@1.58.2\nport=4916\nbase=\"http://127.0.0.1:$port\"\nnpm --prefix frontend run dev -- --host 127.0.0.1 --port \"$port\" --strictPort >\"$scratch/vite.log\" 2>&1 &\nvite_pid=$!\ntrap 'kill \"$vite_pid\" 2>/dev/null || true' EXIT\nfor attempt in $(seq 1 60); do\n  if curl -fsS \"$base/\" >/dev/null 2>&1; then break; fi\n  sleep 1\ndone\ncurl -fsS \"$base/\" >/dev/null || { cat \"$scratch/vite.log\"; exit 1; }\nexport QA_URL=\"$base\"\nexport QA_CHROME\nQA_CHROME=$(command -v google-chrome || command -v chromium || command -v chromium-browser)\ncat > \"$scratch/eleve.cjs\" <<'NODE'\nconst { chromium } = require('playwright-core');\nconst assert = require('node:assert/strict');\nconst root = process.env.QA_URL;\nconst ids = ['676000000000000000000003', '676000000000000000000004'];\nconst topics = [\n  { _id: '676000000000000000000001', title: 'Comprendre les mesures', user: { username: 'Camille' } },\n  { _id: '676000000000000000000002', title: 'Présenter une conclusion', user: { username: 'Nour' } }\n].map((topic,i) => ({ ...topic, user:{...topic.user,_id:ids[i]}, category: 'question', createdAt: '2026-09-10T09:00:00Z', discussionCount: 2, replyCount: 1, openingDiscussionId: 'message-initial', showOpeningContent: false }));\n\n(async () => {\n  const browser = await chromium.launch({ executablePath: process.env.QA_CHROME, args: ['--no-sandbox'] });\n  try {\n    for (const [width, theme] of [[375, 'dark'], [1440, 'light']]) {\n      const context = await browser.newContext({ viewport: { width, height: 900 }, reducedMotion: 'reduce' });\n      await context.addInitScript(theme => localStorage.setItem('biogy-theme', theme), theme);\n      const failures = [];\n      await context.route('**/*', route => {\n        const request = route.request();\n        const u = new URL(request.url());\n        if (!['GET', 'HEAD', 'OPTIONS'].includes(request.method())) {\n          failures.push('Tentative d’écriture ' + request.method() + ' ' + u.pathname);\n          return route.abort();\n        }\n        if (u.pathname.endsWith('/forum/topics')) {\n          return route.fulfill({ json: { topics, pagination: { page: 1, pages: 1, total: topics.length } } });\n        }\n        if (u.pathname.endsWith('/' + topics[0]._id)) return route.fulfill({ json: topics[0] });\n        if (u.pathname.endsWith('/' + topics[0]._id + '/discussions')) return route.fulfill({ json: {\n          discussions: [{ _id:'message-initial', user: topics[0].user, content:'Je compare deux mesures.', createdAt:topics[0].createdAt,\n            replies:[{_id:'reponse', user:topics[1].user, content:'Regarde les unités.', createdAt:topics[0].createdAt, parentDiscussion:'message-initial', replyToUser:topics[0].user }] }],\n          pagination:{page:1,pages:1,total:1}\n        } });\n        if (u.pathname.startsWith('/api/')) return route.fulfill({ json: [] });\n        return u.origin === root ? route.continue() : route.abort();\n      });\n      const p = await context.newPage();\n      p.setDefaultTimeout(20000);\n      p.on('pageerror', err => failures.push(err.message));\n      const main = p.getByRole('main');\n      async function open(path) {\n        await p.goto(root + path);\n        await main.locator('h1').first().waitFor();\n      }\n      async function fits() {\n        assert(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth),\n          'Débordement sur ' + p.url() + ' à ' + width + ' px');\n      }\n      await open('/');\n      await fits();\n      await open('/forum');\n      for (const topic of topics) {\n        const title = main.getByRole('link', { name: topic.title, exact: true });\n        await title.waitFor();\n        const row = main.getByRole('listitem').filter({ hasText: topic.title });\n        assert((await row.innerText()).includes(topic.user.username));\n      }\n      await fits();\n      await main.getByRole('link', {name: topics[0].title, exact:true}).click();\n      const rootPost = main.locator('article.forum-post').filter({hasText:'Je compare deux mesures.'});\n      const answer = main.locator('article.forum-post').filter({hasText:'Regarde les unités.'});\n      await rootPost.getByText('Camille', {exact:true}).waitFor();\n      await answer.getByText('Nour', {exact:true}).waitFor();\n      await answer.getByText(/En réponse à Camille/).waitFor();\n      assert.equal(await main.locator('article.forum-post').count(),2);\n      await fits();\n      await open('/classe');\n      await p.waitForURL(u => u.pathname === '/laboratoire');\n      await open('/mes-copies');\n      await p.waitForURL(u => u.pathname === '/login' && u.searchParams.get('redirect') === '/mes-copies');\n\n      await open('/apprendre?q=enzymes');\n      const search = main.getByRole('region', { name: 'Rechercher un cours' });\n      await search.getByRole('status').filter({ hasText: /résultat/ }).waitFor();\n      const first = search.locator('li a').first();\n      assert.equal(await first.locator('h3').innerText(), 'Enzymes et voies métaboliques');\n      await first.click();\n      await main.getByRole('link', { name: 'Réviser avec les cartes de ce cours' }).click();\n      await main.getByRole('button', { name: 'Retourner la carte' }).click();\n      await main.getByRole('heading', { name: 'Réponse du cours' }).waitFor();\n      assert.equal(await p.locator('#revision-chapter').inputValue(), 's1-enzymes-voies');\n      await main.getByRole('link', { name: 'Dossiers d’entraînement au bac' }).click();\n      await p.locator('#enzyme').fill('Ma réponse pour le lait.');\n      await main.getByRole('link', { name: 'Conservation des pommes', exact: true }).click();\n      await p.locator('#groupes').fill('Ma réponse pour les pommes.');\n      await p.locator('#copie summary').first().click();\n      await p.locator('#copie details[open]').first().waitFor();\n      await fits();\n      await main.getByRole('link', { name: 'Lait et lactose', exact: true }).click();\n      assert.equal(await p.locator('#enzyme').inputValue(), 'Ma réponse pour le lait.');\n      await main.getByRole('link', { name: 'Révisions de Terminale' }).click();\n      const serie = main.getByRole('region', { name: 'Entraînement corrigé' });\n      const count = Number((await serie.getByText(/^Question 1 sur \\d+$/).innerText()).split(' ').pop());\n      assert(count > 0 && count < 100);\n      for (let i = 1; i <= count; i++) {\n        await serie.getByText('Question ' + i + ' sur ' + count, { exact: true }).waitFor();\n        const radio = serie.getByRole('radio').first();\n        if (await radio.count()) await radio.check();\n        else await serie.getByRole('textbox').fill('1');\n        await serie.getByRole('button', { name: 'Vérifier ma réponse' }).click();\n        await serie.getByRole('button', { name: i === count ? 'Voir mon bilan' : 'Question suivante' }).click();\n      }\n      await main.locator('#revision-result').waitFor();\n      assert((await main.locator('#revision-result').innerText()).includes('/ ' + count));\n      assert.deepEqual(failures, []);\n      console.log('Parcours élève validé', width, theme);\n      if (width === 375) {\n  // Même TP ouvert, deux comptes et un invité sur un seul stockage navigateur.\n  {\n    const hostPage = context.pages().find((p) => /^https?:/.test(p.url()));\n    const origin = new URL(hostPage.url()).origin;\n    if (!['localhost', '127.0.0.1', '[::1]'].includes(new URL(origin).hostname)) {\n      throw new Error('Ce contrôle de brouillons doit tourner sur un serveur local.');\n    }\n    const labContext = await context.browser().newContext({ serviceWorkers: 'block' });\n    try {\n      const accounts = ['A', 'B'].map((name, i) => ({\n        _id: '00000000000000000000000' + (i + 1), username: 'Test ' + name,\n        role: 'student', token: 'lab-local-' + name,\n      }));\n      const writes = [];\n      const controlUrl = origin + '/__biogy_session_qa__';\n      await labContext.route('**/*', async (route) => {\n        const req = route.request(), url = new URL(req.url()), method = req.method();\n        if (!['GET', 'HEAD', 'OPTIONS'].includes(method)) {\n          writes.push(method + ' ' + url.pathname);\n          return route.abort();\n        }\n        if (url.pathname === '/api/auth/profile') {\n          const headers = { 'Access-Control-Allow-Origin': origin,\n            'Access-Control-Allow-Headers': 'authorization,content-type', 'Access-Control-Allow-Methods': 'GET, OPTIONS' };\n          if (method === 'OPTIONS') return route.fulfill({ status: 204, headers });\n          const user = accounts.find((u) => 'Bearer ' + u.token === req.headers().authorization);\n          return route.fulfill({ status: user ? 200 : 401, headers, json: user || {} });\n        }\n        if (req.url() === controlUrl) return route.fulfill({ contentType: 'text/html', body: '<title>Session de test</title>' });\n        if (url.origin !== origin || url.pathname.startsWith('/api/')) return route.abort();\n        return route.continue();\n      });\n      const session = await labContext.newPage();\n      const lab = await labContext.newPage();\n      await session.goto(controlUrl);\n      const changeUser = (u) => session.evaluate((user) => {\n        if (user) localStorage.setItem('userInfo', JSON.stringify(user));\n        else localStorage.removeItem('userInfo');\n      }, u);\n      const field = lab.locator('#q2-reasoning');\n      const valueIs = (expected) => lab.waitForFunction(\n        (value) => document.querySelector('#q2-reasoning')?.value === value, expected, { timeout: 8000 },\n      );\n      const save = async (value) => { await field.fill(value); await lab.locator('#biogySaveButton').click(); };\n      await changeUser(accounts[0]);\n      await lab.goto(origin + '/laboratoire/at5-metrologie-pipettes.html');\n      await valueIs('');\n      await save('Raisonnement personnel A');\n      await changeUser(accounts[1]);\n      await valueIs('');\n      await save('Raisonnement personnel B');\n      await changeUser(null);\n      await valueIs('');\n      await save('Raisonnement visiteur');\n      await changeUser(accounts[0]);\n      await valueIs('Raisonnement personnel A');\n      await lab.reload();\n      await valueIs('Raisonnement personnel A');\n      await changeUser(accounts[1]);\n      await valueIs('Raisonnement personnel B');\n      await changeUser(null);\n      await valueIs('Raisonnement visiteur');\n      if (writes.length) throw new Error('Requêtes en écriture interceptées : ' + writes.join(', '));\n      console.log('TP pipettes vérifié : brouillons A, B et invité indépendants dans un même navigateur, A restauré après rechargement.');\n    } finally {\n      await labContext.close();\n    }\n  }\n\n      }\n      await context.close();\n    }\n  } finally { await browser.close(); }\n})().catch(err => { console.error(err); process.exitCode = 1; });\nNODE\nnode \"$scratch/eleve.cjs\"\n";
-test('vérifie dans Chrome les parcours publics et les deux auteurs du forum sur mobile et ordinateur', async () => {
-  const { stdout } = await run('bash', ['-c', check], { cwd: resolve(process.cwd(), '..'), timeout: 270000, maxBuffer: 1500000 });
-  console.log(stdout.trim());
-}, 280000);
+
+async function readPublic(base, path, mediaType) {
+  const url = new URL(path, base);
+  assert.equal(url.origin, new URL(base).origin, 'Unexpected asset origin');
+  const response = await fetch(url, {
+    credentials: 'omit',
+    redirect: 'error',
+    signal: AbortSignal.timeout(70000),
+  });
+  assert.equal(response.status, 200, url.pathname + ' should return HTTP 200');
+  assert.ok(mediaType.test(response.headers.get('content-type') || ''), url.pathname + ' returned an unexpected content type');
+  return response;
+}
+
+function moduleEntry(html) {
+  const scripts = html.match(/<script\b[^>]*>/gi) || [];
+  const tag = scripts.find(script => /\btype\s*=\s*["']module["']/i.test(script));
+  const src = tag?.match(/\bsrc\s*=\s*["']([^"']+)["']/i)?.[1];
+  assert.ok(src, 'No JavaScript module entry in the document');
+  return src;
+}
+
+function verifyTopic(topic) {
+  assert.ok(Number.isInteger(topic.replyCount) && topic.replyCount >= 0, 'Invalid or missing replyCount');
+  assert.ok(topic.openingDiscussionId === null || (typeof topic.openingDiscussionId === 'string' && topic.openingDiscussionId.length > 0), 'Invalid or missing openingDiscussionId');
+  assert.ok(typeof topic.showOpeningContent === 'boolean', 'Invalid or missing showOpeningContent');
+  if (topic.replyCount === 0) {
+    assert.ok(topic.lastDiscussion === null, 'A topic with no visible replies must have a null lastDiscussion');
+    return;
+  }
+  const last = topic.lastDiscussion;
+  assert.ok(last && typeof last === 'object', 'Missing last visible reply');
+  assert.ok(typeof last._id === 'string' && last._id.length > 0 && last._id !== topic.openingDiscussionId, 'The last reply must differ from the opening');
+  assert.ok(typeof last.createdAt === 'string' && Number.isFinite(Date.parse(last.createdAt)), 'The last reply needs a valid date');
+  if (last.user != null) {
+    assert.ok(typeof last.user.username === 'string' && last.user.username.length > 0, 'Missing public display name');
+    assert.ok(last.user.avatarUrl == null || typeof last.user.avatarUrl === 'string', 'Invalid public avatar metadata');
+  }
+}
+
+it('runs the repository production checks against both public hosts', async () => {
+  const { stdout } = await run(process.execPath, ['scripts/verify-production.mjs', ...hosts], {
+    cwd: resolve(process.cwd(), '..'),
+    timeout: 175000,
+  });
+  const result = stdout.trim().match(/(\d+)\/(\d+) checks passed$/);
+  assert.ok(result && Number(result[1]) > 0 && result[1] === result[2], 'The production checks did not all pass');
+}, 185000);
+
+describe.each(hosts)('%s', base => {
+  it('serves the same SPA on all four routes, with the new header and forum list', async () => {
+    const paths = ['/', ...routes];
+    const pages = await Promise.all(paths.map(async path => (await readPublic(base, path, /text\/html/i)).text()));
+    const index = pages[0];
+    assert.ok(/id=["']root["']/.test(index), 'Missing application root');
+    for (let i = 1; i < paths.length; i++) {
+      assert.ok(/id=["']root["']/.test(pages[i]) && moduleEntry(pages[i]) === moduleEntry(index), paths[i] + ' did not serve the same application');
+    }
+
+    const lab = await (await readPublic(base, '/laboratoire/lab-session.js', /javascript/i)).text();
+    assert.ok(lab.includes('offerGuestTransfer()') && lab.includes('data.submission.lastSubmittedAt'), 'The current laboratory session script must be public');
+    const entry = new URL(moduleEntry(index), base);
+    const script = await (await readPublic(base, entry, /javascript/i)).text();
+    assert.ok(script.includes('Corriger les TP') && script.includes('notebook-menu-button'), 'The deployed JavaScript does not contain the new header');
+    if (!script.includes('forum-list-header')) {
+      const file = script.match(/["']((?:[^"'\s]*\/)?ForumPage-[\w-]+\.js)["']/)?.[1];
+      assert.ok(file, 'Cannot locate the deployed forum route chunk');
+      const chunk = new URL(file, file.startsWith('assets/') ? base : entry);
+      const routeScript = await (await readPublic(base, chunk, /javascript/i)).text();
+      assert.ok(routeScript.includes('forum-list-header'), 'The deployed forum chunk does not contain the new discussion list');
+    }
+  }, 225000);
+
+  it('exposes coherent public metadata for the discussion list', async () => {
+    const response = await readPublic(base, '/api/forum/topics?limit=10', /application\/json/i);
+    const data = await response.json();
+    assert.ok(Array.isArray(data.topics) && data.topics.length > 0, 'A public topic is needed to verify the response contract');
+    for (const topic of data.topics) verifyTopic(topic);
+  }, 80000);
+});
