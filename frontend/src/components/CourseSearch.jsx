@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { Search, ArrowUpRight, Bookmark, Check } from 'lucide-react';
-import { loadFullTextIndex, searchCourses } from '../data/courseIndex';
+import { courseIndex, loadFullTextIndex, searchCourses } from '../data/courseIndex';
 import useStudyProgress from '../hooks/useStudyProgress';
 
 export default function CourseSearch() {
@@ -12,14 +12,18 @@ export default function CourseSearch() {
   const favorites = params.get('favoris') === '1';
   const available = params.get('disponibles') === '1';
   const searching = Boolean(query || level || favorites || available);
-  // Dès qu'une recherche est saisie, on charge le texte complet des leçons.
-  const [, setFullTextReady] = useState(false);
+  const [indexStatus, setIndexStatus] = useState('idle');
+  const [attempt, setAttempt] = useState(0);
+  const hasQuery = Boolean(query.trim());
   useEffect(() => {
-    if (!query) return undefined;
+    if (!hasQuery) return undefined;
     let active = true;
-    loadFullTextIndex().then((ready) => { if (active && ready) setFullTextReady(true); });
+    setIndexStatus('loading');
+    loadFullTextIndex().then((ready) => { if (active) setIndexStatus(ready ? 'ready' : 'error'); });
     return () => { active = false; };
-  }, [query]);
+  }, [hasQuery, attempt]);
+  const pending = hasQuery && (indexStatus === 'loading' || indexStatus === 'idle');
+  const partial = hasQuery && indexStatus === 'error';
   const results = searching ? searchCourses(query, { level, available, bookmarks: favorites ? bookmarks : undefined }) : [];
   const change = (key, value) => {
     const next = new URLSearchParams(params);
@@ -36,7 +40,7 @@ export default function CourseSearch() {
             <input
               id="course-search"
               type="search"
-              className="block min-h-14 w-full border-0 border-b border-ink-900/20 bg-transparent pl-9 font-display text-2xl text-ink-900 placeholder:text-ink-300 focus:border-biogy-600 focus:ring-0 sm:text-[1.75rem]"
+              className="block min-h-14 w-full border-0 border-b border-ink-900/20 bg-transparent pl-9 font-display text-2xl text-ink-900 placeholder:text-ink-600 focus:border-biogy-600 focus:ring-0 sm:text-[1.75rem]"
               placeholder="Un chapitre, une notion, un code…"
               value={query}
               onChange={(e) => change('q', e.target.value)}
@@ -49,14 +53,15 @@ export default function CourseSearch() {
           </select>
         </div>
         <div className="mt-5 flex flex-wrap items-center gap-x-6 gap-y-3 text-sm text-ink-600">
-          <label className="flex min-h-8 cursor-pointer items-center gap-2"><input type="checkbox" className="h-4 w-4 accent-biogy-700" checked={available} onChange={(e) => change('disponibles', e.target.checked ? '1' : '')} />Contenus disponibles</label>
+          {(available || courseIndex.some((entry) => !entry.available)) && <label className="flex min-h-8 cursor-pointer items-center gap-2"><input type="checkbox" className="h-4 w-4 accent-biogy-700" checked={available} onChange={(e) => change('disponibles', e.target.checked ? '1' : '')} />Contenus disponibles</label>}
           <label className="flex min-h-8 cursor-pointer items-center gap-2"><input type="checkbox" className="h-4 w-4 accent-biogy-700" checked={favorites} onChange={(e) => change('favoris', e.target.checked ? '1' : '')} /><Bookmark size={14} />Mes favoris</label>
           {searching && <button type="button" className="link min-h-8 text-biogy-700 underline underline-offset-4" onClick={() => setParams({}, { replace: true })}>Réinitialiser</button>}
         </div>
       </div>
       {searching && (
         <div className="mt-6">
-          <p className="mb-4 font-mono text-[11px] uppercase tracking-[0.16em] text-ink-500" role="status">{results.length} résultat{results.length > 1 ? 's' : ''}</p>
+          <p className="mb-4 font-mono text-[11px] uppercase tracking-[0.16em] text-ink-500" role="status">{pending ? 'Recherche dans le texte des cours…' : `${results.length} résultat${results.length > 1 ? 's' : ''}`}</p>
+          {partial && <div className="mb-4 rounded-frame border border-surface-line bg-white p-4 text-sm"><p role="status">La recherche dans le texte des leçons est indisponible. Les titres et les résumés restent consultables.</p><button type="button" className="mt-2 font-semibold text-biogy-800 underline" onClick={() => setAttempt((n) => n + 1)}>Réessayer</button></div>}
           {results.length ? (
             <ul className="grid gap-3 md:grid-cols-2">
               {results.map((item) => (
@@ -69,13 +74,13 @@ export default function CourseSearch() {
                     <h3 className="mt-3 font-display text-xl leading-snug text-ink-900">{item.title}</h3>
                     <p className="mt-2 line-clamp-2 text-sm leading-relaxed text-ink-600">{item.summary}</p>
                     <span className="mt-4 inline-flex items-center gap-2 text-sm font-medium text-ink-900">
-                      <span className="link-draw">{item.available ? 'Ouvrir le cours' : 'Voir le programme · contenu à venir'}</span><ArrowUpRight size={16} />
+                      <span className="link-draw">{item.lessons?.length > 1 && !item.content ? `Voir les ${item.lessons.length} leçons du chapitre` : item.available ? 'Ouvrir le cours' : 'Voir le programme · contenu à venir'}</span><ArrowUpRight size={16} />
                     </span>
                   </Link>
                 </li>
               ))}
             </ul>
-          ) : (
+          ) : !pending && !partial && (
             <div className="card-flat p-8 text-center">
               <Search className="mx-auto text-ink-400" size={28} />
               <h3 className="mt-3 font-display text-xl">Aucune ressource pour ces critères</h3>

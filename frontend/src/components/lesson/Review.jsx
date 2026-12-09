@@ -143,7 +143,7 @@ function SelfCheck({ items, storageKey }) {
           return (
             <li key={index}>
               <button type="button" role="checkbox" aria-checked={on} onClick={() => toggle(index)} className={`flex w-full items-start gap-3 rounded-frame border px-4 py-3 text-left text-[15.5px] leading-6 transition-colors ${on ? 'border-biogy-600 bg-biogy-50 text-ink-900' : 'border-ink-900/10 bg-white text-ink-800 hover:border-ink-900/30'}`}>
-                <span className={`mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-[4px] border transition-colors ${on ? 'border-biogy-600 bg-biogy-600 text-white' : 'border-ink-900/30'}`}>
+                <span className={`mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-[4px] border transition-colors ${on ? 'border-biogy-700 bg-biogy-700 text-paper-50' : 'border-ink-900/30'}`}>
                   {on ? <Check size={13} strokeWidth={3} /> : null}
                 </span>
                 <RichText text={item} />

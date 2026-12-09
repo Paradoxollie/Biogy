@@ -109,14 +109,14 @@ function PracticeDossier({ id }) {
   const questions = apples ? appleQuestions : lactoseQuestions;
   return (
     <div className="bac-practice page max-w-6xl py-10 md:py-14">
-      <nav aria-label="Fil d’Ariane" className="no-print text-sm text-ink-600"><Link to="/apprendre/terminale" className="link-draw">Terminale STL</Link> / Dossier de synthèse</nav>
+      <nav aria-label="Fil d’Ariane" className="no-print text-sm text-ink-600"><Link to="/apprendre/terminale" className="link-draw">Terminale STL</Link> / <Link to="/revisions?niveau=terminale" className="link-draw">Révisions de Terminale</Link> / Entraînement au bac</nav>
       <nav aria-label="Choisir le dossier Bac" className="no-print mt-4 flex flex-wrap items-center gap-2">
         <span className="mr-1 text-sm font-semibold">Choisir un dossier</span>
         <Link to="/bac?dossier=lactose" aria-current={!apples ? 'page' : undefined} className={apples ? 'btn-secondary' : 'btn-primary'}>Lait et lactose</Link>
         <Link to="/bac?dossier=pommes" aria-current={apples ? 'page' : undefined} className={apples ? 'btn-primary' : 'btn-secondary'}>Conservation des pommes</Link>
       </nav>
       <header className="mt-6 border-b border-ink-900/15 pb-7">
-        <p className="eyebrow">Dossier de synthèse · Terminale</p>
+        <p className="eyebrow">Entraînement au bac · Terminale STL</p>
         <h1 className="mt-3 max-w-4xl font-display text-display-lg">{apples ? 'Quelles pommes ont le mieux conservé leurs qualités ?' : 'Le traitement du lait a-t-il atteint son objectif ?'}</h1>
         <p className="mt-4 max-w-3xl text-lg leading-8 text-ink-700">{apples ? 'Une coopérative essaie un nouveau conditionnement. Après deux semaines, elle veut annoncer que ses pommes restent plus fraîches. Les pesées et les mesures de texture justifient-elles cette affirmation ?' : 'Une laiterie teste une enzyme pour réduire la teneur en lactose. La responsable qualité te demande si le traitement fonctionne et si elle peut accepter le lot.'}</p>
         <p className="mt-4 text-sm text-ink-600">Sujet original Biogy · Données simulées · Écrit conseillé 25 min · Autoévaluation sur 10</p>

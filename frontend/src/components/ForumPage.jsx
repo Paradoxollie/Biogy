@@ -1,9 +1,10 @@
 import React, { useEffect, useState } from 'react';
 import { Link, useLocation, useNavigationType, useSearchParams } from 'react-router-dom';
-import { ArrowLeft, ArrowRight, LockKeyhole, MessageSquare, PenLine, Pin, Search } from 'lucide-react';
+import { ArrowLeft, ArrowRight, Eye, LockKeyhole, MessageSquare, PenLine, Pin, Search, SlidersHorizontal } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { apiRequest } from '../services/request';
-import { PHOTOS } from '../data/visuals';
+import ForumAvatar from './ForumAvatar';
+import './forumList.css';
 
 export const forumCategories = {
   general: 'Général',
@@ -24,6 +25,53 @@ export function forumDate(value) {
 export function loginToForum(path) {
   return `/login?redirect=${encodeURIComponent(path)}`;
 }
+function Username({ user }) {
+  const name = user?.username || 'Un membre';
+  return user?._id && user.username
+    ? <Link to={'/profile/' + user._id} className="forum-list-username">{name}</Link>
+    : <span className="forum-list-username">{name}</span>;
+}
+
+function TopicRow({ topic, listQuery }) {
+  const replies = Number.isInteger(topic.replyCount) && topic.replyCount >= 0 ? topic.replyCount : null;
+  const last = replies > 0 ? topic.lastDiscussion : null;
+  const lastDate = replies === 0 ? topic.createdAt : last?.createdAt;
+  const lastDateText = forumDate(lastDate);
+  const opened = forumDate(topic.createdAt);
+  return (
+    <li className="forum-list-row">
+      <div className="forum-list-subject">
+        <div className="forum-list-avatar"><ForumAvatar user={topic.user} size={43} /></div>
+        <div className="min-w-0">
+          <div className="forum-list-labels">
+            <span className="forum-list-category">{forumCategories[topic.category] || 'Autre'}</span>
+            {topic.isSticky && <span><Pin size={12} aria-hidden="true" />Épinglé</span>}
+            {topic.isClosed && <span><LockKeyhole size={12} aria-hidden="true" />Fermé</span>}
+          </div>
+          <h3 className="forum-list-title"><Link to={'/forum/' + topic._id + listQuery}>{topic.title}</Link></h3>
+          <div className="forum-list-byline"><Username user={topic.user} />
+            {opened && <><span aria-hidden="true">·</span><time dateTime={topic.createdAt}>{opened}</time></>}
+          </div>
+        </div>
+      </div>
+      <div className="forum-list-stats">
+        <span><MessageSquare size={15} aria-hidden="true" />
+          {replies === null ? <span>Réponses non précisées</span> : <><strong>{replies}</strong><span>réponse{replies > 1 ? 's' : ''}</span></>}
+        </span>
+        {Number.isFinite(topic.views) && <span aria-label={topic.views + ' vue' + (topic.views > 1 ? 's' : '')}><Eye size={15} aria-hidden="true" />{topic.views}<span>vue{topic.views > 1 ? 's' : ''}</span></span>}
+      </div>
+      <div className="forum-list-last">
+        {last?.user?.username && <div className="forum-list-last-avatar"><ForumAvatar user={last.user} size={31} /></div>}
+        <div className="min-w-0">
+          {last?.user?.username ? (
+            <><span className="forum-list-mobile-label">Dernière réponse de </span><Username user={last.user} /></>
+          ) : <span>{replies === 0 ? 'Ouverture du sujet' : replies === null ? 'Activité non précisée' : 'Dernière réponse'}</span>}
+          {lastDateText && <time dateTime={lastDate}>{lastDateText}</time>}
+        </div>
+      </div>
+    </li>
+  );
+}
 
 export default function ForumPage() {
   const [params, setParams] = useSearchParams();
@@ -34,6 +82,7 @@ export default function ForumPage() {
   const category = Object.hasOwn(forumCategories, params.get('categorie')) ? params.get('categorie') : '';
   const page = Math.max(1, parseInt(params.get('page'), 10) || 1);
   const [draft, setDraft] = useState(term);
+  const [searchOpen, setSearchOpen] = useState(Boolean(term || category));
   const [retry, setRetry] = useState(0);
   const [result, setResult] = useState(null);
   const filters = Boolean(category || term);
@@ -70,89 +119,44 @@ export default function ForumPage() {
     if (nextPage !== 1) next.set('page', nextPage);
     setParams(next, { preventScrollReset: true });
   }
-  const total = current?.pagination?.total || 0;
+  const total = current?.pagination?.total ?? current?.topics?.length ?? 0;
   const pages = Math.max(1, current?.pagination?.pages || 1);
-  const photo = PHOTOS.forum;
   return (
-    <div className="page pb-12 pt-6 sm:pt-10">
-      <header className="grid items-center gap-8 border-b border-surface-line pb-6 sm:pb-8 lg:grid-cols-[1fr_260px]">
-        <div>
-          <p className="eyebrow">Entraide en STL</p>
-          <h1 className="mt-2 font-display text-display-md">Le forum des élèves</h1>
-          <p className="mt-3 max-w-2xl leading-7 text-ink-700">
-            Tu bloques sur un exercice ? Cherche une discussion ou pose ta question à la classe.
-          </p>
-          <Link className="btn-primary mt-4" to={newTopic}>
-            <PenLine size={16} /> Ouvrir un sujet
-          </Link>
-        </div>
-        <img
-          src={photo.src}
-          srcSet={photo.srcSet}
-          sizes="260px"
-          alt={photo.alt}
-          width={photo.width}
-          height={photo.height}
-          className="hidden aspect-[2/1] w-full rounded-frame object-cover lg:block"
-        />
+    <div className="page forum-list-page">
+      <header className="forum-list-header">
+        <h1 className="font-display text-display-md">Le forum des élèves</h1>
+        <Link className="btn-primary" to={newTopic}><PenLine size={16} aria-hidden="true" />Ouvrir un sujet</Link>
       </header>
-      <form
-        role="search"
-        aria-label="Rechercher dans le forum"
-        onSubmit={(e) => {
-          e.preventDefault();
-          apply(draft.trim(), category);
-        }}
-        className="my-5 grid items-end gap-3 sm:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)_auto]"
-      >
-        <label className="grid gap-1 text-sm font-semibold">
-          Rechercher dans les titres
-          <input
-            type="search"
-            className="input min-w-0 dark:placeholder:text-ink-500"
-            maxLength={120}
-            value={draft}
-            onChange={(e) => setDraft(e.target.value)}
-            placeholder="Ex. dilution"
-          />
-        </label>
-        <label className="grid gap-1 text-sm font-semibold">
-          <span id="forum-category-label">Catégorie</span>
-          <select
-            aria-labelledby="forum-category-label"
-            className="input min-w-0"
-            value={category}
-            onChange={(e) => apply(draft.trim(), e.target.value)}
-          >
-            <option value="">Toutes les catégories</option>
-            {Object.entries(forumCategories).map(([id, label]) => (
-              <option key={id} value={id}>
-                {label}
-              </option>
-            ))}
-          </select>
-        </label>
-        <button className="btn-secondary">
-          <Search size={16} /> Rechercher
-        </button>
-      </form>
-      <section aria-labelledby="forum-title" className="card overflow-hidden">
-        <header className="flex flex-wrap items-baseline justify-between gap-2 border-b border-surface-line bg-paper-50 px-5 py-4">
-          <h2 id="forum-title" className="font-display text-2xl">
-            {filters ? 'Résultats de la recherche' : 'Discussions récentes'}
+      <section aria-labelledby="forum-title" className="forum-list-panel">
+        <div className="forum-list-toolbar">
+          <h2 id="forum-title" className="forum-list-section-name">{filters ? 'Résultats de la recherche' : 'Discussions récentes'}
+            {current && !current.error && <span className="forum-list-total" aria-label={total + ' sujet' + (total > 1 ? 's' : '')}>{total}</span>}
           </h2>
-          {filters && (
-            <button
-              className="text-sm font-semibold text-biogy-700 underline underline-offset-4"
-              onClick={() => {
-                setDraft('');
-                apply('', '');
-              }}
-            >
-              Effacer les filtres
-            </button>
-          )}
-        </header>
+          <button type="button" className="forum-list-filter" aria-label="Rechercher et filtrer" aria-expanded={searchOpen} aria-controls="forum-search"
+            onClick={() => setSearchOpen(open => !open)}>
+            <SlidersHorizontal size={15} aria-hidden="true" /><span className="forum-list-filter-wide">Rechercher et filtrer</span><span className="forum-list-filter-short">Rechercher</span>
+          </button>
+        </div>
+        <form id="forum-search" hidden={!searchOpen} role="search" aria-label="Rechercher dans le forum"
+          onSubmit={event => { event.preventDefault(); apply(draft.trim(), category); }} className="forum-list-search">
+          <div className="grid gap-1">
+            <label htmlFor="forum-search-title" className="text-sm font-semibold">Rechercher dans les titres</label>
+            <input id="forum-search-title" type="search" className="input min-w-0 dark:placeholder:text-ink-500" maxLength={120} value={draft}
+              onChange={event => setDraft(event.target.value)} placeholder="Ex. dilution" />
+          </div>
+          <div className="grid gap-1">
+            <label htmlFor="forum-search-category" className="text-sm font-semibold">Catégorie</label>
+            <select id="forum-search-category" className="input min-w-0" value={category} onChange={event => apply(draft.trim(), event.target.value)}>
+              <option value="">Toutes les catégories</option>
+              {Object.entries(forumCategories).map(([id, label]) => <option key={id} value={id}>{label}</option>)}
+            </select>
+          </div>
+          <button type="submit" className="btn-secondary"><Search size={16} aria-hidden="true" />Rechercher</button>
+        </form>
+        {filters && <div className="forum-list-active-filters">
+          <span>{[term && '« ' + term + ' »', forumCategories[category]].filter(Boolean).join(' · ')}</span>
+          <button type="button" onClick={() => { setDraft(''); apply('', ''); }}>Effacer les filtres</button>
+        </div>}
         {!current ? (
           <p role="status" className="p-5">
             Chargement des discussions…
@@ -187,44 +191,11 @@ export default function ForumPage() {
           </div>
         ) : (
           <>
-            <p role="status" className="px-5 pt-4 text-sm text-ink-600">
-              {total} sujet{total > 1 ? 's' : ''} · Sujets épinglés, puis activité la plus récente
-            </p>
-            <ul className="divide-y divide-surface-line">
-              {current.topics.map((topic) => {
-                const replies = Math.max(0, (topic.discussionCount || 0) - 1);
-                return (
-                  <li key={topic._id} className="px-5 py-5">
-                    <div className="flex flex-wrap items-center gap-3 text-xs font-medium text-ink-600">
-                      <span className="tag">{forumCategories[topic.category] || 'Autre'}</span>
-                      {topic.isSticky && (
-                        <span className="inline-flex items-center gap-1">
-                          <Pin size={13} /> Épinglé
-                        </span>
-                      )}
-                      {topic.isClosed && (
-                        <span className="inline-flex items-center gap-1">
-                          <LockKeyhole size={13} /> Fermé
-                        </span>
-                      )}
-                    </div>
-                    <h3 className="mt-2 break-words font-display text-2xl leading-snug">
-                      <Link to={'/forum/' + topic._id + listQuery} className="hover:underline focus-visible:underline">
-                        {topic.title}
-                      </Link>
-                    </h3>
-                    <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-ink-600">
-                      <span>Par {topic.user?.username || 'un membre'}</span>
-                      <span className="inline-flex items-center gap-1.5">
-                        <MessageSquare size={14} />
-                        {replies} réponse{replies > 1 ? 's' : ''}
-                      </span>
-                      <span>Dernière activité le {forumDate(topic.lastActivity || topic.createdAt)}</span>
-                    </div>
-                  </li>
-                );
-              })}
-            </ul>
+            <p className="sr-only" role="status">{total} sujet{total > 1 ? 's' : ''}. Sujets épinglés, puis activité la plus récente.</p>
+            <div className="forum-list-columns" aria-hidden="true">
+              <span>Sujet et auteur</span><span>Activité</span><span>Dernière intervention</span>
+            </div>
+            <ul>{current.topics.map(topic => <TopicRow key={topic._id} topic={topic} listQuery={listQuery} />)}</ul>
             {pages > 1 && (
               <nav
                 aria-label="Pages des discussions"

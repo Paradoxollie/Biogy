@@ -1,20 +1,19 @@
 import React, { useEffect, useRef } from 'react';
 import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom';
 import { MotionConfig } from 'framer-motion';
-import { ArrowRight, ArrowUpRight, BookOpen, ClipboardList, FolderOpen, Layers3, Menu, MessagesSquare, Microscope, Newspaper, X } from 'lucide-react';
+import { ArrowUpRight, BookOpen, FolderOpen, Layers3, Menu, MessagesSquare, Microscope, Newspaper, UserRound, X } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import SystemStatusBanner from './SystemStatusBanner';
 import ThemeToggle from './ui/ThemeToggle';
 import './notebook-shell.css';
 
 const NAV_ITEMS = [
-  { name: 'Apprendre', path: '/apprendre', Icon: BookOpen },
-  { name: 'Réviser', path: '/revisions', Icon: Layers3 },
+  { name: 'Cours', path: '/apprendre', Icon: BookOpen },
   { name: 'Laboratoire', path: '/laboratoire', Icon: Microscope },
-  { name: 'En classe', path: '/classe', Icon: ClipboardList },
+  { name: 'Révisions', path: '/revisions', Icon: Layers3 },
+  { name: 'Forum', path: '/forum', Icon: MessagesSquare },
   { name: 'Projets', path: '/projets', Icon: FolderOpen },
   { name: 'Actualités', path: '/actualites', Icon: Newspaper },
-  { name: 'Forum', path: '/forum', Icon: MessagesSquare },
 ];
 
 export function Wordmark({ light = false, className = '' }) {
@@ -72,8 +71,8 @@ function Layout({ children }) {
     return () => observer.disconnect();
   }, [location.pathname, location.hash]);
   useEffect(() => {
-    const wide = window.matchMedia('(min-width: 1280px)');
-    const resize = () => { if (wide.matches) closeMenu(); };
+    const wide = window.matchMedia('(min-width: 1024px)');
+    const resize = () => closeMenu();
     wide.addEventListener('change', resize);
     return () => {
       wide.removeEventListener('change', resize);
@@ -98,17 +97,22 @@ function Layout({ children }) {
     navigate('/login');
   };
 
+  const returnTo = location.pathname + location.search + location.hash;
+  const accountReturn = ['/login', '/register', '/change-password'].includes(location.pathname) ? '/' : returnTo;
+
   const accountLinks = userInfo ? (
     <>
-      <Link to="/mes-copies" className="btn-secondary min-w-0"><span className="max-w-32 truncate">Mes copies</span></Link>
-      <Link to="/profile" className="btn-ghost">Mon profil</Link>
-      {userInfo.role === 'admin' && <Link to="/admin" className="btn-secondary">Admin</Link>}
+      <Link to="/profile" className="btn-secondary">Mon profil</Link>
+      {userInfo.role === 'admin' ? <>
+        <Link to="/admin?onglet=lab" className="btn-secondary">Corriger les TP</Link>
+        <Link to="/admin" className="btn-secondary">Administration</Link>
+      </> : <Link to="/mes-copies" className="btn-secondary">Mes TP envoyés</Link>}
       <button type="button" onClick={handleLogout} className="btn-ghost">Se déconnecter</button>
     </>
   ) : (
     <>
-      <Link to="/login" className="btn-primary">Se connecter</Link>
-      <Link to="/register" className="btn-secondary">Créer mon compte</Link>
+      <Link to="/login" state={{ from: accountReturn }} className="btn-primary">Se connecter</Link>
+      <Link to="/register" state={{ from: accountReturn }} className="btn-secondary">Créer mon compte</Link>
     </>
   );
   return (
@@ -117,22 +121,21 @@ function Layout({ children }) {
         <a href="#main-content" className="skip-link">Aller au contenu</a>
         <header className="site-header notebook-header">
           <div className="page flex min-h-16 items-center gap-2 sm:gap-4">
-            <Link to="/" aria-label="Accueil Biogy" className="mr-auto shrink-0 xl:mr-1"><Wordmark /></Link>
-            <nav aria-label="Navigation principale" className="hidden flex-1 items-center justify-center gap-0.5 xl:flex">
+            <Link to="/" aria-label="Accueil Biogy" className="mr-auto shrink-0 lg:mr-1"><Wordmark /></Link>
+            <nav aria-label="Navigation principale" className="hidden flex-1 items-center justify-center gap-0.5 lg:flex">
               {NAV_ITEMS.map(({name, path}) => <NavLink key={path} to={path} className="notebook-nav-link">{name}</NavLink>)}
             </nav>
-            <nav aria-label="Accès rapides" className="hidden items-center gap-1 md:flex xl:hidden">
+            <nav aria-label="Accès rapides" className="hidden items-center gap-1 md:flex lg:hidden">
               {NAV_ITEMS.slice(0, 4).map(({name, path}) => <NavLink key={path} to={path} className="notebook-nav-link">{name}</NavLink>)}
             </nav>
             <ThemeToggle className="shrink-0" />
-            <Link to={userInfo ? '/mes-copies' : '/login'} aria-busy={loadingAuth}
-              className="btn-primary hidden min-h-10 shrink-0 px-4 py-2 xl:inline-flex">
-              {userInfo ? 'Mes copies' : 'Mon espace'}<ArrowRight size={14} aria-hidden="true" />
-            </Link>
-            <button type="button" ref={openButton} onClick={openMenu} aria-label="Ouvrir le menu"
+            {!userInfo && <Link to="/login" state={{ from: accountReturn }} aria-busy={loadingAuth}
+              className="btn-primary hidden min-h-10 shrink-0 px-4 py-2 lg:inline-flex">Se connecter</Link>}
+            <button type="button" ref={openButton} onClick={openMenu}
               aria-controls="mobile-navigation" aria-expanded="false" aria-haspopup="dialog"
-              className={`notebook-menu-button ${userInfo ? '' : 'xl:hidden'}`}>
-              <Menu size={17} aria-hidden="true" /><span>Menu</span>
+              className={`notebook-menu-button ${userInfo ? '' : 'wide-hidden'}`}>
+              <Menu size={17} className="lg:hidden" aria-hidden="true" /><span className="lg:hidden">Menu</span>
+              {userInfo && <><UserRound size={17} className="hidden lg:block" aria-hidden="true" /><span className="hidden lg:inline">Mon compte</span></>}
             </button>
           </div>
         </header>
@@ -145,17 +148,21 @@ function Layout({ children }) {
           }}>
           <div className="notebook-menu-inner">
             <div className="flex items-center justify-between gap-5">
-              <h2 id="menu-title" className="font-display text-[2rem] leading-tight">Menu Biogy</h2>
+              <h2 id="menu-title" className="font-display text-[2rem] leading-tight"><span className="lg:hidden">Menu Biogy</span><span className="hidden lg:inline">Mon compte</span></h2>
               <button type="button" autoFocus aria-label="Fermer le menu" onClick={closeMenu} className="notebook-menu-button"><X size={18} aria-hidden="true" />Fermer</button>
             </div>
-            <nav aria-label="Tous les espaces" className="my-5 border-t border-surface-line">
+            <nav aria-label="Tous les espaces" className="my-5 border-t border-surface-line lg:hidden">
               {NAV_ITEMS.map(({name, path, Icon}) => (
                 <NavLink key={path} to={path} className="notebook-menu-link">
                   <Icon size={19} aria-hidden="true" /><span>{name}</span><ArrowUpRight size={16} aria-hidden="true" className="ml-auto" />
                 </NavLink>
               ))}
             </nav>
-            <div className="flex flex-wrap gap-2" aria-label="Mon compte" aria-busy={loadingAuth}>{accountLinks}</div>
+            <section className="mt-5" aria-label="Compte personnel" aria-busy={loadingAuth}>
+              <h3 className="mb-2 font-semibold text-ink-900 lg:hidden">Mon compte</h3>
+              {userInfo?.username && <p className="mb-3 break-words text-sm text-ink-700">{userInfo.username}</p>}
+              <div className="flex flex-wrap gap-2">{accountLinks}</div>
+            </section>
           </div>
         </dialog>
 
@@ -179,10 +186,10 @@ function Layout({ children }) {
               <Link to="/apprendre/premiere">Cours de Première</Link><Link to="/apprendre/terminale">Cours de Terminale</Link>
               <Link to="/laboratoire">Laboratoire</Link><Link to="/revisions">Révisions</Link>
             </nav>
-            <nav aria-label="Travailler ensemble" className="notebook-footer-links">
-              <h2>Avec la classe</h2>
-              <Link to="/classe">Séances en classe</Link><Link to="/projets">Projets</Link>
-              <Link to="/forum">Forum</Link><Link to="/aide">Aide</Link>
+            <nav aria-label="Communauté" className="notebook-footer-links">
+              <h2>Communauté</h2>
+              <Link to="/forum">Forum</Link><Link to="/projets">Projets</Link>
+              <Link to="/actualites">Actualités</Link><Link to="/aide">Aide</Link>
             </nav>
           </div>
         </footer>

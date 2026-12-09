@@ -1,6 +1,6 @@
 import React from 'react';
-import { useSearchParams } from 'react-router-dom';
-import { Brain, Layers, Route } from 'lucide-react';
+import { Link, useSearchParams } from 'react-router-dom';
+import { Brain, GraduationCap, Layers, Route } from 'lucide-react';
 import { PENCILS } from '../data/visuals';
 import { useAuth } from '../context/AuthContext';
 import { studentStorageKey } from '../utils/storage';
@@ -59,6 +59,7 @@ export default function RevisionPage() {
               </button>
             ))}
           </fieldset>
+          {level === 'terminale' && <Link to="/bac" className="mt-4 flex min-h-11 items-center gap-2 border-t border-surface-line pt-3 text-sm font-semibold text-biogy-800"><GraduationCap size={17} aria-hidden="true" />Dossiers d’entraînement au bac</Link>}
         </aside>
         {mode === 'parcours' && <LearningPath key={sessionKey} level={level} userInfo={userInfo} />}
         {mode === 'cartes' && <RevisionCards key={sessionKey} level={level} requestedCourse={params.get('cours')} onCourseChange={(id) => select('cours', id)} />}

@@ -116,7 +116,7 @@ body {
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 28px;
+  gap: clamp(10px, 1.5vw, 24px);
   flex: 1;
 }
 .site-nav-link {
@@ -1284,16 +1284,17 @@ ul.check-list li::before {
         </span>
         <span class="site-brand-copy">
           <span class="site-brand-title">Biogy</span>
-          <span class="site-brand-subtitle">Biologie &amp; Biotechnologie</span>
+          <span class="site-brand-subtitle">STL · Biotechnologies</span>
         </span>
       </a>
 
       <nav class="site-nav-links" aria-label="Navigation Biogy">
-        <a class="site-nav-link site-nav-link--learn" href="/apprendre">Apprendre</a>
-        <a class="site-nav-link site-nav-link--lab is-active" href="/laboratoire">Laboratoire</a>
-        <a class="site-nav-link site-nav-link--projects" href="/projets">Projets</a>
-        <a class="site-nav-link" href="/actualites">Actualités</a>
+        <a class="site-nav-link site-nav-link--learn" href="/apprendre">Cours</a>
+        <a class="site-nav-link site-nav-link--lab is-active" aria-current="location" href="/laboratoire">Laboratoire</a>
+        <a class="site-nav-link site-nav-link--learn" href="/revisions">Révisions</a>
         <a class="site-nav-link site-nav-link--forum" href="/forum">Forum</a>
+        <a class="site-nav-link site-nav-link--projects" href="/projets">Projets</a>
+        <a class="site-nav-link site-nav-link--news" href="/actualites">Actualités</a>
       </nav>
 
       <div class="site-nav-actions" id="biogyHeaderAuthDesktop">
@@ -1309,11 +1310,12 @@ ul.check-list li::before {
     <div class="site-mobile-menu" id="biogyNavMobileMenu" hidden>
       <div class="site-mobile-panel">
         <nav class="site-mobile-links" aria-label="Navigation Biogy mobile">
-          <a class="site-mobile-link" href="/apprendre">Apprendre</a>
-          <a class="site-mobile-link is-active" href="/laboratoire">Laboratoire</a>
+          <a class="site-mobile-link" href="/apprendre">Cours</a>
+          <a class="site-mobile-link is-active" aria-current="location" href="/laboratoire">Laboratoire</a>
+          <a class="site-mobile-link" href="/revisions">Révisions</a>
+          <a class="site-mobile-link" href="/forum">Forum</a>
           <a class="site-mobile-link" href="/projets">Projets</a>
           <a class="site-mobile-link" href="/actualites">Actualités</a>
-          <a class="site-mobile-link" href="/forum">Forum</a>
         </nav>
         <div class="site-mobile-auth" id="biogyHeaderAuthMobile">
           <a class="site-mobile-link" href="/login">Se connecter</a>

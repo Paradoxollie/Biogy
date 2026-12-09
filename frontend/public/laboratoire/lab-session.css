@@ -115,6 +115,25 @@ body.prof-mode .biogy-session-pill--teacher {
   line-height: 1.6;
 }
 
+.biogy-session-toolbar__help a {
+  color: #155e66;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.biogy-draft-transfer {
+  margin-top: 12px;
+}
+.biogy-draft-transfer p {
+  margin: 0 0 10px;
+}
+.biogy-draft-transfer__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
 .biogy-session-message-host {
   max-width: 1000px;
   margin: 14px auto 0;
@@ -258,7 +277,7 @@ canvas {
   }
 
   .biogy-session-toolbar__help {
-    display: none;
+    gap: 6px 12px;
   }
 
   .biogy-session-message-host {

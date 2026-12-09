@@ -27,7 +27,11 @@ const sanitizeDiscussionResponse = (discussion) => {
 
   return {
     ...plainDiscussion,
-    content: formatUserContent(plainDiscussion.content || ''),
+    content: plainDiscussion.isDeleted ? '' : formatUserContent(plainDiscussion.content || ''),
+    ...(plainDiscussion.isDeleted ? { attachments: [] } : {}),
+    ...(plainDiscussion.parentDiscussion && typeof plainDiscussion.parentDiscussion.content === 'string'
+      ? { parentDiscussion: sanitizeDiscussionResponse(plainDiscussion.parentDiscussion) }
+      : {}),
     replies: Array.isArray(plainDiscussion.replies)
       ? plainDiscussion.replies.map(sanitizeDiscussionResponse)
       : plainDiscussion.replies,

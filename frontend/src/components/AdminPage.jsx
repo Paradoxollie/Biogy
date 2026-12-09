@@ -1,6 +1,6 @@
 import { apiRequest } from '../services/request';
 import React, { useState, useEffect, useCallback } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { BROWSER_API_URL } from '../config';
 import AdminLabSubmissionsPanel from './AdminLabSubmissionsPanel';
@@ -462,14 +462,17 @@ function AdminPage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [success, setSuccess] = useState('');
-  const [activeTab, setActiveTab] = useState('posts');
+  const [params] = useSearchParams();
+  const tab = params.get('onglet');
+  const activeTab = ['lab', 'users'].includes(tab) ? tab : 'posts';
+  const returnTo = activeTab === 'posts' ? '/admin' : `/admin?onglet=${activeTab}`;
   const { userInfo, logout, loadingAuth } = useAuth();
   const navigate = useNavigate();
 
   const handleUnauthorized = useCallback(() => {
     logout();
-    navigate('/login', { state: { from: '/admin', sessionExpired: true } });
-  }, [logout, navigate]);
+    navigate('/login', { state: { from: returnTo, sessionExpired: true } });
+  }, [logout, navigate, returnTo]);
 
   // Récupérer les posts en attente - mémorisé avec useCallback
   const fetchPendingPosts = useCallback(async () => {
@@ -618,7 +621,7 @@ function AdminPage() {
     }
 
     if (!userInfo) {
-      navigate('/login', { state: { from: '/admin', sessionExpired: true } });
+      navigate('/login', { state: { from: returnTo, sessionExpired: true } });
       return;
     }
     
@@ -627,8 +630,8 @@ function AdminPage() {
       return;
     }
     
-    fetchPendingPosts();
-  }, [userInfo, navigate, fetchPendingPosts, loadingAuth]);
+    if (activeTab === 'posts') fetchPendingPosts();
+  }, [userInfo, navigate, fetchPendingPosts, loadingAuth, activeTab, returnTo]);
 
   // Rafraîchir le statut des messages après quelques secondes
   useEffect(() => {
@@ -645,38 +648,14 @@ function AdminPage() {
       <h1 className="text-3xl font-bold text-gray-800 mb-8">Panneau d'administration</h1>
       
       {/* Tabs */}
-      <div className="flex border-b border-gray-200 mb-6">
-        <button
-          className={`py-2 px-4 font-medium text-sm focus:outline-none ${
-            activeTab === 'posts'
-              ? 'text-blue-600 border-b-2 border-blue-600'
-              : 'text-gray-500 hover:text-gray-700'
-          }`}
-          onClick={() => setActiveTab('posts')}
-        >
-          Modération des Posts
-        </button>
-        <button
-          className={`py-2 px-4 font-medium text-sm focus:outline-none ${
-            activeTab === 'users'
-              ? 'text-blue-600 border-b-2 border-blue-600'
-              : 'text-gray-500 hover:text-gray-700'
-          }`}
-          onClick={() => setActiveTab('users')}
-        >
-          Gestion des Utilisateurs
-        </button>
-        <button
-          className={`py-2 px-4 font-medium text-sm focus:outline-none ${
-            activeTab === 'lab'
-              ? 'text-blue-600 border-b-2 border-blue-600'
-              : 'text-gray-500 hover:text-gray-700'
-          }`}
-          onClick={() => setActiveTab('lab')}
-        >
-          Copies de labo
-        </button>
-      </div>
+      <nav className="mb-6 flex flex-wrap gap-2 border-b border-surface-line pb-3" aria-label="Administration">
+        {[
+          ['posts', '/admin', 'Projets à valider'],
+          ['users', '/admin?onglet=users', 'Comptes'],
+          ['lab', '/admin?onglet=lab', 'TP à corriger'],
+        ].map(([id, path, title]) => <Link key={id} to={path} aria-current={activeTab === id ? 'page' : undefined}
+          className={activeTab === id ? 'btn-primary' : 'btn-secondary'}>{title}</Link>)}
+      </nav>
       
       {/* Afficher les messages */}
       {error && (
@@ -692,13 +671,13 @@ function AdminPage() {
       )}
       
       {/* Contenu des onglets */}
-      {loadingAuth ? (
+      {loadingAuth || userInfo?.role !== 'admin' ? (
         <div className="bg-white rounded-lg shadow-md p-6 text-center">
           <p className="text-gray-600">Verification de la session en cours...</p>
         </div>
       ) : activeTab === 'posts' ? (
         <div>
-          <h2 className="text-2xl font-semibold text-gray-800 mb-6">Posts en attente de modération</h2>
+          <h2 className="text-2xl font-semibold text-gray-800 mb-6">Projets en attente de validation</h2>
           
           {loading ? (
             <div className="text-center py-8">

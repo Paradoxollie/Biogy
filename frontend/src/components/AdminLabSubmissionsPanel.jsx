@@ -208,9 +208,9 @@ function AdminLabSubmissionsPanel({ userInfo, onUnauthorized }) {
   return (
     <section className="space-y-6">
       <div>
-        <h2 className="text-2xl font-semibold text-gray-800">Copies de laboratoire</h2>
+        <h2 className="text-2xl font-semibold text-gray-800">TP envoyés par les élèves</h2>
         <p className="mt-2 text-sm leading-6 text-gray-600">
-          Les copies envoyées depuis les séances interactives arrivent ici avec un aperçu fidèle de la page complétée.
+          Sélectionne un envoi pour lire le travail de l’élève et lui transmettre un retour.
         </p>
       </div>
 

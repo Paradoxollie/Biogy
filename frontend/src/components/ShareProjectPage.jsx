@@ -114,6 +114,10 @@ export default function ShareProjectPage() {
     <p className="mt-3 leading-7 text-ink-600">Tu choisis le fichier et la légende à transmettre. Les autres pages de ton carnet restent sur cet appareil.</p>
     {loadingAuth ? <p role="status" className="mt-5">Vérification de la connexion…</p> : userInfo?.token
       ? <SubmissionForm key={`${userInfo._id || userInfo.username}-${personal}`} user={userInfo} personal={personal} />
-      : <section className="mt-6 rounded-frame border border-surface-line bg-white p-6"><h2 className="font-display text-2xl">Connecte-toi pour envoyer ton projet</h2><p className="mt-2 leading-7 text-ink-600">Ton identifiant permet à l’enseignant de retrouver ta contribution. Tu peux aussi travailler dans le carnet en visiteur.</p><div className="mt-4 flex flex-wrap gap-3"><Link to={`/login?redirect=${encodeURIComponent('/partager-projet' + query)}`} className="btn-primary">Se connecter</Link><Link to={`/projets/carnet${query}`} className="btn-secondary">Ouvrir le carnet</Link></div></section>}
+      : <section className="mt-6 rounded-frame border border-surface-line bg-white p-6">
+        <h2 className="font-display text-2xl">Connecte-toi pour envoyer ton projet</h2>
+        <p className="mt-2 leading-7 text-ink-600">Ton identifiant permet à l’enseignant de retrouver ta contribution. Si tu as travaillé en visiteur, copie ta conclusion avant de te connecter. Ton compte possède son propre carnet.</p>
+        <div className="mt-4 flex flex-wrap gap-3"><Link to={`/login?redirect=${encodeURIComponent('/partager-projet' + query)}`} className="btn-primary">Se connecter</Link><Link to={`/projets/carnet${query}#conclusion`} className="btn-secondary">Ouvrir le carnet visiteur</Link></div>
+      </section>}
   </article>;
 }

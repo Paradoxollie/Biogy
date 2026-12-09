@@ -1,447 +1,107 @@
-import React, { useState, useEffect } from 'react';
-import { useParams, Link, useNavigate } from 'react-router-dom';
+import React, { useEffect, useState } from 'react';
+import { Link, Navigate, useParams } from 'react-router-dom';
+import { ArrowLeft, ArrowRight, FileText } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
-import { BROWSER_API_URL } from '../config';
+import { apiRequest } from '../services/request';
+import { readStorage } from '../utils/storage';
 
-function ProfilePage() {
-  const { userId } = useParams();
-  const { userInfo, logout, loadingAuth } = useAuth();
-  const navigate = useNavigate();
+const levelNames = { lycee: 'Lycée', bts: 'BTS', dut: 'DUT / BUT', licence: 'Licence', master: 'Master', doctorat: 'Doctorat', professionnel: 'Professionnel', autre: 'Autre' };
+const linkNames = { website: 'Site web', linkedin: 'LinkedIn', twitter: 'Twitter', github: 'GitHub', researchGate: 'ResearchGate' };
+const userIdOf = user => typeof user === 'string' ? user : user?._id;
 
+function ProfileView({ userInfo, own, profileId, logout }) {
   const [profile, setProfile] = useState(null);
-  const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
-  const [isFollowing, setIsFollowing] = useState(false);
-  const [followLoading, setFollowLoading] = useState(false);
-  const [localAvatarUrl, setLocalAvatarUrl] = useState('');
+  const [attempt, setAttempt] = useState(0);
+  const [followingBusy, setFollowingBusy] = useState(false);
+  const [followError, setFollowError] = useState('');
+  const [brokenAvatar, setBrokenAvatar] = useState(false);
+  const token = userInfo?.token;
+  const returnTo = profileId ? '/profile/' + encodeURIComponent(profileId) : '/profile';
 
-  // Déterminer si c'est le profil de l'utilisateur connecté
-  const isOwnProfile = !userId || (userInfo && userId === userInfo._id);
-
-  // Charger l'avatar depuis le localStorage
   useEffect(() => {
-    if (profile && profile.user && profile.user._id) {
-      try {
-        const storedAvatars = JSON.parse(localStorage.getItem('userAvatars') || '{}');
-        const storedAvatar = storedAvatars[profile.user._id];
-        if (storedAvatar) {
-          setLocalAvatarUrl(storedAvatar);
-
-        }
-      } catch (e) {
-        console.error('Erreur lors du chargement de l\'avatar depuis le localStorage:', e);
-      }
-    }
-  }, [profile]);
-
-
-  // Charger le profil
-  useEffect(() => {
-    const fetchProfile = async () => {
-      if (loadingAuth) {
-        return;
-      }
-
-      if (isOwnProfile && !userInfo) {
-        navigate('/login', {
-          state: { from: userId ? `/profile/${userId}` : '/profile', sessionExpired: true },
-        });
-        return;
-      }
-
-      try {
-        setLoading(true);
-        setError(null);
-        setLocalAvatarUrl('');
-
-        // URL de l'API en fonction de si c'est le profil de l'utilisateur connecté ou non
-        const url = isOwnProfile
-          ? `${BROWSER_API_URL}/social/profile`
-          : `${BROWSER_API_URL}/social/profile/${userId}`;
-
-        // Headers avec token si nécessaire
-        const headers = userInfo
-          ? { Authorization: `Bearer ${userInfo.token}` }
-          : {};
-
-        const response = await fetch(url, { headers, signal: AbortSignal.timeout(15000) });
-
-        if (!response.ok) {
-          if (response.status === 401) {
-            logout();
-            navigate('/login', {
-              state: { from: userId ? `/profile/${userId}` : '/profile', sessionExpired: true },
-            });
-            return;
-          }
-          if (response.status === 404) {
-            throw new Error('Profil non trouvé');
-          } else if (response.status === 403) {
-            throw new Error('Ce profil est privé');
-          } else {
-            throw new Error('Erreur lors de la récupération du profil');
-          }
-        }
-
-        const data = await response.json();
-
-        // Log pour déboguer
-
-
-
-        setProfile(data);
-
-        // Vérifier si l'utilisateur suit déjà ce profil
-        if (userInfo && data.followers && data.followers.includes(userInfo._id)) {
-          setIsFollowing(true);
-        }
-      } catch (error) {
-        console.error('Error fetching profile:', error);
-        setError(error.message);
-      } finally {
-        setLoading(false);
-      }
-    };
-
-    fetchProfile();
-  }, [userId, userInfo, isOwnProfile, loadingAuth, logout, navigate]);
-
-  // Gérer le suivi/désabonnement
-  const handleFollow = async () => {
-    if (!userInfo) {
-      navigate('/login', { state: { from: `/profile/${userId}` } });
-      return;
-    }
-
-    try {
-      setFollowLoading(true);
-
-      const response = await fetch(`${BROWSER_API_URL}/social/profile/${userId}/follow`, {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          Authorization: `Bearer ${userInfo.token}`
-        }
-      });
-
-      if (!response.ok) {
-        throw new Error('Erreur lors du suivi/désabonnement');
-      }
-
-      const data = await response.json();
-      setIsFollowing(data.following);
-
-      // Mettre à jour le nombre d'abonnés dans le profil
-      setProfile(prev => ({
-        ...prev,
-        followers: data.following
-          ? [...(prev.followers || []), userInfo._id]
-          : (prev.followers || []).filter(id => id !== userInfo._id)
-      }));
-    } catch (error) {
-      console.error('Error following/unfollowing:', error);
-    } finally {
-      setFollowLoading(false);
-    }
-  };
-
-  // Formater la date
-  const formatDate = (dateString) => {
-    const date = new Date(dateString);
-    return date.toLocaleDateString('fr-FR', {
-      year: 'numeric',
-      month: 'long',
-      day: 'numeric'
+    let active = true;
+    setError(null);
+    apiRequest(own ? '/social/profile' : '/social/profile/' + encodeURIComponent(profileId), {
+      headers: token ? { Authorization: 'Bearer ' + token } : {},
+    }).then(data => { if (active) setProfile(data); }).catch(err => {
+      if (!active) return;
+      if (err.status === 401 && token) logout();
+      else setError(err);
     });
-  };
+    return () => { active = false; };
+  }, [own, profileId, token, logout, attempt]);
 
-  if (loading || loadingAuth) {
-    return (
-      <div className="container mx-auto px-4 py-8 text-center">
-        <div className="inline-block animate-spin rounded-full h-8 w-8 border-t-2 border-b-2 border-lab-purple"></div>
-        <p className="mt-2 text-gray-600">Chargement du profil...</p>
-      </div>
-    );
+  const followers = profile?.followers || [];
+  const following = Boolean(userInfo && followers.some(value => userIdOf(value) === userInfo._id));
+  async function toggleFollow() {
+    if (followingBusy || !token) return;
+    setFollowingBusy(true);
+    setFollowError('');
+    try {
+      const data = await apiRequest('/social/profile/' + encodeURIComponent(profileId) + '/follow', {
+        method: 'POST', headers: { Authorization: 'Bearer ' + token },
+      });
+      setProfile(previous => {
+        const others = (previous.followers || []).filter(value => userIdOf(value) !== userInfo._id);
+        return { ...previous, followers: data.following ? [...others, userInfo._id] : others };
+      });
+    } catch (err) {
+      if (err.status === 401) logout();
+      else setFollowError('La modification du suivi a échoué. Réessaie dans un instant.');
+    } finally { setFollowingBusy(false); }
   }
 
-  if (error) {
-    return (
-      <div className="container mx-auto px-4 py-8">
-        <div className="bg-red-50 p-6 rounded-lg text-center">
-          <p className="text-red-500 mb-4">{error}</p>
-          <Link
-            to="/"
-            className="px-4 py-2 bg-lab-purple text-white rounded-lg"
-          >
-            Retour à l'accueil
-          </Link>
+  const name = profile?.displayName || profile?.user?.username || 'Membre';
+  const avatar = profile?.avatar?.url || (own && readStorage('userAvatars', {})?.[userInfo?._id]);
+  const date = profile?.createdAt && new Date(profile.createdAt);
+  const fields = [['Spécialisation', profile?.specialization], ['Établissement', profile?.institution], ['Niveau', levelNames[profile?.level]]].filter(([, value]) => value);
+  const links = Object.entries(linkNames).filter(([key]) => /^https?:\/\//i.test(profile?.socialLinks?.[key] || ''));
+  const teacher = userInfo?.role === 'admin';
+  return <section className="page max-w-3xl py-8 md:py-12">
+    <Link to="/forum" className="btn-ghost mb-4"><ArrowLeft size={16} aria-hidden="true" />Forum des élèves</Link>
+    <h1 className="font-display text-display-md">{own ? 'Mon profil' : 'Profil du membre'}</h1>
+    {error ? <div role="alert" className="card mt-5 p-5"><p>{error.status === 403 ? 'Ce profil est privé.' : error.status === 404 ? 'Ce profil est introuvable.' : error.message}</p>
+      {![403, 404].includes(error.status) && <button className="btn-secondary mt-3" onClick={() => setAttempt(n => n + 1)}>Réessayer</button>}
+    </div> : !profile ? <p className="mt-5" role="status">Chargement du profil…</p> :
+      <article className="card mt-5 p-5 sm:p-8">
+        <div className="flex flex-wrap items-center gap-4">
+          <div className="flex h-16 w-16 shrink-0 items-center justify-center overflow-hidden rounded-full bg-biogy-100 text-2xl font-semibold text-biogy-900">
+            {avatar && !brokenAvatar ? <img src={avatar} alt="" className="h-full w-full object-cover" onError={() => setBrokenAvatar(true)} /> : <span aria-hidden="true">{Array.from(name)[0]?.toLocaleUpperCase('fr')}</span>}
+          </div>
+          <div className="min-w-0 flex-1">
+            <h2 className="break-words font-display text-3xl">{name}</h2>
+            {profile.user?.username && <p className="break-all text-sm text-ink-600">@{profile.user.username}</p>}
+            {profile.user?.role === 'admin' && <p className="text-sm font-semibold">Administration</p>}
+          </div>
+          {own ? <Link to="/profile/edit" className="btn-secondary">Modifier mon profil</Link> : token ?
+            <button type="button" className="btn-secondary" disabled={followingBusy} aria-pressed={following} onClick={toggleFollow}>{followingBusy ? 'Enregistrement…' : following ? 'Ne plus suivre' : 'Suivre'}</button> :
+            <Link to="/login" state={{ from: returnTo }} className="btn-secondary">Se connecter pour suivre</Link>}
         </div>
-      </div>
-    );
-  }
-
-  if (!profile) {
-    return (
-      <div className="container mx-auto px-4 py-8">
-        <div className="bg-yellow-50 p-6 rounded-lg text-center">
-          <p className="text-yellow-600 mb-4">Profil non trouvé</p>
-          <Link
-            to="/"
-            className="px-4 py-2 bg-lab-purple text-white rounded-lg"
-          >
-            Retour à l'accueil
-          </Link>
+        {followError && <p role="alert" className="notice mt-3">{followError}</p>}
+        <div className="mt-5 flex flex-wrap gap-x-4 gap-y-1 border-t border-surface-line pt-4 text-sm text-ink-600">
+          {date && Number.isFinite(date.getTime()) && <span>Membre depuis le {date.toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' })}</span>}
+          <span>{followers.length} abonné{followers.length > 1 ? 's' : ''}</span><span>{profile.following?.length || 0} abonnement{profile.following?.length > 1 ? 's' : ''}</span>
         </div>
-      </div>
-    );
-  }
-
-  return (
-    <div className="container mx-auto px-4 py-8">
-      {/* En-tête du profil */}
-      <div className="bg-white rounded-lg shadow-md overflow-hidden sketch-container mb-6">
-        <div className="bg-biogy-600 hover:bg-biogy-500 h-32 relative">
-          {/* Avatar */}
-          <div className="absolute -bottom-16 left-8">
-            <div className="w-32 h-32 rounded-full bg-white p-1 shadow-lg">
-              {/* Utiliser l'avatar du serveur, l'avatar local, ou l'avatar par défaut */}
-              {(profile.avatar && profile.avatar.url) ? (
-                <img
-                  src={profile.avatar.url}
-                  alt={profile.user?.username || 'Utilisateur'}
-                  className="w-full h-full rounded-full object-cover"
-                />
-              ) : localAvatarUrl ? (
-                <img
-                  src={localAvatarUrl}
-                  alt={profile.user?.username || 'Utilisateur'}
-                  className="w-full h-full rounded-full object-cover"
-                />
-              ) : (
-                <div className="w-full h-full rounded-full bg-gray-200 flex items-center justify-center text-gray-500">
-                  <svg xmlns="http://www.w3.org/2000/svg" className="h-16 w-16" viewBox="0 0 20 20" fill="currentColor">
-                    <path fillRule="evenodd" d="M10 9a3 3 0 100-6 3 3 0 000 6zm-7 9a7 7 0 1114 0H3z" clipRule="evenodd" />
-                  </svg>
-                </div>
-              )}
-            </div>
-          </div>
-
-          {/* Bouton de suivi ou d'édition */}
-          <div className="absolute bottom-4 right-4">
-            {isOwnProfile ? (
-              <Link
-                to="/profile/edit"
-                className="px-4 py-2 bg-white text-lab-purple border border-lab-purple rounded-lg hover:bg-lab-purple/5 transition-all duration-300"
-              >
-                Modifier le profil
-              </Link>
-            ) : userInfo ? (
-              <button
-                onClick={handleFollow}
-                disabled={followLoading}
-                className={`px-4 py-2 rounded-lg transition-all duration-300 ${
-                  isFollowing
-                    ? 'bg-white text-lab-purple border border-lab-purple hover:bg-lab-purple/5'
-                    : 'bg-lab-purple text-white hover:bg-lab-purple/90'
-                }`}
-              >
-                {followLoading ? (
-                  <span className="flex items-center">
-                    <svg className="animate-spin -ml-1 mr-2 h-4 w-4 text-current" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
-                      <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
-                      <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
-                    </svg>
-                    Chargement...
-                  </span>
-                ) : isFollowing ? (
-                  'Ne plus suivre'
-                ) : (
-                  'Suivre'
-                )}
-              </button>
-            ) : (
-              <Link
-                to="/login"
-                className="px-4 py-2 bg-lab-purple text-white rounded-lg hover:bg-lab-purple/90 transition-all duration-300"
-              >
-                Se connecter pour suivre
-              </Link>
-            )}
-          </div>
-        </div>
-
-        <div className="pt-20 pb-6 px-8">
-          <h1 className="text-2xl font-bold text-gray-800">
-            {profile.displayName || profile.user?.username || 'Utilisateur'}
-          </h1>
-
-          <div className="flex items-center text-gray-500 mt-1">
-            <span>@{profile.user?.username}</span>
-            {profile.user?.role === 'admin' && (
-              <span className="ml-2 px-2 py-0.5 bg-indigo-100 text-indigo-800 rounded-full text-xs font-medium">
-                Admin
-              </span>
-            )}
-            <span className="mx-2">•</span>
-            <span>Membre depuis {formatDate(profile.createdAt)}</span>
-          </div>
-
-          <div className="flex items-center mt-4 space-x-4 text-sm">
-            <div>
-              <span className="font-semibold">{profile.followers?.length || 0}</span> abonnés
-            </div>
-            <div>
-              <span className="font-semibold">{profile.following?.length || 0}</span> abonnements
-            </div>
-          </div>
-
-          {profile.bio && (
-            <div className="mt-6">
-              <h3 className="text-gray-700 font-medium mb-2">Bio</h3>
-              <p className="text-gray-600">{profile.bio}</p>
-            </div>
-          )}
-
-          <div className="mt-6 grid grid-cols-1 md:grid-cols-2 gap-4">
-            {profile.specialization && (
-              <div>
-                <h3 className="text-gray-700 font-medium mb-1">Spécialisation</h3>
-                <p className="text-gray-600">{profile.specialization}</p>
-              </div>
-            )}
-
-            {profile.institution && (
-              <div>
-                <h3 className="text-gray-700 font-medium mb-1">Institution</h3>
-                <p className="text-gray-600">{profile.institution}</p>
-              </div>
-            )}
-
-            {profile.level && (
-              <div>
-                <h3 className="text-gray-700 font-medium mb-1">Niveau</h3>
-                <p className="text-gray-600">
-                  {profile.level === 'lycee' && 'Lycée'}
-                  {profile.level === 'bts' && 'BTS'}
-                  {profile.level === 'dut' && 'DUT / BUT'}
-                  {profile.level === 'licence' && 'Licence'}
-                  {profile.level === 'master' && 'Master'}
-                  {profile.level === 'doctorat' && 'Doctorat'}
-                  {profile.level === 'professionnel' && 'Professionnel'}
-                  {profile.level === 'autre' && 'Autre'}
-                </p>
-              </div>
-            )}
-          </div>
-
-          {profile.interests && profile.interests.length > 0 && (
-            <div className="mt-6">
-              <h3 className="text-gray-700 font-medium mb-2">Centres d'intérêt</h3>
-              <div className="flex flex-wrap gap-2">
-                {profile.interests.map((interest, index) => (
-                  <span
-                    key={index}
-                    className="px-3 py-1 bg-gray-100 text-gray-700 rounded-full text-sm"
-                  >
-                    {interest}
-                  </span>
-                ))}
-              </div>
-            </div>
-          )}
-
-          {profile.socialLinks && Object.values(profile.socialLinks).some(link => link) && (
-            <div className="mt-6">
-              <h3 className="text-gray-700 font-medium mb-2">Liens</h3>
-              <div className="flex flex-wrap gap-3">
-                {profile.socialLinks.website && (
-                  <a
-                    href={profile.socialLinks.website}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="text-lab-blue hover:underline"
-                  >
-                    Site web
-                  </a>
-                )}
-                {profile.socialLinks.linkedin && (
-                  <a
-                    href={profile.socialLinks.linkedin}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="text-lab-blue hover:underline"
-                  >
-                    LinkedIn
-                  </a>
-                )}
-                {profile.socialLinks.twitter && (
-                  <a
-                    href={profile.socialLinks.twitter}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="text-lab-blue hover:underline"
-                  >
-                    Twitter
-                  </a>
-                )}
-                {profile.socialLinks.github && (
-                  <a
-                    href={profile.socialLinks.github}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="text-lab-blue hover:underline"
-                  >
-                    GitHub
-                  </a>
-                )}
-                {profile.socialLinks.researchGate && (
-                  <a
-                    href={profile.socialLinks.researchGate}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="text-lab-blue hover:underline"
-                  >
-                    ResearchGate
-                  </a>
-                )}
-              </div>
-            </div>
-          )}
-        </div>
-      </div>
-
-      {/* Activité récente - à implémenter dans une future version */}
-      <div className="bg-white rounded-lg shadow-md p-6 sketch-container">
-        <h2 className="text-xl font-bold text-gray-800 mb-4">Activité récente</h2>
-        <p className="text-gray-600 text-center py-8">
-          Cette fonctionnalité sera disponible prochainement.
-        </p>
-      </div>
-
-      {/* Styles spécifiques pour l'effet crayon/schéma */}
-      <style jsx="true">{`
-        .sketch-container {
-          position: relative;
-          box-shadow: 2px 2px 5px rgba(0,0,0,0.1);
-        }
-
-        .sketch-container:before {
-          content: "";
-          position: absolute;
-          top: 0;
-          left: 0;
-          right: 0;
-          bottom: 0;
-          border: 2px solid #333;
-          border-radius: 0.5rem;
-          opacity: 0.08;
-          pointer-events: none;
-          transform: translate(2px, 2px);
-        }
-      `}</style>
-    </div>
-  );
+        {profile.bio && <div className="mt-6"><h3 className="font-semibold">Présentation</h3><p className="mt-1 whitespace-pre-line break-words leading-7">{profile.bio}</p></div>}
+        {fields.length > 0 && <dl className="mt-5 grid gap-3 sm:grid-cols-2">{fields.map(([label, value]) => <div key={label}><dt className="text-sm text-ink-600">{label}</dt><dd className="break-words">{value}</dd></div>)}</dl>}
+        {profile.interests?.length > 0 && <div className="mt-5"><h3 className="font-semibold">Centres d’intérêt</h3><p className="break-words">{profile.interests.join(', ')}</p></div>}
+        {links.length > 0 && <div className="mt-5"><h3 className="font-semibold">Liens</h3><ul className="mt-1 flex flex-wrap gap-x-4">{links.map(([key, label]) => <li key={key}><a className="underline" href={profile.socialLinks[key]} target="_blank" rel="noopener noreferrer">{label}</a></li>)}</ul></div>}
+      </article>}
+    {own && <Link className="card mt-4 flex items-center gap-4 p-5 hover:border-biogy-600" to={teacher ? '/admin?onglet=lab' : '/mes-copies'}>
+      <FileText size={23} className="shrink-0 text-biogy-700" aria-hidden="true" />
+      <div className="flex-1"><strong>{teacher ? 'Corriger les TP' : 'Mes TP envoyés'}</strong>
+        <p className="mt-1 text-sm text-ink-600">{teacher ? 'Consulter les travaux remis par les élèves.' : 'Retrouver mes envois et lire les retours du professeur.'}</p></div>
+      <ArrowRight size={17} aria-hidden="true" />
+    </Link>}
+  </section>;
 }
 
-export default ProfilePage;
+export default function ProfilePage() {
+  const { userId } = useParams();
+  const { userInfo, loadingAuth, logout } = useAuth();
+  if (loadingAuth) return <p className="page py-8" role="status">Chargement du profil…</p>;
+  if (!userId && !userInfo) return <Navigate to="/login?redirect=%2Fprofile" replace />;
+  const own = !userId || userInfo?._id === userId;
+  return <ProfileView key={JSON.stringify([userId, userInfo?._id])} own={own} profileId={userId} userInfo={userInfo} logout={logout} />;
+}

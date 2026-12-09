@@ -44,6 +44,18 @@ describe('course catalogue', () => {
     const results = searchCourses('peptidoglycane');
     expect(results.some((item) => item.id === 'module-1-diversite')).toBe(true);
   });
+  it('puts a matching course title first and ignores internal data keys', async () => {
+    await loadFullTextIndex();
+    expect(searchCourses('enzymes')[0].id).toBe('s1-enzymes-voies');
+    expect(searchCourses('choices')).toEqual([]);
+  });
+  it('returns the lesson when a single-lesson chapter matches by its own title', () => {
+    const alias = courseIndex.find((entry) => entry.singleLessonAlias);
+    const matches = searchCourses(alias.title);
+    expect(matches.some((entry) => entry.path === `${alias.path}/${alias.lessons[0].id}`)).toBe(true);
+    expect(matches.some((entry) => entry.path === alias.path)).toBe(false);
+    expect(searchCourses('', { bookmarks: [alias.path] })).toEqual([alias]);
+  });
   it('combines level, content availability and personal bookmarks', () => {
     const item = courseIndex.find((entry) => entry.content);
     const results = searchCourses('', { level: item.levelId, available: true, bookmarks: [item.path] });

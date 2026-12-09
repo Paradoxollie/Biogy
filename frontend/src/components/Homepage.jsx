@@ -1,6 +1,6 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowRight, ArrowUpRight, ClipboardList, Layers3, Microscope } from 'lucide-react';
+import { ArrowRight, ArrowUpRight, Layers3, Microscope } from 'lucide-react';
 import StudyDashboard from './StudyDashboard';
 import { Figure, FocusImage, Pencil } from './ui/motion';
 import { PENCILS, PHOTOS } from '../data/visuals';
@@ -26,20 +26,20 @@ const PATHS = [
     drawing: PENCILS.pipette,
   },
   {
-    title: 'Réviser de mémoire',
-    text: 'Réponds de tête, puis retourne la carte pour vérifier ta réponse.',
-    label: 'Ouvrir les cartes de révision',
-    to: '/revisions?mode=cartes',
+    title: 'Réviser une notion',
+    text: 'Choisis des cartes de mémorisation, un quiz corrigé ou un parcours guidé pour ta classe.',
+    label: 'Choisir une révision',
+    to: '/revisions',
     drawing: PENCILS.microbes,
   },
 ];
 
 const BEYOND = [
   {
-    to: '/actualites',
-    title: 'Veille scientifique',
-    text: 'Suis les découvertes en biotechnologies et trouve de la matière pour un exposé.',
-    image: PHOTOS.veille,
+    to: '/forum',
+    title: 'Forum des élèves',
+    text: 'Retrouve une discussion, pose une question sur un cours ou réponds à un camarade.',
+    image: PHOTOS.forum,
   },
   {
     to: '/projets',
@@ -48,10 +48,10 @@ const BEYOND = [
     image: PHOTOS.projets,
   },
   {
-    to: '/forum',
-    title: 'Forum des élèves',
-    text: 'Pose une question ou échange avec la classe sur un point de cours.',
-    image: PHOTOS.forum,
+    to: '/actualites',
+    title: 'Actualités scientifiques',
+    text: 'Suis les découvertes en biotechnologies et trouve de la matière pour un exposé.',
+    image: PHOTOS.veille,
   },
 ];
 
@@ -122,11 +122,6 @@ function Paths() {
             </Link>
           ))}
         </div>
-        <Link to="/classe" className="notebook-class-link mt-4">
-          <ClipboardList size={23} aria-hidden="true" />
-          <span><span className="block font-display text-xl">En classe</span><span className="mt-0.5 block text-sm text-ink-700">Retrouve les séances à projeter, à imprimer ou à partager avec le groupe.</span></span>
-          <ArrowRight size={17} aria-hidden="true" />
-        </Link>
       </div>
     </section>
   );
@@ -135,7 +130,7 @@ function Paths() {
 function Beyond() {
   return (
     <section className="page py-12 md:py-16" aria-labelledby="home-beyond">
-      <h2 id="home-beyond" className="font-display text-display-md text-ink-900">Au-delà du cours</h2>
+      <h2 id="home-beyond" className="font-display text-display-md text-ink-900">Discuter, partager, s’informer</h2>
       <div className="mt-6 grid gap-4 md:grid-cols-3">
         {BEYOND.map((card) => (
           <Link key={card.to} to={card.to} className="card card-hover group grid grid-cols-[6rem_1fr] overflow-hidden sm:grid-cols-[10rem_1fr] md:block">

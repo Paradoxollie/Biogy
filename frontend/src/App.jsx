@@ -10,7 +10,6 @@ const ApprendrePage = lazy(() => import('./components/ApprendrePage'));
 const LaboratoryPage = lazy(() => import('./components/LaboratoryPage'));
 const WorkshopPage = lazy(() => import('./components/WorkshopPage'));
 const BacPracticePage = lazy(() => import('./components/BacPracticePage'));
-const ClassroomPage = lazy(() => import('./components/ClassroomPage'));
 const LaboratoryActivityPage = lazy(() => import('./components/LaboratoryActivityPage'));
 const CourseLevelPage = lazy(() => import('./components/CourseLevelPage'));
 const CourseChapterPage = lazy(() => import('./components/CourseChapterPage'));
@@ -58,7 +57,7 @@ function App() {
             <Route path="/laboratoire" element={<LaboratoryPage />} />
             <Route path="/laboratoire/entrainement/:workshopId" element={<WorkshopPage />} />
             <Route path="/bac" element={<BacPracticePage />} />
-            <Route path="/classe" element={<ClassroomPage />} />
+            <Route path="/classe" element={<Navigate to="/laboratoire" replace />} />
             <Route path="/laboratoire/:activityId" element={<LaboratoryActivityPage />} />
             <Route path="/apprendre/:levelId" element={<CourseLevelPage />} />
             <Route path="/apprendre/:levelId/:chapterId" element={<CourseChapterPage />} />

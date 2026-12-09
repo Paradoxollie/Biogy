@@ -1,8 +1,9 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Link, useLocation, useNavigate, useParams, useSearchParams } from 'react-router-dom';
-import { ArrowLeft, ArrowRight, LockKeyhole, Paperclip, Pin, Send, ThumbsUp } from 'lucide-react';
+import { ArrowLeft, ArrowRight, CornerDownRight, LockKeyhole, Paperclip, Pin, Send, ThumbsUp } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { apiRequest } from '../services/request';
+import ForumAvatar, { forumAuthorHue } from './ForumAvatar';
 import { forumCategories, forumDate, loginToForum } from './ForumPage';
 
 const PAGE_SIZE = 20;
@@ -54,12 +55,71 @@ function Attachments({ files = [] }) {
   );
 }
 
-function Message({ msg, user, label, request, update, remove, replyTo, closed }) {
+function memberName(user) {
+  return user?.username || 'Membre non identifié';
+}
+
+function replyParentId(reply) {
+  return reply.parentDiscussion?._id || reply.parentDiscussion;
+}
+
+function replyParentName(reply, root, authors) {
+  if (Object.prototype.hasOwnProperty.call(reply, 'replyToUser')) return memberName(reply.replyToUser);
+  const parentId = replyParentId(reply) || root._id;
+  return memberName(reply.parentDiscussion?.user || authors.get(parentId));
+}
+
+function PostByline({ author, viewer, topicAuthor, date, label, parentName, edited }) {
+  const mine = Boolean(viewer?._id && viewer._id === author?._id);
+  const startedTopic = Boolean(topicAuthor?._id && topicAuthor._id === author?._id);
+  const moment = date && new Date(date);
+  const validDate = moment && Number.isFinite(moment.getTime());
+  return (
+    <header className="forum-post-byline">
+      <ForumAvatar user={author} size={parentName ? 38 : 46} />
+      <div className="forum-post-who">
+        <div className="forum-post-nameline">
+          <strong className="forum-post-name">{memberName(author)}</strong>
+          {mine && <span className="forum-post-me">Toi</span>}
+        </div>
+        <span className="forum-post-context">
+          {parentName ? <><CornerDownRight aria-hidden="true" size={14} />En réponse à {parentName}</> : label}
+          {startedTopic && label !== 'Message initial' && ' · Auteur du sujet'}
+        </span>
+      </div>
+      <span className="forum-post-date">
+        {validDate && (
+          <time dateTime={moment.toISOString()}>
+            {forumDate(date)} · {moment.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' })}
+          </time>
+        )}
+        {edited && ' · modifié'}
+      </span>
+    </header>
+  );
+}
+
+function OpeningMessage({ topic, viewer }) {
+  return (
+    <article
+      className="forum-post"
+      style={{ '--author-hue': forumAuthorHue(topic.user) }}
+      aria-label={'Message initial de ' + memberName(topic.user)}
+    >
+      <PostByline author={topic.user} viewer={viewer} topicAuthor={topic.user} date={topic.createdAt} label="Message initial" />
+      <div className="forum-post-body">
+        <p className="whitespace-pre-wrap break-words leading-7 text-ink-800">{messageText(topic.content)}</p>
+      </div>
+    </article>
+  );
+}
+
+function Message({ msg, user, topicAuthor, label, parentName, request, update, remove, replyTo, closed }) {
   const [mode, setMode] = useState('');
   const [edit, setEdit] = useState('');
   const [error, setError] = useState(null);
   const [busy, setBusy] = useState(false);
-  const author = msg.user?.username || 'Un membre';
+  const author = memberName(msg.user);
   const canEdit = Boolean(user && (user.role === 'admin' || (user._id && user._id === msg.user?._id)));
   const liked = Boolean(user && msg.likes?.includes(user._id));
   async function act(action) {
@@ -90,134 +150,142 @@ function Message({ msg, user, label, request, update, remove, replyTo, closed })
     }
   }
   return (
-    <article className="min-w-0" aria-label={label + ' de ' + author}>
-      <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
-        <span className="font-semibold">{author}</span>
-        <span className="text-xs text-ink-600">
-          {label} · {forumDate(msg.createdAt)}
-          {msg.isEdited && ' · modifié'}
-        </span>
-      </div>
-      {msg.isDeleted ? (
-        <p className="mt-3 italic text-ink-600">Message supprimé</p>
-      ) : (
-        <>
-          {mode === 'edit' ? (
-            <form
-              className="mt-3"
-              onSubmit={(e) => {
-                e.preventDefault();
-                act('edit');
-              }}
-            >
-              <label className="block text-sm font-semibold">
-                Modifier le message
-                <textarea
-                  autoFocus
-                  required
-                  maxLength={5000}
-                  disabled={busy}
-                  className="input mt-2"
-                  rows={4}
-                  value={edit}
-                  onChange={(e) => setEdit(e.target.value)}
-                />
-              </label>
-              <div className="mt-3 flex flex-wrap gap-2">
-                <button disabled={busy} className="btn-primary">
-                  Enregistrer
-                </button>
-                <button
-                  type="button"
-                  disabled={busy}
-                  className="btn-secondary"
-                  onClick={() => {
-                    setMode('');
-                    setError(null);
-                  }}
-                >
-                  Annuler
-                </button>
-              </div>
-            </form>
-          ) : (
-            <p className="mt-3 whitespace-pre-wrap break-words leading-7 text-ink-800">{messageText(msg.content)}</p>
-          )}
-          <Attachments files={msg.attachments} />
-          {mode === 'delete' ? (
-            <div className="mt-4 rounded-lg bg-accent-50 p-3">
-              <p>Supprimer ce message ?</p>
-              <div className="mt-2 flex gap-2">
-                <button disabled={busy} className="btn-secondary" onClick={() => act('delete')}>
-                  Oui, supprimer
-                </button>
-                <button
-                  disabled={busy}
-                  className="btn-ghost"
-                  onClick={() => {
-                    setMode('');
-                    setError(null);
-                  }}
-                >
-                  Garder le message
-                </button>
-              </div>
-            </div>
-          ) : (
-            !mode && (
-              <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1 text-sm">
-                {user ? (
-                  <button
-                    className="btn-ghost min-h-10 px-2"
-                    aria-pressed={liked}
+    <article
+      className={'forum-post' + (parentName ? ' forum-post-reply' : '')}
+      style={{ '--author-hue': forumAuthorHue(msg.user) }}
+      aria-label={parentName ? 'Réponse de ' + author + ' à ' + parentName : label + ' de ' + author}
+    >
+      <PostByline
+        author={msg.user}
+        viewer={user}
+        topicAuthor={topicAuthor}
+        date={msg.createdAt}
+        label={label}
+        parentName={parentName}
+        edited={msg.isEdited}
+      />
+      <div className="forum-post-body">
+        {msg.isDeleted ? (
+          <p className="mt-3 italic text-ink-600">Message supprimé</p>
+        ) : (
+          <>
+            {mode === 'edit' ? (
+              <form
+                className="mt-3"
+                onSubmit={(e) => {
+                  e.preventDefault();
+                  act('edit');
+                }}
+              >
+                <label className="block text-sm font-semibold">
+                  Modifier le message
+                  <textarea
+                    autoFocus
+                    required
+                    maxLength={5000}
                     disabled={busy}
-                    onClick={() => act('like')}
+                    className="input mt-2"
+                    rows={4}
+                    value={edit}
+                    onChange={(e) => setEdit(e.target.value)}
+                  />
+                </label>
+                <div className="mt-3 flex flex-wrap gap-2">
+                  <button disabled={busy} className="btn-primary">
+                    Enregistrer
+                  </button>
+                  <button
+                    type="button"
+                    disabled={busy}
+                    className="btn-secondary"
+                    onClick={() => {
+                      setMode('');
+                      setError(null);
+                    }}
                   >
-                    <ThumbsUp size={14} /> Utile ({msg.likes?.length || 0})
+                    Annuler
                   </button>
-                ) : (
-                  Boolean(msg.likes?.length) && (
-                    <span>
-                      {msg.likes.length} avis utile{msg.likes.length > 1 ? 's' : ''}
-                    </span>
-                  )
-                )}
-                {user && !closed && replyTo && (
-                  <button className="min-h-10 font-semibold text-biogy-700" onClick={() => replyTo(msg)}>
-                    Répondre à ce message
+                </div>
+              </form>
+            ) : (
+              <p className="mt-3 whitespace-pre-wrap break-words leading-7 text-ink-800">{messageText(msg.content)}</p>
+            )}
+            <Attachments files={msg.attachments} />
+            {mode === 'delete' ? (
+              <div className="mt-4 rounded-lg bg-accent-50 p-3">
+                <p>Supprimer ce message ?</p>
+                <div className="mt-2 flex gap-2">
+                  <button disabled={busy} className="btn-secondary" onClick={() => act('delete')}>
+                    Oui, supprimer
                   </button>
-                )}
-                {canEdit && (
-                  <>
-                    <button
-                      className="min-h-10 underline"
-                      disabled={busy}
-                      onClick={() => {
-                        setEdit(messageText(msg.content));
-                        setMode('edit');
-                        setError(null);
-                      }}
-                    >
-                      Modifier
-                    </button>
-                    <button
-                      className="min-h-10 underline"
-                      disabled={busy}
-                      onClick={() => {
-                        setMode('delete');
-                        setError(null);
-                      }}
-                    >
-                      Supprimer
-                    </button>
-                  </>
-                )}
+                  <button
+                    disabled={busy}
+                    className="btn-ghost"
+                    onClick={() => {
+                      setMode('');
+                      setError(null);
+                    }}
+                  >
+                    Garder le message
+                  </button>
+                </div>
               </div>
-            )
-          )}
-          {error && <ActionError error={error} />}
-        </>
-      )}
+            ) : (
+              !mode && (
+                <div className="forum-post-actions mt-3 flex flex-wrap items-center gap-x-4 gap-y-1 text-sm">
+                  {user ? (
+                    <button
+                      className="btn-ghost min-h-10 px-2"
+                      aria-pressed={liked}
+                      disabled={busy}
+                      onClick={() => act('like')}
+                    >
+                      <ThumbsUp size={14} /> Utile ({msg.likes?.length || 0})
+                    </button>
+                  ) : (
+                    Boolean(msg.likes?.length) && (
+                      <span>
+                        {msg.likes.length} avis utile{msg.likes.length > 1 ? 's' : ''}
+                      </span>
+                    )
+                  )}
+                  {user && !closed && replyTo && (
+                    <button className="min-h-10 font-semibold text-biogy-700" onClick={() => replyTo(msg)}>
+                      Répondre à ce message
+                    </button>
+                  )}
+                  {canEdit && (
+                    <>
+                      <button
+                        className="min-h-10 underline"
+                        disabled={busy}
+                        onClick={() => {
+                          setEdit(messageText(msg.content));
+                          setMode('edit');
+                          setError(null);
+                        }}
+                      >
+                        Modifier
+                      </button>
+                      <button
+                        className="min-h-10 underline"
+                        disabled={busy}
+                        onClick={() => {
+                          setMode('delete');
+                          setError(null);
+                        }}
+                      >
+                        Supprimer
+                      </button>
+                    </>
+                  )}
+                </div>
+              )
+            )}
+            {error && <ActionError error={error} />}
+          </>
+        )}
+      </div>
     </article>
   );
 }
@@ -277,8 +345,9 @@ function ReplyForm({ target, clearTarget, request, topicId, posted, fieldRef }) 
       <fieldset disabled={busy}>
         <legend className="font-display text-2xl">Ta réponse</legend>
         {target && (
-          <div className="my-3 flex flex-wrap gap-3 border-l-2 border-biogy-600 pl-3 text-sm">
-            À {target.user?.username || 'ce membre'}
+          <div className="my-3 flex flex-wrap items-center gap-3 border-l-2 border-biogy-600 pl-3 text-sm">
+            <ForumAvatar user={target.user} size={32} />
+            <span>En réponse à <strong>{memberName(target.user)}</strong></span>
             <button className="underline" type="button" onClick={clearTarget}>
               Répondre au sujet à la place
             </button>
@@ -427,8 +496,10 @@ function Thread({ id, user }) {
     );
   }
   function remove(msg) {
-    if (!msg.parentDiscussion || msg.replies?.length)
-      update(msg._id, { isDeleted: true, content: '', attachments: [] });
+    const hasReplies = current?.discussions.some((root) =>
+      root.replies?.some((reply) => replyParentId(reply) === msg._id),
+    );
+    if (!msg.parentDiscussion || hasReplies) update(msg._id, { isDeleted: true, content: '', attachments: [] });
     else
       setList((prev) =>
         prev?.discussions
@@ -441,6 +512,7 @@ function Thread({ id, user }) {
             }
           : prev,
       );
+    setRetryList((n) => n + 1);
   }
   function posted(created, parent, fileCount) {
     if (!mounted.current) return;
@@ -521,10 +593,10 @@ function Thread({ id, user }) {
               )}
             </div>
             <h1 className="mt-3 break-words font-display text-display-md">{topic.title}</h1>
-            <p className="mt-3 text-sm text-ink-600">
-              Ouvert par {topic.user?.username || 'un membre'} le {forumDate(topic.createdAt)} · {topic.views || 0} vue
-              {topic.views > 1 ? 's' : ''}
-            </p>
+            <div className="mt-3 flex items-center gap-2 text-sm text-ink-600">
+              <ForumAvatar user={topic.user} size={27} />
+              <p>Ouvert par <strong>{memberName(topic.user)}</strong> le {forumDate(topic.createdAt)} · {topic.views || 0} vue{topic.views > 1 ? 's' : ''}</p>
+            </div>
             {topic.tags?.length > 0 && (
               <p className="mt-2 break-words text-sm text-ink-600">Mots-clés · {topic.tags.join(', ')}</p>
             )}
@@ -532,7 +604,7 @@ function Thread({ id, user }) {
           <div role="status" className={notice ? 'my-4 rounded-lg bg-biogy-50 p-3 text-biogy-900' : ''}>
             {notice}
           </div>
-          <section aria-label="Messages du sujet" className="card mt-4 overflow-hidden">
+          <section aria-label="Messages du sujet" className="forum-thread mt-5">
             {!current ? (
               <p role="status" className="p-5">
                 Chargement des messages…
@@ -552,38 +624,38 @@ function Thread({ id, user }) {
               </div>
             ) : (
               <>
-                {!current.discussions.length && (
-                  <div className="p-5">
-                    {page === 1 ? (
-                      <p className="whitespace-pre-wrap break-words leading-7">{messageText(topic.content)}</p>
-                    ) : (
-                      <button className="btn-secondary" onClick={() => changePage(1)}>
-                        Revenir aux premiers messages
-                      </button>
-                    )}
-                  </div>
+                {!current.discussions.length && page > 1 && (
+                  <button className="btn-secondary" onClick={() => changePage(1)}>Revenir aux premiers messages</button>
                 )}
-                <ol className="divide-y divide-surface-line">
+                <ol className="forum-thread-messages">
+                  {page === 1 && topic.content && (topic.showOpeningContent === true ||
+                    (topic.showOpeningContent == null && !current.discussions.length)) && (
+                    <li><OpeningMessage topic={topic} viewer={user} /></li>
+                  )}
                   {current.discussions.map((msg, i) => {
-                    const props = { user, request, update, remove, closed: topic.isClosed };
+                    const initial = Boolean(!msg.isDeleted && topic.openingDiscussionId && msg._id === topic.openingDiscussionId);
+                    const authors = new Map((msg.replies || []).map((reply) => [reply._id, reply.user]));
+                    authors.set(msg._id, msg.user);
+                    const props = { user, topicAuthor: topic.user, request, update, remove, closed: topic.isClosed };
                     return (
-                      <li key={msg._id} className="p-5 sm:p-7">
+                      <li key={msg._id} className="min-w-0">
                         <Message
                           {...props}
                           msg={msg}
                           label={
-                            page === 1 && i === 0 ? 'Message initial' : 'Message ' + ((page - 1) * PAGE_SIZE + i + 1)
+                            msg.isDeleted ? 'Message supprimé' : initial ? 'Message initial' : 'Message ' + ((page - 1) * PAGE_SIZE + i + 1)
                           }
                           replyTo={replyTo}
                         />
                         {msg.replies?.length > 0 && (
-                          <ol className="mt-4 space-y-4 border-l-2 border-biogy-300 pl-4">
+                          <ol className="forum-thread-replies" aria-label={'Réponses au message de ' + memberName(msg.user)}>
                             {msg.replies.map((reply) => (
                               <li key={reply._id}>
                                 <Message
                                   {...props}
                                   msg={reply}
-                                  label={'En réponse à ' + (msg.user?.username || 'ce message')}
+                                  label={reply.isDeleted ? 'Message supprimé' : 'Réponse'}
+                                  parentName={replyParentName(reply, msg, authors)}
                                 />
                               </li>
                             ))}

@@ -80,6 +80,7 @@ discussionSchema.pre('save', async function updateTopicActivity() {
 });
 
 discussionSchema.index({ topic: 1, parentDiscussion: 1, createdAt: 1 });
+discussionSchema.index({ topic: 1, createdAt: -1, _id: -1 });
 discussionSchema.index({ parentDiscussion: 1, createdAt: 1 });
 
 const Discussion = mongoose.model('Discussion', discussionSchema);

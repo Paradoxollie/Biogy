@@ -10,7 +10,7 @@ export default function StudyDashboard() {
     <section className="card overflow-hidden" aria-label="Mon espace de travail">
       <div className="flex flex-wrap items-center justify-between gap-3 border-b border-surface-line px-5 py-3.5 sm:px-6">
         <p className="flex items-center gap-3">
-          <span className="tag">Mon carnet</span>
+          <span className="tag">Mon suivi des cours</span>
           <span className="text-xs text-ink-500">
             Repères gardés sur cet appareil · {completed.length} cours revu{completed.length > 1 ? 's' : ''}
           </span>

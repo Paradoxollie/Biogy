@@ -5,10 +5,12 @@ import { useAuth } from '../context/AuthContext';
 import { apiRequest } from '../services/request';
 import { readStorage, studentStorageKey, writeStorage } from '../utils/storage';
 import { forumCategories, loginToForum } from './ForumPage';
+import ForumAvatar from './ForumAvatar';
 
 export default function NewTopicPage() {
-  const { userInfo } = useAuth();
+  const { userInfo, loadingAuth } = useAuth();
   const { search, pathname } = useLocation();
+  if (loadingAuth && !userInfo) return <p role="status" className="page py-8">Ouverture du forum…</p>;
   if (!userInfo) return <Navigate to={loginToForum(pathname + search)} replace />;
   return <TopicForm key={userInfo._id} user={userInfo} search={search} />;
 }
@@ -38,6 +40,7 @@ function TopicForm({ user, search }) {
   const [draftSaved, setDraftSaved] = useState(null);
   const [clearConfirm, setClearConfirm] = useState(false);
   const back = '/forum' + search;
+  const hasDraft = Boolean(form.title || form.content || form.tags);
   function change(field, value) {
     const next = { ...form, [field]: value };
     setForm(next);
@@ -75,16 +78,18 @@ function TopicForm({ user, search }) {
     }
   }
   return (
-    <div className="page max-w-3xl py-7 sm:py-10">
-      <Link to={back} className="inline-flex items-center gap-2 text-sm text-biogy-700">
-        <ArrowLeft size={16} /> Retour aux discussions
+    <div className="page max-w-3xl py-5 sm:py-8">
+      <Link to={back} className="inline-flex min-h-11 items-center gap-2 text-sm font-semibold text-biogy-800 hover:underline">
+        <ArrowLeft size={16} aria-hidden="true" /> Retour aux discussions
       </Link>
-      <h1 className="mt-4 font-display text-display-md">Ouvrir un sujet</h1>
-      <p className="mt-3 leading-7 text-ink-700">
-        Donne un titre précis et indique ce que tu as déjà essayé. Les visiteurs peuvent lire ton message après
-        publication.
-      </p>
-      <form className="card mt-5 p-5 sm:p-7" onSubmit={submit} aria-busy={loading}>
+      <h1 className="mt-2 font-display text-display-md">Ouvrir un sujet</h1>
+      <div className="mt-3 flex items-center gap-2.5">
+        <ForumAvatar user={user} size={36} />
+        <p className="min-w-0 text-sm leading-6 text-ink-700">
+          Ton message sera visible dans le forum public{user.username && <> sous le nom <strong className="break-words text-ink-900">{user.username}</strong></>}.
+        </p>
+      </div>
+      <form className="card mt-4 p-4 sm:p-6" onSubmit={submit} aria-busy={loading}>
         <fieldset disabled={loading} className="grid gap-4">
           <label className="grid gap-1 text-sm font-semibold">
             Titre du sujet
@@ -98,7 +103,7 @@ function TopicForm({ user, search }) {
             />
           </label>
           <label className="grid gap-1 text-sm font-semibold">
-            <span id="topic-category-label">Catégorie</span>
+            <span id="topic-category-label">Rubrique du forum</span>
             <select
               aria-labelledby="topic-category-label"
               className="input"
@@ -117,7 +122,7 @@ function TopicForm({ user, search }) {
             <textarea
               required
               maxLength={5000}
-              rows={7}
+              rows={5}
               className="input resize-y"
               value={form.content}
               onChange={(e) => change('content', e.target.value)}
@@ -127,16 +132,13 @@ function TopicForm({ user, search }) {
               {form.content.length} / 5 000 caractères
             </span>
           </label>
-          <label className="grid gap-1 text-sm font-semibold">
-            Mots-clés (facultatifs)
-            <input
-              className="input"
-              value={form.tags}
-              onChange={(e) => change('tags', e.target.value)}
-              placeholder="Ex. unités, graphique"
-            />
-            <span className="text-xs font-normal text-ink-600">Sépare les mots-clés par une virgule.</span>
-          </label>
+          <details className="border-y border-surface-line">
+            <summary className="cursor-pointer py-3 text-sm font-semibold text-ink-700">Mots-clés (facultatifs){form.tags.trim() && ' · renseignés'}</summary>
+            <label className="mb-3 grid gap-1 text-sm text-ink-700">
+              Mots-clés séparés par des virgules
+              <input className="input" value={form.tags} onChange={(e) => change('tags', e.target.value)} placeholder="Ex. unités, graphique" />
+            </label>
+          </details>
           {error && (
             <div role="alert" className="rounded-lg bg-accent-50 p-3 text-accent-900">
               {error.message}
@@ -157,13 +159,13 @@ function TopicForm({ user, search }) {
             </Link>
           </div>
         </fieldset>
-        <div className="mt-4 flex flex-wrap items-center gap-3 text-sm text-ink-600">
+        {(hasDraft || draftSaved === false) && <div className="mt-4 flex flex-wrap items-center gap-3 text-sm text-ink-600">
           <span>
             {draftSaved === false
               ? 'Sauvegarde locale indisponible. Copie ton brouillon avant de quitter.'
-              : 'Ton brouillon est conservé sur cet appareil pour ton compte.'}
+              : 'Brouillon enregistré sur cet appareil.'}
           </span>
-          {Boolean(form.title || form.content || form.tags) &&
+          {hasDraft &&
             !loading &&
             (clearConfirm ? (
               <>
@@ -172,7 +174,8 @@ function TopicForm({ user, search }) {
                   className="font-semibold underline"
                   type="button"
                   onClick={() => {
-                    setForm({ title: '', content: '', category: 'question', tags: '' });
+                    const category = new URLSearchParams(search).get('categorie');
+                    setForm({ title: '', content: '', category: Object.hasOwn(forumCategories, category) ? category : 'question', tags: '' });
                     setDraftSaved(writeStorage(key, null));
                     setClearConfirm(false);
                   }}
@@ -188,7 +191,7 @@ function TopicForm({ user, search }) {
                 Effacer mon brouillon
               </button>
             ))}
-        </div>
+        </div>}
       </form>
     </div>
   );

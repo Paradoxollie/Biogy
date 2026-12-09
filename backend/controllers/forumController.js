@@ -2,7 +2,10 @@ const { respondWithDatabaseFallback, DATABASE_UNAVAILABLE_MESSAGE } = require('.
 const Topic = require('../models/Topic');
 const Discussion = require('../models/Discussion');
 const { uploadToCloudinary } = require('../utils/cloudinary');
-const { sanitizeDiscussionResponse, sanitizeTopicResponse } = require('../utils/html');
+const { sanitizeDiscussionResponse } = require('../utils/html');
+const { addPublicForumAvatars } = require('../utils/forumAvatars');
+const { prepareForumTopics, rememberOpening, findTopicsByVisibleActivity } = require('../utils/forumTopicSummary');
+const { readDiscussionThreads } = require('../utils/forumThreads');
 const { isAdminRole } = require('../utils/roles');
 
 const parseTags = (tags) => {
@@ -39,28 +42,19 @@ const createTopic = async (req, res) => {
       tags: parseTags(tags),
     });
 
-    const createdTopic = await topic.save();
-
     const discussion = new Discussion({
-      topic: createdTopic._id,
+      topic: topic._id,
       user: req.user._id,
       content: content.trim(),
       parentDiscussion: null,
     });
 
+    topic.openingDiscussionId = discussion._id;
+    await topic.save();
     await discussion.save();
 
-    const populatedTopic = await Topic.findById(createdTopic._id)
-      .populate('user', 'username')
-      .populate({
-        path: 'lastDiscussion',
-        populate: {
-          path: 'user',
-          select: 'username',
-        },
-      });
-
-    return res.status(201).json(sanitizeTopicResponse(populatedTopic));
+    const [result] = await prepareForumTopics([topic]);
+    return res.status(201).json(result);
   } catch (error) {
     console.error('Error in createTopic:', error);
     return res.status(500).json({ message: error.message || 'Erreur lors de la creation du sujet' });
@@ -89,24 +83,12 @@ const getTopics = async (req, res) => {
       query.title = { $regex: String(search).slice(0, 120).replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), $options: 'i' };
     }
 
-    const topics = await Topic.find(query)
-      .sort({ isSticky: -1, lastActivity: -1 })
-      .skip(skip)
-      .limit(limit)
-      .populate('user', 'username')
-      .populate('discussionCount')
-      .populate({
-        path: 'lastDiscussion',
-        populate: {
-          path: 'user',
-          select: 'username',
-        },
-      });
+    const topics = await findTopicsByVisibleActivity(query, skip, limit);
 
     const total = await Topic.countDocuments(query);
 
     return res.status(200).json({
-      topics: topics.map(sanitizeTopicResponse),
+      topics: await prepareForumTopics(topics),
       pagination: {
         page,
         limit,
@@ -125,24 +107,16 @@ const getTopics = async (req, res) => {
 // @access  Public
 const getTopicById = async (req, res) => {
   try {
-    const topic = await Topic.findById(req.params.id)
-      .populate('user', 'username')
-      .populate('discussionCount')
-      .populate({
-        path: 'lastDiscussion',
-        populate: {
-          path: 'user',
-          select: 'username',
-        },
-      });
+    const topic = await Topic.findById(req.params.id);
 
     if (!topic) {
       return res.status(404).json({ message: 'Sujet non trouve' });
     }
 
-    await topic.incrementViews();
-
-    return res.status(200).json(sanitizeTopicResponse(topic));
+    await Topic.updateOne({ _id: topic._id }, { $inc: { views: 1 } });
+    topic.views += 1;
+    const [result] = await prepareForumTopics([topic]);
+    return res.status(200).json(result);
   } catch (error) {
     console.error('Error in getTopicById:', error);
     return res.status(500).json({ message: error.message || 'Erreur lors de la recuperation du sujet' });
@@ -166,6 +140,11 @@ const updateTopic = async (req, res) => {
       return res.status(403).json({ message: 'Non autorise a modifier ce sujet' });
     }
 
+    let openingId;
+    if (content && content.trim()) {
+      openingId = await rememberOpening(topic);
+      topic.openingDiscussionId = openingId;
+    }
     if (title && title.trim()) topic.title = title.trim();
     if (content && content.trim()) topic.content = content.trim();
     if (category) topic.category = category;
@@ -176,23 +155,14 @@ const updateTopic = async (req, res) => {
       if (isClosed !== undefined) topic.isClosed = isClosed;
     }
 
-    const updatedTopic = await topic.save();
-
-    if (content && content.trim()) {
-      const firstDiscussion = await Discussion.findOne({
-        topic: topic._id,
-        parentDiscussion: null,
+    await topic.save();
+    if (openingId) {
+      await Discussion.updateOne({ _id: openingId, topic: topic._id, isDeleted: { $ne: true } }, {
+        $set: { content: topic.content, isEdited: true, editedAt: new Date() },
       });
-
-      if (firstDiscussion) {
-        firstDiscussion.content = content.trim();
-        firstDiscussion.isEdited = true;
-        firstDiscussion.editedAt = Date.now();
-        await firstDiscussion.save();
-      }
     }
-
-    return res.status(200).json(sanitizeTopicResponse(updatedTopic));
+    const [result] = await prepareForumTopics([topic]);
+    return res.status(200).json(result);
   } catch (error) {
     console.error('Error in updateTopic:', error);
     return res.status(500).json({ message: error.message || 'Erreur lors de la mise a jour du sujet' });
@@ -282,6 +252,16 @@ const createDiscussion = async (req, res) => {
       return res.status(403).json({ message: 'Ce sujet est ferme, vous ne pouvez plus y repondre' });
     }
 
+    if (parentDiscussionId) {
+      if (!Discussion.base.isObjectIdOrHexString(parentDiscussionId)) {
+        return res.status(400).json({ message: 'Identifiant du message parent invalide' });
+      }
+      const parent = await Discussion.findOne({ _id: parentDiscussionId, topic: topicId }).select('isDeleted');
+      if (!parent) return res.status(404).json({ message: 'Message parent introuvable dans ce sujet' });
+      if (parent.isDeleted) return res.status(410).json({ message: 'Le message parent a été supprimé' });
+    }
+    await rememberOpening(topic);
+
     const attachments = [];
 
     for (const file of files.slice(0, 5)) {
@@ -327,7 +307,10 @@ const createDiscussion = async (req, res) => {
         },
       });
 
-    return res.status(201).json(sanitizeDiscussionResponse(populatedDiscussion));
+    const plain = sanitizeDiscussionResponse(populatedDiscussion);
+    plain.replyToUser = plain.parentDiscussion && !plain.parentDiscussion.isDeleted ? plain.parentDiscussion.user : null;
+    const [result] = await addPublicForumAvatars([plain]);
+    return res.status(201).json(result);
   } catch (error) {
     console.error('Error in createDiscussion:', error);
     return res.status(500).json({ message: error.message || 'Erreur lors de la creation de la discussion' });
@@ -341,7 +324,7 @@ const getDiscussions = async (req, res) => {
   try {
     const topicId = req.params.id;
     const page = Math.max(1, parseInt(req.query.page, 10) || 1);
-    const limit = parseInt(req.query.limit, 10) || 20;
+    const limit = Math.max(1, Math.min(50, parseInt(req.query.limit, 10) || 20));
     const skip = (page - 1) * limit;
 
     const topic = await Topic.findById(topicId);
@@ -350,21 +333,7 @@ const getDiscussions = async (req, res) => {
       return res.status(404).json({ message: 'Sujet non trouve' });
     }
 
-    const mainDiscussions = await Discussion.find({
-      topic: topicId,
-      parentDiscussion: null,
-    })
-      .sort({ createdAt: 1 })
-      .skip(skip)
-      .limit(limit)
-      .populate('user', 'username')
-      .populate({
-        path: 'replies',
-        populate: {
-          path: 'user',
-          select: 'username',
-        },
-      });
+    const discussions = await readDiscussionThreads(topicId, skip, limit);
 
     const total = await Discussion.countDocuments({
       topic: topicId,
@@ -372,7 +341,7 @@ const getDiscussions = async (req, res) => {
     });
 
     return res.status(200).json({
-      discussions: mainDiscussions.map(sanitizeDiscussionResponse),
+      discussions,
       pagination: {
         page,
         limit,
@@ -407,13 +376,21 @@ const updateDiscussion = async (req, res) => {
       return res.status(403).json({ message: 'Non autorise a modifier cette discussion' });
     }
 
+    if (discussion.isDeleted) {
+      return res.status(410).json({ message: 'Ce message a été supprimé' });
+    }
+    const topic = await Topic.findById(discussion.topic);
+    if (topic) await rememberOpening(topic);
+
     discussion.content = content.trim();
     discussion.isEdited = true;
     discussion.editedAt = Date.now();
 
     const updatedDiscussion = await discussion.save();
 
-    return res.status(200).json(sanitizeDiscussionResponse(updatedDiscussion));
+    await updatedDiscussion.populate('user', 'username');
+    const [result] = await addPublicForumAvatars([sanitizeDiscussionResponse(updatedDiscussion)]);
+    return res.status(200).json(result);
   } catch (error) {
     console.error('Error in updateDiscussion:', error);
     return res.status(500).json({ message: error.message || 'Erreur lors de la mise a jour de la discussion' });
@@ -435,11 +412,15 @@ const deleteDiscussion = async (req, res) => {
       return res.status(403).json({ message: 'Non autorise a supprimer cette discussion' });
     }
 
+    const topic = await Topic.findById(discussion.topic);
+    if (topic) await rememberOpening(topic);
+
     const isMainDiscussion = discussion.parentDiscussion === null;
     const hasReplies = await Discussion.exists({ parentDiscussion: discussion._id });
 
     if (isMainDiscussion || hasReplies) {
       discussion.content = '[Ce message a ete supprime]';
+      discussion.attachments = [];
       discussion.isDeleted = true;
       await discussion.save();
     } else {

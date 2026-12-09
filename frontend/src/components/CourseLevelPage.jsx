@@ -75,7 +75,7 @@ function CourseLevelPage() {
           <p className="mt-3 max-w-2xl text-[17px] leading-7 text-ink-700">{LEVEL_LEAD[level.id] || level.intro}</p>
           {level.id === 'terminale' && (
             <Link to="/bac" className="btn-secondary mt-4">
-              <GraduationCap size={17} aria-hidden="true" />Préparer l’écrit et l’oral<ArrowRight size={15} aria-hidden="true" />
+              <GraduationCap size={17} aria-hidden="true" />Dossiers d’entraînement au bac<ArrowRight size={15} aria-hidden="true" />
             </Link>
           )}
         </div>

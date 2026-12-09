@@ -1,6 +1,6 @@
 import React, { useEffect } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
-import { ArrowRight, ArrowUpRight, BookOpen, ChartNoAxesCombined, ClipboardList, Clock3, Files, FlaskConical, Gauge, NotebookPen, Pipette, Ruler, Scale, Timer } from 'lucide-react';
+import { ArrowRight, ArrowUpRight, BookOpen, ChartNoAxesCombined, ClipboardList, Clock3, FlaskConical, Gauge, Pipette, Ruler, Scale, Timer } from 'lucide-react';
 import { getLaboratoryActivities } from '../data/laboratoryActivities';
 import { workshopIndex } from '../data/workshopIndex';
 import PageHero from './ui/PageHero';
@@ -32,22 +32,22 @@ export default function LaboratoryPage() {
     <>
       <PageHero
         eyebrow="Laboratoire"
-        title={[{ text: 'Mesurer, comparer,' }, { text: 'conclure.', className: 'accent-italic' }]}
-        lead="Choisis un atelier pour t’exercer, retrouve le travail à faire en classe ou consulte le retour sur une copie remise."
+        title={[{ text: 'Les ateliers' }, { text: 'et les TP', className: 'accent-italic' }]}
+        lead="Entraîne-toi à lire des résultats, choisir du matériel et faire des calculs. Pour rendre un travail à ton enseignant, ouvre le TP de métrologie."
         image={PHOTOS.metrologie}
         figureNumber={4}
         frameClassName="aspect-[4/3]"
         actions={<nav aria-label="Actions du laboratoire" className="flex flex-wrap gap-2">
-          <a href="#entrainements" className="btn-primary"><BookOpen size={16} aria-hidden="true" />Entraînement</a>
-          <a href="#seances" className="btn-secondary"><FlaskConical size={16} aria-hidden="true" />Travail en classe</a>
-          <Link to="/mes-copies" className="btn-secondary"><Files size={16} aria-hidden="true" />Mes copies</Link>
+          <a href="#entrainements" className="btn-primary"><BookOpen size={16} aria-hidden="true" />Choisir un atelier</a>
+          <a href="#seances" className="btn-secondary"><FlaskConical size={16} aria-hidden="true" />Accéder au TP à rendre</a>
+
         </nav>}
       />
 
       <div className="page">
         <section id="entrainements" aria-labelledby="titre-ateliers" className="mt-12 scroll-mt-24">
-          <h2 id="titre-ateliers" className="font-display text-display-md">Les ateliers en autonomie</h2>
-          <p className="mt-2 max-w-2xl text-sm leading-6 text-ink-600">Chaque atelier propose un document et trois questions. Tu peux réessayer avec un indice et consulter la correction, sans compte.</p>
+          <h2 id="titre-ateliers" className="font-display text-display-md">Dix ateliers pour s’entraîner</h2>
+          <p className="mt-2 max-w-2xl text-sm leading-6 text-ink-600">Chaque atelier propose un document et trois questions autocorrigées. Tu peux réessayer avec un indice, sans compte. Tes réponses restent dans l’atelier.</p>
           <div className="mt-5 flex flex-wrap gap-2" role="group" aria-label="Filtrer les ateliers par classe">
             {[{ id: '', label: 'Toutes les classes' }, ...levels].map(level => {
               const active = level.id ? visibleLevels.length === 1 && visibleLevels[0].id === level.id : visibleLevels.length === levels.length;
@@ -78,13 +78,9 @@ export default function LaboratoryPage() {
           <Link to="/bac" className="btn-secondary mt-6">Dossier de synthèse de Terminale <ArrowRight size={16} /></Link>
         </section>
 
-        <h2 id="seances" className="mt-16 scroll-mt-24 border-b border-ink-900/10 pb-5 font-display text-display-md">Le travail en classe</h2>
-        <div className="mt-5 grid gap-3 md:grid-cols-2">
-          <Link to="/classe" className="card card-hover flex items-start gap-3 p-5"><NotebookPen size={20} className="mt-1 shrink-0 text-biogy-700" aria-hidden="true" /><div><h3 className="text-base font-semibold">Préparer une séance <span aria-hidden="true">→</span></h3><p className="mt-1 text-sm leading-6 text-ink-600">Consignes, durée et ressources à projeter ou à ouvrir avec la classe.</p></div></Link>
-          <Link to="/mes-copies" className="card card-hover flex items-start gap-3 p-5"><Files size={20} className="mt-1 shrink-0 text-biogy-700" aria-hidden="true" /><div><h3 className="text-base font-semibold">Retrouver mes copies <span aria-hidden="true">→</span></h3><p className="mt-1 text-sm leading-6 text-ink-600">Connecte-toi pour voir tes envois confirmés et lire le retour de ton enseignante.</p></div></Link>
-        </div>
-        <h3 className="mt-8 font-display text-2xl">Le TP à compléter</h3>
-        <p className="mt-2 max-w-2xl text-sm leading-6 text-ink-600">Ton brouillon est enregistré sur cet appareil. Tu peux l’exporter, puis te connecter pour remettre ta copie.</p>
+        <h2 id="seances" className="mt-16 scroll-mt-24 border-b border-ink-900/10 pb-5 font-display text-display-md">Le TP à rendre</h2>
+        <p className="mt-4 max-w-2xl text-sm leading-6 text-ink-600">Tu peux commencer sans compte dans cet onglet. En te connectant depuis le TP, tu pourras choisir de reprendre ton brouillon puis sélectionner « Envoyer ma copie ».</p>
+        <p className="mt-2 text-sm"><Link to="/mes-copies" className="font-semibold text-biogy-700 underline underline-offset-4">Mes TP envoyés</Link> · Consulter mes remises et les retours de mon enseignant.</p>
 
         <div className="mt-8 grid gap-6">
           {activities.map((activity) => (
@@ -93,7 +89,6 @@ export default function LaboratoryPage() {
                 <div className="paper-grid relative flex flex-col justify-between gap-6 border-b border-surface-line bg-paper-50 p-7 md:border-b-0 md:border-r">
                   <span className="tag w-fit">{activity.code} · Première</span>
                   <Pencil drawing={PENCILS.pipette} className="mx-auto w-[46%] md:w-[58%]" />
-                  <p className="font-display text-xl italic leading-snug text-ink-700">Observer.<br />Mesurer.<br />Conclure.</p>
                 </div>
                 <div className="flex flex-col p-7 sm:p-10">
                   <div className="flex flex-wrap items-center gap-3">
@@ -110,8 +105,8 @@ export default function LaboratoryPage() {
                     ))}
                   </ul>
                   <div className="mt-8 flex flex-wrap gap-3">
-                    <a href={activity.launchPath} className="btn-primary px-6">Ouvrir la séance <ArrowRight size={16} className="btn-arrow" /></a>
-                    <Link to={`/laboratoire/${activity.id}`} className="btn-secondary px-6">Objectifs & préparation <ArrowUpRight size={15} /></Link>
+                    <a href={activity.launchPath} className="btn-primary px-6">Commencer ou reprendre ce TP <ArrowRight size={16} className="btn-arrow" /></a>
+                    <Link to={`/laboratoire/${activity.id}`} className="btn-secondary px-6">Préparer le TP <ArrowUpRight size={15} /></Link>
                   </div>
                 </div>
               </article>

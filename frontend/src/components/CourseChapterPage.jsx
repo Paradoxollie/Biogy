@@ -1488,6 +1488,7 @@ function CourseChapterPage() {
 
       {contentItem?.content && <nav aria-label="Poursuivre la lecture" className="no-print mt-12 flex flex-wrap items-center justify-between gap-4 border-t border-ink-900/15 pt-5">
         <Link to={lesson && chapter.lessons.length > 1 ? chapterPath : `/apprendre/${level.id}`} className="btn-secondary"><FaAngleRight className="rotate-180" />{lesson && chapter.lessons.length > 1 ? 'Sommaire du chapitre' : `Sommaire de ${level.title}`}</Link>
+        <Link to={`/revisions?niveau=${level.id}&mode=cartes&cours=${contentItem.id}`} className="btn-secondary">Réviser avec les cartes de ce cours</Link>
         {nextLesson?.content && <Link to={`${chapterPath}/${nextLesson.id}`} className="text-sm font-semibold text-biogy-800">Leçon suivante · {nextLesson.title} →</Link>}
       </nav>}
 

@@ -18,6 +18,10 @@ const topicSchema = new mongoose.Schema({
     ref: 'User',
     required: true
   },
+  openingDiscussionId: {
+    type: mongoose.Schema.Types.ObjectId,
+    ref: 'Discussion'
+  },
   category: {
     type: String,
     enum: ['general', 'question', 'projet', 'methode', 'actualite', 'autre'],
@@ -51,23 +55,6 @@ const topicSchema = new mongoose.Schema({
   timestamps: true,
   toJSON: { virtuals: true },
   toObject: { virtuals: true }
-});
-
-// Virtuel pour le nombre de discussions
-topicSchema.virtual('discussionCount', {
-  ref: 'Discussion',
-  localField: '_id',
-  foreignField: 'topic',
-  count: true
-});
-
-// Virtuel pour la dernière discussion
-topicSchema.virtual('lastDiscussion', {
-  ref: 'Discussion',
-  localField: '_id',
-  foreignField: 'topic',
-  justOne: true,
-  options: { sort: { createdAt: -1 } }
 });
 
 // Méthode pour incrémenter les vues
