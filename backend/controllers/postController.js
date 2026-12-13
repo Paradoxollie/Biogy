@@ -63,6 +63,16 @@ const createPost = async (req, res, next) => {
   }
 };
 
+// Le retour est réservé à l’auteur, y compris pour un projet publié.
+const ownProjects = async (req, res, next) => {
+  try {
+    const projects = await Post.find({ user: req.user._id })
+      .select('caption fileType status createdAt moderatedAt +feedback')
+      .sort({ createdAt: -1 }).lean();
+    res.set('Cache-Control', 'private, no-store').json(projects);
+  } catch (error) { next(error); }
+};
+
 // @desc    Récupérer tous les posts approuvés
 // @route   GET /api/posts
 // @access  Public
@@ -259,4 +269,4 @@ const deleteComment = async (req, res) => {
   }
 };
 
-module.exports = { createPost, getApprovedPosts, likePost, commentPost, deletePost, deleteComment };
+module.exports = { ownProjects, createPost, getApprovedPosts, likePost, commentPost, deletePost, deleteComment };

@@ -51,6 +51,7 @@ const postSchema = new mongoose.Schema({
     ref: 'User'
   }],
   comments: [commentSchema],
+  feedback: { type: String, trim: true, maxlength: 500, select: false },
   moderatedAt: {
     type: Date,
     default: null,

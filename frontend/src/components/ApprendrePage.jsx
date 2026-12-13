@@ -44,12 +44,12 @@ export default function ApprendrePage({ quiz = false }) {
       <div>
         <h1 className="font-display text-display-lg">{quiz ? 'Quiz' : 'Cours'} <em className="accent-italic">{heading}</em></h1>
         <p className="mt-1 leading-6 text-ink-600">
-          {quiz ? 'Choisis une notion. Tu peux reprendre une série interrompue ou revoir tes erreurs.' : 'Ouvre directement la leçon ou teste tes connaissances avec son quiz.'}
+          {quiz ? 'Choisis un quiz, reprends une série en cours ou corrige tes erreurs.' : 'Choisis un thème ou cherche directement une notion.'}
         </p>
       </div>
-      {selected?.id === 'terminale' ? <Link to="/bac" className="btn-secondary"><GraduationCap size={17} />Dossiers d’entraînement au bac</Link>
+      {selected?.id === 'terminale' ? <Link to="/bac" className="btn-secondary"><GraduationCap size={17} /><span className="hidden sm:inline">Dossiers d’entraînement au bac</span><span className="sm:hidden">Bac</span></Link>
         : <Link to={quiz ? `/revisions?niveau=${selected?.id || 'premiere'}` : '/progression'} className="btn-secondary">
-          {quiz ? 'Révisions par méthode' : 'Ma progression'} <ArrowRight size={16} />
+          {quiz ? <span>Révisions<span className="hidden sm:inline"> par méthode</span></span> : <><span className="hidden sm:inline">Ma progression</span><span className="sm:hidden">Progression</span></>} <ArrowRight size={16} />
         </Link>}
     </header>
 

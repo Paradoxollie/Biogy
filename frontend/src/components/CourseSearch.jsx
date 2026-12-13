@@ -1,20 +1,21 @@
 import React, { useEffect, useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
-import { Bookmark, BookOpen, Check, CircleHelp, CornerDownRight, Search, SlidersHorizontal, X } from 'lucide-react';
+import { Apple, ArrowUp, Bookmark, BookOpen, ChartSpline, Check, CircleHelp, ClipboardCheck,
+  CornerDownRight, Dna, FlaskConical, HeartPulse, Hexagon, Layers3, Microscope,
+  Presentation, RotateCcw, Search, SlidersHorizontal, X } from 'lucide-react';
 import { loadFullTextIndex, searchCourses, suggestCourse } from '../data/courseIndex';
 import { findPassage } from '../data/searchMatch';
+import { chapterLabels, sharedTopics, studyTopics, topicOf } from '../data/studyTopics';
+import { PENCILS } from '../data/visuals';
 import { catalog } from '../services/progress';
 import { useProgress } from '../context/ProgressContext';
 import useStudyProgress from '../hooks/useStudyProgress';
+import './topic-colors.css';
 
-const subjects = {
-  'biotechnologies-transversal': 'Travail au laboratoire',
-  'biotechnologies-fondamentaux': 'Techniques de biotechnologies',
-  'biochimie-biologie-thematiques': 'Nutrition et reproduction',
-  'biochimie-biologie-transversaux': 'Cellules, molécules et méthodes',
-  'partie-s': 'Mécanismes du vivant',
-  'partie-t': 'Technologies',
-  'partie-l': 'Laboratoire et projet',
+const icons = {
+  lagoon: ClipboardCheck, cobalt: Microscope, orchard: Apple,
+  berry: Dna, iris: Hexagon, umber: ChartSpline,
+  marine: HeartPulse, indigo: FlaskConical, rust: Presentation,
 };
 
 export function useTextIndex(query) {
@@ -35,7 +36,7 @@ export function useTextIndex(query) {
   };
 }
 
-function LessonRow({ item, quiz, records, bookmarked, completed, query }) {
+function LessonRow({ item, quiz, records, bookmarked, completed, query, topic, heading }) {
   const passage = query ? findPassage(item, query) : null;
   const course = records['course:' + item.id];
   const figure = !quiz && catalog['figure:' + item.id];
@@ -43,39 +44,91 @@ function LessonRow({ item, quiz, records, bookmarked, completed, query }) {
   const total = catalog['quiz:' + item.id].total;
   const mistakes = result?.missed?.filter(i => !result.corrected?.includes(i)).length || 0;
   const retry = !result?.pending && mistakes > 0;
-  const label = result?.pending ? 'Reprendre' : retry ? 'Revoir' : result?.attempts ? 'Refaire' : 'Quiz';
+  const label = result?.pending ? 'Continuer' : retry ? 'Corriger' : result?.attempts ? 'Refaire' : 'Quiz';
+  const viewed = course?.reviewed || (course?.total && course.marked?.length === course.total) || completed;
+  const [short, focus] = chapterLabels[item.code] || [item.title, item.summary];
+  const headingText = query.trim() ? item.title : short;
+  const quizUrl = item.path + (retry ? '?onglet=quiz&reprise=1' : '?onglet=quiz');
   const courseLink = <Link key="lesson" to={item.path} className="library-action" aria-label={`Cours · ${item.title}`}>
     <BookOpen size={16} aria-hidden="true" />Cours
   </Link>;
-  const quizLink = <Link key="quiz" to={item.path + (retry ? '?onglet=quiz&reprise=1' : '?onglet=quiz')} className="library-action" aria-label={`${label} · ${item.title} · ${total} questions`}>
-    <CircleHelp size={16} aria-hidden="true" />{label}
+  const quizLink = <Link key="quiz" to={quizUrl} className="library-action" aria-label={`${quiz && label === 'Quiz' ? 'Commencer le quiz' : label} · ${item.title} · ${retry ? mistakes : total} ${retry && mistakes === 1 ? 'question' : 'questions'}`}>
+    {retry ? <RotateCcw size={16} aria-hidden="true" /> : <CircleHelp size={16} aria-hidden="true" />}{quiz && label === 'Quiz' ? 'Commencer' : label}
   </Link>;
-  return <li className="lesson-row">
-    <div className="min-w-0">
+  const position = result?.pending?.count || 0;
+  const ActivityIcon = icons[topic.color];
+  return <li className="lesson-row" data-topic={topic.color}>
+    <div className="lesson-main">
       <div className="lesson-meta">
-        <span>{item.levelTitle} · {item.code}</span>
+        <b className="lesson-code"><span className="sr-only">Chapitre </span>{item.code}</b>
+        {!heading && <span className="library-context"><ActivityIcon size={15} aria-hidden="true" />{item.levelTitle} · {topic.label}</span>}
         {bookmarked && <Bookmark size={14} fill="currentColor" aria-label="Favori" />}
-        {(course?.reviewed ?? completed) ? <span className="inline-flex items-center gap-1"><Check size={14} /> Revu</span>
-          : !!course?.marked?.length && <span>{course.marked.length}/{course.total} parties lues</span>}
-        {result?.pending ? <span>Quiz en cours · {result.pending.count}/{total}</span> :
-          result?.attempts ? <span>Dernier quiz · {result.last}/{total}{retry ? ` · ${mistakes} à revoir` : result.corrected?.length ? ' · erreurs corrigées' : ''}</span> : quiz && <span>{total} questions</span>}
+        {!quiz && (viewed ? <span className="chapter-done"><Check size={16} aria-hidden="true" />Revu</span> :
+          !!course?.marked?.length && <span>{course.marked.length}/{course.total} parties lues</span>)}
+        {result?.pending ? <span className="lesson-state">Quiz en cours · {position}/{total}</span> :
+          result?.attempts ? <span className={retry ? 'lesson-state' : 'chapter-done'}>Dernier quiz · {result.last}/{total}{retry ? ` · ${mistakes} à corriger` : result.corrected?.length ? ' · Erreurs corrigées' : ''}</span> :
+            quiz && <span>{total} questions</span>}
       </div>
-      <h3><Link to={quiz ? item.path + '?onglet=quiz' : item.path}>{item.title}</Link></h3>
-      {passage ? <Link to={passage.path} className="search-passage">
-        <CornerDownRight className="mt-1 shrink-0" size={15} aria-hidden="true" />
-        <span><b>{passage.label}</b> · {passage.title}</span>
-      </Link> : !quiz && item.summary && <p className="mt-1.5 hidden text-sm leading-6 text-ink-600 lg:block">{item.summary}</p>}
-      {figure && <Link to={item.path + '#figure-interactive'} className="search-passage">
-        <SlidersHorizontal size={15} className="mt-1 shrink-0" aria-hidden="true" />
-        <span>Figure · {figure.title}{records['figure:' + item.id]?.last === 1 ? ' · Réussie' : ''}</span>
-      </Link>}
+      <div className="lesson-overview">
+        <h3><Link to={quiz ? quizUrl : item.path} title={item.title}>{headingText}</Link></h3>
+        {passage ? <Link to={passage.path} className="search-passage">
+          <CornerDownRight className="mt-1 shrink-0" size={15} aria-hidden="true" />
+          <span><b>{passage.label}</b> · {passage.title}</span>
+        </Link> : <p>{focus}</p>}
+        {figure && <Link to={item.path + '#figure-interactive'} className="search-passage">
+          <SlidersHorizontal size={15} className="mt-0.5 shrink-0" aria-hidden="true" />
+          <span>Figure · {figure.title}{records['figure:' + item.id]?.last === 1 ? ' · Réussie' : ''}</span>
+        </Link>}
+      </div>
     </div>
     <div className="library-actions">{quiz ? [quizLink, courseLink] : [courseLink, quizLink]}</div>
   </li>;
 }
 
+function GroupTitle({ topic, count, quiz, level }) {
+  const Icon = icons[topic.color];
+  return <div className="topic-title" data-topic={topic.color}>
+    <Icon aria-hidden="true" strokeWidth={1.6} />
+    <div>
+      <p>{level} · {count} {quiz ? 'quiz' : 'cours'}</p>
+      <h2>{topic.label}</h2>
+    </div>
+    <img alt="" src={PENCILS[topic.art].src} loading="lazy" decoding="async" aria-hidden="true" />
+  </div>;
+}
+
+function TopicMenu({ groups, levels, count, active, onChange }) {
+  const button = (topic, level) => {
+    const Icon = topic ? icons[topic.color] : Layers3;
+    return <button type="button" key={topic?.id || 'all'} data-topic={topic?.color}
+      aria-pressed={active === (topic?.id || '')} onClick={() => onChange(topic?.id || '')}>
+      <Icon aria-hidden="true" size={18} />
+      <span>{topic?.label || 'Tous les thèmes'}{level && <span className="sr-only"> · {level}</span>}</span>
+      <span>{topic?.count ?? count}</span>
+    </button>;
+  };
+  return <>
+    <div className="topic-menu">
+      {button(null)}
+      {levels.map(level => <div key={level.id} data-level={level.id}>
+        <h2>{level.shortTitle}</h2>
+        {groups.filter(g => g.level === level.id).map(topic => button(topic, level.shortTitle))}
+      </div>)}
+    </div>
+    <select className="input topic-select" aria-label="Filtrer par thème" value={active} onChange={event => onChange(event.target.value)}>
+      <option value="">Tous les thèmes ({count})</option>
+      {Object.hasOwn(sharedTopics, active) && <option value={active}>Plusieurs thèmes</option>}
+      {levels.map(level => <optgroup key={level.id} label={level.shortTitle}>
+        {groups.filter(g => g.level === level.id).map(({ id, label, count: size }) =>
+          <option key={id} value={id}>{label} ({size})</option>)}
+      </optgroup>)}
+    </select>
+  </>;
+}
+
 export default function CourseSearch({ quiz, selected, levels }) {
   const [params, setParams] = useSearchParams();
+  const [tools, showTools] = useState(false);
   const navigate = useNavigate();
   const { bookmarks, completed } = useStudyProgress();
   const { records } = useProgress();
@@ -83,12 +136,19 @@ export default function CourseSearch({ quiz, selected, levels }) {
   const level = selected?.id || '';
   const favorites = params.get('favoris') === '1';
   const retryOnly = params.get('revoir') === '1';
+  const started = quiz && params.get('encours') === '1';
   const figures = !quiz && params.get('figures') === '1';
   const { pending, partial, retry } = useTextIndex(query);
-  const sections = (selected ? [selected] : levels).flatMap(l => l.sections);
-  const theme = sections.find(s => s.id === params.get('theme'))?.id || '';
+  const choices = selected ? [selected] : levels;
+  const topics = studyTopics.filter(g => !level || level === g.level);
+  const oldTheme = params.get('theme');
+  const theme = topics.some(g => g.id === oldTheme || sharedTopics[oldTheme]?.includes(g.id)) ? oldTheme : '';
   const change = (key, value) => {
+    const target = document.getElementById('catalogue');
+    if (target?.getBoundingClientRect().top < 0 && key !== 'q') target.scrollIntoView({ block: 'start', behavior: 'instant' });
     const next = new URLSearchParams(params);
+    if (key === 'encours' && value) next.delete('revoir');
+    if (key === 'revoir' && value) next.delete('encours');
     if (value) next.set(key, value); else next.delete(key);
     setParams(next, { replace: true, preventScrollReset: true });
   };
@@ -101,53 +161,62 @@ export default function CourseSearch({ quiz, selected, levels }) {
   const results = searchCourses(query, { level, available: true, bookmarks: favorites ? bookmarks : undefined })
     .filter(item => {
       const result = records['quiz:' + item.id];
-      return item.content && (!figures || catalog['figure:' + item.id]) && (!retryOnly || result?.missed?.some(i => !result.corrected?.includes(i)));
+      return item.content && (!figures || catalog['figure:' + item.id]) && (!started || result?.pending) && (!retryOnly || (!result?.pending && result?.missed?.some(i => !result.corrected?.includes(i))));
     });
-  const matches = theme ? results.filter(item => item.sectionId === theme) : results;
-  const suggestion = query && !pending && !results.length && !favorites && !figures && !retryOnly && suggestCourse(query, level);
+  const groups = topics.map(topic => {
+    const items = results.filter(item => topicOf(item) === topic.id);
+    return { ...topic, items, count: items.length };
+  });
+  const includesTopic = key => !theme || theme === key || sharedTopics[theme]?.includes(key);
+  const matches = results.filter(item => includesTopic(topicOf(item)));
+  const countFilters = [favorites, retryOnly, figures, started].filter(Boolean).length;
+  const grouped = !query.trim() && !favorites && !retryOnly && !started;
+  const suggestion = query && !pending && !results.length && !favorites && !figures && !retryOnly && !started && suggestCourse(query, level);
   const reset = () => setParams(quiz && level ? { niveau: level } : {}, { replace: true });
-  const filters = [{ id: '', title: 'Tous les thèmes' }, ...sections].map(({ id, title }) => ({
-    id, name: subjects[id] || title, count: id ? results.filter(item => item.sectionId === id).length : results.length,
-  }));
-  return <section aria-label="Rechercher un cours">
+  const renderRow = item => <LessonRow key={item.id} item={item} records={records} quiz={quiz} query={query}
+    topic={groups.find(group => group.id === topicOf(item))} heading={grouped}
+    bookmarked={bookmarks.includes(item.path)} completed={completed.includes(item.path)} />;
+  return <section className={quiz ? 'quiz-library' : 'course-library'} aria-label={quiz ? 'Rechercher un quiz' : 'Rechercher un cours'} id="catalogue">
     <div className="library-tools">
       <div className="library-search bg-white">
         <Search size={20} aria-hidden="true" />
-        <input id="course-search" type="search" aria-label="Rechercher un cours" placeholder="Une notion, un titre, un code…" value={query} onChange={(e) => change('q', e.target.value)} />
+        <input id="course-search" type="search" aria-label="Rechercher un cours" placeholder={quiz ? "Chercher un quiz…" : "Chercher un cours…"} value={query} onChange={(e) => change('q', e.target.value)} />
         {query && <button type="button" className="grid min-h-11 min-w-10 place-items-center" aria-label="Effacer la recherche" onClick={() => { change('q', ''); document.getElementById('course-search')?.focus(); }}><X size={16} /></button>}
       </div>
       <div className="library-levels" role="group" aria-label="Niveau">
         {[{ id: '', shortTitle: 'Tous' }, ...levels].map(item => (
-          <button type="button" key={item.id} aria-pressed={level === item.id} onClick={() => changeLevel(item.id)}>{item.shortTitle}</button>
+          <button type="button" key={item.id} data-level={item.id} aria-pressed={level === item.id} onClick={() => changeLevel(item.id)}>{item.shortTitle}</button>
         ))}
       </div>
     </div>
     <div className="library-body">
       <div className="library-themes">
-        <div className="hidden lg:block">
-          <h2 className="mb-3 text-sm font-semibold">Par thème</h2>
-          {filters.map(({ id, name, count }) => <button type="button" key={id} aria-pressed={theme === id}
-            onClick={() => change('theme', id)}><span>{name}</span><span>{count}</span></button>)}
-        </div>
-        <select className="input lg:hidden" aria-label="Filtrer par thème" value={theme} onChange={event => change('theme', event.target.value)}>
-          {filters.map(({ id, name, count }) => <option key={id} value={id}>{name} ({count})</option>)}
-        </select>
-        <div className="library-checks">
+        <TopicMenu groups={groups} levels={choices} count={results.length} active={theme} onChange={id => change('theme', id)} />
+        <button type="button" className="filter-disclosure" aria-controls="library-checks"
+          aria-expanded={tools} onClick={() => showTools(!tools)}>
+          <SlidersHorizontal size={16} aria-hidden="true" />Filtres{countFilters ? ' · ' + countFilters : ''}
+        </button>
+        <div id="library-checks" className="library-checks" data-visible={tools}>
           <label><input type="checkbox" checked={favorites} onChange={event => change('favoris', event.target.checked ? '1' : '')} />Mes favoris</label>
-          <label><input type="checkbox" checked={retryOnly} onChange={event => change('revoir', event.target.checked ? '1' : '')} />Quiz à revoir</label>
-          {!quiz && <label><input type="checkbox" checked={figures} onChange={event => change('figures', event.target.checked ? '1' : '')} />Figures interactives</label>}
+          <label><input type="checkbox" checked={retryOnly} onChange={event => change('revoir', event.target.checked ? '1' : '')} />À corriger</label>
+          {quiz && <label><input type="checkbox" checked={started} onChange={event => change('encours', event.target.checked ? '1' : '')} />En cours</label>}
+          {!quiz && <label><input type="checkbox" checked={figures} onChange={event => change('figures', event.target.checked ? '1' : '')} />Avec figure</label>}
         </div>
       </div>
       <div className="min-w-0">
-        <div className="flex min-h-10 items-center justify-between gap-2 text-sm text-ink-600">
+        <div className={'library-result-count flex min-h-10 items-center justify-between gap-2 text-sm text-ink-600' + (grouped && !theme && !countFilters && !query ? ' is-default' : '')}>
           <h2 className="sr-only">Résultats</h2>
           <p role="status">{pending ? 'Recherche dans les cours…' : `${matches.length} ${query ? 'résultat' : quiz ? 'quiz' : 'cours'}${query && matches.length > 1 ? 's' : ''}`}</p>
-          {(theme || favorites || figures || query || retryOnly) && <button className="min-h-10 font-semibold text-biogy-800 underline" onClick={reset}>Réinitialiser</button>}
+          {(theme || favorites || figures || query || retryOnly || started) && <button className="min-h-10 font-semibold text-biogy-800 underline" onClick={reset}>Réinitialiser</button>}
         </div>
         {partial && <p className="notice my-3" role="alert">La recherche est limitée aux titres et résumés. <button className="underline" onClick={retry}>Réessayer</button></p>}
-        {matches.length ? <ul>
-          {matches.map(item => <LessonRow key={item.id} item={item} records={records} quiz={quiz} query={query} bookmarked={bookmarks.includes(item.path)} completed={completed.includes(item.path)} />)}
-        </ul> : !pending && <div className="card mt-3 p-6">
+        {matches.length ? (grouped ? groups.map(group => {
+          if (!group.count || !includesTopic(group.id)) return null;
+          return <section key={group.id} className="library-group">
+            <GroupTitle topic={group} count={group.count} quiz={quiz} level={choices.find(l => l.id === group.level).title} />
+            <ul className="chapter-list">{group.items.map(renderRow)}</ul>
+          </section>;
+        }) : <ul className="chapter-list results">{matches.map(renderRow)}</ul>) : !pending && <div className="card mt-3 p-6">
           <h3 className="font-display text-2xl">Aucun résultat pour cette sélection</h3>
           {suggestion && <button className="study-tool" onClick={() => {
             change('q', suggestion);
@@ -157,6 +226,7 @@ export default function CourseSearch({ quiz, selected, levels }) {
             retryOnly ? 'Ce filtre affiche les quiz terminés dans lesquels il te reste des erreurs.' : 'Essaie un mot plus court ou enlève un filtre.'}</p>
           <button className="btn-secondary mt-4" onClick={reset}>Effacer les filtres</button>
         </div>}
+        {matches.length > 4 && <a className="library-up" href="#catalogue"><ArrowUp size={16} aria-hidden="true" />Revenir aux filtres</a>}
       </div>
     </div>
   </section>;

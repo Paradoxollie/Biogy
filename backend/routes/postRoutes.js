@@ -1,5 +1,5 @@
 const express = require('express');
-const { createPost, getApprovedPosts, likePost, commentPost, deletePost, deleteComment } = require('../controllers/postController');
+const { ownProjects, createPost, getApprovedPosts, likePost, commentPost, deletePost, deleteComment } = require('../controllers/postController');
 const { protect, admin } = require('../middleware/authMiddleware');
 const upload = require('../middleware/uploadMiddleware'); // Middleware pour gérer l'upload
 
@@ -7,6 +7,7 @@ const router = express.Router();
 
 // Route pour récupérer tous les posts approuvés (accessible publiquement)
 router.get('/', getApprovedPosts);
+router.get('/mine', protect, ownProjects);
 
 // Route pour créer un nouveau post (protégée, nécessite connexion)
 // upload.single('file') : Middleware Multer pour traiter UN fichier du champ 'file'

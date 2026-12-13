@@ -322,3 +322,15 @@
 
 .lesson-tools .give-work { background: rgb(var(--biogy-100)); color: rgb(var(--biogy-800)); }
 .lesson-tools .give-work:hover { background: rgb(var(--biogy-200)); color: rgb(var(--biogy-900)); }
+
+.lesson-topic-return { display: inline-flex; align-items: center; gap: .52rem; margin-bottom: .58rem; color: rgb(var(--topic)); font-size: .78rem; font-weight: 660; }
+.lesson-topic-return::before { content: ''; width: 1.5rem; height: 3px; border-radius: 2px; background: currentColor; }
+.lesson-topic-return:hover { text-decoration: underline; text-underline-offset: .21em; }
+@media screen {
+  .lesson-reader[data-topic] .lesson-tabs [role=tab][aria-selected=true] { background: rgb(var(--topic)); color: rgb(var(--card)); }
+  .lesson-reader[data-topic] .lesson-tabs [role=tab][aria-selected=false]:hover { color: rgb(var(--topic)); background: rgb(var(--topic) / .08); }
+  .lesson-reader[data-topic] .lesson-hook:not(.has-photo) { background: linear-gradient(112deg, rgb(var(--topic) / .11), rgb(var(--topic) / .04)); }
+  .lesson-reader[data-topic] .lesson-hook .font-display { color: rgb(var(--topic)); }
+  .lesson-reader[data-topic] .lesson-sketch { color: rgb(var(--topic)); }
+  .lesson-reader[data-topic] .lesson-grid [aria-current=location] { color: rgb(var(--topic)); }
+}

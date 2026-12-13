@@ -8,6 +8,9 @@ import {
   resolveCourseSelection,
 } from '../data/stlCurriculum';
 
+import { courseIndex } from '../data/courseIndex';
+import { identifyTopic } from '../data/studyTopics';
+import './topic-colors.css';
 import StudyToolbar from './StudyToolbar';
 import LazyLesson from './lesson/LazyLesson';
 import './lesson/lesson.css';
@@ -116,6 +119,8 @@ function CourseChapterPage() {
     (!resolved.lessonId && chapter.lessons?.length === 1 ? chapter.lessons[0] : null);
   if (resolved.lessonId && !lesson) return <Navigate to={`/apprendre/${level.id}/${chapter.id}`} replace />;
   const contentItem = lesson || (chapter.content ? chapter : null);
+  const entry = courseIndex.find(item => item.id === contentItem?.id && item.content);
+  const topic = entry && identifyTopic(entry);
   const chapterPath = `/apprendre/${level.id}/${chapter.id}`;
   const coursePath = lesson ? `${chapterPath}/${lesson.id}` : chapterPath;
   const workshops = workshopIndex.filter((workshop) => workshop.course.path === coursePath);
@@ -125,7 +130,7 @@ function CourseChapterPage() {
   const nextLesson = lesson && chapter.lessons[chapter.lessons.indexOf(lesson) + 1];
 
   return (
-    <div className="page lesson-reader pb-8">
+    <div className="page lesson-reader pb-8" data-topic={topic?.color}>
       <div className="lesson-context">
       <nav className="no-print flex flex-wrap items-center gap-x-2 gap-y-1 text-[13px] font-medium text-ink-500" aria-label="Fil d’Ariane">
         <Link to={quizTab ? '/quiz' : '/apprendre'} className="link-draw hover:text-ink-900">{quizTab ? 'Quiz' : 'Cours'}</Link>
@@ -143,6 +148,9 @@ function CourseChapterPage() {
       {contentItem?.content && <StudyToolbar id={contentItem.id} path={coursePath} title={contentItem.title} levelTitle={level.title} />}
       </div>
       <header className="lesson-heading">
+        {topic && <Link className="lesson-topic-return no-print" to={(quizTab ? '/quiz?niveau=' + level.id + '&theme=' : '/apprendre/' + level.id + '?theme=') + topic.id}>
+          {topic.label}
+        </Link>}
         <div className="print-heading hidden print:flex">
           <span>{level.title} · {lesson?.code || chapter.code}</span>
           <span><span className="print-title">{printTitle}</span><span className="print-case-title hidden">Copie à corriger</span><span className="print-figure-title hidden">Lecture de figure</span><span className="print-key"> · Corrigé</span></span>

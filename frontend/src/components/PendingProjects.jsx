@@ -13,6 +13,7 @@ const decisions = {
 function ProjectReview({ post, token, onDone, onUnauthorized }) {
   const author = post.user?.username || 'Compte supprimé';
   const [action, setAction] = useState('');
+  const [feedback, setFeedback] = useState('');
   const [failed, setFailed] = useState(false);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState('');
@@ -27,7 +28,8 @@ function ProjectReview({ post, token, onDone, onUnauthorized }) {
     try {
       const remove = action === 'remove';
       const result = await apiRequest('/admin/posts/' + post._id + (remove ? '?pending=1' : '/' + action), {
-        method: remove ? 'DELETE' : 'PUT', headers: { Authorization: 'Bearer ' + token },
+        method: remove ? 'DELETE' : 'PUT', headers: { Authorization: 'Bearer ' + token, 'Content-Type': 'application/json' },
+        body: remove ? undefined : JSON.stringify({ feedback: feedback.trim() }),
       });
       onDone(post._id, result.cleanupPending ? result.message : decision.message);
     } catch (reason) {
@@ -49,6 +51,12 @@ function ProjectReview({ post, token, onDone, onUnauthorized }) {
       {decision ? <div className="rounded-card border border-surface-line bg-white p-4">
         <p ref={confirm} tabIndex={-1} className="font-semibold outline-none">{decision.name} ce projet ?</p>
         <p className="mt-2 text-sm leading-6 text-ink-700">{decision.help}</p>
+        {action !== 'remove' && <label className="mt-3 block text-sm leading-6">
+          <strong>Retour privé à {author}</strong> (facultatif)
+          <textarea className="mt-1 block w-full rounded-md border border-surface-line bg-paper-50 p-2 text-base"
+            rows={3} maxLength={500} disabled={saving} value={feedback} onChange={event => setFeedback(event.target.value)} />
+          <span className="block text-ink-600">Visible dans « Mes envois » · {feedback.length}/500</span>
+        </label>}
         {error && <p className="my-2 text-sm text-accent-800" role="alert">{error}</p>}
         <div className="mt-3 flex flex-wrap gap-2">
           <button type="button" className="btn-primary" onClick={submit} disabled={saving || (action === 'approve' && failed)}>{saving ? 'Enregistrement…' : 'Confirmer'}</button>

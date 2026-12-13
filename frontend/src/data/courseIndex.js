@@ -1,3 +1,4 @@
+import { chapterLabels } from './studyTopics';
 import { getCourseLevels } from './stlCurriculum';
 import { parseSearch, searchScore, suggestSearch } from './searchMatch';
 import { lessonVocabulary, linkSections, normalizeSearch, unpackVocabulary } from './searchText.mjs';
@@ -12,7 +13,7 @@ export const courseIndex = getCourseLevels().flatMap((level) => level.sections.f
     const moduleCode = chapter.id.startsWith('module-') ? normalizeSearch(chapter.code) : '';
     const alias = item.path !== base ? [chapter.code, chapter.title, ...(singleLesson ? [chapter.summary] : [])] : [];
     const heading = normalizeSearch(item.title);
-    const description = normalizeSearch([item.code, item.title, item.summary, ...(item.skills || []), ...alias].join(' '));
+    const description = normalizeSearch([item.code, item.title, item.summary, ...(item.content ? chapterLabels[item.code] || [] : []), ...(item.skills || []), ...alias].join(' '));
     return {
       ...item, levelId: level.id, levelTitle: level.title, sectionId: section.id, sectionTitle: section.title,
       available: Boolean(item.content || item.lessons?.some((lesson) => lesson.content)),

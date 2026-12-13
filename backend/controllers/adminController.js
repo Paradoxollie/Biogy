@@ -46,9 +46,13 @@ function reviewProject(status) {
   return async (req, res, next) => {
     try {
       if (!/^[0-9a-f]{24}$/i.test(req.params.id)) return res.status(400).json({ message: 'Identifiant de projet invalide.' });
+      const feedback = req.body?.feedback ?? '';
+      if (typeof feedback !== 'string' || feedback.trim().length > 500) {
+        return res.status(400).json({ message: 'Limite le retour à 500 caractères.' });
+      }
       const post = await Post.findOneAndUpdate(
         { _id: req.params.id, status: 'pending' },
-        { $set: { status, moderatedAt: new Date(), moderatedBy: req.user._id } },
+        { $set: { status, feedback: feedback.trim(), moderatedAt: new Date(), moderatedBy: req.user._id } },
         { returnDocument: 'after' },
       );
       if (!post) return res.status(409).json({ message: 'Ce projet a déjà été traité. Actualise la liste.' });

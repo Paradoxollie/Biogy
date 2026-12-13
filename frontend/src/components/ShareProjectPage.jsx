@@ -57,7 +57,7 @@ function SubmissionForm({ user, personal }) {
     try {
       const res = await fetch(`${BROWSER_API_URL}/posts`, { method: 'POST', headers: { Authorization: `Bearer ${user.token}` }, body });
       const data = await res.json().catch(() => null);
-      if (!res.ok || !data) throw Error(data?.message || 'L’envoi n’a pas abouti. Ton brouillon est toujours disponible.');
+      if (!res.ok || !data?.post?._id) throw Error(data?.message || 'L’envoi n’a pas abouti. Ton brouillon est toujours disponible.');
       setFile(null);
       editCaption('');
       setConsent(false);
@@ -71,7 +71,7 @@ function SubmissionForm({ user, personal }) {
     <CheckCircle2 className="text-biogy-700" size={30} />
     <h2 className="mt-3 font-display text-3xl">Contribution en attente de validation</h2>
     <p className="mt-2 leading-7 text-ink-700">L’enseignant a reçu ton fichier et ta légende. Ta contribution apparaîtra dans la galerie publique après son accord.</p>
-    <div className="mt-4 flex flex-wrap gap-3"><Link to="/projets" className="btn-primary">Voir la galerie <ArrowRight size={16} /></Link><button type="button" className="btn-secondary" onClick={() => setStatus('editing')}>Préparer un autre envoi</button></div>
+    <div className="mt-4 flex flex-wrap gap-3"><Link to="/projets?envois=1" className="btn-primary">Suivre mon envoi <ArrowRight size={16} /></Link><button type="button" className="btn-secondary" onClick={() => setStatus('editing')}>Préparer un autre envoi</button></div>
   </section>;
   return <form onSubmit={submit} aria-busy={sending} className="mt-7 space-y-5">
     <fieldset disabled={sending} className="min-w-0 space-y-5">
