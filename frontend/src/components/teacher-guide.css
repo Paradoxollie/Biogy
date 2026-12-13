@@ -45,11 +45,18 @@
 }
 .teacher-guide-body h3 { font-family: var(--font-display, Newsreader), serif; font-size: 1.45rem; line-height: 1.25; margin-bottom: .35rem; }
 .teacher-guide-body aside { padding: 1rem; margin-bottom: 1.25rem; background: rgb(var(--biogy-50)); border-radius: .75rem; }
-.teacher-guide-body a { color: rgb(var(--biogy-800)); text-decoration: underline; text-underline-offset: .15em; font-weight: 600; }
+.teacher-guide-body a:not(.btn-primary,.btn-secondary) { color: rgb(var(--biogy-800)); text-decoration: underline; text-underline-offset: .15em; font-weight: 600; }
 .teacher-guide-body details { border-top: 1px solid rgb(var(--paper-300)); }
 .teacher-guide-body summary { cursor: pointer; font-weight: 600; padding-block: .8rem; }
 .teacher-guide-body details[open] { padding-bottom: .9rem; }
 .teacher-guide :is(summary, a) { scroll-margin-block: 5rem 1rem; }
+.teacher-guide-body .teacher-resources { border-top: 0; border-bottom: 1px solid rgb(var(--paper-300)); margin-bottom: 1rem; }
+.teacher-resources summary { color: rgb(var(--biogy-800)); }
+.teacher-packs { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%,14rem),1fr)); gap: .75rem; margin-block: 1rem; }
+.teacher-packs section { display: flex; flex-direction: column; align-items: flex-start; gap: .5rem; border: 1px solid rgb(var(--paper-300)); padding: .92rem; border-radius: .65rem; }
+.teacher-packs section:first-child { background: rgb(var(--biogy-50)); }
+.teacher-packs section a { margin-top: auto; font-size: .865rem; }
+.teacher-packs section p { font-size: .875rem; line-height: 1.55; }
 @media (max-width: 650px) {
   .teacher-bar { margin-bottom: .75rem; }
   .teacher-bar h1 { font-size: clamp(1.48rem, 6.95vw, 2.1rem); line-height: 1.1; }

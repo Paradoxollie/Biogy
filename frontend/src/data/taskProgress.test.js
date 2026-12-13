@@ -2,6 +2,7 @@ import { describe, it, expect } from 'vitest';
 import { mergeProgress, catalog } from '../../../backend/learning/progress.mjs';
 import { taskProgress, taskDate, taskSteps } from './progressSummary';
 import { lessonTask } from './lessonTask';
+import { writingLinks } from './lessonLinks';
 import { courseIndex } from './courseIndex';
 
 const id = 's1-enzymes-voies';
@@ -18,6 +19,17 @@ function checks(kind, checked) {
 }
 
 describe('travail de la classe', () => {
+  it('partage le support voulu sans le corrigé, les paramètres privés ni une fausse question', () => {
+    expect(writingLinks('autre', 'exam')).toBeNull();
+    expect(writingLinks('pommes', 'chrono').menu.initial).toBe('/bac/synthese/pommes?mode=chrono');
+    expect(writingLinks('bleu', 'bac').menu.initial).toBe('/bac/synthese/bleu?mode=bac');
+    expect(writingLinks('bleu', 'exam', '#question-99').menu.initial).toBe('/bac/blanc');
+    expect(writingLinks('bleu', 'exam', '#question-14&code=exemple').menu.initial).toBe('/bac/blanc');
+    const { menu } = writingLinks('bleu', 'exam', '#question-14');
+    expect(menu.initial).toBe('/bac/blanc#question-14');
+    expect(menu.groups.flatMap(([, choices]) => choices.map(([link]) => link)).every(link =>
+      /^\/(?:supports\/biogy-|bac\/)/.test(link) && !link.includes('corrige'))).toBe(true);
+  });
   it('donne chaque dossier en utilisant les étapes déjà déclarées, sans le texte des élèves', () => {
     for (const lesson of Object.keys(catalog).filter(key => key.startsWith('synthese:'))) {
       const task = { lesson, ...lessonTask(lesson, 'writing') };

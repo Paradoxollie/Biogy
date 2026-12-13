@@ -1,6 +1,7 @@
 // Les mêmes notations que dans les chapitres. L'exemple du verso et le
 // calcul à essayer ont volontairement des données différentes.
 import { formulaCourses } from '../../../backend/learning/formulas.mjs';
+import { challenges } from './formulaChallenges.mjs';
 
 export const families = {
   solutions: ['Solutions', 'cobalt'],
@@ -14,7 +15,7 @@ export const families = {
 const card = (id, family, title, formula, purpose, terms, example, [task, result, unit, correction]) => ({
   id, family, courses: formulaCourses[id],
   content: { title, formula, purpose, terms, example, note: '' },
-  practice: { task, result, unit, correction },
+  practice: { task, result, unit, correction, ...challenges[id] },
 });
 
 export const formulas = [

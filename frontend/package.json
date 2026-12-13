@@ -10,7 +10,7 @@
     "start": "vite --host 127.0.0.1 --port 3000",
     "dev": "vite --host 127.0.0.1 --port 3000",
     "build": "vite build",
-    "supports": "npm run build && node scripts/print-revision-kit.mjs",
+    "supports": "vite build --mode supports && node scripts/print-revision-kit.mjs",
     "preview": "vite preview --host 127.0.0.1 --port 3000",
     "test": "vitest run",
     "test:browser": "node scripts/classroom-smoke.mjs"

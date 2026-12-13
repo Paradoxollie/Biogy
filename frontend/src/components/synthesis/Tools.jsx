@@ -1,7 +1,7 @@
 import React, { lazy, Suspense, useEffect, useRef, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useLocation } from 'react-router-dom';
 import { createPortal, flushSync } from 'react-dom';
-import { ArrowUpRight, ClipboardList, Clock3, Download, Pause, Play, Printer, RotateCcw } from 'lucide-react';
+import { ArrowUpRight, ClipboardList, Clock3, Download, Pause, Play, Printer, QrCode, RotateCcw } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import { useProgress } from '../../context/ProgressContext';
 import { taskProgress } from '../../data/progressSummary';
@@ -12,12 +12,14 @@ import { revisionPdf } from '../../data/revisionPdf.mjs';
 import SyncStatus from '../SyncStatus';
 
 const LessonAssignment = lazy(() => import('../LessonAssignment'));
+const LessonShare = lazy(() => import('../lesson/LessonShare'));
 
 export function WritingAssignment({ id, exam = false }) {
   const { userInfo } = useAuth();
   const { task, records } = useProgress();
+  const { hash, search } = useLocation();
   const button = useRef(null);
-  const [open, show] = useState(false);
+  const [open, show] = useState('');
   const lesson = 'synthese:' + id;
   if (userInfo?.role !== 'admin') {
     if (task?.lesson !== lesson || (exam && !task.steps?.includes('exam'))) return null;
@@ -27,15 +29,22 @@ export function WritingAssignment({ id, exam = false }) {
     </Link>;
   }
   const close = () => {
-    show(false);
+    show('');
     requestAnimationFrame(() => button.current?.focus({ preventScroll: true }));
   };
+  function display(dialog, event) {
+    button.current = event.currentTarget;
+    show(dialog);
+  }
   return <>
-    <button className="study-tool" aria-haspopup="dialog" ref={button} onClick={() => show(true)}>
+    <button className="study-tool" aria-haspopup="dialog" onClick={event => display('task', event)}>
       <ClipboardList size={15} aria-hidden="true"/>Donner à la classe
     </button>
-    {open && createPortal(<Suspense fallback={<p role="status">Ouverture de la consigne…</p>}>
-      <LessonAssignment id={lesson} tab={exam ? 'exam' : 'writing'} onClose={close}/>
+    <button className="study-tool" aria-haspopup="dialog" onClick={event => display('share', event)}
+      aria-label="Partager le lien ou le QR code"><QrCode size={15} aria-hidden="true"/>Partager</button>
+    {open && createPortal(<Suspense fallback={<p role="status">Ouverture…</p>}>
+      {open === 'task' ? <LessonAssignment id={lesson} tab={exam ? 'exam' : 'writing'} onClose={close}/> :
+        <LessonShare id={id} writing tab={exam ? 'exam' : new URLSearchParams(search).get('mode')} hash={hash} onClose={close}/>}
     </Suspense>, document.body)}
   </>;
 }

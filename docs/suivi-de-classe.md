@@ -27,9 +27,11 @@ Une fiche est ajoutée au carnet dès qu’un chapitre associé est ouvert. Les 
 3. Le lendemain, choisir **Me tester**. Restituer de mémoire, vérifier, puis reprendre les fiches marquées **À revoir**. Une autoévaluation ne produit pas de note.
 4. **Créer une fiche** accepte une expression et les légendes de l’élève. Les suggestions de symboles se vérifient à la main. **Modifier** personnalise une fiche sans changer le modèle commun. **Version du cours** permet de le restaurer.
 
-Pour distribuer les [28 fiches à découper](https://biogy.netlify.app/supports/biogy-formules.pdf), imprimer à taille réelle sur sept feuilles A4. Pour une sélection avec les mémos personnels, imprimer depuis le carnet de l’élève sur son propre appareil.
+Pour distribuer les [28 fiches à découper](https://biogy.netlify.app/supports/biogy-formules.pdf), imprimer à taille réelle sur sept feuilles A4. Pour une sélection avec les mémos personnels, imprimer depuis le carnet de l’élève sur son propre appareil. Dans les cours concernés, **Partager** propose un lien vers **Les formules du chapitre**.
 
 ## Écrire une synthèse en Terminale
+
+Dans l’administration, ouvrir **Guide de classe** puis **Formules et synthèse**. Le ZIP élèves réunit huit PDF. Le ZIP enseignant regroupe le guide de séance et les cinq corrigés. Garder ce second dossier à part.
 
 Pour une première séance de 55 minutes, ouvrir l’[atelier](https://biogy.netlify.app/bac/synthese) puis [le dossier des pommes](https://biogy.netlify.app/bac/synthese/pommes). Fermer le tableau de classe avant de projeter. Le bouton **Donner à la classe** demande le groupe et les étapes, sans lister les pseudos. Prévoir le [sujet vierge](https://biogy.netlify.app/supports/biogy-pommes-sujet.pdf) pour les élèves qui travaillent sur papier. Le corrigé reste accessible à la demande sur le site. Pour une évaluation sans accès au corrigé, distribuer seulement le sujet papier.
 
@@ -44,6 +46,8 @@ Pour une première séance de 55 minutes, ouvrir l’[atelier](https://biogy.net
 | 10 min | Relire avec la grille, réécrire puis faire lire une phrase avant et après amélioration. |
 
 Ensuite, proposer le lait puis le pot biosourcé en autonomie. Le [bac blanc](https://biogy.netlify.app/bac/blanc) et le dossier bleu utilisent la même question de synthèse et la même copie. Réserver ce dernier dossier pour le jour du bac blanc si les élèves doivent le découvrir. Les minuteurs sont facultatifs. Ils ne ferment jamais la copie.
+
+Sur le compte enseignant, **Partager** permet de projeter un QR code, de copier le lien ou de le télécharger pour préparer la séance. Vérifier le point d’arrivée dans la liste. On peut viser une question précise, le sujet vierge en PDF ou la méthode. Le lien laisse chaque élève retrouver sa propre copie sur son appareil.
 
 Dans **Suivi des élèves**, choisir le groupe, **Par élève** puis **Synthèses de Terminale** avec le filtre général des chapitres. **Suivre le groupe** sur une consigne de synthèse ouvre le dossier correspondant. Chaque pseudo apparaît à la dernière étape déclarée, y compris si l’élève écrit sur papier. « Aucune déclaration » ne signifie pas que l’élève n’a rien fait. Les questions renseignées du bac blanc ne sont pas un score. Les déclarations restent acquises après une nouvelle tentative.
 

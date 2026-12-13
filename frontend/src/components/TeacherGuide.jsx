@@ -1,7 +1,37 @@
 import React, { useRef } from 'react';
-import { BookOpen, X } from 'lucide-react';
+import { BookOpen, Download, X } from 'lucide-react';
 import { Link } from 'react-router-dom';
+import { revisionPdf } from '../data/revisionPdf.mjs';
 import './teacher-guide.css';
+
+function RevisionPacks() {
+  return <details className="teacher-resources">
+    <summary>Formules et synthèse · Supports à distribuer</summary>
+    <p>Pour une première séance de 55 min, ouvre le <a href="/supports/classe/biogy-seance.pdf" download>guide enseignant</a> et
+      le <Link to="/bac/synthese/pommes" target="_blank" rel="noreferrer">dossier des pommes</Link>.
+      La <a href="/supports/classe/biogy-acces.pdf" download>fiche de six QR codes</a> se projette ou s’imprime.</p>
+    <div className="teacher-packs">
+      <section>
+        <h3>À distribuer</h3>
+        <p>8 PDF avec les accès, les 28 fiches, la méthode et les sujets vierges.</p>
+        <a className="btn-primary" href="/supports/biogy-eleves.zip" download>
+          <Download size={15}/> Dossier élèves · ZIP
+        </a>
+      </section>
+      <section>
+        <h3>Pour l’enseignante</h3>
+        <p>6 PDF avec le guide de séance et les cinq corrigés annotés.</p>
+        <a className="btn-secondary" href="/supports/biogy-corriges.zip" download>
+          <Download size={15}/> Guide et corrigés · ZIP
+        </a>
+      </section>
+    </div>
+    <p><b>Pour un bac blanc sur table,</b> distribue uniquement le <a href={revisionPdf('blanc')} download>sujet complet de 6 pages</a>.
+      Le dossier bleu reprend la question 17 et les corrigés sont consultables sur le site.</p>
+    <p>Dans le suivi par élève, choisis « Synthèses de Terminale » pour voir le premier jet, la relecture et la réécriture.
+      Les compteurs de la partie I indiquent le nombre de réponses renseignées, sans les noter. Les textes restent sur l’appareil de l’élève.</p>
+  </details>;
+}
 
 export default function TeacherGuide() {
   const box = useRef(null);
@@ -19,10 +49,11 @@ export default function TeacherGuide() {
       onClick={event => { if (event.target === box.current) box.current.close(); }}>
       <div>
         <header>
-          <h2 className="font-display text-[1.7rem] leading-tight outline-none" tabIndex={-1} ref={title} id="teacher-guide-title">Première séance</h2>
+          <h2 className="font-display text-[1.7rem] leading-tight outline-none" tabIndex={-1} ref={title} id="teacher-guide-title">Guide de classe</h2>
           <button type="button" className="btn-secondary" aria-label="Fermer le guide" onClick={() => box.current.close()}><X size={18} /></button>
         </header>
         <div className="teacher-guide-body">
+          <RevisionPacks/>
           <p>Dans l’onglet <b>Progression</b>, tu peux préparer la séance avant même que les élèves aient un compte.</p>
           <ol>
             <li>
@@ -32,7 +63,7 @@ export default function TeacherGuide() {
             </li>
             <li>
               <h3>Donner du travail</h3>
-              <p>Choisis le groupe et le chapitre, puis coche les étapes. Tu peux demander une seule partie du cours ou une activité précise. La date est indicative.</p>
+              <p>Choisis le groupe et le chapitre ou le dossier de synthèse, puis coche les étapes. Tu peux demander une seule partie du cours ou une activité précise. La date est indicative.</p>
               <p>Tu peux aussi ouvrir un cours, choisir une partie dans le plan, une activité ou le quiz puis cliquer sur « Donner à la classe ». Vérifie les étapes proposées. Une page « Ma progression » déjà ouverte reçoit la consigne sous 30 secondes si elle est visible et connectée.</p>
               <p>Une consigne est active par groupe. La remplacer garde les résultats. Les étapes déjà réalisées comptent, même si elles précèdent la consigne.</p>
             </li>

@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useRef, useState } from 'react';
 import { ArrowRight, ArrowUpRight, Check, Eye, Lightbulb, RotateCcw } from 'lucide-react';
 import { families } from '../../data/formulas';
 import { checkNumber, formulaTokens } from '../../data/formulaDeck';
@@ -68,22 +68,41 @@ export function FormulaFace({ item, number, print = false, front = false, hidePr
 }
 
 export function Calculation({ practice }) {
+  const [second, setSecond] = useState(false);
   const [answer, setAnswer] = useState('');
   const [checked, setChecked] = useState(false);
-  const { task, unit, correction, result } = practice;
+  const [show, reveal] = useState(false);
+  const input = useRef(null);
+  const { task, unit, hint, correction, result } = second ? practice.transfer : practice;
   const correct = checkNumber(answer, result);
+  function changeExercise() {
+    setAnswer('');
+    setChecked(false);
+    reveal(false);
+    setSecond(!second);
+    input.current?.focus();
+  }
   return <form className="formula-calc" onSubmit={e => { e.preventDefault(); setChecked(true); }}>
+    <p className="formula-calc-heading">{second ? '2 / 2 · Changer de situation' : '1 / 2 · Appliquer la formule'}</p>
     <label htmlFor="formula-result">{task}</label>
     <div>
-      <input id="formula-result" type="text" inputMode={result < 0 ? 'text' : 'decimal'} autoComplete="off"
+      <input id="formula-result" ref={input} type="text" inputMode={result < 0 ? 'text' : 'decimal'} autoComplete="off"
         className="input" placeholder="Ton résultat" value={answer} maxLength={24} aria-describedby="formula-unit"
-        onChange={event => { setAnswer(event.target.value); setChecked(false); }} />
+        onChange={event => { setAnswer(event.target.value); setChecked(false); reveal(false); }} />
       <span id="formula-unit">{unit}</span>
       <button className="btn-primary">Vérifier <ArrowRight size={15}/></button>
     </div>
-    <div role="status">{checked && (correct === null
+    <div role="status" aria-atomic="true">{checked && (correct === null
       ? 'Écris un nombre seul, avec une virgule ou un point si besoin.'
-      : <p><strong>{correct ? 'Bien calculé.' : 'Reprends le calcul.'}</strong> {correction}</p>)}</div>
+      : <p><strong>{correct ? 'Bien calculé.' : show ? 'Calcul détaillé.' : 'Reprends le calcul.'}</strong>
+        {' '}{correct || show ? correction : hint}</p>)}</div>
+    {checked && correct === false && !show && <div>
+      <button className="study-tool" type="button" onClick={() => { input.current?.focus(); input.current?.select(); }}>Réessayer</button>
+      <button className="study-tool" type="button" onClick={() => reveal(true)}>Voir le calcul détaillé</button>
+    </div>}
+    {checked && (correct || show) && <button type="button" className="study-tool" onClick={changeExercise}>
+      {second ? 'Reprendre le premier calcul' : 'Essayer le deuxième calcul'} <ArrowRight size={15}/>
+    </button>}
   </form>;
 }
 

@@ -110,6 +110,9 @@
 .formula-exercise { border-block: 1px solid var(--line); padding-block: .23rem; margin-top: .5rem; }
 .formula-exercise summary { cursor: pointer; font-weight: 600; color: var(--green); padding-block: .7rem; }
 .formula-calc { margin-block: .9rem; font-size: .95rem; line-height: 1.65; }
+.formula-calc .formula-calc-heading { color: var(--green); font-size: .835rem; font-weight: 630; margin-bottom: .4rem; }
+.formula-calc .study-tool { font-size: .88rem; }
+.formula-calc :is(label, p), .formula-focus :is(.bristol-example, .bristol-purpose) { text-wrap: pretty; }
 .formula-calc>div { display: flex; align-items: center; flex-wrap: wrap; gap: .55rem; margin-block: .7rem; }
 .formula-calc .input { max-width: 10rem; font-size: 1rem; }
 .formula-calc [role=status]:not(:empty) { background: rgb(var(--biogy-50)); color: rgb(var(--ink-800)); padding: .8rem 1rem; border-radius: .5rem; }

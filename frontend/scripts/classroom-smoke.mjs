@@ -103,6 +103,46 @@ try {
   browser = await chromium.launch({ channel });
   const teacher = await device(1366);
   await login(teacher, 'test-teacher', 'Biogy-test-2026!', '/admin?onglet=suivi');
+  await teacher.locator('.teacher-guide-button').click();
+  await teacher.locator('.teacher-resources summary').click();
+  await checkPage(teacher, 'Séparation des sujets et des corrigés');
+  const subjects = ['pommes', 'lactose', 'pots', 'bleu', 'blanc'];
+  for (const [label, pack, pages, sources] of [
+    ['Dossier élèves · ZIP', 'eleves', 23, ['/supports/classe/biogy-acces.pdf',
+      ...['formules', 'methode', ...subjects].map(id => revisionPdf(id))]],
+    ['Guide et corrigés · ZIP', 'corriges', 15, ['/supports/classe/biogy-seance.pdf',
+      ...subjects.map(id => revisionPdf(id, 'key'))]],
+  ]) {
+    const link = teacher.getByRole('link', { name: label, exact: true });
+    const path = '/supports/biogy-' + pack + '.zip';
+    assert(await link.isVisible());
+    assert.equal(await link.getAttribute('href'), path);
+    assert.notEqual(await link.getAttribute('download'), null);
+    const res = await fetch(site + path);
+    assert.equal(res.status, 200);
+    assert.match(res.headers.get('content-type'), /application\/zip/);
+    const bytes = Buffer.from(await res.arrayBuffer());
+    // Le navigateur du poste peut refuser les téléchargements HTTP locaux.
+    // Tester aussi le clic et le fichier reçu dans Chromium fourni avec la CI.
+    if (!channel) {
+      const file = teacher.waitForEvent('download');
+      await link.click();
+      assert((await readFile(await (await file).path())).equals(bytes), path);
+    }
+    const entries = unzipSync(bytes);
+    const names = Object.keys(entries).sort();
+    assert.equal(names.length, sources.length);
+    assert.equal(names.filter(name => name.includes('Corrige')).length, pack === 'eleves' ? 0 : 5);
+    for (const [index, name] of names.entries()) {
+      assert(/^[0-9]{2} - [A-Za-z0-9 -]+\.pdf$/.test(name), name);
+      const source = await readFile(new URL('../public' + sources[index], import.meta.url));
+      assert(source.equals(entries[name]), name);
+    }
+    const content = Object.values(entries).map(buffer => Buffer.from(buffer).toString('latin1'));
+    assert(content.every(pdf => pdf.startsWith('%PDF-')));
+    assert.equal(content.join('').match(/\/Type\s*\/Page\b/g)?.length, pages);
+  }
+  await button(teacher, 'Fermer le guide').click();
   await button(teacher, 'Inviter ma classe').click();
   await teacher.locator('#invite-group').fill(group);
   await button(teacher, 'Créer le code').click();
@@ -377,7 +417,16 @@ try {
   await phone.goto(site + '/progression');
   await work.getByText('Travail terminé', { exact: true }).waitFor();
   assert.equal(await work.locator('.assignment-step').count(), 2);
-  await teacher.goto(site + '/bac/blanc');
+  await teacher.goto(site + '/bac/blanc?code=prive#question-14');
+  await button(teacher, 'Partager le lien ou le QR code').click();
+  const qr = teacher.locator('dialog.lesson-share[open]');
+  assert.equal(await qr.getByLabel('Lien public').inputValue(), 'https://biogy.netlify.app/bac/blanc#question-14');
+  await qr.locator('#share-destination').selectOption('/supports/biogy-blanc-sujet.pdf');
+  assert.equal(await qr.getByLabel('Lien public').inputValue(), 'https://biogy.netlify.app/supports/biogy-blanc-sujet.pdf');
+  assert(!(await qr.innerText()).includes(pupil));
+  await checkPage(teacher, 'Partager le sujet sans les réponses');
+  await teacher.keyboard.press('Escape');
+  await qr.waitFor({ state: 'detached' });
   await button(teacher, 'Donner à la classe').click();
   await teacher.locator('#task-lesson').waitFor();
   assert.deepEqual(await picked(), ['exam', 'draft', 'proofread', 'rewrite']);

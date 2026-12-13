@@ -46,6 +46,8 @@ Après une modification des fiches de cours, des dossiers, des corrigés ou des 
 
 Contrôler visuellement les 28 fiches, la méthode, les quatre sujets courts, le bac blanc et les cinq corrigés. Vérifier en particulier les exposants, les tableaux et la séparation des copies et des réponses. Versionner les PDF avec leur source puis refaire `npm run build --prefix frontend` pour les inclure dans la compilation locale. Le parcours navigateur contrôle également les douze fichiers servis.
 
+Les deux documents de classe dans `frontend/public/supports/classe` sont indépendants des impressions du site. Si les liens ou les consignes changent, réviser aussi le guide de séance et la fiche des QR codes. Les deux ZIP sont générés à la compilation à partir de listes distinctes, sans données du compte.
+
 ## Contrôler une modification
 
 ```powershell

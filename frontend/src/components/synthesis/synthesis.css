@@ -9,6 +9,7 @@
 }
 .syn * { min-width: 0; }
 .syn :is(h1, h2, h3, h4, p, a, button, summary) { overflow-wrap: anywhere; }
+.syn-screen :is(p, label), .syn-home :is(.syn-hero, .syn-folder) p { text-wrap: pretty; }
 .syn :is(h1, h2, h3) { font-family: var(--syn-serif); font-weight: 490; line-height: 1.1; text-wrap: pretty; }
 .syn h1 { font-size: clamp(2.1rem, 3.7vw, 3.85rem); letter-spacing: -.042em; }
 .syn h2 { font-size: clamp(1.7rem, 2.5vw, 2.35rem); letter-spacing: -.028em; }

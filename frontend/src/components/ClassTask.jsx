@@ -185,7 +185,7 @@ export function TaskEditor({ groups, tasks, students = [], groupSizes, preset, i
                   {lessons.filter(c => c.levelId === id).map(c => <option key={c.id} value={c.id}>{c.code} · {c.title}</option>)}
                 </optgroup>)}
               </select>
-              <SelectionCaption value={(writing ? assignments : lessons).find(item => item.id === lesson)?.title} />
+              <SelectionCaption threshold={writing ? 35 : 26} value={(writing ? assignments : lessons).find(item => item.id === lesson)?.title} />
             </label>
           </div>
           <fieldset className="my-4 min-w-0">

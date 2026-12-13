@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowRight, ArrowUpRight, BookOpen, Check, Clock3, FileText } from 'lucide-react';
+import { ArrowRight, ArrowUpRight, BookOpen, Check, Clock3, Download, FileText } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { useProgress } from '../context/ProgressContext';
 import { readStorage, studentStorageKey } from '../utils/storage';
@@ -94,6 +94,10 @@ export default function SynthesisHome() {
         <span><BookOpen size={16}/> Dossiers courts et oral · 25 min</span>
         <Link to="/bac?dossier=pommes">Conservation des pommes</Link>
         <Link to="/bac?dossier=lactose">Lait et lactose</Link>
+      </div>
+      <div className="syn-shortcuts no-print">
+        <span><Download size={16}/> Pour travailler sur papier</span>
+        <a href="/supports/biogy-eleves.zip" download>Formules, méthode et sujets vierges · ZIP, 2,9 Mo</a>
       </div>
     </section>
 
