@@ -3,6 +3,7 @@
 const { randomUUID, randomBytes } = require('node:crypto');
 const path = require('node:path');
 const { applyProgress, catalog } = require('../learning/progress.mjs');
+const { dailyPlan, parisDay } = require('../learning/daily.mjs');
 
 const earlier = hours => new Date(Date.now() - 3_600_000 * hours).toISOString();
 const terminale = 'TSTL Océan';
@@ -37,6 +38,17 @@ function createWork(i) {
   }
   const n = i % 6;
   if (i === 11) return records;
+  if (n < 3) {
+    const level = i < 6 ? 'terminale' : 'premiere';
+    for (const hours of [126, 91, 62, 33].slice(n)) {
+      const day = parisDay(earlier(hours));
+      const answers = dailyPlan(level, day).map(({ lesson, index }, pos) => {
+        const { expected, options } = catalog['quiz:' + lesson];
+        return (expected[index] + Number(pos < n)) % options[index];
+      });
+      add(hours, 'daily:' + level, { day, attempt: randomUUID(), answers });
+    }
+  }
   add(182 - i, 'course:' + topic, { open: true });
   mark('course:' + topic, n === 5 ? 1 : 8, 177 - i);
   if (n === 5) return records;

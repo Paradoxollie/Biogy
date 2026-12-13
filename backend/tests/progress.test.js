@@ -568,3 +568,30 @@ test('lesson assignment choices contain only group counts and current tasks for 
   assert(!empty.groups.some(g => g.name === group));
   assert(!empty.tasks.some(t => t.group === group));
 });
+
+test('daily challenge is marked once, separate from courses, with no answers in the teacher response', async () => {
+  const { dailyPlan, parisDay, dayOffset } = await import('../learning/daily.mjs');
+  const pupil = (await request(app).post('/api/auth/join').send({ username: 'CielDuJour' }).expect(201)).body;
+  const day = parisDay();
+  const key = 'daily:terminale';
+  const plan = dailyPlan('terminale', day);
+  const correct = plan.map(({ lesson, index }) => catalog['quiz:' + lesson].expected[index]);
+  const firstAnswer = (correct[0] + 1) % 3;
+  const draft = { key, attempt, day, answers: [firstAnswer], score: 3 };
+  await record(pupil, { ...draft, day: dayOffset(day, 1) }).expect(400);
+  await record(pupil, { ...draft, answers: [-1] }).expect(400);
+  await record(pupil, draft).expect(200);
+  const read = async () => (await get(teacher, 'class').expect(200)).body.students.find(s => s._id === pupil._id).records;
+  assert.deepEqual((await read())[key].pending, { count: 1 });
+  assert.deepEqual((await get(pupil)).body.records[key].pending.answers, [firstAnswer]);
+  await record(pupil, { ...draft, answers: correct }).expect(200);
+  assert.equal((await read())[key].pending.count, 1);
+  const finish = { ...draft, answers: [firstAnswer, ...correct.slice(1)] };
+  await record(pupil, finish, finish).expect(200);
+  await record(pupil, { ...draft, attempt: 'new-daily-attempt', answers: correct }).expect(200);
+  const results = await read();
+  assert.deepEqual(Object.keys(results), [key]);
+  assert.deepEqual(results[key].days.map(item => item.score), [2]);
+  assert.equal(results[key].result, undefined);
+  assert.equal(results[key].pending, undefined);
+});

@@ -26,6 +26,7 @@ function matchesProgress(summary, state, work) {
   if (state === 'inactive') return !summary.rows.length;
   if (state === 'pending') return summary.pending.some(row => ['quiz', 'revision'].includes(row.kind));
   if (state === 'completed') return summary.quizzes > 0;
+  if (state === 'daily') return summary.rows.some(row => row.kind === 'daily' && row.days?.length);
   if (state === 'retry') return summary.retry.length > 0;
   if (state === 'quiz-retry') return summary.retry.some(r => r.kind === 'quiz');
   if (state === 'recall') return recallCounts(summary.rows).retry > 0;
@@ -256,7 +257,7 @@ export default function TeacherProgress({ userInfo, onUnauthorized, initial = {}
   }
   function changeChapter(id) {
     setChapter(id);
-    if ((id && status === 'tp') || status.startsWith('task-') || (status === 'project' && id && id !== 'l1-projet')) setStatus('');
+    if ((id && ['tp', 'daily'].includes(status)) || status.startsWith('task-') || (status === 'project' && id && id !== 'l1-projet')) setStatus('');
   }
   function invalidateSnapshot() {
     version.current++;
@@ -387,6 +388,7 @@ export default function TeacherProgress({ userInfo, onUnauthorized, initial = {}
             <option value="written">Réponse guidée rédigée</option>
             <option value="reading">Fiche de lecture commencée</option>
             <option value="read">Cours revu</option>
+            {!chapter && <option value="daily">Au moins un défi terminé</option>}
             {!chapter && level !== 'terminale' && <option value="tp">TP envoyé</option>}
             {(!chapter || chapter === 'l1-projet') && level !== 'premiere' && <option value="project">Séance de projet validée</option>}
           </select>

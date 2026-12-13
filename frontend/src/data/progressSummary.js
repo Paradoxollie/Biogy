@@ -2,12 +2,13 @@ import { courseIndex, normalizeSearch } from './courseIndex';
 import { workshopIndex } from './workshopIndex';
 import { learningPathIndex, learningPathUrl } from './learningPathIndex';
 import { catalog } from '../services/progress';
+import { parisDay } from '../../../backend/learning/daily.mjs';
 
 const courses = new Map(courseIndex.filter(c => c.content).map(c => [c.id, c]));
 const linkedWorkshops = new Map(workshopIndex.map(item => [item.id, courseIndex.find(c => item.course.path === c.path)]));
 const kinds = {
   course: 'Cours', self: 'Autoévaluation', quiz: 'Quiz', guide: 'Activités guidées', cards: 'Cartes', workshop: 'Atelier',
-  critique: 'Copie commentée', figure: 'Figure interactive', reading: 'Fiche de lecture',
+  critique: 'Copie commentée', figure: 'Figure interactive', reading: 'Fiche de lecture', daily: 'Défi du jour',
   revision: 'Série de révision', bac: 'Bac', path: 'Parcours', submission: 'TP', notebook: 'Carnet de projet',
 };
 const labels = { premiere: 'Première', terminale: 'Terminale' };
@@ -39,6 +40,14 @@ function describe(key, data) {
       const firstUnread = Array.from({ length: data.total }, (_, i) => i).find(i => !marked.includes(i));
       if (!data.reviewed) path += '#partie-' + (firstUnread + 1);
     }
+  } else if (kind === 'daily') {
+    title = 'Défis de ' + labels[level];
+    path = '/quiz/defi?niveau=' + level;
+    const last = data.days?.at(-1);
+    finished = !pending && Boolean(last);
+    const when = data.day?.split('-').reverse().join('/');
+    detail = pending ? when + ' · ' + pending.count + '/' + data.total + ' réponses' :
+      when + ' · ' + last?.score + '/' + data.total + ' au premier essai';
   } else if (kind === 'figure') {
     title = spec.title;
     path += '#figure-interactive';
@@ -157,13 +166,16 @@ export function progressSummary({ records = {}, submissions = [] }, level = '', 
     corrected, rows: visible, latest: visible[0], courses: read.length, reviewed: read.filter(row => row.finished).length,
     quizzes: quizzes.length, score: possible ? Math.round(score * 100 / possible) : null,
     activities: activities.length, done: activities.filter(row => row.finished).length,
-    retry: visible.filter(row => row.retry), pending: visible.filter(row => !row.finished),
+    retry: visible.filter(row => row.retry),
+    pending: visible.filter(row => !row.finished && (row.kind !== 'daily' || row.day === parisDay())),
   };
 }
 
 // Le lien de reprise dépend du travail encore utile, et non du meilleur score.
 export function studyAction(row) {
   const { path, kind, pending, remaining = [], total, marked = [] } = row;
+  if (kind === 'daily' && row.day !== parisDay()) return { path, label: 'Défi du jour', hint: row.detail };
+  if (kind === 'daily' && row.finished) return { path, label: 'Voir le bilan', hint: row.detail };
   if (pending) return { path, label: 'Reprendre', hint: `Question ${pending.count + 1} sur ${total}` };
   if (kind === 'submission') return { path, label: 'Voir ma copie', hint: row.detail };
   if (row.retry && ['quiz', 'revision', 'cards'].includes(kind)) {

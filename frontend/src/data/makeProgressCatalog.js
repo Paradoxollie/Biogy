@@ -8,6 +8,7 @@ import { appleQuestions } from './bacPommes';
 import { lactoseQuestions } from './bacLactose';
 import resources from './scienceWatchResources.json';
 import { readingQuestions } from './readingQuestions';
+import { dailyPools } from '../../../backend/learning/daily.mjs';
 
 // Repères et barèmes extraits des données de cours, sans les réponses rédigées.
 export async function makeProgressCatalog() {
@@ -35,6 +36,12 @@ export async function makeProgressCatalog() {
     });
   }
   for (const [level, series] of Object.entries(revisionQuestions)) {
+    const pools = dailyPools[level];
+    for (const { lesson, index } of pools.flat()) {
+      const source = catalog['quiz:' + lesson];
+      if (source?.level !== level || !source.options[index]) throw new Error('Question du défi introuvable dans ' + lesson);
+    }
+    add('daily:' + level, level, pools.length);
     add('revision:' + level, level, series.length, {
       types: series.map(q => q.questionType),
       expected: series.map((q) => q.choices ? q.correct : q.expected),

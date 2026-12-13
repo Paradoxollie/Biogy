@@ -123,9 +123,9 @@
   .library-themes .topic-select { flex: 1; max-width: 100%; padding-block: .6rem; }
 }
 @media (max-width: 759px) {
-  .library-heading > a { font-size: .87rem; padding: .38rem 0; min-height: 38px; background: transparent; border: none; color: rgb(var(--biogy-800)); }
+  .library-heading > a:not(.daily-call) { font-size: .87rem; padding: .38rem 0; min-height: 38px; background: transparent; border: none; color: rgb(var(--biogy-800)); }
   .library-heading { gap: .25rem; flex-wrap: nowrap; }
-  .library-heading > a { flex-shrink: 0; gap: .25rem; }
+  .library-heading > a:not(.daily-call) { flex-shrink: 0; gap: .25rem; }
   .library-heading h1 { font-size: clamp(1.7rem, 7.7vw, 2.25rem); }
   .library-heading p { display: none; }
   .library-tools { flex-wrap: wrap; gap: .53rem; margin-block: .7rem 0; }
@@ -164,6 +164,6 @@
   .topic-title { padding-inline: .72rem; gap: .5rem; }
   .lesson-row { padding: .85rem; }
   .library-action { padding-inline: .57rem; }
-  .library-heading > a { font-size: .78rem; }
+  .library-heading > a:not(.daily-call) { font-size: .78rem; }
   .filter-disclosure { padding-inline: .56rem; }
 }

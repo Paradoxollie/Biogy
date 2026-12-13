@@ -11,6 +11,7 @@ import SharedDevice from './SharedDevice';
 import QuestionReport from './QuestionReport';
 import QuizBreakdown from './QuizBreakdown';
 import SyncStatus from './SyncStatus';
+import DailyLink, { DailyResults } from './DailyLink';
 import './progress.css';
 
 const ProgressReport = lazy(() => import('./ProgressReport'));
@@ -25,6 +26,7 @@ export function LevelFilter({ level, onChange }) {
 
 function Result({ row }) {
   const [expanded, setExpanded] = useState(false);
+  if (row.kind === 'daily' && row.days?.length) return <DailyResults row={row} />;
   if (!row.grade || row.kind === 'figure') return null;
   const recall = recallCounts([row]);
   return <details className="results-detail" onToggle={event => setExpanded(event.currentTarget.open)}>
@@ -195,6 +197,7 @@ export default function ProgressPage() {
           <span className="font-display text-[1.65rem] font-medium leading-tight">{next.title}</span></span>
         <span className="inline-flex items-center gap-2 text-sm font-semibold">{next.label} <ArrowRight size={18} /></span>
       </Link>}
+      {next?.kind !== 'daily' && <DailyLink level={level} expanded />}
       {(!work || summary.rows.length > 0) && <ProgressDetails summary={summary} username={userInfo?.username} group={group} key={level} level={level} />}
     </>}
     <nav className="mt-6 flex flex-wrap gap-3" aria-label="Accès à mon travail">

@@ -82,6 +82,10 @@ function studentTables({ students, selected, level }) {
     'Le suivi compte les réponses renseignées, les étapes ou les réussites selon l’activité. Les textes restent privés.',
     [...pupil, text('Niveau', 14), text('Code', 11), text('Activité', 22), text('Titre', 35), text('Unité', 23),
       number('Réalisé', 11), number('Sur', 9), state('État', 17), date('Dernier travail')]);
+  const challenges = sheet('defis', 'Défis', topics.events, 'Défis quotidiens',
+    'Premier score de la journée pour les 28 derniers défis terminés par niveau. Les défis sont séparés des quiz.',
+    [...pupil, text('Niveau', 16), date('Jour du défi', true), number('Justes'), number('Sur'), rate(),
+      number('Réponses en cours', 15), date('Enregistrement')]);
   const copies = sheet('tp', 'TP', topics.lab, 'Copies de travaux pratiques',
     'Seule la dernière version de chaque copie figure ici. Le contenu et les commentaires ne sont pas exportés.',
     [...pupil, text('Travail pratique', 48), number('Version'), date('Dernier dépôt'), state('État de la copie')]);
@@ -105,6 +109,10 @@ function studentTables({ students, selected, level }) {
       const head = [...identity, row.levelLabel, code, row.title];
       if (row.kind === 'course') {
         courses.rows.push([...head, row.marked?.length || 0, row.total, row.finished ? 'Revu' : row.marked?.length ? 'En cours' : 'Consulté', row.updatedAt]);
+      } else if (row.kind === 'daily') {
+        if (row.pending) challenges.rows.push([...identity, row.levelLabel, row.day, null, row.total, null, row.pending.count, row.updatedAt]);
+        for (const entry of [...row.days].reverse()) challenges.rows.push([...identity, row.levelLabel, entry.day,
+          entry.score, row.total, ratio(entry.score, row.total), null, entry.at]);
       } else if (row.kind === 'submission') {
         copies.rows.push([...identity, row.title, row.version, row.updatedAt, row.detail]);
       } else if (quizRow(row)) {
@@ -130,7 +138,7 @@ function studentTables({ students, selected, level }) {
       }
     }
   }
-  return [overview, tasks, courses, quizzes, errors, attempts, activities, copies];
+  return [overview, tasks, courses, quizzes, errors, attempts, activities, copies, challenges];
 }
 
 export function classTables(selection) {

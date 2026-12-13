@@ -137,6 +137,8 @@ async function getClass(req, res, next) {
       // L’enseignante voit les bilans et le nombre de réponses, jamais le brouillon en cours.
       const records = studyRecords || {};
       for (const entry of Object.values(records)) {
+        // Défi du jour : ne partager que les dates, les scores et le nombre de réponses.
+        if (entry.result) delete entry.result;
         if (entry.pending) entry.pending = { count: entry.pending.count };
         if (entry.stages) {
           entry.written = Object.values(entry.stages).filter(stage => stage.written).length;

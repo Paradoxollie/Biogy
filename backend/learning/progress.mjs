@@ -1,4 +1,5 @@
 import catalog from './catalog.json' with { type: 'json' };
+import { dailyPlan, dayOffset, parisDay, validDay } from './daily.mjs';
 
 // Les mêmes règles s’appliquent en local et à la réception par l’API.
 // Un élève envoie son choix, jamais un score à enregistrer tel quel.
@@ -107,11 +108,38 @@ function stageProgress(previous, event, spec, now) {
   return { ...previous, stages, marked: toggle(previous.marked, index, checks.length === count), updatedAt: now };
 }
 
+function daily(previous, event, spec, now) {
+  const { day, attempt, answers } = event;
+  const today = parisDay(now);
+  check(validDay(day) && day <= today && validId(attempt));
+  check(Array.isArray(answers) && answers.length > 0 && answers.length <= spec.total);
+  const plan = dailyPlan(spec.level, day);
+  const points = answers.reduce((total, value, i) => {
+    const { lesson, index } = plan[i];
+    return total + Number(correct(catalog['quiz:' + lesson], index, value, false));
+  }, 0);
+  // Une séance commencée avant minuit peut être terminée après minuit.
+  // Une file d’attente plus ancienne ne modifie pas le nouveau défi.
+  if (day < dayOffset(today, -1) || previous.day > day) return previous;
+  if (previous.day === day) {
+    if (previous.result) return previous;
+    const pending = previous.pending;
+    if (pending && (pending.id !== attempt || pending.count >= answers.length ||
+      !pending.answers.every((value, i) => value === answers[i]))) return previous;
+  }
+  const days = previous.days || [];
+  const next = { total: spec.total, updatedAt: now, day, days };
+  if (answers.length < spec.total) return { ...next, pending: { id: attempt, answers, count: answers.length } };
+  return { ...next, result: { id: attempt, answers },
+    days: [...days, { day, at: now, score: points }].slice(-28) };
+}
+
 export function applyProgress(record, event, now = new Date().toISOString()) {
   check(event && typeof event.key === 'string' && Object.hasOwn(catalog, event.key));
   const { key, index, checked } = event;
   const spec = catalog[key];
   const previous = record?.total === spec.total ? record : { total: spec.total };
+  if (key.startsWith('daily:')) return daily(previous, event, spec, now);
   if (key.startsWith('figure:')) {
     // Une manipulation marque le début de l’activité. Les tentatives s’arrêtent
     // à la première réussite, même si un autre appareil transmet un essai tardif.

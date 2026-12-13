@@ -8,6 +8,7 @@ const NotFoundPage = lazy(() => import('./components/NotFoundPage'));
 const Homepage = lazy(() => import('./components/Homepage'));
 const ApprendrePage = lazy(loadLibrary);
 const PracticePage = lazy(() => import('./components/PracticePage'));
+const DailyPage = lazy(() => import('./components/DailyPage'));
 const LaboratoryPage = lazy(() => import('./components/LaboratoryPage'));
 const WorkshopPage = lazy(() => import('./components/WorkshopPage'));
 const BacPracticePage = lazy(() => import('./components/BacPracticePage'));
@@ -55,6 +56,7 @@ function App() {
             <Route path="/quiz" element={<ApprendrePage quiz />} />
             <Route path="/quiz/reprise" element={<PracticePage />} />
             <Route path="/quiz/memoire" element={<PracticePage delayed />} />
+            <Route path="/quiz/defi" element={<DailyPage />} />
             <Route path="/mes-copies" element={<MyCopiesPage />} />
             <Route path="/progression" element={<ProgressPage />} />
             <Route path="/revisions" element={<RevisionPage />} />

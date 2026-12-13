@@ -1,4 +1,5 @@
 import { applyProgress, catalog } from '../../../backend/learning/progress.mjs';
+import { validDay } from '../../../backend/learning/daily.mjs';
 import { readStorage, writeStorage } from '../utils/storage';
 import { resetKey } from '../utils/sharedDevice';
 import { apiRequest } from './request';
@@ -15,6 +16,17 @@ export function currentRecords(raw) {
     const spec = catalog[key];
     if (!Object.hasOwn(catalog, key) || !row || row.total !== spec.total ||
         !Number.isFinite(Date.parse(row.updatedAt))) continue;
+    if (key.startsWith('daily:')) {
+      const draft = row.pending || row.result;
+      if (!draft || !validDay(row.day) || !Array.isArray(row.days) || row.days.length > 28 ||
+        row.days.some(entry => !validDay(entry?.day) || !Number.isInteger(entry.score) ||
+          entry.score < 0 || entry.score > spec.total || !Number.isFinite(Date.parse(entry.at)))) continue;
+      try {
+        const checked = applyProgress(undefined, { key, day: row.day, attempt: draft.id, answers: draft.answers }, row.day + 'T12:00:00Z');
+        if (row.pending && (!checked.pending || row.pending.count !== checked.pending.count || row.result)) continue;
+        if (!row.pending && (!checked.result || row.days.at(-1)?.day !== row.day)) continue;
+      } catch { continue; }
+    }
     const valid = list => Array.isArray(list) && list.length <= spec.total &&
       list.every(i => Number.isInteger(i) && i >= 0 && i < spec.total);
     if (['marked', 'seen', 'missed', 'firstMissed', 'practiced', 'corrected'].some(name => row[name] !== undefined && !valid(row[name]))) continue;

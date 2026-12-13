@@ -42,14 +42,15 @@ function QuestionData({ item }) {
   </>;
 }
 
-export function Round({ items, progressKey, coursePath, level, initial, reviewOnly, refresh, mixed }) {
+export function Round({ items, progressKey, coursePath, level, initial, reviewOnly, refresh, mixed, daily }) {
   const track = useTrack();
   const delayed = mixed?.delayed;
-  const [attempt, setAttempt] = useState(() => initial?.pending?.id || newAttempt());
+  const [replay, setReplay] = useState(false);
+  const [attempt, setAttempt] = useState(() => initial?.pending?.id || (daily && initial?.result?.id) || newAttempt());
   const [pastMistakes, setPastMistakes] = useState(() => (initial?.missed || []).filter(i => !initial.corrected?.includes(i)));
   const [practice, setPractice] = useState(() => Boolean(mixed || (reviewOnly && !initial?.pending && pastMistakes.length)));
   const [indices, setIndices] = useState(() => practice && !mixed ? pastMistakes : items.map((_, i) => i));
-  const [answers, setAnswers] = useState(() => initial?.pending?.answers || []);
+  const [answers, setAnswers] = useState(() => initial?.pending?.answers || (daily && initial?.result?.answers) || []);
   const [choice, setChoice] = useState(null);
   const [number, setNumber] = useState('');
   const [verified, setVerified] = useState(false);
@@ -99,6 +100,10 @@ export function Round({ items, progressKey, coursePath, level, initial, reviewOn
     setError('');
     setAnswers(next);
     setVerified(true);
+    if (daily) {
+      if (!replay) track({ key: progressKey, day: daily.day, attempt, answers: next });
+      return;
+    }
     if (practice) {
       if (mixed) {
         const origin = item.origin;
@@ -122,6 +127,7 @@ export function Round({ items, progressKey, coursePath, level, initial, reviewOn
     setError('');
   }
   function restart(subset) {
+    if (daily) setReplay(true);
     setPractice(Boolean(subset));
     setIndices(subset || items.map((_, i) => i));
     setAttempt(newAttempt());
@@ -136,7 +142,7 @@ export function Round({ items, progressKey, coursePath, level, initial, reviewOn
       <button className="btn-primary" onClick={refresh}>Actualiser les questions</button>
     </section>;
   }
-  const updated = seriesUpdate(initial, { attempt, round, answers, practice, indices, mistakes: missed });
+  const updated = !replay && seriesUpdate(initial, { attempt, round, answers, practice, indices, mistakes: missed });
   if (updated) return <section className="quiz-paper">
     <div className="quiz-panel">
       <h2 className="font-display text-2xl"><span role="status">Ta série a avancé dans une autre fenêtre</span></h2>
@@ -146,7 +152,7 @@ export function Round({ items, progressKey, coursePath, level, initial, reviewOn
           : `Ta dernière série complète est enregistrée. Tu as obtenu ${initial.last}/${initial.total}.`}</p>
       <div className="flex flex-wrap gap-3">
         <button type="button" className="btn-primary" onClick={refresh}>{updated === 'pending'
-          ? 'Reprendre à la question ' + (initial.pending.count + 1) : 'Nouvelle série'}</button>
+          ? 'Reprendre à la question ' + (initial.pending.count + 1) : daily ? 'Voir mon bilan' : 'Nouvelle série'}</button>
         <Link className="btn-secondary" to="/progression">Ma progression</Link>
       </div>
     </div>
@@ -156,8 +162,9 @@ export function Round({ items, progressKey, coursePath, level, initial, reviewOn
     const score = answers.length - missed.length;
     return <section className="quiz-paper" aria-labelledby="revision-result">
       <div className="quiz-panel">
-        <p className="eyebrow">{delayed ? 'Révision différée' : practice ? 'Reprise des erreurs' : 'Bilan de la série'}</p>
+        <p className="eyebrow">{daily ? replay ? 'Entraînement libre' : 'Défi terminé' : delayed ? 'Révision différée' : practice ? 'Reprise des erreurs' : 'Bilan de la série'}</p>
         <h2 id="revision-result" ref={heading} tabIndex={-1} className="mt-4 scroll-mt-44 font-display text-display-md">{score} / {indices.length} {score === 1 ? 'réponse juste' : 'réponses justes'}</h2>
+        {daily && <p className="daily-finish">{replay ? 'Ton premier score du jour reste inchangé.' : 'Demain, trois nouvelles questions t’attendent. Ton score du jour reste séparé des quiz de cours.'}</p>}
         <p className="mt-2 leading-7 text-ink-700">{delayed
           ? missed.length ? 'Relis les explications. Les questions manquées te seront proposées à nouveau dans deux jours.'
             : 'Tu as retrouvé chaque réponse plusieurs jours après la correction. Essaie maintenant de justifier tes choix sans aide.'
@@ -165,18 +172,21 @@ export function Round({ items, progressKey, coursePath, level, initial, reviewOn
           ? 'Relis les explications, puis reprends seulement les questions qui t’ont posé problème.'
           : mixed ? 'Tu as retrouvé les bonnes réponses. Reprends ces notions un autre jour pour vérifier que tu les as retenues.'
             : practice ? 'Tu as corrigé toutes ces erreurs. Essaie la série complète un peu plus tard.' : 'Toutes tes réponses sont justes. Essaie maintenant d’expliquer la méthode sans tes notes.'}</p>
-        {practice && <p className="mt-2 text-sm text-ink-600">{delayed ? 'Ces réponses apparaissent à part dans ta progression.' : 'Les corrections apparaissent dans ta progression.'} Ton score sur la série complète reste inchangé.</p>}
-        {practice && !delayed && score > 0 && <p className="mt-2 text-sm leading-6 text-biogy-800">Dans deux jours, tu retrouveras les questions corrigées dans « Ma progression » pour vérifier ce que tu as retenu.</p>}
-        {missed.map(i => <details key={i} className="mt-4 border-t border-surface-line pt-4">
-          <summary className="cursor-pointer font-semibold leading-6"><RichText text={items[i].skill || items[i].question} /></summary>
+        {practice && !daily && <p className="mt-2 text-sm text-ink-600">{delayed ? 'Ces réponses apparaissent à part dans ta progression.' : 'Les corrections apparaissent dans ta progression.'} Ton score sur la série complète reste inchangé.</p>}
+        {practice && !daily && !delayed && score > 0 && <p className="mt-2 text-sm leading-6 text-biogy-800">Dans deux jours, tu retrouveras les questions corrigées dans « Ma progression » pour vérifier ce que tu as retenu.</p>}
+        {(daily ? indices : missed).map(i => <details key={i} className="mt-4 border-t border-surface-line pt-4">
+          <summary className="cursor-pointer font-semibold leading-6">
+            {daily && <span className={missed.includes(i) ? 'text-accent-800' : 'text-biogy-800'}>{missed.includes(i) ? 'À reprendre' : 'Juste'} · </span>}
+            <RichText text={items[i].skill || items[i].question} />
+          </summary>
           <div className="mt-3"><QuestionData item={items[i]} /></div>
           {items[i].skill && <p className="mb-2"><RichText text={items[i].question} /></p>}
-          <QuizCorrection item={items[i]} value={answers[indices.indexOf(i)]} label="Ta réponse" />
+          <QuizCorrection item={items[i]} value={answers[indices.indexOf(i)]} correct={!missed.includes(i)} label="Ta réponse" />
           <Link to={relink(items[i])} className="inline-flex min-h-11 items-center gap-2 text-sm font-semibold text-biogy-800 underline"><BookOpen size={15} /> Relire le cours</Link>
         </details>)}
         <div className="mt-6 flex flex-wrap gap-3">
           {!delayed && missed.length > 0 && <button className="btn-primary" onClick={() => restart(missed)}><RotateCcw size={15} />Reprendre mes erreurs</button>}
-          {!mixed && <button className="btn-secondary" onClick={() => restart()}>Refaire la série complète</button>}
+          {!mixed && <button className="btn-secondary" onClick={() => restart()}>{daily ? 'Refaire pour m’entraîner' : 'Refaire la série complète'}</button>}
           {mixed && mixed.remaining > (delayed ? 0 : missed.length) && <button className="btn-secondary" onClick={refresh}>Continuer l’entraînement ({mixed.remaining} à revoir)</button>}
           <Link to="/progression" className="btn-ghost">Ma progression <ArrowRight size={16} /></Link>
         </div>
@@ -196,13 +206,14 @@ export function Round({ items, progressKey, coursePath, level, initial, reviewOn
       })}</ol>
     </div>
     <div className="quiz-panel">
-      {!practice && position === 0 && !verified && pastMistakes.length > 0 && <button type="button" className="mb-4 flex min-h-10 items-center gap-2 text-left text-sm font-semibold text-biogy-800 underline underline-offset-4" onClick={() => restart(pastMistakes)}>
+      {!daily && !practice && position === 0 && !verified && pastMistakes.length > 0 && <button type="button" className="mb-4 flex min-h-10 items-center gap-2 text-left text-sm font-semibold text-biogy-800 underline underline-offset-4" onClick={() => restart(pastMistakes)}>
         <RefreshCw size={15} />Revoir mes erreurs de la dernière série ({pastMistakes.length})
       </button>}
       {mixed && <p className="mb-3 text-sm font-medium text-biogy-800">
         {item.origin.title} · Question {item.origin.index + 1}
       </p>}
-      {practice && !mixed && <div className="mb-3 flex flex-wrap items-center justify-between gap-2 text-sm text-ink-600">
+      {daily && <p className="mb-2 text-sm font-medium text-biogy-800">{item.topic}{replay ? ' · Entraînement libre' : ''}</p>}
+      {practice && !mixed && !daily && <div className="mb-3 flex flex-wrap items-center justify-between gap-2 text-sm text-ink-600">
         <p>Question {index + 1} de la série initiale · score conservé</p>
         <button type="button" className="min-h-10 font-semibold text-biogy-800 underline" onClick={() => restart()}>Refaire toute la série</button>
       </div>}

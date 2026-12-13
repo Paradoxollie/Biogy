@@ -7,6 +7,7 @@ import { progressSummary } from '../data/progressSummary';
 import { practicePlan, recallPlan } from '../data/practicePlan';
 import { useProgress } from '../context/ProgressContext';
 import CourseSearch from './CourseSearch';
+import DailyLink from './DailyLink';
 import './library.css';
 
 const levels = getCourseLevels();
@@ -47,9 +48,9 @@ export default function ApprendrePage({ quiz = false }) {
           {quiz ? 'Choisis un quiz, reprends une série en cours ou corrige tes erreurs.' : 'Choisis un thème ou cherche directement une notion.'}
         </p>
       </div>
-      {selected?.id === 'terminale' ? <Link to="/bac" className="btn-secondary"><GraduationCap size={17} /><span className="hidden sm:inline">Dossiers d’entraînement au bac</span><span className="sm:hidden">Bac</span></Link>
-        : <Link to={quiz ? `/revisions?niveau=${selected?.id || 'premiere'}` : '/progression'} className="btn-secondary">
-          {quiz ? <span>Révisions<span className="hidden sm:inline"> par méthode</span></span> : <><span className="hidden sm:inline">Ma progression</span><span className="sm:hidden">Progression</span></>} <ArrowRight size={16} />
+      {quiz ? <DailyLink level={selected?.id} /> : selected?.id === 'terminale' ? <Link to="/bac" className="btn-secondary"><GraduationCap size={17} /><span className="hidden sm:inline">Dossiers d’entraînement au bac</span><span className="sm:hidden">Bac</span></Link>
+        : <Link to="/progression" className="btn-secondary">
+          <span className="hidden sm:inline">Ma progression</span><span className="sm:hidden">Progression</span> <ArrowRight size={16} />
         </Link>}
     </header>
 
@@ -57,7 +58,13 @@ export default function ApprendrePage({ quiz = false }) {
     <CourseSearch quiz={quiz} selected={selected} levels={levels} />
 
     <section className="mt-12 border-t border-surface-line pt-7" aria-labelledby="guided-paths">
-      <h2 id="guided-paths" className="font-display text-3xl">Travailler une méthode</h2>
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <h2 id="guided-paths" className="font-display text-3xl">Travailler une méthode</h2>
+        {quiz && <div className="flex flex-wrap gap-3">
+          <Link className="btn-secondary" to={'/revisions?niveau=' + (selected?.id || 'premiere')}>Révisions par méthode <ArrowRight size={16} /></Link>
+          {selected?.id !== 'premiere' && <Link className="btn-secondary" to="/bac">Dossiers du bac <GraduationCap size={16} /></Link>}
+        </div>}
+      </div>
       <div className="mt-4 grid gap-4 md:grid-cols-2">
         {learningPathIndex.map((path) => (
           <article key={path.id} className="card p-5">
