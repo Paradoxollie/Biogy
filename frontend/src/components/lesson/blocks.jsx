@@ -1,6 +1,9 @@
 import React from 'react';
 import { ArrowRight, ArrowUpRight, Expand, PlayCircle } from 'lucide-react';
 import RichText, { Paragraphs } from './RichText';
+import TableViewport from '../ui/TableViewport';
+import MarkedExample from './MarkedExample';
+import DataGraph from './DataGraph';
 
 /* -----------------------------------------------------------------------------
    Figures : photos plein cadre, planches au crayon et schémas sur « feuille »
@@ -8,7 +11,12 @@ import RichText, { Paragraphs } from './RichText';
 const FIGURE_WIDTH = {
   small: 'mx-auto max-w-sm',
   normal: 'mx-auto max-w-2xl',
-  wide: 'w-full',
+  wide: 'mx-auto w-full max-w-[45rem]',
+};
+const FIGURE_SIZES = {
+  small: '(max-width: 420px) 94vw, 384px',
+  normal: '(max-width: 720px) 94vw, 672px',
+  wide: '(max-width: 764px) 94vw, 720px',
 };
 
 export function LessonFigure({ figure, number, onOpenImage }) {
@@ -16,7 +24,7 @@ export function LessonFigure({ figure, number, onOpenImage }) {
   if (!image?.src) return null;
   const onPaper = image.kind === 'schema' || image.kind === 'pencil';
   const footer = [image.provenance, credit].filter(Boolean).join(' · ');
-  const open = () => onOpenImage?.({ src: image.src, alt: image.alt, title: caption, footer });
+  const open = () => onOpenImage?.({ src: image.src, alt: image.alt, title: caption, footer, sourceUrl: image.url });
   return (
     <figure className={`my-8 ${FIGURE_WIDTH[size] || FIGURE_WIDTH.normal}`}>
       <button
@@ -27,6 +35,8 @@ export function LessonFigure({ figure, number, onOpenImage }) {
       >
         <img
           src={image.src}
+          srcSet={image.small ? `${image.small} 720w, ${image.src} ${image.width}w` : undefined}
+          sizes={image.small ? FIGURE_SIZES[size] || FIGURE_SIZES.normal : undefined}
           alt={image.alt || ''}
           width={image.width}
           height={image.height}
@@ -34,7 +44,7 @@ export function LessonFigure({ figure, number, onOpenImage }) {
           decoding="async"
           className={`mx-auto h-auto w-full transition-transform duration-700 ease-lab group-hover:scale-[1.015] ${onPaper ? 'mix-blend-multiply' : ''}`}
         />
-        <span className="absolute right-3 top-3 inline-flex h-8 w-8 items-center justify-center rounded-full bg-night/60 text-chalk opacity-0 backdrop-blur transition-opacity duration-300 group-hover:opacity-100 group-focus-visible:opacity-100">
+        <span className="no-print absolute right-3 top-3 inline-flex h-8 w-8 items-center justify-center rounded-full bg-night/60 text-chalk opacity-0 backdrop-blur transition-opacity duration-300 group-hover:opacity-100 group-focus-visible:opacity-100">
           <Expand size={14} />
         </span>
       </button>
@@ -46,7 +56,9 @@ export function LessonFigure({ figure, number, onOpenImage }) {
               <RichText text={caption} />
             </span>
           ) : null}
-          {footer ? <span className="text-sm font-medium leading-6 text-ink-600 sm:ml-auto">{footer}</span> : null}
+          {footer ? <span className="text-sm font-medium leading-6 text-ink-600 sm:ml-auto">
+            {image.url ? <a href={image.url} className="underline" target="_blank" rel="noopener noreferrer">{footer}<span className="sr-only"> (nouvel onglet)</span></a> : footer}
+          </span> : null}
         </figcaption>
       )}
     </figure>
@@ -72,12 +84,12 @@ function Boxed({ label, tone, children, icon }) {
     note: 'text-ink-600',
   };
   return (
-    <aside className={`my-7 rounded-frame px-5 py-4 sm:px-6 sm:py-5 ${tones[tone]}`}>
+    <div className={`my-7 rounded-frame px-5 py-4 sm:px-6 sm:py-5 ${tones[tone]}`}>
       <p className={`flex items-center gap-2 font-mono text-[10.5px] font-medium uppercase tracking-[0.18em] ${labels[tone]}`}>
         {icon}{label}
       </p>
       <div className="mt-2.5 text-[16px] leading-7 text-ink-800">{children}</div>
-    </aside>
+    </div>
   );
 }
 
@@ -92,8 +104,10 @@ function StarIcon() {
 /* -----------------------------------------------------------------------------
    Rendu d'un bloc de cours
 ----------------------------------------------------------------------------- */
-export function Block({ block, figureNumber, onOpenImage }) {
+export function Block({ block, figureNumber, onOpenImage, lessonId, location }) {
   switch (block.type) {
+    case 'critique':
+      return <MarkedExample lessonId={lessonId} block={block} />;
     case 'p':
       return <Paragraphs text={block.text} className="my-4 text-[17px] leading-[1.8] text-ink-800" />;
 
@@ -199,10 +213,16 @@ export function Block({ block, figureNumber, onOpenImage }) {
         </div>
       );
 
+    case 'graph': {
+      const rows = block.rows.map(([label, value]) => [label, value.toLocaleString('fr-FR')]);
+      return <DataGraph block={block} table={<Block block={{ ...block, type: 'table', rows }} location={location} />} />;
+    }
+
     case 'table':
       return (
         <div className="my-8">
-          <div className="overflow-x-auto rounded-frame border border-ink-900/10 bg-white" tabIndex={block.head.length > 2 ? 0 : undefined} role={block.head.length > 2 ? 'region' : undefined} aria-label={block.head.length > 2 ? (block.caption || 'Tableau de données') : undefined}>
+          <TableViewport className="rounded-frame border border-ink-900/10 bg-white"
+            label={[location, block.caption || block.head.slice(0, 3).join(', ')].filter(Boolean).join(' · ')}>
             <table className={`w-full border-collapse text-left text-[15px] ${block.head.length > 2 ? 'min-w-[480px]' : ''}`}>
               {block.caption && <caption className="px-4 pb-2 pt-3 text-left font-display text-lg text-ink-900"><RichText text={block.caption} /></caption>}
               <thead>
@@ -226,7 +246,7 @@ export function Block({ block, figureNumber, onOpenImage }) {
                 ))}
               </tbody>
             </table>
-          </div>
+          </TableViewport>
         </div>
       );
 
@@ -271,19 +291,17 @@ export function Block({ block, figureNumber, onOpenImage }) {
 
     case 'flow':
       return (
-        <div className="my-8">
+        <div className="my-8 lesson-flow">
           {block.title ? <p className="mb-4 font-display text-xl text-ink-900"><RichText text={block.title} /></p> : null}
-          <ol className="flex flex-col items-stretch gap-2 md:flex-row md:items-center">
+          <ol data-steps={block.steps.length}>
             {block.steps.map((step, index) => {
               const item = typeof step === 'string' ? { title: step } : step;
               return (
-                <React.Fragment key={index}>
-                  {index > 0 && <ArrowRight aria-hidden="true" size={18} className="mx-auto shrink-0 rotate-90 text-ink-400 md:rotate-0" />}
-                  <li className="flex-1 rounded-frame border border-ink-900/15 bg-white px-4 py-3 text-center">
+                <li key={index} className="relative min-w-0 flex-1 rounded-frame border border-ink-900/15 bg-white px-3 py-3 text-center">
+                  {index > 0 && <ArrowRight aria-hidden="true" size={18} className="text-ink-500" />}
                     <span className="block font-semibold text-ink-900"><RichText text={item.title} /></span>
                     {item.text ? <span className="mt-1 block text-[13px] leading-5 text-ink-600"><RichText text={item.text} /></span> : null}
-                  </li>
-                </React.Fragment>
+                </li>
               );
             })}
           </ol>
@@ -300,7 +318,7 @@ export function Block({ block, figureNumber, onOpenImage }) {
           <PlayCircle size={34} strokeWidth={1.2} className="shrink-0 text-biogy-700" />
           <span className="min-w-0 flex-1">
             <span className="block font-semibold text-ink-900">{block.title}</span>
-            {block.detail ? <span className="mt-0.5 block text-sm text-ink-600"><RichText text={block.detail} /></span> : null}
+            {block.detail ? <span className="mt-0.5 block text-sm text-ink-600"><RichText text={block.detail} plain /></span> : null}
           </span>
           <ArrowUpRight size={18} className="shrink-0 text-ink-500 transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
         </a>

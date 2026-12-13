@@ -1,4 +1,6 @@
-export default {
+import { extendLesson } from '../extendLesson';
+import unit from '../cases/t6-biomolecules.js';
+export default extendLesson({
   version: 2,
   id: "t6-biomolecules",
   duration: "35 à 45 min",
@@ -128,26 +130,60 @@ export default {
     ],
     quiz: [
       {
-        question: "Que reconnaît directement l’anticorps ?",
-        choices: ["Une masse totale en grammes", "Un épitope de l’antigène", "Une valeur de couleur"],
-        answer: 1,
+        question: "Quelle structure d’un antigène un anticorps reconnaît-il directement ?",
+        choices: ["Tous les constituants du produit", "Un épitope de l’antigène", "La concentration totale en protéines"],
+        answer: 1, studyPart: 1, questionType: 'notions',
+        hints: ["La reconnaissance repose sur un motif particulier.", "", "Une concentration est une grandeur mesurée. La reconnaissance porte sur une structure moléculaire."],
         explanation: "L’épitope est la région moléculaire reconnue. Le signal est une conséquence de la détection.",
       },
       {
-        question: "Quel résultat bloque l’interprétation de la série ?",
-        choices: ["Un échantillon sous le seuil", "Deux échantillons de même signal", "Un témoin négatif au-dessus du seuil"],
-        answer: 2,
-        explanation: "Le signal observé dans le témoin négatif empêche d’attribuer avec confiance le signal des inconnus à la cible.",
+        question: "Une fiche indique seulement « coton détecté » pour une étoffe. Quelle déduction respecte la nature qualitative de ce résultat ?",
+        choices: ["La masse de coton est connue", "Le coton constitue la majorité des fibres", "La fiche signale la présence de coton"],
+        answer: 2, studyPart: 3, questionType: 'donnees',
+        hints: ["Le signal ne donne ici aucune correspondance entre une couleur et une masse.", "Une fibre peut être minoritaire dans le tissu et tout de même être signalée.", ""],
+        explanation: "L’expression « coton détecté » répond à une question de présence. Comparer les quantités de coton et d’autres fibres demanderait une information supplémentaire.",
       },
       {
-        question: "Que signifie « détecté » avec ce test ?",
-        choices: [
-          "Le signal atteint le seuil dans une série validée",
-          "La concentration est égale au seuil en g/L",
-          "Tous les desserts du lot ont été mesurés",
-        ],
-        answer: 0,
+        question: "Une légende donne « détecté » à partir d’un seuil de signal, égalité comprise. Que signifie cette mention pour une lecture valide ?",
+        choices: ["Le signal atteint le seuil dans une série validée", "La concentration est égale au seuil en g/L", "Le constituant représente la majorité du produit"],
+        answer: 0, studyPart: 1, questionType: 'donnees',
+        hints: ["", "Un seuil de lecture peut être exprimé dans l’unité du signal. Le texte ne donne pas de concentration.", "Une information qualitative suffit à signaler une présence, sans en donner la proportion."],
         explanation: "La décision s’applique à l’échantillon examiné. Une mesure qualitative ne donne pas sa teneur exacte.",
+      },
+      {
+        question: "Une fiche annonce de la soie pour un tissu que la référence indique sans soie. De quel cas s’agit-il ?",
+        choices: ["D’un faux négatif", "D’un faux positif", "D’un vrai positif"],
+        answer: 1, studyPart: 4, questionType: 'donnees',
+        hints: ["Une réponse négative aurait indiqué une absence de soie.", "", "La référence contredit la fiche sur la présence de soie."],
+        explanation: "On nomme d’abord le sens de la réponse, ici positive. Elle contredit la référence, donc elle est fausse.",
+      },
+      {
+        question: "Une réponse négative porte sur un objet qui contient la cible. Comment la classer ?",
+        choices: ["Faux négatif", "Vrai négatif", "Faux positif"],
+        answer: 0, studyPart: 4, questionType: 'donnees',
+        hints: ["", "Une réponse négative juste supposerait une absence réelle.", "Le qualificatif positif ou négatif dépend d’abord de la réponse donnée."],
+        explanation: "La réponse est négative et la cible est présente. C’est la définition d’un faux négatif.",
+      },
+      {
+        question: "Sur 50 objets contenant de la soie, 45 sont signalés. Quelle proportion est signalée parmi ces objets ?",
+        choices: ["5 %", "45 %", "90 %"],
+        answer: 2, studyPart: 4, questionType: 'calculs',
+        hints: ["Cinq est le nombre des objets manqués. Vérifie à la fois le groupe compté et le total.", "45 désigne le nombre d’objets signalés sur 50, et non leur pourcentage.", ""],
+        explanation: "Les 50 objets contenant de la soie constituent le groupe de référence. 45/50 vaut 0,90.",
+      },
+      {
+        question: "Un bilan compte 24 réponses positives justes et 6 réponses positives fausses. Parmi toutes les réponses positives, quelle part est juste ?",
+        choices: ["75 %", "80 %", "96 %"],
+        answer: 1, studyPart: 4, questionType: 'calculs',
+        hints: ["Le dénominateur regroupe les réponses positives justes et fausses.", "", "Vérifie ton résultat en calculant la proportion complémentaire de 6 réponses sur 30."],
+        explanation: "Il y a 30 réponses positives, dont 24 justes. Le rapport 24/30 vaut 0,80.",
+      },
+      {
+        question: "La présence de fibres de soie dans une étoffe est établie. Quelle question reste ouverte ?",
+        choices: ["Quelle fraction de sa masse est constituée de soie ?", "Contient-elle au moins une fibre de soie ?", "La soie est-elle totalement absente ?"],
+        answer: 0, studyPart: 3, questionType: 'donnees',
+        hints: ["", "La présence est déjà établie dans l’énoncé.", "Cette éventualité est écartée par l’observation des fibres."],
+        explanation: "Une information de présence ne donne pas une teneur. Celle-ci demande une information quantitative.",
       },
     ],
     selfCheck: [
@@ -162,4 +198,4 @@ export default {
       },
     ],
   },
-};
+}, unit);

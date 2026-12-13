@@ -11,7 +11,7 @@ const authorName = author => author?.username || 'Utilisateur indisponible';
 const searchable = text => String(text || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLocaleLowerCase('fr');
 const dateFormat = new Intl.DateTimeFormat('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' });
 
-function PublishedProject({ project, user, update, remove }) {
+function PublishedProject({ project, user, update, remove, readOnly }) {
   const [discuss, setDiscuss] = useState(false);
   const [draft, setDraft] = useState('');
   const [busy, setBusy] = useState(false);
@@ -82,7 +82,7 @@ function PublishedProject({ project, user, update, remove }) {
             <p className="min-w-0 flex-1 break-words text-sm leading-6"><strong>{authorName(item.user)}</strong><br />{item.text}</p>
             {admin && <button type="button" disabled={busy} className="btn-ghost" aria-label={`Supprimer le commentaire de ${authorName(item.user)}`} onClick={() => act('removeComment', item._id)}><Trash2 size={14} /></button>}
           </div>)}
-          {user?.token ? <form onSubmit={event => { event.preventDefault(); act('comment'); }}>
+          {readOnly ? null : user?.token ? <form onSubmit={event => { event.preventDefault(); act('comment'); }}>
             <label htmlFor={`comment-${project._id}`} className="block text-sm font-semibold">Poser une question ou commenter</label>
             <textarea id={`comment-${project._id}`} value={draft} onChange={event => setDraft(event.target.value)} disabled={busy} className="input mt-2 w-full" rows={2} maxLength={500} required placeholder="Quelle observation te conduit à cette conclusion ?" />
             <button type="submit" disabled={busy || !draft.trim()} className="btn-primary mt-2">Envoyer le commentaire</button>
@@ -97,6 +97,7 @@ function PublishedProject({ project, user, update, remove }) {
 export default function ProjectsGallery() {
   const { userInfo } = useAuth();
   const [projects, setProjects] = useState([]);
+  const [readOnly, setReadOnly] = useState(false);
   const [status, setStatus] = useState('loading');
   const [retry, setRetry] = useState(0);
   const [type, setType] = useState('all');
@@ -113,6 +114,7 @@ export default function ProjectsGallery() {
         const entries = await res.json();
         if (!Array.isArray(entries)) throw Error();
         if (active) {
+          setReadOnly(res.headers.get('X-Biogy-Read-Only') === '1');
           setProjects(entries.filter(item => item?._id && (!item.status || item.status === 'approved')));
           setStatus('ready');
         }
@@ -142,13 +144,14 @@ export default function ProjectsGallery() {
         <Link to="/projets/carnet" className="btn-secondary mt-4">Commencer l’enquête <ArrowRight size={16} /></Link>
       </div>}
       {status === 'ready' && projects.length > 0 && <>
+        {readOnly && <p className="notice mt-4">La démonstration affiche la galerie publique en lecture seule.</p>}
         <div className="mt-6 flex flex-wrap items-end gap-3">
           <label className="min-w-0 grow sm:grow-0"><span className="block text-sm font-semibold">Chercher dans les projets</span><span className="relative mt-2 block"><Search aria-hidden="true" size={16} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-ink-500" /><input value={query} onChange={event => setQuery(event.target.value)} className="input w-full pl-9 dark:placeholder:text-ink-500" placeholder="Légende ou identifiant" type="search" /></span></label>
           <div><label htmlFor="project-format" className="block text-sm font-semibold">Format</label><select id="project-format" className="input mt-2" value={type} onChange={event => setType(event.target.value)}><option value="all">Tous les formats</option><option value="image">Images</option><option value="video">Vidéos</option></select></div>
         </div>
         <p role="status" className="my-4 text-sm text-ink-600">{shown.length ? `${shown.length} projet${shown.length > 1 ? 's' : ''}` : 'Aucun projet ne correspond à ta recherche.'}</p>
         {!shown.length && <button type="button" className="btn-secondary" onClick={() => { setType('all'); setQuery(''); }}>Effacer les filtres</button>}
-        <div className="space-y-5">{shown.map(project => <PublishedProject key={`${project._id}:${userInfo?._id || 'guest'}`} project={project} user={userInfo} update={update} remove={id => setProjects(current => current.filter(item => item._id !== id))} />)}</div>
+        <div className="space-y-5">{shown.map(project => <PublishedProject key={`${project._id}:${userInfo?._id || 'guest'}`} project={project} user={readOnly ? null : userInfo} readOnly={readOnly} update={update} remove={id => setProjects(current => current.filter(item => item._id !== id))} />)}</div>
       </>}
     </section>
   </>);

@@ -1,4 +1,6 @@
-export default {
+import { extendLesson } from '../extendLesson';
+import unit from '../cases/l2-risques.js';
+export default extendLesson({
   version: 2,
   id: "l2-risques",
   duration: "35 à 45 min",
@@ -20,7 +22,7 @@ export default {
         blocks: [
           {
             type: "p",
-            text: "Un **danger** est une propriété susceptible de provoquer un dommage. Une **situation d’exposition** apparaît lorsqu’une personne se trouve au contact ou à proximité de ce danger. L’événement dangereux désigne ce qui peut déclencher le dommage. Le risque se discute en tenant compte de la probabilité et de la gravité.",
+            text: "Un **danger** est une propriété susceptible de provoquer un **dommage**. Une **situation d’exposition** apparaît lorsqu’une personne se trouve au contact ou à proximité de ce danger. L’événement dangereux désigne ce qui peut déclencher le dommage. Le risque se discute en tenant compte de la probabilité et de la gravité.",
           },
           {
             type: "table",
@@ -43,7 +45,7 @@ export default {
         blocks: [
           {
             type: "p",
-            text: "Rechercher d’abord si le danger peut être supprimé ou remplacé pour l’usage prévu. L’aménagement du poste et l’organisation du travail peuvent protéger toutes les personnes présentes. Des équipements individuels adaptés complètent cette démarche en fonction du risque résiduel et des consignes du laboratoire.",
+            text: "Rechercher d’abord si le danger peut être supprimé ou remplacé pour l’usage prévu. L’aménagement du poste et l’organisation du travail peuvent protéger toutes les personnes présentes. Des équipements individuels adaptés complètent cette démarche en fonction du **risque résiduel** et des consignes du laboratoire.",
           },
           {
             type: "example",
@@ -125,30 +127,60 @@ export default {
     ],
     quiz: [
       {
-        question: "Que désigne « coupure à la main » dans ce scénario ?",
+        question: "Lors d’un accident avec un morceau de verre, à quoi correspond la coupure à la main ?",
         choices: ["Le danger", "Le dommage", "Une mesure de prévention"],
-        answer: 1,
+        answer: 1, studyPart: 1, questionType: 'notions',
+        hints: ["Le bord tranchant du verre représente la source possible d’une atteinte.", "", "La coupure est une conséquence déjà survenue."],
         explanation: "La coupure est l’atteinte subie. Le caractère tranchant du verre constitue le danger.",
       },
       {
         question: "Quelle mesure protège collectivement les usagers du passage ?",
-        choices: [
-          "Dégager l’allée et organiser le stationnement des chariots",
-          "Demander à une seule personne de ralentir",
-          "Compter seulement les blessures graves",
-        ],
-        answer: 0,
+        choices: ["Dégager l’allée et organiser le stationnement des chariots", "Demander à une seule personne de ralentir", "Compter seulement les blessures graves"],
+        answer: 0, studyPart: 2, questionType: 'demarche',
+        hints: ["", "La consigne adressée à une personne laisse le même obstacle aux autres usagers.", "Le recensement des blessures décrit des conséquences passées."],
         explanation: "L’organisation du passage agit sur l’exposition de l’ensemble des personnes qui s’y déplacent.",
       },
       {
-        question: "Pourquoi compter les trajets ?",
-        choices: [
-          "Pour classer les élèves",
-          "Pour remplacer l’analyse du poste",
-          "Pour rapporter les événements aux occasions d’exposition",
-        ],
-        answer: 2,
+        question: "Pourquoi relever le nombre de trajets quand on compare les incidents de deux couloirs ?",
+        choices: ["Pour mesurer directement la gravité des incidents", "Pour remplacer l’analyse du poste", "Pour rapporter les événements aux occasions d’exposition"],
+        answer: 2, studyPart: 4, questionType: 'demarche',
+        hints: ["Le nombre de passages ne renseigne pas sur les conséquences d’un incident.", "Un taux facilite la comparaison. Il reste à comprendre les circonstances des événements.", ""],
         explanation: "Comparer des nombres bruts peut masquer des différences de fréquentation entre les secteurs.",
+      },
+      {
+        question: "Une personne trébuche sur un sac et se rattrape sans subir de dommage. Comment qualifier l’événement ?",
+        choices: ["Un presque-accident", "Une blessure légère", "Une mesure de prévention"],
+        answer: 0, studyPart: 3, questionType: 'notions',
+        hints: ["", "La personne s’est rattrapée sans lésion.", "Trébucher est un événement imprévu. Une action de prévention vise à éviter qu’il se produise."],
+        explanation: "Un événement a eu lieu et aurait pu provoquer un dommage, même si la personne s’est rattrapée.",
+      },
+      {
+        question: "Quelle phrase rapporte un fait directement observable ?",
+        choices: ["Les visiteurs sont distraits", "Le groupe manque de prudence", "Deux sacs occupent le passage près de la porte"],
+        answer: 2, studyPart: 3, questionType: 'donnees',
+        hints: ["La distraction attribue un état d’esprit aux visiteurs.", "Le manque de prudence est un jugement qui demanderait des éléments factuels.", ""],
+        explanation: "Le nombre, les objets et le lieu sont observables. Les deux autres phrases attribuent une intention ou un comportement général.",
+      },
+      {
+        question: "Un bilan compte 9 signalements pour 3 000 passages. Combien de signalements cela représente-t-il pour 1 000 passages ?",
+        choices: ["0,3", "3", "27"],
+        answer: 1, studyPart: 4, questionType: 'calculs',
+        hints: ["0,3 correspond au nombre moyen pour cent passages.", "", "Le passage de 3 000 à 1 000 réduit d’un facteur trois le nombre de passages de référence."],
+        explanation: "Trois groupes de mille passages totalisent 9 signalements. La moyenne est donc de 3 par millier.",
+      },
+      {
+        question: "Pourquoi tenir compte d’une modification du formulaire dans un bilan ?",
+        choices: ["Elle peut modifier la fréquence des déclarations", "Elle modifie nécessairement le nombre de passages", "Elle supprime les événements antérieurs"],
+        answer: 0, studyPart: 4, questionType: 'demarche',
+        hints: ["", "Un outil de déclaration peut changer sans que la fréquentation du lieu change.", "Un nouveau formulaire ne modifie pas les événements qui se sont déjà produits."],
+        explanation: "Des événements comparables peuvent être davantage déclarés si la démarche devient plus simple.",
+      },
+      {
+        question: "Après un nouvel aménagement, quelle observation permet de vérifier son effet sur la circulation ?",
+        choices: ["Le prix des rangements", "Le nombre de réunions du projet", "La part des changements de groupe où l’allée reste libre"],
+        answer: 2, studyPart: 2, questionType: 'demarche',
+        hints: ["Le coût décrit les moyens mobilisés.", "Les réunions décrivent l’organisation du projet.", ""],
+        explanation: "Ce dernier indicateur porte sur le passage réel des personnes aux moments concernés par l’aménagement.",
       },
     ],
     selfCheck: [
@@ -167,4 +199,4 @@ export default {
       },
     ],
   },
-};
+}, unit);

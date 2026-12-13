@@ -53,7 +53,7 @@ function ChangePasswordPage() {
     }
 
     if (currentPassword === newPassword) {
-      setError('Choisis un nouveau mot de passe différent du mot de passe temporaire.');
+      setError('Choisis un mot de passe différent du précédent.');
       return;
     }
 
@@ -86,12 +86,13 @@ function ChangePasswordPage() {
       }
 
       login(data.user);
-      setSuccess('Mot de passe mis à jour avec succès. Redirection en cours...');
+      setSuccess('Mot de passe mis à jour avec succès. Redirection en cours…');
       setCurrentPassword('');
       setNewPassword('');
       setConfirmPassword('');
 
-      const target = safeRedirect(location.state?.from || '/');
+      const requested = safeRedirect(location.state?.from || '/');
+      const target = requested === '/' ? (data.user.role === 'admin' ? '/admin?onglet=suivi' : '/progression') : requested;
       if (isDocumentPath(target)) window.location.assign(target);
       else navigate(target, { replace: true });
     } catch (requestError) {
@@ -106,7 +107,7 @@ function ChangePasswordPage() {
     return (
       <div className="container mx-auto max-w-xl px-4 py-10">
         <div className="bg-white rounded-xl shadow-md p-8 text-center">
-          <p className="text-gray-600">Chargement de la session...</p>
+          <p className="text-ink-700">Chargement de la session…</p>
         </div>
       </div>
     );
@@ -117,21 +118,21 @@ function ChangePasswordPage() {
   }
 
   return (
-    <div className="container mx-auto max-w-xl px-4 py-10">
-      <div className="bg-white rounded-xl shadow-md border border-gray-100 overflow-hidden">
-        <div className="px-6 py-5 bg-gradient-to-r from-amber-50 via-white to-rose-50 border-b border-gray-100">
-          <p className="text-sm font-semibold uppercase tracking-[0.2em] text-amber-700">Securite du compte</p>
-          <h1 className="mt-2 page-heading">Choisir un nouveau mot de passe</h1>
-          <p className="mt-3 text-gray-600">
+    <div className="page mx-auto max-w-xl py-6 sm:py-12">
+      <div className="mx-auto max-w-xl overflow-hidden rounded-frame border border-surface-line bg-white">
+        <div className="border-b border-surface-line bg-biogy-50 px-5 py-5 sm:px-7">
+          <p className="break-words text-sm font-semibold text-biogy-800">Mon compte · {userInfo.username}</p>
+          <h1 className="mt-3 font-display text-3xl">Choisir un nouveau mot de passe</h1>
+          <p className="mt-3 leading-7 text-ink-700">
             {userInfo.mustChangePassword
-              ? 'Ton mot de passe a ete reinitialise par le professeur ou l administrateur. Pour continuer a utiliser ton compte, choisis maintenant un nouveau mot de passe personnel.'
-              : 'Tu peux mettre a jour ton mot de passe ici.'}
+              ? 'Recopie le code temporaire de ton enseignante. Choisis ensuite le mot de passe qui te permettra de retrouver ta progression.'
+              : 'Tu peux remplacer ton code personnel ou ton mot de passe. Après cette modification, utilise ton nouveau mot de passe avec ton pseudo.'}
           </p>
         </div>
 
         <div className="px-6 py-6">
           {error ? (
-            <div className="mb-5 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-red-700">
+            <div role="alert" className="mb-5 notice">
               {error}
             </div>
           ) : null}
@@ -144,22 +145,22 @@ function ChangePasswordPage() {
 
           <form onSubmit={handleSubmit} className="space-y-5">
             <div>
-              <label htmlFor="currentPassword" className="block text-sm font-medium text-gray-700 mb-1">
-                Mot de passe actuel ou temporaire
+              <label htmlFor="currentPassword" className="block text-sm font-medium text-ink-800 mb-1">
+                {userInfo.mustChangePassword ? 'Code temporaire' : 'Code personnel ou mot de passe actuel'}
               </label>
               <input
                 id="currentPassword"
                 type="password"
                 value={currentPassword}
                 onChange={(event) => setCurrentPassword(event.target.value)}
-                className="w-full rounded-lg border border-gray-300 px-4 py-3 focus:outline-none focus:ring-2 focus:ring-lab-purple"
+                className="input"
                 autoComplete="current-password"
                 required
               />
             </div>
 
             <div>
-              <label htmlFor="newPassword" className="block text-sm font-medium text-gray-700 mb-1">
+              <label htmlFor="newPassword" className="block text-sm font-medium text-ink-800 mb-1">
                 Nouveau mot de passe
               </label>
               <input
@@ -167,17 +168,17 @@ function ChangePasswordPage() {
                 type="password"
                 value={newPassword}
                 onChange={(event) => setNewPassword(event.target.value)}
-                className="w-full rounded-lg border border-gray-300 px-4 py-3 focus:outline-none focus:ring-2 focus:ring-lab-purple"
+                className="input"
                 autoComplete="new-password"
                 minLength="8"
                 maxLength={72}
                 required
               />
-              <p className="mt-1 text-sm text-gray-500">Utilise au moins 8 caractères.</p>
+              <p className="mt-1 text-sm text-ink-600">Utilise au moins 8 caractères.</p>
             </div>
 
             <div>
-              <label htmlFor="confirmPassword" className="block text-sm font-medium text-gray-700 mb-1">
+              <label htmlFor="confirmPassword" className="block text-sm font-medium text-ink-800 mb-1">
                 Confirmer le nouveau mot de passe
               </label>
               <input
@@ -185,7 +186,7 @@ function ChangePasswordPage() {
                 type="password"
                 value={confirmPassword}
                 onChange={(event) => setConfirmPassword(event.target.value)}
-                className="w-full rounded-lg border border-gray-300 px-4 py-3 focus:outline-none focus:ring-2 focus:ring-lab-purple"
+                className="input"
                 autoComplete="new-password"
                 minLength="8"
                 maxLength={72}
@@ -197,15 +198,15 @@ function ChangePasswordPage() {
               <button
                 type="submit"
                 disabled={submitting}
-                className="rounded-lg bg-biogy-600 hover:bg-biogy-500 px-5 py-3 font-semibold text-white transition hover:opacity-95 disabled:cursor-not-allowed disabled:opacity-60"
+                className="btn-primary"
               >
-                {submitting ? 'Enregistrement...' : 'Mettre à jour le mot de passe'}
+                {submitting ? 'Enregistrement…' : 'Enregistrer le mot de passe'}
               </button>
 
               <button
                 type="button"
                 onClick={handleLogout}
-                className="rounded-lg border border-gray-300 px-5 py-3 font-medium text-gray-700 transition hover:bg-gray-50"
+                className="btn-secondary"
               >
                 Se déconnecter
               </button>

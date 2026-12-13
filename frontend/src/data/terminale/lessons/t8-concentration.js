@@ -1,6 +1,8 @@
+import { extendLesson } from '../extendLesson';
+import unit from '../cases/t8-concentration.js';
 import chart from '../../../assets/courses/terminale/gamme-glucose.webp';
 
-export default {
+export default extendLesson({
   version: 2,
   id: "t8-concentration",
   duration: "35 à 45 min",
@@ -147,22 +149,60 @@ export default {
     ],
     quiz: [
       {
-        question: "Que représente l’ordonnée à l’origine du modèle de l’activité ?",
+        question: "Dans le modèle A = 0,60 × C + 0,05, que représente l’ordonnée à l’origine ?",
         choices: ["Le facteur de dilution", "Le signal attendu pour C = 0", "La concentration maximale"],
-        answer: 1,
+        answer: 1, studyPart: 3, questionType: 'notions',
+        hints: ["Aucun rapport de volumes ne figure sur les axes de ce graphique.", "", "L’ordonnée à l’origine se lit sur l’axe vertical, au début de l’axe des concentrations."],
         explanation: "Pour C = 0, le modèle conserve l’absorbance de fond de 0,05.",
       },
       {
-        question: "Quel document utilise-t-on pour un dosage en point final ?",
-        choices: ["Un signal final accompagné d’une relation de dosage", "La couleur du bouchon", "La seule durée de l’analyse"],
-        answer: 0,
-        explanation: "La quantité de produit formé ou le signal final doit pouvoir être relié à la quantité de substrat recherchée.",
+        question: "Dans un bilan graphique, quelle donnée décrit la valeur du signal à la fin de la période plutôt que la rapidité de son évolution ?",
+        choices: ["La dernière ordonnée, avec son unité", "La pente au début de la courbe", "Les seuls horaires de lecture"],
+        answer: 0, studyPart: 2, questionType: 'donnees',
+        hints: ["", "Une vitesse exprime une variation rapportée à une durée.", "Des dates seules ne donnent aucune valeur du signal."],
+        explanation: "Un point de la courbe donne le signal à une date choisie. Une pente exprime la variation du signal par unité de temps.",
       },
       {
-        question: "Un résultat en U/mL désigne…",
+        question: "Dans une légende où U désigne une unité d’activité catalytique, que signifie un résultat exprimé en U/mL ?",
         choices: ["Une masse par volume", "Un volume de substrat", "Une activité catalytique par volume"],
-        answer: 2,
+        answer: 2, studyPart: 2, questionType: 'notions',
+        hints: ["Une masse serait exprimée par exemple en grammes ou en milligrammes.", "Le volume figure au dénominateur et la grandeur U au numérateur.", ""],
         explanation: "Chaque unité exprime une vitesse de transformation dans des conditions spécifiées.",
+      },
+      {
+        question: "Sur une droite y = 0,05 x + 0,20, de combien y augmente-t-il lorsque x gagne 2 unités ?",
+        choices: ["0,05", "0,10", "0,20"],
+        answer: 1, studyPart: 3, questionType: 'calculs',
+        hints: ["0,05 est la variation de y pour un gain d’une seule unité de x.", "", "Le terme constant fixe la valeur de départ sans modifier la variation."],
+        explanation: "La pente multiplie la variation de x. Le terme constant disparaît dans la différence. 0,05 × 2 = 0,10.",
+      },
+      {
+        question: "La relation est y = 0,1 x + 0,2 avec x en mg/L. Quelle concentration correspond à y = 0,8 ?",
+        choices: ["6 mg/L", "8 mg/L", "10 mg/L"],
+        answer: 0, studyPart: 3, questionType: 'calculs',
+        hints: ["", "La droite coupe l’axe vertical à 0,2. Tu as utilisé la pente seule.", "Le terme de 0,2 est déjà inclus dans le signal observé."],
+        explanation: "On retire 0,2 avant de diviser par 0,1. Le calcul (0,8 − 0,2)/0,1 donne 6.",
+      },
+      {
+        question: "Une valeur observée vaut 0,47 et le modèle prévoit 0,50. Quel est le résidu défini par observation moins prévision ?",
+        choices: ["0,03", "0,97", "−0,03"],
+        answer: 2, studyPart: 4, questionType: 'calculs',
+        hints: ["Le signe dépend de l’ordre de soustraction demandé.", "0,97 est la somme des deux valeurs. Un résidu mesure ici un écart signé.", ""],
+        explanation: "0,47 − 0,50 = −0,03. Le point observé se place sous la droite.",
+      },
+      {
+        question: "Le domaine étudié est de 2 à 12 mg/L. Quelle estimation relève de l’interpolation ?",
+        choices: ["1 mg/L", "7 mg/L", "15 mg/L"],
+        answer: 1, studyPart: 4, questionType: 'donnees',
+        hints: ["Cette valeur se situe sous la plus petite concentration du domaine.", "", "Cette valeur est au-delà de la borne supérieure du domaine étudié."],
+        explanation: "7 est compris entre les deux limites du domaine. Les deux autres valeurs se situent en dehors.",
+      },
+      {
+        question: "Quelle relation traduit une proportionnalité entre y et x ?",
+        choices: ["y = 0,7 x", "y = 0,7 x + 1", "y = 0,7 + x"],
+        answer: 0, studyPart: 3, questionType: 'notions',
+        hints: ["", "Quand x vaut zéro, cette équation donne y = 1.", "Cette droite a pour pente 1 et une ordonnée à l’origine de 0,7."],
+        explanation: "Le rapport y/x est constant pour x non nul et la droite passe par l’origine.",
       },
     ],
     selfCheck: [
@@ -177,4 +217,4 @@ export default {
       },
     ],
   },
-};
+}, unit);

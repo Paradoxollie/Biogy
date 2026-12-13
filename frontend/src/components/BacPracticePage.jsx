@@ -3,35 +3,13 @@ import { Link, useSearchParams } from 'react-router-dom';
 import { ArrowRight, BookOpen, Mic, Printer } from 'lucide-react';
 import { readStorage, studentStorageKey, writeStorage } from '../utils/storage';
 import { useAuth } from '../context/AuthContext';
+import SyncStatus from './SyncStatus';
+import { useProgress } from '../context/ProgressContext';
 import { appleQuestions } from '../data/bacPommes';
+import { lactoseQuestions } from '../data/bacLactose';
 import './bacPractice.css';
 
-const lactoseQuestions = [
-  {
-    id: 'enzyme', title: 'Expliquer la transformation', points: 2,
-    task: 'Identifie le substrat et les deux produits de la réaction. Formule une prévision sur la grandeur mesurée dans le document 2.',
-    answer: 'La lactase catalyse l’hydrolyse du lactose en glucose et en galactose. La méthode suit le lactose restant. Si l’enzyme agit, la concentration en lactose et donc l’absorbance doivent diminuer.',
-    criteria: ['Je nomme le substrat et les deux produits.', 'Je relie l’action de la lactase à la diminution attendue du signal.'],
-  },
-  {
-    id: 'dosage', title: 'Exploiter l’étalonnage', points: 3,
-    task: 'Calcule les concentrations du lait initial et du lait traité. Justifie l’utilisation de la droite et précise à quel moment tu appliques le facteur de dilution.',
-    answer: 'Les absorbances 0,900 et 0,060 sont dans le domaine étalonné [0,020 ; 1,020]. Pour le lait initial dilué, (0,900 − 0,020) / 0,200 = 4,40 g/L. Pour le lait traité dilué, (0,060 − 0,020) / 0,200 = 0,20 g/L. On multiplie ensuite par 10. Les laits contiennent respectivement 44,0 et 2,0 g/L de lactose.',
-    criteria: ['Je vérifie le domaine étalonné.', 'Je retranche le signal à concentration nulle et calcule les deux valeurs diluées.', 'Je remonte aux deux concentrations du lait et donne leur unité.'],
-  },
-  {
-    id: 'temoin', title: 'Interpréter le témoin', points: 2,
-    task: 'Calcule le pourcentage de lactose disparu dans le lait traité. Explique ce que le témoin apporte à l’interprétation.',
-    answer: 'La diminution relative vaut (44,0 − 2,0) / 44,0 × 100 ≈ 95,5 %. Le témoin sans lactase contient encore (0,880 − 0,020) / 0,200 × 10 = 43,0 g/L. Le temps écoulé dans les mêmes conditions s’accompagne d’une faible variation dans le témoin. La forte diminution dans le lait traité soutient l’effet de la lactase.',
-    criteria: ['Je calcule une diminution par rapport à la valeur de départ.', 'Je compare le lot traité au témoin à la même échéance.'],
-  },
-  {
-    id: 'decision', title: 'Rédiger un avis argumenté', points: 3,
-    task: 'En quatre à six lignes, réponds à la responsable qualité. Appuie ton avis sur le résultat du traitement, l’incertitude et la règle interne du document 3.',
-    answer: 'Le traitement a fortement réduit la teneur en lactose. Pour le lait traité, la valeur mesurée de 2,0 g/L donne un intervalle de [1,6 ; 2,4] g/L. Cet intervalle chevauche le seuil de 2,2 g/L. Selon la règle interne, le résultat est indécis. Une mesure plus précise aiderait la responsable à statuer sur le lot.',
-    criteria: ['Je distingue efficacité du traitement et décision sur le lot.', 'Je donne les deux bornes avec leur unité.', 'J’applique la règle au chevauchement et formule la limite de ma conclusion.'],
-  },
-];
+
 
 function DataTable({ label, headers, rows }) {
   return <table aria-label={label} className="mt-4 w-full border-collapse text-left text-sm">
@@ -40,25 +18,31 @@ function DataTable({ label, headers, rows }) {
   </table>;
 }
 
-function WrittenQuestion({ question, index, storageKey }) {
+function WrittenQuestion({ question, index, storageKey, dossier }) {
+  const { track, records } = useProgress();
+  const key = 'bac:' + dossier;
+  const completed = records[key]?.marked?.includes(index);
   const [draft, setDraft] = useState(() => {
     const restored = readStorage(storageKey, '');
     return typeof restored === 'string' ? restored : '';
   });
   const [saved, setSaved] = useState(true);
   return (
-    <article className="card p-5 sm:p-7">
+    <article id={`question-${index + 1}`} className="card scroll-mt-24 p-5 sm:p-7">
       <div className="flex items-start justify-between gap-4">
         <h3 className="font-display text-2xl">{index + 1}. {question.title}</h3>
         <span className="shrink-0 text-sm font-medium text-biogy-800">{question.points} points</span>
       </div>
       <p className="mt-3 leading-7">{question.task}</p>
       <label htmlFor={question.id} className="mt-4 block text-sm font-semibold">Ma réponse</label>
-      <textarea id={question.id} className="no-print mt-2 w-full rounded-frame border border-ink-900/20 bg-paper-50 p-3 text-ink-900" rows={3} value={draft} onChange={(event) => {
-        const value = event.target.value;
-        setDraft(value);
-        setSaved(writeStorage(storageKey, value || null));
-      }} />
+      <textarea id={question.id} className="no-print mt-2 w-full rounded-frame border border-ink-900/20 bg-paper-50 p-3 text-ink-900" rows={3} value={draft}
+        onChange={(event) => {
+          const value = event.target.value;
+          if (Boolean(draft.trim()) !== Boolean(value.trim())) track({ key, index, checked: Boolean(value.trim()) });
+          setDraft(value);
+          setSaved(writeStorage(storageKey, value || null));
+        }} />
+      {completed && !draft && <p className="mt-2 text-sm text-biogy-800">Réponse déjà rédigée. Le texte est resté sur l’appareil utilisé.</p>}
       <p className="print-answer hidden min-h-16 whitespace-pre-wrap border-b border-ink-900/20 py-2">{draft}</p>
       {!saved && <p role="status" className="text-sm text-accent-800">Sauvegarde indisponible. Copie ton texte avant de quitter.</p>}
       <details className="mt-3 rounded-frame border border-biogy-600/25 bg-biogy-50 px-4 py-3">
@@ -115,6 +99,9 @@ function PracticeDossier({ id }) {
         <Link to="/bac?dossier=lactose" aria-current={!apples ? 'page' : undefined} className={apples ? 'btn-secondary' : 'btn-primary'}>Lait et lactose</Link>
         <Link to="/bac?dossier=pommes" aria-current={apples ? 'page' : undefined} className={apples ? 'btn-primary' : 'btn-secondary'}>Conservation des pommes</Link>
       </nav>
+      <div className="no-print mt-4 flex flex-wrap items-center gap-x-4 gap-y-2 text-sm text-ink-600">
+        <SyncStatus /><p>Ton texte reste sur cet appareil. Le suivi indique quelles questions tu as rédigées.</p>
+      </div>
       <header className="mt-6 border-b border-ink-900/15 pb-7">
         <p className="eyebrow">Entraînement au bac · Terminale STL</p>
         <h1 className="mt-3 max-w-4xl font-display text-display-lg">{apples ? 'Quelles pommes ont le mieux conservé leurs qualités ?' : 'Le traitement du lait a-t-il atteint son objectif ?'}</h1>
@@ -154,7 +141,7 @@ function PracticeDossier({ id }) {
         <p className="mt-2 text-sm text-ink-600">Tes réponses restent sur cet appareil. Ouvre chaque corrigé après avoir formulé ta réponse.</p>
         <div className="mt-5 grid gap-4">{loadingAuth ? <p role="status">Ouverture de ta copie…</p> : questions.map((question, index) => {
           const storageKey = studentStorageKey(userInfo, `biogy:bac:${id}:${question.id}`);
-          return <WrittenQuestion key={storageKey || question.id} storageKey={storageKey} question={question} index={index} />;
+          return <WrittenQuestion key={storageKey || question.id} storageKey={storageKey} question={question} index={index} dossier={id} />;
         })}</div>
       </section>
 

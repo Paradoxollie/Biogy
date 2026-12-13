@@ -1,18 +1,24 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { ArrowLeft, ArrowRight, BookOpen, CheckCircle2, Clock3, RotateCcw } from 'lucide-react';
+import { workshopAttempt } from '../data/workshopAttempt';
+import { seriesUpdate } from '../data/sessionUpdate';
 import { isCorrectWorkshopAnswer, workshops } from '../data/workshops';
 import { readStorage, studentStorageKey, writeStorage } from '../utils/storage';
+import SyncStatus from './SyncStatus';
+import { useProgress } from '../context/ProgressContext';
+import { newAttempt } from '../services/progress';
 import { useAuth } from '../context/AuthContext';
 import NotFoundPage from './NotFoundPage';
 import { FibreScale, PlotAnswer } from './WorkshopDiagrams';
+import TableViewport from './ui/TableViewport';
 import PlantObservation from './PlantObservation';
 
 const format = (value) => typeof value === 'number' ? value.toLocaleString('fr-FR') : value;
 
 function DataTable({ document }) {
   return (
-    <div className="overflow-x-auto">
+    <TableViewport label={document.title}>
       <table className="w-full border-collapse text-left text-sm">
         <caption className="sr-only">{document.title}</caption>
         <thead className="bg-paper-200">
@@ -27,7 +33,7 @@ function DataTable({ document }) {
           ))}
         </tbody>
       </table>
-    </div>
+    </TableViewport>
   );
 }
 
@@ -81,23 +87,10 @@ function WorkshopDocument({ workshop }) {
   );
 }
 
-function getAttempt(workshop, key) {
-  const saved = readStorage(key);
-  const entries = workshop.questions.map((question, i) => {
-    const item = saved?.entries?.[i];
-    const value = typeof item?.value === 'string' ? item.value : '';
-    const status = item?.status;
-    if (status === 'correct' && isCorrectWorkshopAnswer(question, value)) return { value, status };
-    if (status === 'reviewed' || status === 'retry') return { value, status };
-    return { value, status: 'new' };
-  });
-  const firstOpen = entries.findIndex(item => item.status !== 'correct' && item.status !== 'reviewed');
-  const index = firstOpen < 0 ? entries.length : firstOpen;
-  return { entries, index };
-}
-
 function Workshop({ workshop, storageKey }) {
-  const [attempt, setAttempt] = useState(() => getAttempt(workshop, storageKey));
+  const { records, track } = useProgress();
+  const record = records['workshop:' + workshop.id];
+  const [attempt, setAttempt] = useState(() => workshopAttempt(workshop, readStorage(storageKey), record, newAttempt));
   const [storageAvailable, setStorageAvailable] = useState(true);
   const heading = useRef(null);
   const moved = useRef(false);
@@ -110,10 +103,18 @@ function Workshop({ workshop, storageKey }) {
   const reviewedCount = entries.filter(entry => entry.status === 'reviewed').length;
   const levelWorkshops = workshops.filter(item => item.level === workshop.level);
   const nextWorkshop = levelWorkshops[levelWorkshops.indexOf(workshop) + 1];
+  const answers = entries.slice(0, correctCount + reviewedCount).map((entry, i) => {
+    if (entry.status === 'reviewed') return null;
+    return workshop.questions[i].plot ? entry.value : Number(entry.value.trim().replace(',', '.'));
+  });
+  const updated = seriesUpdate(record, {
+    attempt: attempt.id, round: attempt.after, answers,
+    mistakes: entries.flatMap((entry, i) => entry.status === 'reviewed' ? [i] : []),
+  });
 
   useEffect(() => {
-    setStorageAvailable(writeStorage(storageKey, { entries }));
-  }, [storageKey, entries]);
+    setStorageAvailable(writeStorage(storageKey, { entries, id: attempt.id, after: attempt.after }));
+  }, [storageKey, entries, attempt.id, attempt.after]);
 
   useEffect(() => {
     if (moved.current) {
@@ -123,6 +124,14 @@ function Workshop({ workshop, storageKey }) {
   }, [index]);
 
   function updateEntry(update) {
+    if (update.status === 'correct' || update.status === 'reviewed') {
+      const answers = entries.slice(0, index + 1).map((entry, i) => {
+        const status = i === index ? update.status : entry.status;
+        if (status === 'reviewed') return null;
+        return workshop.questions[i].plot ? entry.value : Number(entry.value.trim().replace(',', '.'));
+      });
+      track({ key: 'workshop:' + workshop.id, attempt: attempt.id, answers });
+    }
     setAttempt(previous => ({
       ...previous,
       entries: previous.entries.map((entry, i) => i === previous.index ? { ...entry, ...update } : entry),
@@ -136,7 +145,7 @@ function Workshop({ workshop, storageKey }) {
 
   function restart() {
     moved.current = true;
-    setAttempt({ index: 0, entries: workshop.questions.map(() => ({ value: '', status: 'new' })) });
+    setAttempt({ id: newAttempt(), after: record?.history?.at(-1)?.id, index: 0, entries: workshop.questions.map(() => ({ value: '', status: 'new' })) });
   }
 
   function check(event) {
@@ -161,7 +170,13 @@ function Workshop({ workshop, storageKey }) {
       <div className="mt-8 grid items-start gap-5 lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)] lg:gap-8">
         <WorkshopDocument workshop={workshop} />
         <section className="card min-w-0 p-5 sm:p-7" aria-label="Entraînement">
-          {question ? (
+          {updated ? <div>
+            <h2 className="font-display text-2xl"><span role="status">Ton atelier a avancé dans une autre fenêtre</span></h2>
+            <button type="button" className="btn-primary mt-4" onClick={() => {
+              moved.current = true;
+              setAttempt(workshopAttempt(workshop, null, record, newAttempt));
+            }}>{updated === 'pending' ? 'Reprendre à la question ' + (record.pending.count + 1) : 'Retrouver mon bilan'}</button>
+          </div> : question ? (
             <>
               <p className="eyebrow">Question {index + 1} sur {entries.length}</p>
               <h2 id="workshop-prompt" ref={heading} tabIndex={-1} className="mt-3 scroll-mt-24 font-display text-2xl leading-tight">{question.prompt}</h2>
@@ -205,13 +220,20 @@ function Workshop({ workshop, storageKey }) {
               <h2 ref={heading} tabIndex={-1} className="mt-3 scroll-mt-24 font-display text-3xl">Entraînement terminé</h2>
               <p className="mt-4 flex items-center gap-2 text-sm font-semibold"><CheckCircle2 size={18} /> {correctCount} réponse{correctCount > 1 ? 's' : ''} trouvée{correctCount > 1 ? 's' : ''} sur {entries.length}</p>
               {reviewedCount > 0 && <p className="mt-2 text-sm text-ink-600">{reviewedCount} correction{reviewedCount > 1 ? 's consultées' : ' consultée'} après un essai.</p>}
+              {record?.attempts > 1 && <p className="mt-2 text-sm text-ink-700">
+                Premier essai {record.first}/{entries.length} · Meilleur {record.best}/{entries.length} · {record.attempts} essais
+              </p>}
+              {reviewedCount > 0 && <button className="study-tool mt-3" onClick={() => moveTo(entries.findIndex(entry => entry.status === 'reviewed'))}>
+                Revoir la première correction <ArrowRight size={15} />
+              </button>}
               <div className="mt-5 flex flex-wrap gap-2">
-                <button className="btn-secondary" onClick={() => moveTo(0)}>Relire mes réponses</button>
+                <button className="btn-secondary" onClick={() => moveTo(0)}>Relire les questions</button>
                 <button className="btn-secondary" onClick={restart}><RotateCcw size={15} />Recommencer</button>
               </div>
               <Link to={nextWorkshop ? `/laboratoire/entrainement/${nextWorkshop.id}` : '/laboratoire'} className="btn-primary mt-4">{nextWorkshop ? 'Atelier suivant' : 'Retrouver les ateliers'} <ArrowRight size={16} /></Link>
             </>
           )}
+          <div className="mt-4"><SyncStatus /></div>
           {!storageAvailable && <p className="mt-4 text-sm text-ink-600">Ton navigateur ne peut pas enregistrer tes réponses. Tu peux terminer l’atelier sur cette page.</p>}
         </section>
       </div>
@@ -224,7 +246,9 @@ function Workshop({ workshop, storageKey }) {
 export default function WorkshopPage() {
   const { userInfo } = useAuth();
   const { workshopId } = useParams();
+  const { ready } = useProgress();
   const workshop = workshops.find(item => item.id === workshopId);
   const storageKey = studentStorageKey(userInfo, `biogy:atelier:v1:${workshopId}`);
+  if (!ready) return <p className="page py-12" role="status">Recherche du dernier exercice…</p>;
   return workshop ? <Workshop key={storageKey || workshopId} workshop={workshop} storageKey={storageKey} /> : <NotFoundPage />;
 }

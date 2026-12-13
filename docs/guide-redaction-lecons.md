@@ -1,46 +1,45 @@
-# Guide de rédaction des leçons (format 2)
+# Rédiger et vérifier une leçon de Biogy
 
-Ce guide décrit comment écrire une leçon de Première STL pour Biogy. La leçon de référence est
-`frontend/src/data/premiere/lessons/module-1-diversite.js` : la lire en entier avant d’écrire.
+Les deux niveaux utilisent le format 2. Commencer par ouvrir le cours, les activités, la fiche bilan et le quiz comme un élève. Repérer l’obstacle qu’il devrait savoir franchir seul à la fin de la leçon.
 
-## 1. Principe
+Pour une leçon complète et courte, lire [la spectrophotométrie de Première](../frontend/src/data/premiere/lessons/c8b-spectrophotometrie.js). En Terminale, regarder [la leçon T8](../frontend/src/data/terminale/lessons/t8-concentration.js), [les documents qui la complètent](../frontend/src/data/terminale/cases/t8-concentration.js) et [leur assemblage](../frontend/src/data/terminale/extendLesson.js).
 
-Une leçon est un **cahier d’élève parfait** que l’élève peut suivre en autonomie :
+## Choisir une progression
 
-1. **Introduction** : une accroche motivante, les objectifs (« à la fin, je sais… »), les prérequis.
-2. **Le cours** : 3 à 6 parties numérotées, chacune avec définitions, explications, exemples, figures et un encadré « À retenir ».
-3. **Travail guidé** : 3 à 5 activités appuyées sur de vrais documents, avec questions, coups de pouce et corrections.
-4. **Bilan & entraînement** : l’essentiel, le vocabulaire, les erreurs fréquentes, un QCM autocorrigé, des exercices corrigés, une autoévaluation.
+Rapprocher les objectifs du cours des capacités et notions du programme correspondant. Les ressources d’[Éduscol](https://eduscol.education.gouv.fr/5859/programmes-et-ressources-en-serie-stl) donnent accès aux textes de référence. Une leçon peut documenter une notion et proposer un exercice sans établir qu’un élève maîtrise un geste de laboratoire. L’enseignante choisit les observations en classe qui permettent de l’évaluer.
 
-Le contenu suit **strictement le programme officiel** (BO spécial n° 1 du 22 janvier 2019, annexes 1 et 2) : tous les savoir-faire et notions du chapitre sont traités, sans hors-programme inutile.
+1. Partir d’une situation que l’élève peut décrire. Poser une question, puis donner au moins trois objectifs observables et les prérequis utiles.
+2. Expliquer par étapes. Donner une définition, illustrer son emploi et faire préciser la limite du raisonnement. En Première, terminer chaque partie par un bloc `retenir`.
+3. Proposer des documents lisibles. Distinguer les données réelles sourcées, les reconstitutions et les exemples fictifs. Rédiger une consigne puis une correction qui montre comment justifier la conclusion.
+4. Prévoir une copie fictive à reprendre. Formuler une erreur plausible, demander une autre rédaction, puis proposer une analyse et une réécriture.
+5. Construire le bilan et le quiz à partir des objectifs. Vérifier ce qu’un élève peut comprendre de ses erreurs, puis lui proposer une question dans une autre situation.
 
-## 2. Fichier
+## Identifiants et classement
 
-- Un fichier par leçon : `frontend/src/data/premiere/lessons/<id>.js`, où `<id>` est **exactement** l’identifiant du chapitre ou de la sous-partie dans `stlCurriculum.js` (ex. `module-2-culture`, `bb1-3-absorption-devenir`).
-- Le fichier est chargé automatiquement (pas besoin de modifier d’autre fichier).
-- Images : `frontend/src/assets/courses/premiere/<id>/<nom>.webp`, importées en tête du fichier et décrites avec `img(src, alt, kind, largeur, hauteur)` (`kind` : `photo`, `micro`, `schema`, `pencil`).
+- Les contenus sont dans `frontend/src/data/premiere/lessons` et `frontend/src/data/terminale/lessons`. Le nom du fichier sans extension correspond à `id`. L’identifiant est unique pour les deux niveaux.
+- Référencer le chapitre ou la leçon dans [le programme](../frontend/src/data/stlCurriculum.js). Certaines listes sont définies dans [biobioLessons.js](../frontend/src/data/premiere/biobioLessons.js). Le registre trouve ensuite le fichier automatiquement.
+- Conserver les liens déjà diffusés. Lorsqu’un chapitre à leçon unique se scinde en plusieurs leçons, tester les anciens liens vers les onglets et les passages. Le module 8 fournit un exemple dans `resolveCourseSelection`.
+- Les repères, cartes, erreurs et brouillons existants utilisent des positions. Préférer une extension à la fin. Pour réordonner ou remplacer un barème déjà utilisé, prévoir une migration explicite des résultats et des brouillons ou une nouvelle ressource identifiée. Changer le total peut rendre les anciens repères inexploitables. Une réorganisation à total égal peut les associer à d’autres questions.
+
+Le squelette ci-dessous indique les rubriques du module exporté. Il reste à les remplir.
 
 ```js
-import { img } from '../media';
-import gram from '../../../assets/courses/premiere/module-1-diversite/gram.webp';
-
-const IMG = { gram: img(gram, 'Texte alternatif précis', 'micro', 1536, 1024) };
-
 export default {
   version: 2,
-  id: 'module-1-diversite',
-  duration: 'Environ 4 séances',
-  hook: { image: IMG.x, question: '…?', text: '…' },
-  objectives: ['…'],            // 4 à 6, verbes d’action
-  prerequisites: ['…'],         // facultatif
-  program: ['…'],               // savoir-faire / capacités officiels du chapitre
-  course: { parts: [{ title: '…', intro: '…', blocks: [/* blocs */] }] },
-  guided: { intro: '…', activities: [/* activités */] },
-  review: { keyPoints, method, vocabulary, mistakes, quiz, exercises, selfCheck, sources },
+  id: 'identifiant-du-cours',
+  duration: 'Deux séances de 45 min',
+  hook: { question: '…', text: '…' },
+  objectives: [], prerequisites: [], program: [],
+  course: { parts: [{ title: '…', blocks: [] }] },
+  guided: { intro: '…', activities: [] },
+  review: {
+    keyPoints: [], vocabulary: [], mistakes: [], quiz: [],
+    exercises: [], selfCheck: [], sources: [],
+  },
 };
 ```
 
-## 3. Blocs du cours
+## Blocs et illustration
 
 | type | champs | usage |
 |---|---|---|
@@ -51,68 +50,65 @@ export default {
 | `warning` | `title?`, `text` | piège, sécurité, erreur à éviter |
 | `note` | `title?`, `text` | « pour aller plus loin », culture scientifique |
 | `list` | `title?`, `items`, `ordered?` | énumération |
-| `steps` | `title?`, `items` (chaînes ou `{ title, text }`) | protocole, démarche numérotée |
+| `steps` | `title?`, `items` (chaînes ou `{ title, text }`) | démarche raisonnée et numérotée |
 | `formula` | `title?`, `expression`, `legend: [{ symbol, meaning }]` | relation à connaître |
 | `table` | `caption?`, `head: []`, `rows: [[]]` | tableau (autant de cellules que d’en-têtes) |
-| `compare` | `title?`, `columns: [{ title, subtitle?, items }]` | comparaison 2 ou 3 colonnes |
-| `cards` | `items: [{ title, text, tone? }]` | grille de cartes (`tone` : red, blue, green, yellow, white) |
+| `compare` | `title?`, `columns: [{ title, subtitle?, items }]` | comparaison sur deux ou trois colonnes |
+| `cards` | `items: [{ title, text, tone? }]` | cartes avec `tone` parmi red, blue, green, yellow et white |
 | `flow` | `title?`, `steps` (chaînes ou `{ title, text }`), `caption?` | enchaînement (A → B → C) |
 | `figure` | `image`, `caption`, `credit?`, `size?` (`small`, `normal`, `wide`) | illustration numérotée automatiquement |
 | `video` | `title`, `url`, `detail?` | lien vers une vidéo |
+| `graph` | `head` de deux colonnes, `rows` de couples libellé et nombre | diagramme en barres positives et tableau équivalent |
+| `critique` | `title`, `context`, `claim`, `prompt`, `analysis`, `rewrite` | une copie fictive par leçon, une question et au moins deux paragraphes d’analyse |
+| `explore` | `model`, `title`, `instruction` | figure interactive avec question indépendante |
 
-Mise en forme dans les textes : `**gras**` (mots-clés), `==surligné==` (idée capitale, avec parcimonie), `_italique_` (noms latins : _Escherichia coli_), `H~2~O` (indice), `10^-3^` (exposant).
+Le rendu accepte `**gras**`, `==surligné==`, `_italique_`, `H~2~O` et `10^-3^`. Une expression en gras correspondant à une entrée du lexique du cours permet d’ouvrir sa définition. Préférer un terme précis à une phrase entière.
 
-## 4. Travail guidé
+Pour une image, importer le fichier WebP et utiliser `img(src, alt, kind, width, height, small)` dans [media.js](../frontend/src/data/premiere/media.js). Les types sont `photo`, `micro`, `schema` et `pencil`. Le dernier argument facultatif désigne un aperçu de 720 px de large. La visionneuse garde l’original. Vérifier à la fois la licence, le crédit, le cadrage mobile, les légendes, l’échelle et l’exactitude du texte alternatif. Une reconstitution de microscopie doit être identifiée comme telle, y compris via `simulatedMicrograph`.
+
+Pour une figure interactive, associer le modèle dans [modelLoaders.js](../frontend/src/components/lesson/modelLoaders.js) et une question de transfert dans [figureChecks.js](../frontend/src/data/figureChecks.js). Les anciens blocs `scale` et `lineModel` restent compatibles. Prévoir trois choix, trois retours distincts et un paragraphe `paper` qui rend l’exercice autonome sur une feuille. Tester le clavier, le mouvement réduit, le plein écran et la version imprimée.
+
+## Activités et bilan
+
+Chaque activité comporte un titre distinct, un contexte, un ou plusieurs documents, puis des questions `{ text, hint, answer }`. Utiliser `hint` si une piste aide au raisonnement sans donner la solution. Chaque `answer` doit donner une correction rédigée. La numérotation des questions est continue et automatique. Prévoir au moins deux activités en Première et trois en Terminale. En Terminale, l’étude complémentaire `inquiry` ajoute un exemple au cours et une activité autonome avec sa source.
+
+Le bilan contient au moins trois points essentiels, cinq termes définis, trois exercices résolus et trois critères d’autoévaluation. Les cartes de révision correspondent au vocabulaire et aux exercices. Veiller à différencier une erreur de vocabulaire d’une erreur de raisonnement. Indiquer les sources sous la forme `{ title, url }` avec un lien HTTPS direct et vérifié. Éviter les doublons.
+
+## Quiz et retours
+
+Les questions restent dans `review.quiz` et s’affichent dans l’onglet **Quiz**. Prévoir au moins huit énoncés autonomes, distincts des autres quiz. Le navigateur mélange les choix. L’ordre dans le fichier sert au calcul des résultats et au rapprochement avec les erreurs précédentes.
 
 ```js
 {
-  title: 'Interpréter une coloration de Gram',
-  duration: '25 min',
-  skills: ['Observer', 'Interpréter'],
-  context: 'Situation de départ…',
-  documents: [
-    { label: 'Document 1', title: '…', text: ['…'], image: IMG.gram, caption: '…', source: '…' },
-    { label: 'Document 2', title: '…', blocks: [{ type: 'table', head: [...], rows: [...] }] },
+  question: 'Une bande de 2 cm sur un dessin représente 8 m. Que représente une bande de 5 cm à la même échelle ?',
+  choices: ['10 m', '20 m', '40 m'],
+  answer: 1,
+  studyPart: 2,
+  questionType: 'calculs',
+  hints: [
+    'Tu as multiplié les deux longueurs du dessin. Où intervient la distance réelle ?',
+    '',
+    'Les 8 m correspondent à 2 cm. Cherche d’abord la distance qui correspond à un seul centimètre.',
   ],
-  instruction: 'Consigne générale (facultatif)',
-  questions: [{ text: '…', hint: 'coup de pouce', answer: 'correction rédigée' }],
+  explanation: '1 cm représente 4 m. La longueur de 5 cm représente donc 5 × 4 m, soit 20 m.',
 }
 ```
 
-- Les documents sont **réels ou présentés honnêtement** : données de TP, tableaux de mesures, textes, microphotographies, schémas. Ne jamais inventer une étude ou une source présentée comme réelle ; des données construites pour l’exercice sont présentées comme des résultats de TP ou une situation.
-- Chaque question a une **correction** complète et, si utile, un **coup de pouce**. Les questions vont du relevé d’informations au raisonnement argumenté.
-- Les questions sont numérotées automatiquement (Q1, Q2… en continu sur la leçon) : ne pas écrire « Q1. » dans le texte.
+- `answer` désigne la bonne proposition en comptant depuis **zéro**. `studyPart` désigne la partie à relire en comptant depuis **un**.
+- Rédiger une aide différente pour chaque choix erroné. Placer une chaîne vide au rang du choix juste. Conserver une explication générale complémentaire et montrer les unités.
+- Choisir une famille principale parmi `notions`, `mecanismes`, `donnees`, `calculs` et `demarche`. Vérifier la répartition sur l’ensemble de la leçon. Le bilan individuel et le tableau collectif utilisent ces catégories.
+- Relire chaque choix comme un élève. Vérifier qu’aucun détail de grammaire ou de longueur ne livre la solution et qu’une seule réponse reste défendable. Reformuler les énoncés dont la réponse dépend d’une hypothèse implicite.
 
-## 5. Bilan
+## Avant la mise en classe
 
-- `keyPoints` : 5 à 7 phrases, l’essentiel du chapitre.
-- `method` (facultatif) : `{ title, steps: [] }`, une méthode transférable.
-- `vocabulary` : 8 à 15 termes `{ term, definition }`.
-- `mistakes` : 3 à 6 `{ wrong, right }`.
-- `quiz` : 6 à 10 `{ question, choices: [3 ou 4], answer: index (0 = premier), explanation }`. Varier la position de la bonne réponse.
-- `exercises` : 2 à 4 `{ title?, statement, answer }`, avec correction détaillée.
-- `selfCheck` : 5 à 8 « Je sais… ».
-- `sources` : uniquement des URL **qui existent** (Éduscol, sites académiques, Wikipédia, organismes officiels : Inserm, Institut Pasteur, INRS, ANSES…).
+Depuis la racine du dépôt, régénérer les repères puis contrôler les deux applications.
 
-## 6. Écriture
+```powershell
+npm run catalog --prefix frontend
+npm test --prefix frontend
+npm test --prefix backend
+npm run build --prefix frontend
+npm run test:browser --prefix frontend
+```
 
-- Tutoiement, phrases courtes, ton encourageant, vocabulaire scientifique exact et défini à sa première apparition.
-- Toujours relier la notion au laboratoire ou à la vie réelle (santé, alimentation, environnement, industrie).
-- Français irréprochable : accents (y compris sur les majuscules : « À », « État »), apostrophe typographique `’`, guillemets « » avec espaces, nombres `1 000`, décimales à virgule `2,5`, unités séparées par une espace (`5 µm`, `37 °C`), signe `×`.
-- Exactitude scientifique vérifiée (programme, manuels de STL, sources institutionnelles). En cas de doute, choisir la formulation la plus prudente et correcte.
-- Garder le travail déjà fait par l’enseignante quand il est pertinent (structure des séquences, documents, images, vidéos) en l’améliorant.
-
-## 7. Images
-
-Chaque leçon comporte 3 à 7 visuels **beaux et exacts**, générés avec Codex CLI ou réutilisés (images libres de `courseMediaLibrary.js`, images existantes de l’enseignante).
-
-1. Écrire un brief en anglais (sujet, format portrait 2:3 / paysage 3:2 / carré, détails scientifiques précis ; pour un schéma, la **liste exacte des légendes en français**).
-2. `bash scripts/visuals/gen-image.sh <photo|micro|schema|pencil> brief.txt sortie.png`
-3. Vérifier l’image (ouvrir le PNG) : orthographe de chaque légende, exactitude scientifique, absence d’aspect « IA », pas de texte parasite. Régénérer si nécessaire (3 essais au maximum ; sinon schéma sans légendes, décrit dans la légende de la figure).
-4. `python scripts/visuals/to-webp.py sortie.png frontend/src/assets/courses/premiere/<id>/<nom>.webp <kind>` (affiche largeur et hauteur à reporter dans `img(...)`).
-
-Styles : `photo` (photo de laboratoire réaliste), `micro` (microphotographie ou cliché de microscopie électronique), `schema` (schéma au crayon annoté en français, une couleur d’accent vert sauge), `pencil` (planche au crayon sans texte). Pas de logos, pas de visages, pas de texte dans les photos.
-
-## 8. Vérification
-
-Depuis `frontend/` : `npx vitest run src/data/premiere` (structure, QCM, images, accents) puis `npm run build`. Les deux doivent réussir.
+Redémarrer l’API après une modification du catalogue. Ouvrir les quatre onglets depuis un écran étroit, le mode sombre et un ordinateur. Vérifier les liens « À relire », les erreurs après mélange des choix, le retour au bon endroit, la lisibilité des images et les unités. Comparer les fiches élèves aux corrigés dans l’aperçu A4. Les tests contrôlent la structure, les barèmes et des parcours de classe. Faire relire l’exactitude scientifique et le niveau d’exigence par l’enseignante.

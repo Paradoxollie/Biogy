@@ -26,6 +26,7 @@ const loadRoutes = (app) => {
 
   // Routes d'authentification
   safelyLoadRoute('/api/auth', require('./routes/authRoutes'));
+  safelyLoadRoute('/api/progress', require('./routes/progressRoutes'));
 
   // Routes de posts
   safelyLoadRoute('/api/posts', require('./routes/postRoutes'));

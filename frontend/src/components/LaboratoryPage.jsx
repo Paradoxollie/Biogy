@@ -1,6 +1,7 @@
 import React, { useEffect } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { ArrowRight, ArrowUpRight, BookOpen, ChartNoAxesCombined, ClipboardList, Clock3, FlaskConical, Gauge, Pipette, Ruler, Scale, Timer } from 'lucide-react';
+import { useProgress } from '../context/ProgressContext';
 import { getLaboratoryActivities } from '../data/laboratoryActivities';
 import { workshopIndex } from '../data/workshopIndex';
 import PageHero from './ui/PageHero';
@@ -11,6 +12,7 @@ const workshopIcons = { curve: ChartNoAxesCombined, flask: FlaskConical, scale: 
 const levels = [{ id: 'premiere', label: 'Première' }, { id: 'terminale', label: 'Terminale' }];
 
 export default function LaboratoryPage() {
+  const { records } = useProgress();
   const activities = getLaboratoryActivities();
   const { pathname, search, hash } = useLocation();
   const navigate = useNavigate();
@@ -33,21 +35,20 @@ export default function LaboratoryPage() {
       <PageHero
         eyebrow="Laboratoire"
         title={[{ text: 'Les ateliers' }, { text: 'et les TP', className: 'accent-italic' }]}
-        lead="Entraîne-toi à lire des résultats, choisir du matériel et faire des calculs. Pour rendre un travail à ton enseignant, ouvre le TP de métrologie."
+        lead="Entraîne-toi à lire des résultats, à choisir du matériel et à faire des calculs. Le TP de métrologie se trouve sous les ateliers."
         image={PHOTOS.metrologie}
         figureNumber={4}
         frameClassName="aspect-[4/3]"
         actions={<nav aria-label="Actions du laboratoire" className="flex flex-wrap gap-2">
           <a href="#entrainements" className="btn-primary"><BookOpen size={16} aria-hidden="true" />Choisir un atelier</a>
           <a href="#seances" className="btn-secondary"><FlaskConical size={16} aria-hidden="true" />Accéder au TP à rendre</a>
-
         </nav>}
       />
 
       <div className="page">
         <section id="entrainements" aria-labelledby="titre-ateliers" className="mt-12 scroll-mt-24">
-          <h2 id="titre-ateliers" className="font-display text-display-md">Dix ateliers pour s’entraîner</h2>
-          <p className="mt-2 max-w-2xl text-sm leading-6 text-ink-600">Chaque atelier propose un document et trois questions autocorrigées. Tu peux réessayer avec un indice, sans compte. Tes réponses restent dans l’atelier.</p>
+          <h2 id="titre-ateliers" className="font-display text-display-md">{workshopIndex.length} ateliers pour s’entraîner</h2>
+          <p className="mt-2 max-w-2xl text-sm leading-6 text-ink-600">Trois questions par atelier, avec des indices et une correction. Avec un compte, tu retrouves ton avancement sur les autres appareils. Sans compte, il reste dans ce navigateur.</p>
           <div className="mt-5 flex flex-wrap gap-2" role="group" aria-label="Filtrer les ateliers par classe">
             {[{ id: '', label: 'Toutes les classes' }, ...levels].map(level => {
               const active = level.id ? visibleLevels.length === 1 && visibleLevels[0].id === level.id : visibleLevels.length === levels.length;
@@ -60,6 +61,9 @@ export default function LaboratoryPage() {
               <div className="mt-4 grid gap-4 md:grid-cols-2 lg:grid-cols-3">
                 {workshopIndex.filter(item => item.level === level).map(workshop => {
                   const Icon = workshopIcons[workshop.icon];
+                  const record = records['workshop:' + workshop.id];
+                  const action = record?.pending ? 'Reprendre à la question ' + (record.pending.count + 1)
+                    : record?.attempts ? 'Dernier résultat · ' + record.last + '/' + record.total : 'Ouvrir l’atelier';
                   return (
                     <Link key={workshop.id} to={`/laboratoire/entrainement/${workshop.id}`} className="card card-hover group flex h-full flex-col p-5 sm:p-6">
                       <div className="flex items-center justify-between gap-3 text-xs">
@@ -68,7 +72,7 @@ export default function LaboratoryPage() {
                       </div>
                       <h4 className="mt-4 font-display text-[1.65rem] leading-tight">{workshop.title}</h4>
                       <p className="mb-5 mt-2 text-sm leading-6 text-ink-600">{workshop.summary}</p>
-                      <span className="mt-auto inline-flex items-center gap-2 text-sm font-semibold">Ouvrir l’atelier <ArrowRight size={16} aria-hidden="true" className="transition-transform group-hover:translate-x-1" /></span>
+                      <span className="mt-auto inline-flex items-center gap-2 text-sm font-semibold">{action} <ArrowRight size={16} aria-hidden="true" className="transition-transform group-hover:translate-x-1" /></span>
                     </Link>
                   );
                 })}
@@ -79,8 +83,8 @@ export default function LaboratoryPage() {
         </section>
 
         <h2 id="seances" className="mt-16 scroll-mt-24 border-b border-ink-900/10 pb-5 font-display text-display-md">Le TP à rendre</h2>
-        <p className="mt-4 max-w-2xl text-sm leading-6 text-ink-600">Tu peux commencer sans compte dans cet onglet. En te connectant depuis le TP, tu pourras choisir de reprendre ton brouillon puis sélectionner « Envoyer ma copie ».</p>
-        <p className="mt-2 text-sm"><Link to="/mes-copies" className="font-semibold text-biogy-700 underline underline-offset-4">Mes TP envoyés</Link> · Consulter mes remises et les retours de mon enseignant.</p>
+        <p className="mt-3 max-w-2xl text-sm leading-6 text-ink-600">Sans compte, garde le TP ouvert dans le même onglet. Connecte-toi depuis le TP pour reprendre ton brouillon et sélectionne « Envoyer ma copie ».</p>
+        <Link to="/mes-copies" className="mt-2 inline-flex min-h-11 items-center gap-1.5 text-sm font-semibold text-biogy-700 hover:underline">Mes TP envoyés <ArrowRight size={15} aria-hidden="true" /></Link>
 
         <div className="mt-8 grid gap-6">
           {activities.map((activity) => (

@@ -1,4 +1,6 @@
-export default {
+import { extendLesson } from '../extendLesson';
+import unit from '../cases/t5-solutions-biologie-moleculaire.js';
+export default extendLesson({
   version: 2,
   id: "t5-solutions-biologie-moleculaire",
   duration: "35 à 45 min, travail guidé compris",
@@ -149,31 +151,67 @@ export default {
     ],
     quiz: [
       {
-        question: "Laquelle des quantités vaut 0,20 mL ?",
-        choices: [
-          "20 µL",
-          "2 µL",
-          "200 µL"
-        ],
-        answer: 2,
-        explanation: "On multiplie la valeur en mL par 1 000."
+        question: "Un document donne une capacité de 0,20 mL. Quelle écriture désigne le même volume ?",
+        choices: ["20 µL", "2 µL", "200 µL"],
+        answer: 2, studyPart: 1, questionType: 'calculs',
+        hints: ["20 µL correspondent à deux centièmes de millilitre.", "2 µL correspondent à deux millièmes de millilitre.", ""],
+        explanation: "Un millilitre contient 1 000 microlitres. On obtient 0,20 × 1 000 = 200 µL.",
       },
       {
-        question: "Pour un volume final de 500 µL dont 50 µL de solution mère, le facteur de dilution vaut…",
-        choices: [
-          "10",
-          "9",
-          "0,1"
-        ],
-        answer: 0,
-        explanation: "Le facteur de dilution se calcule par volume final / volume de solution mère : 500/50 = 10."
-      }
+        question: "Quel rapport entre les unités litre et microlitre découle du préfixe « micro » ?",
+        choices: ["1 L = 1 000 000 µL", "1 L = 100 000 µL", "1 L = 1 000 µL"],
+        answer: 0, studyPart: 3, questionType: 'calculs',
+        hints: ["", "Un litre contient mille millilitres et chaque millilitre contient mille microlitres.", "1 000 microlitres représentent un millilitre. Un litre est mille fois plus grand."],
+        explanation: "Le préfixe micro exprime un millionième de l’unité. Un litre correspond donc à un million de microlitres.",
+      },
+      {
+        question: "Quelle unité convient à une concentration en masse ?",
+        choices: ["mg·L⁻¹", "mg·L", "L·mg⁻¹"],
+        answer: 0, studyPart: 4, questionType: 'notions',
+        hints: ["", "Le produit d’une masse et d’un volume se distingue du quotient par l’exposant du litre.", "Le litre figure ici au numérateur. Cette unité décrit le rapport inverse."],
+        explanation: "Une masse est divisée par un volume. L’exposant −1 signifie ici « par litre ».",
+      },
+      {
+        question: "Quelle écriture correspond à 0,045 g/L ?",
+        choices: ["4,5 mg/L", "45 mg/L", "450 mg/L"],
+        answer: 1, studyPart: 5, questionType: 'calculs',
+        hints: ["4,5 mg équivalent à 0,0045 g. Il manque un facteur dix.", "", "450 mg correspondent à 0,45 g. Vérifie la position de la virgule."],
+        explanation: "On multiplie la valeur en grammes par 1 000. Le volume de référence reste le litre.",
+      },
+      {
+        question: "L’étiquette d’une boisson homogène indique 7 mg de calcium pour 100 mL. Quelle est la concentration en calcium ?",
+        choices: ["0,7 mg/L", "7 mg/L", "70 mg/L"],
+        answer: 2, studyPart: 5, questionType: 'calculs',
+        hints: ["Le volume de référence augmente. Pour une même boisson, la masse correspondante augmente aussi.", "Les 7 mg sont indiqués pour un dixième de litre seulement.", ""],
+        explanation: "Un litre représente dix fois le volume de référence. La masse correspondante est dix fois plus grande.",
+      },
+      {
+        question: "Une bouteille contient 0,75 L de boisson à 80 mg de calcium par litre. Quelle masse de calcium contient-elle ?",
+        choices: ["60 mg", "80 mg", "106,7 mg"],
+        answer: 0, studyPart: 4, questionType: 'calculs',
+        hints: ["", "80 mg seraient contenus dans un litre entier.", "Le quotient par 0,75 donnerait une masse supérieure à celle contenue dans un litre."],
+        explanation: "La multiplication 80 mg/L × 0,75 L donne 60 mg. Le résultat est inférieur à 80 mg puisque le volume est inférieur à un litre.",
+      },
+      {
+        question: "Quelle information permet de passer de g/L à mol/L pour un constituant donné ?",
+        choices: ["La masse de la bouteille", "La masse molaire du constituant", "La contenance du verre"],
+        answer: 1, studyPart: 4, questionType: 'notions',
+        hints: ["L’emballage est étranger à la quantité de matière dissoute.", "", "Les deux concentrations utilisent déjà le litre au dénominateur."],
+        explanation: "Diviser une concentration en g/L par une masse molaire en g/mol donne une concentration en mol/L.",
+      },
+      {
+        question: "Deux bouteilles du même produit homogène contiennent 0,5 L et 1 L. Quelle propriété du liquide est commune aux deux bouteilles ?",
+        choices: ["La masse totale de la bouteille pleine", "La masse totale de chaque constituant", "La concentration de chaque constituant"],
+        answer: 2, studyPart: 4, questionType: 'notions',
+        hints: ["La masse totale dépend également de la quantité de produit et de l’emballage.", "Plus de produit de même composition signifie aussi plus de chaque constituant.", ""],
+        explanation: "Changer la portion d’un même mélange homogène conserve sa composition. Les masses dépendent de la portion.",
+      },
     ],
     sources: [
       {
         title: "Programme de Terminale STL · T5",
-        url: "https://cache.media.education.gouv.fr/file/SPE8_MENJ_25_7_2019/16/5/spe260_annexe2_1159165.pdf#page=26"
+        url: "https://eduscol.education.gouv.fr/sites/default/files/document/spe260annexe21159165pdf-82701.pdf#page=26"
       }
     ]
   }
-};
+}, unit);

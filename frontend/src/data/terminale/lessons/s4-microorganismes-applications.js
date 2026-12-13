@@ -1,4 +1,6 @@
-export default {
+import { extendLesson } from '../extendLesson';
+import unit from '../cases/s4-microorganismes-applications.js';
+export default extendLesson({
   version: 2,
   id: "s4-microorganismes-applications",
   duration: "35 à 45 min, travail guidé compris",
@@ -33,7 +35,7 @@ export default {
         blocks: [
           {
             type: "p",
-            text: "Un microbiote est une communauté de micro-organismes associée à un milieu, comme la peau ou l’intestin. Dans un mutualisme, les deux partenaires tirent un bénéfice ; dans un commensalisme, l’un bénéficie de l’association sans effet mesurable sur l’autre. Dans un parasitisme, l’avantage de l’un a un coût pour l’autre."
+            text: "Un **microbiote** est une communauté de micro-organismes associée à un milieu, comme la peau ou l’intestin. Dans un mutualisme, les deux partenaires tirent un bénéfice ; dans un commensalisme, l’un bénéficie de l’association sans effet mesurable sur l’autre. Dans un parasitisme, l’avantage de l’un a un coût pour l’autre."
           },
           {
             type: "p",
@@ -55,7 +57,7 @@ export default {
           },
           {
             type: "p",
-            text: "À l’échelle de l’hôte, les effets dépendent de l’interaction. Le VIH affecte notamment des lymphocytes T CD4, impliqués dans la coordination de la réponse immunitaire. Détecter des anticorps spécifiques, observer une cellule et estimer l’abondance relative d’une communauté répondent à trois questions différentes."
+            text: "À l’échelle de l’hôte, les effets dépendent de l’interaction. Le VIH affecte notamment des lymphocytes T CD4, impliqués dans la coordination de la réponse immunitaire. Détecter des anticorps spécifiques, observer une cellule et estimer l’**abondance relative** d’une communauté répondent à trois questions différentes."
           }
         ]
       }
@@ -148,31 +150,83 @@ export default {
     ],
     quiz: [
       {
-        question: "Quelle mesure est relative ?",
-        choices: [
-          "20 cellules par mL",
-          "20 mg de biomasse",
-          "20 % des observations"
-        ],
-        answer: 2,
-        explanation: "Le pourcentage exprime une part de l’ensemble observé."
+        question: "Quelle donnée exprime la part d’un groupe dans une communauté ?",
+        choices: ["20 cellules par mL", "20 mg de biomasse", "20 % des observations"],
+        answer: 2, studyPart: 4, questionType: 'notions',
+        hints: ["Cette unité indique un effectif rapporté à un volume.", "Une masse seule ne donne pas la fraction d’un ensemble.", ""],
+        explanation: "Le pourcentage exprime une part de l’ensemble observé.",
       },
       {
         question: "Quel élément caractérise une levure parmi ces propositions ?",
-        choices: [
-          "Une organisation eucaryote",
-          "Une capside sans cellule",
-          "Des chloroplastes obligatoires"
-        ],
-        answer: 0,
-        explanation: "Une levure est un champignon eucaryote unicellulaire."
-      }
+        choices: ["Une organisation eucaryote", "Une capside sans cellule", "Des chloroplastes obligatoires"],
+        answer: 0, studyPart: 1, questionType: 'notions',
+        hints: ["", "Une capside appartient à l’organisation d’un virus.", "La présence d’un noyau ne rend pas les chloroplastes obligatoires."],
+        explanation: "Une levure est un champignon eucaryote unicellulaire.",
+      },
+      {
+        question: "Un groupe réunit 45 des 180 individus observés. Quelle est sa part ?",
+        choices: ["4 %", "25 %", "45 %"],
+        answer: 1, studyPart: 4, questionType: 'calculs',
+        hints: ["Diviser le total par l’effectif du groupe indique combien de fois ce groupe tient dans le total.", "", "45 désigne l’effectif. Pour obtenir un pourcentage, il faut aussi utiliser le total."],
+        explanation: "45 est le quart de 180. Le rapport 45/180 vaut 0,25.",
+      },
+      {
+        question: "Deux communautés comptent chacune cinq espèces. Quel caractère ont-elles en commun ?",
+        choices: ["Leur effectif total", "La part de chaque espèce", "Leur richesse en espèces"],
+        answer: 2, studyPart: 4, questionType: 'donnees',
+        hints: ["Cinq espèces peuvent être représentées par des nombres très différents d’individus.", "Une espèce peut dominer dans la première communauté et être rare dans la seconde.", ""],
+        explanation: "Cinq espèces dans chaque communauté donnent la même richesse, même si leurs noms et leurs effectifs diffèrent.",
+      },
+      {
+        question: "La part de B passe de 10 % à 20 % et le total est divisé par deux. Comment évolue son effectif ?",
+        choices: ["Il reste stable", "Il double", "Il diminue de moitié"],
+        answer: 0, studyPart: 4, questionType: 'calculs',
+        hints: ["", "C’est la proportion qui double. Relis aussi la variation du total.", "Tu as tenu compte du nouveau total en conservant la proportion initiale."],
+        explanation: "Avec 100 individus, 10 % donnent 10 individus. Avec 50, 20 % donnent encore 10 individus.",
+      },
+      {
+        question: "Quel document répond directement à la question « Quels groupes sont présents ? »",
+        choices: ["Une mesure de l’activité totale", "Un inventaire des groupes observés", "Un relevé de température du site"],
+        answer: 1, studyPart: 3, questionType: 'demarche',
+        hints: ["Une activité globale additionne des contributions sans indiquer quels groupes y participent.", "", "La température décrit une caractéristique du milieu."],
+        explanation: "Un inventaire décrit la composition. Deux communautés différentes peuvent présenter une même activité totale.",
+      },
+      {
+        question: "Deux quartiers diffèrent par la diversité moyenne du microbiote de leurs habitants. L’âge, associé à cette diversité, diffère entre quartiers. Quel rôle pourrait jouer l’âge dans la comparaison ?",
+        choices: ["Unité de comparaison", "Indicateur d’abondance", "Facteur de confusion"],
+        answer: 2, studyPart: 5, questionType: 'donnees',
+        hints: ["L’âge est une caractéristique des personnes. L’unité de comparaison peut être le quartier.", "Il s’agit ici d’une variable susceptible d’influencer la comparaison entre quartiers.", ""],
+        explanation: "Si la répartition des âges varie selon le quartier et que l’âge est lié au phénomène étudié, une autre explication est possible.",
+      },
+      {
+        question: "Pour comparer deux emballages destinés au même usage, quelle information élargit le bilan environnemental ?",
+        choices: ["L’énergie consommée sur tout le cycle de vie", "Le seul pourcentage de matière végétale", "La part du prix consacrée au transport"],
+        answer: 0, studyPart: 5, questionType: 'demarche',
+        hints: ["", "La composition seule ne renseigne ni sur la fabrication ni sur la fin de vie.", "Le prix dépend de nombreux facteurs économiques et ne mesure pas directement les ressources consommées."],
+        explanation: "Le cycle de vie inclut plusieurs étapes. L’énergie en donne un premier indicateur à compléter, par exemple avec la consommation d’eau.",
+      },
+      {
+        question: "Quelle phrase distingue correctement le VIH du sida ?",
+        choices: ["Le VIH est un virus. Le sida est un stade avancé de l’infection.", "Le sida est le nom scientifique du virus VIH.", "Toute personne vivant avec le VIH est au stade sida."],
+        answer: 0, studyPart: 6, questionType: 'notions',
+        hints: ["", "Le mot « syndrome » dans le sigle sida désigne un ensemble de manifestations. Le nom du virus est VIH.", "Le stade de l’infection peut varier. Un traitement efficace peut éviter l’évolution vers le sida."],
+        explanation: "Le VIH désigne le virus. Le sida est le stade le plus avancé de l’infection par ce virus.",
+      },
+      {
+        question: "Un document mentionne une charge virale du VIH indétectable sous traitement. Que décrit le mot « indétectable » ?",
+        choices: ["L’absence de tout anticorps contre le VIH", "La disparition du VIH dans tout l’organisme", "Une quantité de virus dans le sang inférieure au seuil de détection"],
+        answer: 2, studyPart: 6, questionType: 'donnees',
+        hints: ["La charge virale porte sur la quantité de virus. Les anticorps sont des molécules de la réponse immunitaire.", "Une valeur sous le seuil de détection ne permet pas de conclure à l’élimination du virus dans l’organisme.", ""],
+        explanation: "La charge virale est sous le seuil de détection de la mesure. Si elle reste indétectable sous traitement antirétroviral, il n’y a pas de transmission sexuelle du VIH.",
+      },
     ],
     sources: [
+      { title: 'VIH et sida, principaux repères · OMS', url: 'https://www.who.int/fr/news-room/fact-sheets/detail/hiv-aids' },
+      { title: 'Questions et réponses sur le VIH et le sida · OMS', url: 'https://www.who.int/fr/news-room/questions-and-answers/item/hiv-aids' },
       {
         title: "Programme de Terminale STL · S4",
-        url: "https://cache.media.education.gouv.fr/file/SPE8_MENJ_25_7_2019/16/5/spe260_annexe2_1159165.pdf#page=19"
+        url: "https://eduscol.education.gouv.fr/sites/default/files/document/spe260annexe21159165pdf-82701.pdf#page=19"
       }
     ]
   }
-};
+}, unit);

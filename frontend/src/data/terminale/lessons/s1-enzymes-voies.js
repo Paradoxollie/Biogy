@@ -1,6 +1,8 @@
+import { extendLesson } from '../extendLesson';
+import unit from '../cases/s1-enzymes-voies.js';
 import chart from '../../../assets/courses/terminale/cinetique-enzymatique.png';
 
-export default {
+export default extendLesson({
   version: 2,
   id: "s1-enzymes-voies",
   duration: "35 à 45 min, travail guidé compris",
@@ -22,7 +24,7 @@ export default {
         blocks: [
           {
             type: "p",
-            text: "Le site actif lie un substrat et favorise sa transformation. Après libération du produit, l’enzyme peut recommencer. Elle abaisse l’énergie d’activation et accélère l’atteinte de l’équilibre. La position de l’équilibre et le bilan énergétique de la réaction restent les mêmes."
+            text: "Le **site actif** lie un substrat et favorise sa transformation. Après libération du produit, l’enzyme peut recommencer. Elle abaisse l’énergie d’activation et accélère l’atteinte de l’équilibre. La position de l’équilibre et le bilan énergétique de la réaction restent les mêmes."
           },
           {
             type: "p",
@@ -204,31 +206,67 @@ export default {
     ],
     quiz: [
       {
-        question: "Qu’indique un ΔrG négatif ?",
-        choices: [
-          "Une réaction instantanée",
-          "Un sens thermodynamiquement favorable",
-          "La disparition de toute enzyme"
-        ],
-        answer: 1,
-        explanation: "La valeur de ΔrG renseigne sur le sens favorable, tandis que la vitesse dépend de la cinétique."
+        question: "Pour une réaction écrite dans un sens donné, qu’indique un ΔrG négatif dans les conditions considérées ?",
+        choices: ["Une réaction instantanée", "Un sens thermodynamiquement favorable", "Un équilibre déjà atteint"],
+        answer: 1, studyPart: 2, questionType: 'donnees',
+        hints: ["Une transformation favorable peut être extrêmement lente.", "", "À l’équilibre, la variation d’enthalpie libre de réaction est nulle."],
+        explanation: "La valeur de ΔrG renseigne sur le sens favorable, tandis que la vitesse dépend de la cinétique.",
       },
       {
-        question: "Où va le dernier transfert d’électrons dans la respiration aérobie ?",
-        choices: [
-          "Vers le dioxygène",
-          "Vers le CO₂",
-          "Vers le lactate"
-        ],
-        answer: 0,
-        explanation: "Le dioxygène est l’accepteur final de la chaîne respiratoire aérobie."
-      }
+        question: "Quel est l’accepteur final des électrons dans la chaîne respiratoire aérobie ?",
+        choices: ["Le dioxygène", "Le dioxyde de carbone", "Le lactate"],
+        answer: 0, studyPart: 3, questionType: 'notions',
+        hints: ["", "Le CO₂ rend compte du devenir du carbone. Ici, on suit les électrons.", "Le lactate est lié au devenir du pyruvate dans la fermentation lactique."],
+        explanation: "Le dioxygène est l’accepteur final de la chaîne respiratoire aérobie.",
+      },
+      {
+        question: "Une enzyme accélère une réaction. Quelle grandeur diminue-t-elle ?",
+        choices: ["La variation d’enthalpie libre de réaction", "L’énergie d’activation", "La constante d’équilibre"],
+        answer: 1, studyPart: 1, questionType: 'mecanismes',
+        hints: ["Un catalyseur conserve le bilan d’énergie libre entre les états initial et final.", "", "La constante d’équilibre à température fixée reste la même en présence du catalyseur."],
+        explanation: "La catalyse ouvre un chemin de plus faible énergie d’activation. Les états initial et final restent les mêmes.",
+      },
+      {
+        question: "Deux réactions sont couplées dans un rapport 1 pour 1. Leurs ΔrG valent +9 et −15 kJ·mol⁻¹. Quel est le bilan ?",
+        choices: ["−6 kJ·mol⁻¹", "+6 kJ·mol⁻¹", "−24 kJ·mol⁻¹"],
+        answer: 0, studyPart: 2, questionType: 'calculs',
+        hints: ["", "Relis le signe du terme de plus grande valeur absolue.", "Vérifie le signe du premier terme. Additionner les valeurs absolues efface le coût de la première transformation."],
+        explanation: "On additionne les valeurs avec leur signe. Le bilan de +9 − 15 vaut −6 kJ·mol⁻¹.",
+      },
+      {
+        question: "Le produit final freine la première enzyme d’une voie. Quel terme décrit cette boucle de régulation ?",
+        choices: ["Une activation par le produit final", "Une compétition démontrée avec le substrat", "Une rétro-inhibition"],
+        answer: 2, studyPart: 4, questionType: 'mecanismes',
+        hints: ["Une activation ferait augmenter l’activité de l’enzyme.", "Ici, le régulateur est le produit formé au bout de la voie. Rien n’indique qu’il occupe la place du substrat.", ""],
+        explanation: "Le produit agit en retour sur une étape antérieure et diminue son activité.",
+      },
+      {
+        question: "Une cellule produit 5 unités de B par minute et en utilise 5 par minute. En l’absence d’autre échange de B, comment évolue son stock ?",
+        choices: ["Il augmente de 5 unités par minute", "Il reste constant", "Il diminue de 5 unités par minute"],
+        answer: 1, studyPart: 4, questionType: 'calculs',
+        hints: ["Tu as compté la production seule. Où vont les cinq unités utilisées ?", "", "La consommation retire cinq unités, et la production en apporte autant."],
+        explanation: "La variation du stock vaut la différence entre les flux. Ici, 5 − 5 = 0, malgré les échanges.",
+      },
+      {
+        question: "Une molécule cède deux électrons à son partenaire. Quelle proposition décrit le donneur ?",
+        choices: ["Il subit une réduction", "Il subit une oxydation", "Il joue le rôle d’oxydant dans cet échange"],
+        answer: 1, studyPart: 3, questionType: 'notions',
+        hints: ["Une réduction correspond à un gain d’électrons.", "", "Le mot réducteur décrit le rôle du donneur. Celui-ci cède les électrons à son partenaire."],
+        explanation: "Une oxydation correspond à une perte d’électrons. La molécule qui les reçoit est réduite.",
+      },
+      {
+        question: "Dans le bilan de carbone d’une forêt, comment comptabiliser du bois emporté hors de la forêt ?",
+        choices: ["En sortie de carbone", "En entrée de dioxyde de carbone", "Comme un simple transfert interne"],
+        answer: 0, studyPart: 5, questionType: 'demarche',
+        hints: ["", "Le carbone quitte ici le système dans de la matière organique.", "La limite du système est celle de la forêt. Le bois la franchit."],
+        explanation: "Le bois contient de la matière organique. En franchissant la limite choisie, il emporte du carbone.",
+      },
     ],
     sources: [
       {
         title: "Programme de Terminale STL · S1",
-        url: "https://cache.media.education.gouv.fr/file/SPE8_MENJ_25_7_2019/16/5/spe260_annexe2_1159165.pdf#page=6"
+        url: "https://eduscol.education.gouv.fr/sites/default/files/document/spe260annexe21159165pdf-82701.pdf#page=6"
       }
     ]
   }
-};
+}, unit);

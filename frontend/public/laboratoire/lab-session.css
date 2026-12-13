@@ -1,304 +1,85 @@
-.biogy-session-toolbar {
-  position: static;
-  z-index: 95;
-  padding: 12px 24px 0;
-}
-
-.biogy-session-toolbar__inner {
-  max-width: 1000px;
+.biogy-session-toolbar, .biogy-session-banner {
+  width: min(940px,100% - 48px);
   margin: 0 auto;
-  background: rgba(255, 255, 255, 0.94);
-  border: 1px solid rgba(27, 46, 74, 0.12);
-  border-radius: 18px;
-  box-shadow: 0 18px 40px rgba(27, 46, 74, 0.12);
-  backdrop-filter: blur(14px);
-  padding: 16px 18px;
-}
-
-.biogy-session-toolbar__row {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 16px;
-}
-
-.biogy-session-toolbar__meta {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 10px;
-}
-
-.biogy-session-pill {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  border-radius: 999px;
-  padding: 8px 12px;
-  font-size: 12px;
-  font-weight: 600;
-  letter-spacing: 0.02em;
-}
-
-.biogy-session-pill--brand {
-  background: #eef8fa;
-  color: #1f7a8c;
-}
-
-.biogy-session-pill--auth {
-  background: #eef7ff;
-  color: #1b2e4a;
-}
-
-.biogy-session-pill--teacher {
-  background: #fff7dc;
-  color: #8a5a10;
-}
-
-.biogy-session-pill--teacher.is-unlocked,
-body.prof-mode .biogy-session-pill--teacher {
-  background: #fef3dc;
-  color: #a85f00;
-}
-
-.biogy-session-toolbar__actions {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: flex-end;
-  gap: 10px;
-}
-
-.biogy-session-button {
-  border: 1px solid transparent;
+  padding: 18px 20px;
+  background: white;
+  border: 1px solid var(--border);
   border-radius: 12px;
-  padding: 10px 14px;
-  font: inherit;
-  font-size: 13px;
-  font-weight: 600;
-  cursor: pointer;
-  transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease, background 0.18s ease;
 }
-
-.biogy-session-button:hover {
-  transform: translateY(-1px);
-  box-shadow: 0 12px 24px rgba(27, 46, 74, 0.1);
-}
-
-.biogy-session-button--primary {
-  background: #1f7a8c;
-  color: #fff;
-}
-
-.biogy-session-button--primary:hover {
-  background: #196572;
-}
-
-.biogy-session-button--secondary {
-  background: #fff;
-  border-color: rgba(27, 46, 74, 0.15);
-  color: #1b2e4a;
-}
-
-.biogy-session-button--ghost {
-  background: #f8fafc;
-  border-color: rgba(27, 46, 74, 0.12);
-  color: #425466;
-}
-
-.biogy-session-toolbar__help {
-  margin-top: 12px;
+.biogy-session-banner { margin-top: 16px; }
+.biogy-session-toolbar__row, .biogy-session-toolbar__meta,
+.biogy-session-toolbar__actions, .biogy-session-toolbar__help {
   display: flex;
+  align-items: center;
   flex-wrap: wrap;
-  gap: 12px;
-  color: #556274;
-  font-size: 12px;
-  line-height: 1.6;
+  gap: 6px 12px;
 }
-
-.biogy-session-toolbar__help a {
-  color: #155e66;
-  font-weight: 600;
+.biogy-session-toolbar__row { justify-content: space-between; gap: 12px; }
+.biogy-session-toolbar__meta { font-size: 14px; font-weight: 550; overflow-wrap: anywhere; flex: 1 1 260px; gap: 4px 12px; }
+.biogy-session-pill--brand, .biogy-session-toolbar__help a, .biogy-resume {
+  color: var(--teal);
   text-decoration: underline;
   text-underline-offset: 3px;
+  font-weight: 600;
 }
-
-.biogy-draft-transfer {
-  margin-top: 12px;
+.biogy-session-pill--teacher { color: var(--amber); font-size: 13px; }
+.biogy-session-toolbar__actions { gap: 8px; }
+.biogy-session-button, .biogy-resume {
+  min-height: 44px;
+  background: transparent;
+  cursor: pointer;
+  border: 0;
+  font: 600 14px/1.35 "Inter", system-ui, sans-serif;
 }
-.biogy-draft-transfer p {
-  margin: 0 0 10px;
+.biogy-session-button {
+  padding: 10px 14px;
+  color: var(--navy);
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  transition: background-color .15s ease;
 }
-.biogy-draft-transfer__actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-}
-
-.biogy-session-message-host {
-  max-width: 1000px;
-  margin: 14px auto 0;
-  padding: 0 24px;
-}
-
+.biogy-session-button:hover { background-color: var(--teal-light); }
+.biogy-session-button--primary { background-color: #084d43; color: white; border-color: #084d43; }
+.biogy-session-button--primary:hover { background-color: #073631; }
+.biogy-session-button--ghost { border-color: transparent; padding-inline: 8px; }
+.biogy-session-button:disabled { opacity: .7; cursor: wait; }
+.biogy-session-toolbar__help { margin-top: 6px; font-size: 13px; color: var(--muted); line-height: 1.55; gap: 0 16px; }
+.biogy-session-toolbar__help span { margin-right: auto; }
+.biogy-session-toolbar__help a { display: inline-flex; min-height: 36px; align-items: center; }
+.biogy-resume { font-size: 13px; min-height: 36px; }
+.biogy-session-message-host { position: fixed; bottom: calc(12px + env(safe-area-inset-bottom, 0px)); left: 16px; right: 16px; pointer-events: none; z-index: 120; }
 .biogy-session-message {
-  margin-top: 0;
-  border-radius: 14px;
-  padding: 12px 14px;
-  font-size: 13px;
   display: none;
-}
-
-.biogy-session-message.is-visible {
-  display: block;
-}
-
-.biogy-session-message--info {
-  background: #eef7ff;
-  color: #24456a;
-  border: 1px solid #c7defa;
-}
-
-.biogy-session-message--success {
-  background: #edf9f2;
-  color: #215b40;
-  border: 1px solid #c7ead7;
-}
-
-.biogy-session-message--error {
-  background: #fff2f2;
-  color: #8d2d2d;
-  border: 1px solid #f3c9c9;
-}
-
-.biogy-session-banner {
-  max-width: 1000px;
-  margin: 0 auto 18px;
-  background: #f8fbff;
-  border: 1px solid rgba(59, 130, 246, 0.12);
-  color: #314e6e;
-  border-radius: 18px;
-  padding: 16px 18px;
-  box-shadow: 0 8px 20px rgba(27, 46, 74, 0.06);
-}
-
-.biogy-session-banner strong {
-  color: #1b2e4a;
-}
-
-.biogy-submission-banner {
-  max-width: 960px;
-  margin: 0 auto 20px;
-  padding: 18px 22px;
-  border-radius: 16px;
-  border: 1px solid #d9e9ee;
-  background: #f3fbfd;
-  color: #1f4250;
-  font-family: 'IBM Plex Sans', sans-serif;
-  box-shadow: 0 10px 24px rgba(27, 46, 74, 0.07);
-}
-
-.biogy-submission-banner h2 {
-  margin: 0 0 6px;
-  font-size: 20px;
-  color: #18323f;
-}
-
-.biogy-submission-banner p {
-  margin: 0;
+  width: fit-content;
+  max-width: min(100%, 40rem);
+  margin: auto;
+  padding: 10px 14px;
+  border-radius: 10px;
+  background: var(--navy);
+  color: white;
   font-size: 14px;
-  line-height: 1.7;
+  line-height: 1.5;
 }
-
-img,
-svg,
-canvas {
-  max-width: 100%;
+.biogy-session-message.is-visible { display: block; }
+.biogy-session-message--success { background: var(--teal); }
+.biogy-session-message--error { background: #882e26; }
+.biogy-session-banner[data-biogy-runtime="transfer"] p { margin: 8px 0; }
+.biogy-session-banner[data-biogy-runtime="transfer"] button { margin: 3px 3px 3px 0; }
+.biogy-session-banner strong { color: var(--navy); }
+img, svg, canvas { max-width: 100%; }
+@media (max-width: 860px) {
+  .biogy-session-toolbar__actions { width: 100%; }
+  .biogy-session-button { flex: 1 1 auto; }
+  .biogy-session-toolbar__help { margin-top: 12px; }
+  .biogy-session-toolbar__help span { flex-basis: 100%; }
 }
-
-@media (max-width: 900px) {
-  .biogy-session-toolbar {
-    padding: 10px 14px 0;
-  }
-
-  .biogy-session-toolbar__row {
-    flex-direction: column;
-    align-items: stretch;
-  }
-
-  .biogy-session-toolbar__actions {
-    justify-content: stretch;
-  }
-
-  .biogy-session-button {
-    flex: 1 1 180px;
-    text-align: center;
-  }
-
-  .biogy-session-message-host {
-    padding: 0 14px;
-  }
-
-  body table {
-    display: block;
-    width: 100%;
-    overflow-x: auto;
-    white-space: nowrap;
-  }
-}
-
 @media (max-width: 640px) {
-  .biogy-session-toolbar {
-    padding: 8px 10px 0;
-  }
-
-  .biogy-session-toolbar__inner {
-    padding: 12px;
-    border-radius: 16px;
-  }
-
-  .biogy-session-toolbar__meta {
-    flex-direction: column;
-    align-items: stretch;
-  }
-
-  .biogy-session-toolbar__actions {
-    display: grid;
-    grid-template-columns: 1fr;
-    gap: 8px;
-  }
-
-  .biogy-session-pill {
-    justify-content: center;
-  }
-
-  .biogy-session-button {
-    width: 100%;
-    flex: 1 1 auto;
-  }
-
-  .biogy-session-toolbar__help {
-    gap: 6px 12px;
-  }
-
-  .biogy-session-message-host {
-    margin: 0;
-    padding: 0;
-  }
-
-  .biogy-session-message {
-    position: fixed;
-    left: 12px;
-    right: 12px;
-    bottom: calc(12px + env(safe-area-inset-bottom, 0px));
-    margin-top: 0;
-    z-index: 120;
-    box-shadow: 0 16px 32px rgba(27, 46, 74, 0.18);
-  }
-
-  .biogy-session-banner,
-  .biogy-submission-banner {
-    margin-bottom: 14px;
-    padding: 12px 14px;
-    border-radius: 14px;
-  }
+  .biogy-session-toolbar, .biogy-session-banner { width: calc(100% - 32px); padding: 14px; }
+  .biogy-session-toolbar__actions { display: grid; grid-template-columns: auto auto; }
+  .biogy-session-button { font-size: 13px; padding: 8px; }
+  .biogy-session-button--primary { grid-column: 1/-1; }
+  .biogy-session-button--ghost { border-color: var(--border); }
+  .biogy-session-toolbar__meta { font-size: 13px; }
+  .biogy-session-toolbar__help { gap: 0 10px; }
+  .biogy-session-pill--brand { display: none; }
 }

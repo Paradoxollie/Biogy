@@ -82,43 +82,23 @@ const profileSchema = new mongoose.Schema({
   timestamps: true
 });
 
-// Créer automatiquement un profil vide lors de la création d'un utilisateur
+// Deux onglets peuvent demander simultanément le tout premier profil.
+// L’initialisation ne doit jamais écraser une personnalisation existante.
 profileSchema.statics.createDefaultProfile = async function(userId) {
-  try {
-    const profile = new this({
-      user: userId,
-      displayName: '',
-      bio: '',
-      avatar: {
-        url: '',
-        cloudinaryPublicId: ''
-      },
-      specialization: '',
-      institution: '',
-      level: 'autre',
-      interests: [],
-      following: [],
-      followers: [],
-      badges: [],
-      socialLinks: {
-        website: '',
-        linkedin: '',
-        twitter: '',
-        github: '',
-        researchGate: ''
-      },
-      settings: {
-        emailNotifications: true,
-        privateProfile: false,
-        showEmail: false
-      }
-    });
-    
-    return await profile.save();
-  } catch (error) {
-    console.error('Erreur lors de la création du profil par défaut:', error);
-    throw error;
-  }
+  const now = new Date();
+  const defaults = {
+    displayName: '', bio: '', specialization: '', institution: '', level: 'autre',
+    avatar: { url: '', cloudinaryPublicId: '' },
+    interests: [], following: [], followers: [], badges: [],
+    socialLinks: { website: '', linkedin: '', twitter: '', github: '', researchGate: '' },
+    settings: { emailNotifications: true, privateProfile: true, showEmail: false },
+    createdAt: now, updatedAt: now,
+  };
+  return this.findOneAndUpdate(
+    { user: userId },
+    { $setOnInsert: defaults },
+    { upsert: true, returnDocument: 'after', setDefaultsOnInsert: false, timestamps: false },
+  );
 };
 
 const Profile = mongoose.model('Profile', profileSchema);

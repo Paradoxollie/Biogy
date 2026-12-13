@@ -1,70 +1,89 @@
-import React from 'react';
+import React, { Suspense, lazy } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
-import { Brain, GraduationCap, Layers, Route } from 'lucide-react';
-import { PENCILS } from '../data/visuals';
+import { ArrowRight, Calculator, GraduationCap, Layers, Route } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { studentStorageKey } from '../utils/storage';
-import RevisionCards from './RevisionCards';
-import RevisionQuiz from './RevisionQuiz';
-import LearningPath from './LearningPath';
-import { Pencil } from './ui/motion';
+import { useProgress } from '../context/ProgressContext';
+import { practicePlan, recallPlan } from '../data/practicePlan';
+import { progressSummary } from '../data/progressSummary';
+import sketch from '../assets/visuals/thumb-microbes.webp';
+import './revisions.css';
+
+const RevisionCards = lazy(() => import('./RevisionCards'));
+const RevisionQuiz = lazy(() => import('./RevisionQuiz'));
+const LearningPath = lazy(() => import('./LearningPath'));
 
 const modes = [
-  { id: 'quiz', label: 'Entraînement corrigé', detail: 'Calculs et interprétation de données', Icon: Brain },
-  { id: 'cartes', label: 'Cartes de révision', detail: 'Vocabulaire et exercices d’un cours', Icon: Layers },
-  { id: 'parcours', label: 'Parcours guidés', detail: 'Trois étapes pour maîtriser une méthode', Icon: Route },
+  { id: 'quiz', short: 'Calculs', label: 'Calculs et données', detail: 'Interpréter et vérifier un résultat', Icon: Calculator },
+  { id: 'cartes', short: 'Cartes', label: 'Cartes de révision', detail: 'Retrouver un mot ou résoudre un exercice', Icon: Layers },
+  { id: 'parcours', short: 'Parcours', label: 'Parcours guidés', detail: 'Travailler une méthode en trois étapes', Icon: Route },
 ];
+
+function Revisit({ level }) {
+  const { records, ready } = useProgress();
+  if (!ready) return null;
+  const summary = progressSummary({ records }, level);
+  const review = practicePlan(summary, level);
+  const delayed = recallPlan(summary, level);
+  const cards = summary.retry.filter(row => row.kind === 'cards').reduce((n, row) => n + row.seen.length - row.marked.length, 0);
+  return <nav className="revision-links no-print" aria-label="Autres révisions">
+    {!!review.count && <Link to={review.path}>Reprendre mes erreurs ({review.count}) <ArrowRight size={15} /></Link>}
+    {!!delayed.count && <Link to={delayed.path}>Qu’ai-je retenu ? ({delayed.count}) <ArrowRight size={15} /></Link>}
+    {!!cards && <Link to={'/revisions?mode=cartes&niveau=' + level + '&cours=tous&reprise=1'}>Mes cartes à revoir ({cards}) <ArrowRight size={15} /></Link>}
+    {level === 'terminale' && <Link to="/bac">Dossiers du bac <GraduationCap size={17} aria-hidden="true" /></Link>}
+    <Link to={'/quiz?niveau=' + level}>Quiz par chapitre <ArrowRight size={15} /></Link>
+  </nav>;
+}
 
 export default function RevisionPage() {
   const { userInfo } = useAuth();
   const [params, setParams] = useSearchParams();
   const level = params.get('niveau') === 'terminale' ? 'terminale' : 'premiere';
   const sessionKey = studentStorageKey(userInfo, level) || `session:${level}`;
-  const mode = modes.find((entry) => entry.id === params.get('mode'))?.id || 'quiz';
+  const mode = modes.find(entry => entry.id === params.get('mode')) || modes[0];
   function select(key, value) {
     const next = new URLSearchParams(params);
     next.set(key, value);
+    next.delete('reprise');
     if (key === 'niveau') {
       next.delete('cours');
       next.delete('etape');
     }
     setParams(next, { replace: true, preventScrollReset: true });
   }
-  return (
-    <>
-      <header className="border-b border-surface-line">
-        <div className="page flex items-center justify-between gap-6 py-6 sm:py-8">
-          <div className="max-w-3xl">
-            <p className="eyebrow">Révisions</p>
-            <h1 className="mt-2 font-display text-[clamp(2rem,4.5vw,4rem)] leading-tight tracking-tight">S’entraîner en <em className="text-biogy-700">biotechnologies</em></h1>
-            <p className="mt-2 text-sm leading-6 text-ink-700 sm:text-base">Interprète les données, vérifie ta réponse et reprends tes erreurs.</p>
-          </div>
-          <Pencil drawing={PENCILS.microbes} className="hidden max-w-36 lg:block" />
-        </div>
-      </header>
-      <div className="page mt-5 grid items-start gap-5 lg:mt-8 lg:grid-cols-[270px_minmax(0,1fr)] lg:gap-8">
-        <aside aria-label="Réglages de la séance" className="min-w-0 rounded-frame border border-surface-line bg-white p-5">
-          <label htmlFor="revision-level" className="block text-sm font-semibold">Mon niveau</label>
-          <select id="revision-level" className="input mt-2" value={level} onChange={(e) => select('niveau', e.target.value)}>
-            <option value="premiere">Première STL</option>
-            <option value="terminale">Terminale STL</option>
-          </select>
-          <fieldset className="mt-4 grid gap-2 sm:grid-cols-3 lg:grid-cols-1">
-            <legend className="mb-2 text-sm font-semibold">Ma séance</legend>
-            {modes.map(({ id, label, detail, Icon }) => (
-              <button key={id} type="button" aria-pressed={mode === id} onClick={() => select('mode', id)}
-                className={`flex min-w-0 items-center gap-2 rounded-xl border px-2.5 py-3 text-left lg:items-start ${mode === id ? 'border-biogy-600 bg-biogy-50 text-biogy-900' : 'border-surface-line text-ink-700 hover:bg-paper-50'}`}>
-                <Icon size={17} aria-hidden="true" className="hidden shrink-0 sm:block" />
-                <span><span className="block text-sm font-semibold">{label}</span><span className="mt-1 hidden text-xs leading-5 text-ink-600 lg:block">{detail}</span></span>
-              </button>
-            ))}
-          </fieldset>
-          {level === 'terminale' && <Link to="/bac" className="mt-4 flex min-h-11 items-center gap-2 border-t border-surface-line pt-3 text-sm font-semibold text-biogy-800"><GraduationCap size={17} aria-hidden="true" />Dossiers d’entraînement au bac</Link>}
-        </aside>
-        {mode === 'parcours' && <LearningPath key={sessionKey} level={level} userInfo={userInfo} />}
-        {mode === 'cartes' && <RevisionCards key={sessionKey} level={level} requestedCourse={params.get('cours')} onCourseChange={(id) => select('cours', id)} />}
-        {mode === 'quiz' && <RevisionQuiz key={sessionKey} level={level} />}
+  return <div className="page revisions">
+    <header className="revision-heading">
+      <div>
+        <h1 className="font-display text-display-lg">Révisions <em>STL</em></h1>
+        <p>Un calcul, une carte ou une méthode à retravailler ? Choisis ta séance.</p>
       </div>
-    </>
-  );
+      <img src={sketch} alt="" width="96" height="96" />
+      <label className="no-print">
+        <span className="sr-only">Mon niveau</span>
+        <select id="revision-level" className="input" value={level} onChange={event => select('niveau', event.target.value)}>
+          <option value="premiere">Première STL</option>
+          <option value="terminale">Terminale STL</option>
+        </select>
+      </label>
+      <p className="hidden print:block">{level === 'premiere' ? 'Première' : 'Terminale'} · {mode.label}</p>
+    </header>
+    <div className="revision-layout">
+      <div className="revision-modes no-print" role="group" aria-label="Ma séance">
+        {modes.map(({ id, label, short, detail, Icon }) => (
+          <button key={id} type="button" aria-pressed={mode.id === id} onClick={() => select('mode', id)}>
+            <Icon size={18} aria-hidden="true" /><span className="lg:hidden">{short}</span>
+            <span className="hidden lg:block">{label}<small>{detail}</small></span>
+          </button>
+        ))}
+      </div>
+      <div className="revision-content min-w-0">
+        <Suspense fallback={<p role="status">Ouverture de la séance…</p>}>
+          {mode.id === 'parcours' && <LearningPath key={sessionKey} level={level} userInfo={userInfo} />}
+          {mode.id === 'cartes' && <RevisionCards key={sessionKey} level={level} reviewOnly={params.get('reprise') === '1'} requestedCourse={params.get('cours')} onCourseChange={id => select('cours', id)} />}
+          {mode.id === 'quiz' && <RevisionQuiz key={sessionKey} level={level} />}
+        </Suspense>
+      </div>
+      <Revisit level={level} />
+    </div>
+  </div>;
 }

@@ -1,16 +1,24 @@
-import React from 'react';
+import React, { createContext, useContext } from 'react';
+import { termKey } from '../../data/glossary';
+
+export const TermContext = createContext(null);
 
 // Mise en forme légère, sans HTML :
 //   **gras**   ==surligné==   _italique_   H~2~O (indice)   10^-3^ (exposant)
 const TOKEN = /(\*\*[^*]+\*\*|==[^=]+==|(?<![\p{L}\p{N}])_[^_\n]+_(?![\p{L}\p{N}])|~[^~\s]+~|\^[^^\s]+\^)/u;
 
-export default function RichText({ text }) {
+export default function RichText({ text, plain = false }) {
+  const glossary = useContext(TermContext);
   if (text === null || text === undefined || text === '') return null;
   const parts = String(text).split(new RegExp(TOKEN.source, 'gu'));
   return parts.map((part, index) => {
     if (!part) return null;
     if (part.length > 4 && part.startsWith('**') && part.endsWith('**')) {
-      return <strong key={index} className="font-semibold text-ink-900">{part.slice(2, -2)}</strong>;
+      const label = part.slice(2, -2);
+      const term = !plain && glossary?.get(termKey(label));
+      return <strong key={index} className="font-semibold text-ink-900">{term
+        ? <button type="button" className="inline-term" aria-haspopup="dialog" onClick={term}
+          aria-label={label + ' · Afficher la définition'}>{label}</button> : label}</strong>;
     }
     if (part.length > 4 && part.startsWith('==') && part.endsWith('==')) {
       return <mark key={index} className="mark-hl">{part.slice(2, -2)}</mark>;

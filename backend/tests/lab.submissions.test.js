@@ -206,3 +206,37 @@ test('students can read only their own receipts and teacher feedback', async () 
   const outsider = await request(app).get('/api/lab/submissions/mine').set('Authorization', other.authorization).expect(200);
   assert.deepEqual(outsider.body, []);
 });
+
+test('only the author can open the returned worksheet and review targets the version the teacher read', async () => {
+  const pupil = await createAuthHeader({ username: 'Ciel' });
+  const other = await createAuthHeader({ username: 'Érable' });
+  const teacher = await createAuthHeader({ username: 'Classe', role: 'admin' });
+  const send = (text) => request(app).post('/api/lab/submissions').set('Authorization', pupil.authorization).send({
+    activityId: 'exercice-lecture', activityTitle: 'Lecture de graphique', submissionHtml: '<p>' + text + '</p>',
+    formState: { fields: { phrase: text } }, answerCount: 1, fieldCount: 1,
+  });
+  const first = (await send('Première copie').expect(201)).body.submission;
+  const path = '/api/lab/submissions/mine/' + first._id;
+  await request(app).get(path).expect(401);
+  await request(app).get(path).set('Authorization', other.authorization).expect(404);
+  const own = await request(app).get(path).set('Authorization', pupil.authorization).expect(200);
+  assert.match(own.headers['cache-control'], /no-store/);
+  assert.deepEqual(own.body, { version: 1, submissionHtml: '<p>Première copie</p>' });
+  const review = ({ version, updatedAt }) => request(app).put('/api/admin/lab-submissions/' + first._id + '/review')
+    .set('Authorization', teacher.authorization).send({ status: 'follow-up', feedback: 'Précise les unités.', version, updatedAt });
+  const second = (await send('Mise à jour').expect(200)).body.submission;
+  assert.equal(first._id, second._id);
+  await review(first).expect(409);
+  assert.equal((await LabSubmission.findById(first._id)).review.status, 'submitted');
+  await review(second).expect(200);
+  await review(second).expect(409);
+  const returned = await request(app).get('/api/lab/submissions/mine').set('Authorization', pupil.authorization).expect(200);
+  assert.equal(returned.body[0].review.feedback, 'Précise les unités.');
+  assert.equal(returned.body[0].version, 2);
+  assert.equal(returned.body[0].submissionHtml, undefined);
+  const attempts = await Promise.all([send('Troisième').expect(200), send('Quatrième').expect(200)]);
+  assert.deepEqual(attempts.map(r => r.body.submission.version).sort(), [3, 4]);
+  const finalCopy = await LabSubmission.findById(first._id);
+  assert.equal(finalCopy.review.status, 'submitted');
+  assert.equal(finalCopy.review.feedback, '');
+});

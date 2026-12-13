@@ -1,6 +1,8 @@
+import { extendLesson } from '../extendLesson';
+import unit from '../cases/s2-immunite.js';
 import chart from '../../../assets/courses/terminale/reponse-humorale.png';
 
-export default {
+export default extendLesson({
   version: 2,
   id: "s2-immunite",
   duration: "35 à 45 min, travail guidé compris",
@@ -26,7 +28,7 @@ export default {
           },
           {
             type: "p",
-            text: "La tolérance immunitaire limite normalement les réactions dirigées contre des constituants du soi. Une réponse contre le soi peut résulter de sa rupture. Identifier un élément étranger et déclencher une réponse sont deux questions distinctes."
+            text: "La **tolérance immunitaire** limite normalement les réactions dirigées contre des constituants du soi. Une réponse contre le soi peut résulter de sa rupture. Identifier un élément étranger et déclencher une réponse sont deux questions distinctes."
           }
         ]
       },
@@ -35,7 +37,7 @@ export default {
         blocks: [
           {
             type: "p",
-            text: "Un lymphocyte B dont le récepteur reconnaît l’antigène peut être sélectionné et se multiplier avec les signaux appropriés. Une partie de ses descendants se différencie en plasmocytes qui sécrètent des anticorps. Ces anticorps peuvent neutraliser une cible ou en faciliter la prise en charge par d’autres acteurs."
+            text: "Un lymphocyte B dont le récepteur reconnaît l’**antigène** peut être sélectionné et se multiplier avec les signaux appropriés. Une partie de ses descendants se différencie en plasmocytes qui sécrètent des anticorps. Ces anticorps peuvent neutraliser une cible ou en faciliter la prise en charge par d’autres acteurs."
           },
           {
             type: "flow",
@@ -165,30 +167,83 @@ export default {
     quiz: [
       {
         question: "Quelle cellule sécrète beaucoup d’anticorps ?",
-        choices: [
-          "Un phagocyte",
-          "Un lymphocyte T cytotoxique",
-          "Un plasmocyte"
-        ],
-        answer: 2,
-        explanation: "Le plasmocyte est spécialisé dans la production et la sécrétion d’anticorps."
+        choices: ["Un phagocyte", "Un lymphocyte T cytotoxique", "Un plasmocyte"],
+        answer: 2, studyPart: 2, questionType: 'notions',
+        hints: ["Le rôle attendu du phagocyte dans le schéma est d’englober puis de dégrader des particules.", "Le lymphocyte T cytotoxique peut entraîner la mort d’une cellule cible.", ""],
+        explanation: "Le plasmocyte est spécialisé dans la production et la sécrétion d’anticorps.",
       },
       {
-        question: "Quelle observation suggère une mémoire spécifique ?",
-        choices: [
-          "Une réponse plus précoce lors d’une nouvelle présentation du même antigène",
-          "Une hausse immédiate de température",
-          "La seule présence d’une membrane cellulaire"
-        ],
-        answer: 0,
-        explanation: "La cinétique de la réponse secondaire au même antigène étaye l’hypothèse de mémoire."
-      }
+        question: "Après deux contacts espacés avec un antigène, quelle observation suggère une mémoire spécifique ?",
+        choices: ["Une réponse plus précoce lors du second contact avec ce même antigène", "Une inflammation semblable lors des deux contacts", "La même réponse face à deux antigènes différents"],
+        answer: 0, studyPart: 3, questionType: 'donnees',
+        hints: ["", "Une inflammation semblable au premier contact peut relever de la réponse innée.", "Une réponse identique à des antigènes distincts n’apporte pas de preuve de spécificité."],
+        explanation: "La cinétique de la réponse secondaire au même antigène étaye l’hypothèse de mémoire.",
+      },
+      {
+        question: "Que reconnaît le récepteur d’un lymphocyte T auxiliaire dans le modèle de présentation d’un peptide ?",
+        choices: ["Le complexe formé par un peptide et une molécule de CMH", "Un anticorps libre circulant dans le plasma", "Une cellule d’après sa seule taille"],
+        answer: 0, studyPart: 4, questionType: 'mecanismes',
+        hints: ["", "Un anticorps libre peut reconnaître un antigène. La question porte sur la reconnaissance par un lymphocyte T.", "La taille de la cellule ne suffit pas à reconnaître un antigène particulier."],
+        explanation: "Le récepteur reconnaît l’association du peptide et de la molécule du CMH.",
+      },
+      {
+        question: "Deux réponses ont chacune un maximum de 80 unités, à J5 pour la première et à J12 pour la seconde. Quelle conclusion est étayée ?",
+        choices: ["La première réponse dure davantage", "La première atteint son pic plus tôt", "La seconde a un pic plus élevé"],
+        answer: 1, studyPart: 5, questionType: 'donnees',
+        hints: ["Pour établir la durée, il faudrait aussi connaître la fin de chaque réponse.", "", "Les deux ordonnées maximales sont identiques. Les abscisses des pics diffèrent."],
+        explanation: "Les hauteurs sont égales. Les dates indiquent une différence de sept jours, sans renseigner sur la persistance.",
+      },
+      {
+        question: "Quel mécanisme limite les réponses contre les constituants du soi ?",
+        choices: ["La mémoire", "La multiplication clonale", "La tolérance immunitaire"],
+        answer: 2, studyPart: 5, questionType: 'mecanismes',
+        hints: ["La mémoire intervient lors des rencontres ultérieures avec un antigène.", "La multiplication clonale augmente l’effectif des cellules sélectionnées.", ""],
+        explanation: "Les mécanismes de tolérance limitent les réactions contre les propres constituants de l’organisme.",
+      },
+      {
+        question: "Qu’apporte un lymphocyte T auxiliaire à la réponse des lymphocytes B ?",
+        choices: ["Des signaux de coopération", "Les anticorps qu’il a sécrétés", "Le premier récepteur spécifique du lymphocyte B"],
+        answer: 0, studyPart: 4, questionType: 'mecanismes',
+        hints: ["", "Les cellules spécialisées dans la sécrétion d’anticorps proviennent de lymphocytes B.", "Le lymphocyte B possède déjà un récepteur spécifique avant sa rencontre avec le lymphocyte T auxiliaire."],
+        explanation: "Des signaux de coopération favorisent la multiplication et la différenciation des lymphocytes B sélectionnés.",
+      },
+      {
+        question: "Un signal passe de 8 à 32 unités. Quelle est son augmentation absolue ?",
+        choices: ["4 unités", "24 unités", "40 unités"],
+        answer: 1, studyPart: 5, questionType: 'calculs',
+        hints: ["Le nombre 4 donne le facteur de multiplication du signal.", "", "Additionner les deux valeurs donne un total, pas la variation entre les deux dates."],
+        explanation: "On calcule 32 − 8 = 24 unités. Le nombre 4 correspond au facteur multiplicatif.",
+      },
+      {
+        question: "Quelle observation permet de discuter la persistance d’une réponse ?",
+        choices: ["Un maximum isolé", "La valeur de départ seule", "Des mesures successives après le pic"],
+        answer: 2, studyPart: 5, questionType: 'donnees',
+        hints: ["Le maximum indique l’amplitude atteinte à une date précise.", "La valeur initiale permet de situer le début de la réponse.", ""],
+        explanation: "Les valeurs après le pic permettent d’estimer la durée pendant laquelle le signal reste mesurable.",
+      },
+      {
+        question: "Le risque de maladie passe de 6 % chez les témoins à 2 % chez les vaccinés. Quelle est la réduction relative du risque, arrondie à l’unité ?",
+        choices: ["4 %", "33 %", "67 %"],
+        answer: 2, studyPart: 6, questionType: 'calculs',
+        hints: ["La différence vaut 4 points de pourcentage. Il reste à la rapporter au risque des témoins.", "2 ÷ 6 donne la part du risque de départ qui subsiste. La question porte sur la part évitée.", ""],
+        explanation: "L’écart vaut 4 points. Le rapport (6 − 2) ÷ 6 vaut environ 0,67, soit 67 % de réduction relative.",
+      },
+      {
+        question: "Dans un essai, le seul critère étudié est l’apparition d’une maladie symptomatique sur trois mois. Quelle conclusion peut-on étayer ?",
+        choices: ["La variation du risque de cette maladie sur les trois mois", "La durée de la protection pendant un an", "La réduction des infections sans symptômes"],
+        answer: 0, studyPart: 6, questionType: 'donnees',
+        hints: ["", "Le suivi s’arrête au bout de trois mois. Les neuf mois suivants ne sont pas documentés.", "Les personnes infectées sans symptômes ne font pas partie des cas dénombrés."],
+        explanation: "L’effet estimé concerne exactement l’événement compté, pendant les trois mois de l’essai et dans la population étudiée.",
+      },
     ],
     sources: [
+      { title: 'Comment lire une efficacité vaccinale ? · OMS', url: 'https://www.who.int/fr/news-room/feature-stories/detail/vaccine-efficacy-effectiveness-and-protection' },
+      { title: 'Les composants des vaccins · OMS', url: 'https://www.who.int/fr/news-room/feature-stories/detail/how-are-vaccines-developed' },
+      { title: 'La réponse adaptative · OpenStax (en anglais)', url: 'https://openstax.org/books/biology-2e/pages/42-2-adaptive-immune-response' },
       {
         title: "Programme de Terminale STL · S2",
-        url: "https://cache.media.education.gouv.fr/file/SPE8_MENJ_25_7_2019/16/5/spe260_annexe2_1159165.pdf#page=13"
+        url: "https://eduscol.education.gouv.fr/sites/default/files/document/spe260annexe21159165pdf-82701.pdf#page=13"
       }
     ]
   }
-};
+}, unit);

@@ -31,7 +31,7 @@ export default function LazyLesson({ id, storageId, onOpenImage }) {
           <div className="h-72 animate-pulse rounded-frame bg-ink-900/[0.06] lg:col-span-7" />
           <div className="h-72 animate-pulse rounded-frame bg-ink-900/[0.06] lg:col-span-5" />
         </div>
-        <div className="h-12 w-80 animate-pulse rounded-pill bg-ink-900/[0.06]" />
+        <div className="h-12 w-80 max-w-full animate-pulse rounded-pill bg-ink-900/[0.06]" />
       </div>
     );
   }

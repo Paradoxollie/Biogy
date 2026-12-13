@@ -1,6 +1,8 @@
+import { extendLesson } from '../extendLesson';
+import unit from '../cases/t4-denombrement.js';
 import micrograph from '../../../assets/courses/open/hemocytometer-grid.jpg';
 
-export default {
+export default extendLesson({
   version: 2,
   id: "t4-denombrement",
   duration: "35 à 45 min, travail guidé compris",
@@ -160,25 +162,61 @@ export default {
     ],
     quiz: [
       {
-        question: "Quelle unité convient à une numération visuelle sans test de viabilité ?",
-        choices: [
-          "UFC/min",
-          "Cellules/mL",
-          "mol/L"
-        ],
-        answer: 1,
-        explanation: "Le microscope fournit un nombre de cellules par volume."
+        question: "Un cadastre indique le nombre d’arbres rapporté à la surface du parc. Quelle unité correspond à ce rapport ?",
+        choices: ["Hectares par arbre", "Arbres par hectare", "Pourcentage d’arbres"],
+        answer: 1, studyPart: 3, questionType: 'notions',
+        hints: ["Ce nombre indique une surface disponible par arbre. La question demande combien d’arbres occupent une unité de surface.", "", "Un pourcentage décrit la part d’un ensemble sans préciser la surface occupée."],
+        explanation: "La grandeur recherchée est une densité surfacique. Son unité place le nombre d’arbres au numérateur et l’hectare au dénominateur.",
       },
       {
-        question: "Une suspension est diluée quatre fois. Pour revenir à la valeur initiale, il faut…",
-        choices: [
-          "Multiplier par 4",
-          "Diviser par 4",
-          "Ajouter 4"
-        ],
-        answer: 0,
-        explanation: "La concentration lue est quatre fois plus faible que la concentration initiale."
-      }
+        question: "Les 32 arbres d’une allée représentent exactement un quart des arbres du jardin. Quelle opération permet de retrouver l’effectif du jardin ?",
+        choices: ["Multiplier 32 par 4", "Diviser 32 par 4", "Ajouter 4 à 32"],
+        answer: 0, studyPart: 4, questionType: 'calculs',
+        hints: ["", "Tu appliques une nouvelle réduction à un effectif qui a déjà été réduit.", "La fraction d’un quart se traduit par une relation multiplicative."],
+        explanation: "Les 32 arbres représentent une part sur quatre. Les quatre parts réunies comptent 128 arbres.",
+      },
+      {
+        question: "Un atlas situe 12 arbres dans un secteur et annonce que cette espèce représente 30 % des arbres du secteur. À quelle question répond la valeur 30 % ?",
+        choices: ["Combien d’arbres y a-t-il par hectare ?", "Quelle part des arbres appartient à cette espèce ?", "Quelle surface occupe le secteur ?"],
+        answer: 1, studyPart: 4, questionType: 'donnees',
+        hints: ["Une densité surfacique nécessite une surface, par exemple en hectares.", "", "Le pourcentage concerne les arbres et ne donne aucune dimension du secteur."],
+        explanation: "Le pourcentage rapporte l’effectif d’une espèce à l’effectif total du secteur. Aucune surface n’est fournie.",
+      },
+      {
+        question: "Un parc de 5 ha compte 140 arbres. Quelle est sa densité moyenne ?",
+        choices: ["28 arbres/ha", "135 arbres/ha", "700 arbres/ha"],
+        answer: 0, studyPart: 4, questionType: 'calculs',
+        hints: ["", "Retirer une surface à un effectif mélange deux grandeurs différentes.", "Multiplier donnerait une grandeur en arbres multipliés par des hectares."],
+        explanation: "On divise le nombre d’arbres par la superficie. 140/5 donne 28.",
+      },
+      {
+        question: "Quels effectifs dans quatre zones identiques présentent la plus grande étendue ?",
+        choices: ["5, 5, 5, 5", "4, 5, 5, 6", "1, 2, 7, 10"],
+        answer: 2, studyPart: 5, questionType: 'donnees',
+        hints: ["Les quatre valeurs identiques donnent une étendue nulle.", "La différence entre le maximum et le minimum ne dépasse pas deux dans cette série.", ""],
+        explanation: "Les étendues valent respectivement 0, 2 et 9. Les trois moyennes sont pourtant de 5.",
+      },
+      {
+        question: "Une enquête sur toute la forêt ne décrit que les abords du chemin. Quelle limite examiner ?",
+        choices: ["La conversion des hectares en m²", "La représentativité des zones retenues", "L’arrondi du nombre total d’arbres"],
+        answer: 1, studyPart: 5, questionType: 'demarche',
+        hints: ["Changer d’unité conserve les mêmes zones de la forêt.", "", "Même un relevé exact sur une zone peu représentative peut induire en erreur."],
+        explanation: "La proximité du chemin peut influer sur les observations. La zone étudiée risque de différer de l’ensemble.",
+      },
+      {
+        question: "Deux zones contiennent 12 et 18 arbres. Leurs surfaces sont de 1 et 2 ha. Quelle densité pour l’ensemble ?",
+        choices: ["10 arbres/ha", "10,5 arbres/ha", "15 arbres/ha"],
+        answer: 0, studyPart: 4, questionType: 'calculs',
+        hints: ["", "Tu as donné le même poids à deux zones de surfaces différentes.", "Tu as divisé le total par le nombre de zones. Les deux zones couvrent trois hectares."],
+        explanation: "L’ensemble compte 30 arbres sur 3 ha. La moyenne simple des deux densités aurait attribué trop de poids à la petite zone.",
+      },
+      {
+        question: "Que signifie une moyenne de 3,5 arbres par secteur ?",
+        choices: ["Chaque secteur contient exactement 3,5 arbres", "Le secteur le plus dense contient 4 arbres", "Le nombre total divisé par le nombre de secteurs vaut 3,5"],
+        answer: 2, studyPart: 5, questionType: 'donnees',
+        hints: ["La moyenne peut être décimale même si chaque secteur contient un nombre entier d’arbres.", "Une moyenne seule ne fixe pas le maximum.", ""],
+        explanation: "Une moyenne peut être décimale, même si les éléments comptés sont entiers. Elle ne donne pas le maximum.",
+      },
     ],
     sources: [
       {
@@ -187,8 +225,8 @@ export default {
       },
       {
         title: "Programme de Terminale STL · T4",
-        url: "https://cache.media.education.gouv.fr/file/SPE8_MENJ_25_7_2019/16/5/spe260_annexe2_1159165.pdf#page=25"
+        url: "https://eduscol.education.gouv.fr/sites/default/files/document/spe260annexe21159165pdf-82701.pdf#page=25"
       }
     ]
   }
-};
+}, unit);

@@ -25,7 +25,7 @@ function ArticleCard({ article, isResource, first }) {
   const date = !isResource && validDate(article.pubDate) ? dateFormat.format(new Date(article.pubDate)) : null;
   const image = !isResource && !failedImage && article.imageUrl;
   return (
-    <article className={'min-w-0 border-b border-ink-900/15 py-5 sm:py-6' + (first ? ' pt-2 sm:pt-3' : '')}>
+    <article id={isResource ? 'fiche-' + article.lesson : undefined} tabIndex={isResource ? -1 : undefined} className={'min-w-0 border-b border-ink-900/15 py-5 sm:py-6' + (first ? ' pt-2 sm:pt-3' : '')}>
       <div className={image ? 'grid grid-cols-[minmax(0,1fr)_5rem] items-start gap-3 sm:grid-cols-[minmax(0,1fr)_9rem] sm:gap-6' : ''}>
         <div className="min-w-0">
           <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[13px] leading-5 text-ink-600">
@@ -43,7 +43,7 @@ function ArticleCard({ article, isResource, first }) {
         {image && <img src={article.imageUrl} alt="" className="aspect-[4/3] w-full rounded-frame object-cover" loading="lazy" decoding="async" referrerPolicy="no-referrer" onError={() => setFailedImage(true)} />}
       </div>
       {article.description && <p className="mt-2 max-w-prose text-sm leading-6 text-ink-700 sm:text-[15px]">{article.description}</p>}
-      <ScienceReadingSheet article={article} publicationDate={date} />
+      <ScienceReadingSheet article={article} lesson={isResource ? article.lesson : undefined} publicationDate={date} />
     </article>
   );
 }
@@ -106,16 +106,28 @@ export default function ScienceWatchPage() {
   }
   const queryWords = normalize(query.trim()).split(/\s+/).filter(Boolean);
   const news = (feed.data?.articles || []).filter(article => !article.fallback);
-  const selected = (isResource ? resources : news).filter(article => {
+  function matches(article) {
     if (topic && article.biotechColor !== topic) return false;
+    const haystack = normalize([article.title, article.source, article.description].join(' '));
+    return queryWords.every(word => haystack.includes(word));
+  }
+  const selected = (isResource ? resources : news).filter(article => {
     if (!isResource && period) {
       const published = Date.parse(article.pubDate);
       const age = Date.now() - published;
       if (!Number.isFinite(age) || age < 0 || age > Number(period) * 86400000) return false;
     }
-    const haystack = normalize([article.title, article.source, article.description].join(' '));
-    return queryWords.every(word => haystack.includes(word));
+    return matches(article);
   });
+  const suggestions = [];
+  if (!isResource && !feed.loading && !selected.length) {
+    const candidates = resources.filter(matches);
+    if (candidates.length) {
+      suggestions.push(candidates[0]);
+      const other = candidates.find(article => article.biotechColor !== candidates[0].biotechColor) || candidates[1];
+      if (other) suggestions.push(other);
+    }
+  }
   const updated = feed.data?.fetchedAt;
   const feeds = feed.data?.feeds;
 
@@ -184,11 +196,18 @@ export default function ScienceWatchPage() {
             {!isResource && feed.loading ? 'Consultation des sources en cours…' : isResource ? countLabel(selected.length, 'ressource', 'ressources') : feed.error && !feed.data ? '' : countLabel(selected.length, 'publication', 'publications')}
           </p>
           {selected.map((article, index) => <ArticleCard key={article.link} article={article} isResource={isResource} first={index === 0} />)}
-          {selected.length === 0 && (isResource || !feed.loading) && (
+          {suggestions.length > 0 ? <div className="mt-5 border-t border-surface-line pt-5">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <h2 className="font-display text-2xl text-ink-900">Dossiers de référence</h2>
+              <button className="inline-flex min-h-10 items-center gap-2 text-sm font-semibold text-biogy-800" onClick={() => change({ lecture: 'ressources', q: '', theme: '' })} type="button">Tous les dossiers <ArrowRight size={15} aria-hidden="true" /></button>
+            </div>
+            <p className="mb-1 max-w-prose text-sm leading-6 text-ink-700">En attendant de nouvelles publications, choisis un document et prépare ta fiche de lecture.</p>
+            {suggestions.map((article, index) => <ArticleCard key={article.link} article={article} isResource first={index === 0} />)}
+          </div> : selected.length === 0 && (isResource || !feed.loading) && (
             <div className="rounded-frame border border-dashed border-ink-300 bg-paper-50 p-5">
               <h3 className="font-display text-xl text-ink-900">{query || (!isResource && period) ? 'Aucun résultat avec ces filtres' : isResource ? 'Aucune ressource dans ce domaine' : 'Aucune publication à afficher'}</h3>
               <p className="mt-1 text-sm leading-6 text-ink-700">{query || (!isResource && period) ? 'Essaie un autre mot, une période plus large ou un autre domaine.' : 'Les dossiers permettent de poursuivre le travail de lecture.'}</p>
-              {!isResource && <button className="mt-2 inline-flex min-h-10 items-center gap-2 text-sm font-semibold text-biogy-800" onClick={() => change({ lecture: 'ressources', q: '' })} type="button">Voir les ressources pédagogiques <ArrowRight size={15} aria-hidden="true" /></button>}
+              <button className="mt-2 inline-flex min-h-10 items-center gap-2 text-sm font-semibold text-biogy-800" onClick={() => change({ lecture: 'ressources', q: '', theme: '' })} type="button">Tous les dossiers <ArrowRight size={15} aria-hidden="true" /></button>
             </div>
           )}
           <Link to="/apprendre/terminale/l4-numerique" className="mt-6 inline-flex min-h-10 items-center gap-2 text-sm font-semibold text-biogy-800">Retrouver et citer une donnée scientifique <ArrowRight size={15} aria-hidden="true" /></Link>

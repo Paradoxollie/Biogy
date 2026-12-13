@@ -281,7 +281,9 @@ const submitLabSubmission = async (req, res) => {
       formState = {},
     } = req.body || {};
 
-    if (!activityId || !activityTitle || !submissionHtml) {
+    if (typeof activityId !== 'string' || !activityId.trim() || activityId.length > 120 ||
+        typeof activityTitle !== 'string' || !activityTitle.trim() || activityTitle.length > 240 ||
+        typeof pagePath !== 'string' || !submissionHtml || !formState || typeof formState !== 'object' || Array.isArray(formState)) {
       return res.status(400).json({
         message: 'Les informations de la copie sont incomplètes.',
       });
@@ -302,39 +304,23 @@ const submitLabSubmission = async (req, res) => {
       ? Math.max(0, Math.trunc(fieldCount))
       : Object.keys(formState.fields || {}).length;
 
-    const existingSubmission = await LabSubmission.findOne({
-      user: req.user._id,
-      activityId,
-    });
+    // Deux envois rapprochés doivent obtenir des numéros de version distincts.
+    const submission = await LabSubmission.findOneAndUpdate(
+      { user: req.user._id, activityId: activityId.trim() },
+      {
+        $inc: { version: 1 },
+        $set: {
+          usernameSnapshot: req.user.username, activityTitle, pagePath,
+          answerCount: safeAnswerCount, fieldCount: safeFieldCount,
+          submissionHtml: cleanedHtml, formState, lastSubmittedAt: new Date(),
+          review: { status: 'submitted', feedback: '', reviewedAt: null, reviewedBy: null },
+        },
+      },
+      { upsert: true, returnDocument: 'after', runValidators: true, setDefaultsOnInsert: false },
+    );
 
-    const submission = existingSubmission || new LabSubmission({
-      user: req.user._id,
-      usernameSnapshot: req.user.username,
-      activityId,
-      activityTitle,
-    });
-
-    submission.usernameSnapshot = req.user.username;
-    submission.activityId = activityId;
-    submission.activityTitle = activityTitle;
-    submission.pagePath = pagePath;
-    submission.answerCount = safeAnswerCount;
-    submission.fieldCount = safeFieldCount;
-    submission.submissionHtml = cleanedHtml;
-    submission.formState = formState;
-    submission.lastSubmittedAt = new Date();
-    submission.version = existingSubmission ? existingSubmission.version + 1 : 1;
-    submission.review = {
-      status: 'submitted',
-      feedback: '',
-      reviewedAt: null,
-      reviewedBy: null,
-    };
-
-    await submission.save();
-
-    return res.status(existingSubmission ? 200 : 201).json({
-      message: existingSubmission ? 'Copie mise à jour avec succès.' : 'Copie envoyée avec succès.',
+    return res.status(submission.version === 1 ? 201 : 200).json({
+      message: submission.version > 1 ? 'Copie mise à jour avec succès.' : 'Copie envoyée avec succès.',
       submission: buildSubmissionSummary(submission),
     });
   } catch (error) {
@@ -350,7 +336,7 @@ const getLabSubmissions = async (_req, res) => {
     const submissions = await LabSubmission.find({})
       .select('-submissionHtml -formState')
       .sort({ lastSubmittedAt: -1 })
-      .populate('user', 'username')
+      .populate('user', 'username studyGroup')
       .populate('review.reviewedBy', 'username');
 
     return res.json(submissions.map(buildSubmissionSummary));
@@ -364,6 +350,7 @@ const getLabSubmissions = async (_req, res) => {
 
 const getLabSubmissionById = async (req, res) => {
   try {
+    if (!/^[a-f0-9]{24}$/i.test(req.params.id)) return res.status(404).json({ message: 'Copie introuvable.' });
     const submission = await LabSubmission.findById(req.params.id)
       .populate('user', 'username')
       .populate('review.reviewedBy', 'username');
@@ -390,7 +377,7 @@ const getLabSubmissionById = async (req, res) => {
 
 const reviewLabSubmission = async (req, res) => {
   try {
-    const { status, feedback = '' } = req.body || {};
+    const { status, feedback = '', version, updatedAt } = req.body || {};
 
     if (!['submitted', 'reviewed', 'follow-up'].includes(status)) {
       return res.status(400).json({
@@ -398,23 +385,30 @@ const reviewLabSubmission = async (req, res) => {
       });
     }
 
-    const submission = await LabSubmission.findById(req.params.id);
-
-    if (!submission) {
-      return res.status(404).json({
-        message: 'Copie non trouvée.',
-      });
+    if (!/^[a-f0-9]{24}$/i.test(req.params.id)) return res.status(404).json({ message: 'Copie introuvable.' });
+    const filter = { _id: req.params.id };
+    if (version !== undefined) {
+      if (!Number.isSafeInteger(version) || version < 1) return res.status(400).json({ message: 'Version incorrecte.' });
+      filter.version = version;
     }
-
-    submission.review = {
+    if (updatedAt !== undefined) {
+      if (typeof updatedAt !== 'string' || !Number.isFinite(Date.parse(updatedAt))) {
+        return res.status(400).json({ message: 'Date incorrecte.' });
+      }
+      filter.updatedAt = new Date(updatedAt);
+    }
+    const review = {
       status,
       feedback: typeof feedback === 'string' ? feedback.trim() : '',
       reviewedAt: status === 'submitted' ? null : new Date(),
       reviewedBy: status === 'submitted' ? null : req.user._id,
     };
-
-    await submission.save();
-    await submission.populate('review.reviewedBy', 'username');
+    const submission = await LabSubmission.findOneAndUpdate(filter, { $set: { review } }, { returnDocument: 'after', runValidators: true })
+      .populate('review.reviewedBy', 'username');
+    if (!submission) {
+      if (!await LabSubmission.exists({ _id: req.params.id })) return res.status(404).json({ message: 'Copie introuvable.' });
+      return res.status(409).json({ message: 'La copie ou sa correction a changé. Vérifie la dernière version avant de publier ton retour.' });
+    }
 
     return res.json({
       message: 'Correction enregistrée.',
@@ -423,7 +417,7 @@ const reviewLabSubmission = async (req, res) => {
   } catch (error) {
     console.error('Error in reviewLabSubmission:', error);
     return res.status(500).json({
-      message: 'Erreur serveur lors de l enregistrement de la correction.',
+      message: 'Erreur serveur lors de l’enregistrement de la correction.',
     });
   }
 };

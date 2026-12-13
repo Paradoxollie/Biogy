@@ -1,72 +1,69 @@
-# Biogy — STL Biotechnologies
+# Biogy · STL Biotechnologies
 
-Site pédagogique pour les cours de Première et Terminale STL, la révision, les séances de laboratoire, les copies et les échanges de classe.
+Site pédagogique de Première et Terminale STL. Le catalogue et les quiz sont en accès libre. L’élève peut aussi retrouver sa progression avec un pseudo et un code personnel. Le tableau enseignant relie les consignes, les erreurs, les reprises et les copies envoyées.
 
-- Site : https://biogy.netlify.app
-- API : https://biogy.onrender.com/api
-- Frontend : React 18, React Router, Vite, Tailwind CSS.
-- Serveur : Express, MongoDB/Mongoose, JWT. Images des projets : Cloudinary.
-- Environnement recommandé : Node.js 22 (au minimum 22.12).
+- [Accès au site hébergé](https://biogy.netlify.app) et [état du service hébergé](https://biogy.onrender.com/api/health). La version en ligne dépend du dernier déploiement.
+- [Écrire ou réviser un cours](docs/guide-redaction-lecons.md) et [comprendre le suivi](docs/suivi-de-classe.md).
+- React 18, React Router, Vite et Tailwind CSS côté navigateur. Express, MongoDB, Mongoose et JWT côté serveur. Les médias des projets utilisent Cloudinary.
 
-## Développement
+## Voir la classe fictive
 
-Depuis la racine du dépôt :
+Depuis la racine, avec Node.js 22.12 ou plus récent, installer les dépendances une fois puis lancer la démonstration.
 
 ```powershell
 npm ci --prefix frontend
 npm ci --prefix backend
-npm ci --prefix netlify/functions
+npm run demo
 ```
 
-Copier `backend/.env.example` vers `backend/.env`, puis renseigner une base MongoDB de développement et un secret JWT personnel. Ne jamais commiter les secrets. Les variables Cloudinary servent aux médias des projets.
+Ouvrir [la démonstration sur cet ordinateur](http://127.0.0.1:4178/demo). Le bouton du compte enseignant montre les classes et celui de l’élève ouvre « Ma progression ». Revenir à `/demo` pour changer de point de vue. La première exécution de MongoDB Memory Server peut nécessiter un téléchargement.
 
-Dans deux terminaux :
+Les comptes, résultats et copies sont fictifs. L’API et les pages utilisent le même port local. La galerie et la veille proviennent du site public en lecture seule. La démo ne transmet ni identifiant ni contenu de compte. Les envois de fichiers sont désactivés. À l’arrêt du processus, la base temporaire est supprimée. Les données locales du navigateur, dont les brouillons, suivent les règles habituelles. Utiliser une fenêtre privée pour isoler les essais.
 
-```powershell
-npm start --prefix backend
-npm start --prefix frontend
-```
+## Développer en local
 
-Le site ouvre http://localhost:3000 et l’API écoute sur le port 5000. La veille scientifique locale utilise les fonctions Netlify déjà déployées. La navigation et les cours fonctionnent sans base de données.
-
-Pour essayer les comptes et copies sans toucher aux données réelles, remplacer le démarrage du backend par :
+Pour disposer du rechargement à chaud, lancer ces deux commandes dans des terminaux distincts depuis la racine.
 
 ```powershell
 node backend/scripts/dev-test-server.js
+npm start --prefix frontend
 ```
 
-Ce serveur local crée une base MongoDB éphémère et deux comptes fictifs : `test-student` et `test-teacher` (mot de passe commun `Biogy-test-2026!`). Il écoute uniquement sur l’interface locale. Toutes ces données sont supprimées à l’arrêt ; ce script est interdit en production.
+Ouvrir [le site de développement](http://127.0.0.1:3000). Cette API de test écoute sur le port 5000 avec une base temporaire et deux comptes fictifs, `test-student` et `test-teacher`. Le mot de passe commun est `Biogy-test-2026!`. Les fonctions de veille passent par Netlify. Les cours restent consultables si le serveur de comptes est arrêté.
 
-## Vérification
+Pour conserver les données de développement, copier `backend/.env.example` vers `backend/.env`, indiquer une base de développement et un secret JWT personnel puis substituer `npm start --prefix backend` au serveur de test. Garder les secrets hors du dépôt. Les scripts de test et de démo sont réservés au poste de développement.
+
+## Modifier le programme de travail
+
+Les deux niveaux utilisent le [format de leçon 2](docs/guide-redaction-lecons.md). Le sommaire référence les identifiants. Le navigateur charge les leçons séparément et construit un index pour la recherche et un autre pour le lexique lors de la compilation.
+
+Après modification des leçons, des exercices ou des ressources, exécuter `npm run catalog --prefix frontend`. Cette commande régénère `backend/learning/catalog.json`. Versionner ce fichier avec les contenus et redémarrer les processus d’API. Un test recalcule ce catalogue et signale les divergences.
+
+## Contrôler une modification
 
 ```powershell
+npm ci --prefix netlify/functions
 npm test --prefix frontend
 npm test --prefix backend
+npm test --prefix netlify/functions
 npm run build --prefix frontend
+npm run test:browser --prefix frontend
+npm run measure:progress --prefix backend
 npm audit --omit=dev --prefix frontend
 npm audit --omit=dev --prefix backend
 npm audit --omit=dev --prefix netlify/functions
 ```
 
-Les tests serveur démarrent automatiquement MongoDB en mémoire ; le premier lancement télécharge son binaire. GitHub Actions exécute ces contrôles sur les pull requests et sur `main`. Neuf tests couvrent aussi les flux RSS et le filtre biotech.
+Le test navigateur utilise le site compilé, une API et une base temporaires sur un port libre. Il vérifie une invitation, l’inscription par pseudo, le changement de poste en plein quiz, une reprise, le bilan, l’export et l’attribution d’une activité. Sous Windows, il lance Chrome. Ailleurs, installer au besoin Chromium depuis `frontend` avec `npx playwright install --only-shell chromium`. La variable `PLAYWRIGHT_CHANNEL` permet de choisir un navigateur déjà installé. Le test de charge est autonome et utilise des résultats fictifs.
 
-Après une publication, le workflow manuel **Verify published sites** teste en lecture seule les trois adresses hébergées : état réel de MongoDB, routes de l’application, appels forum/projets, protection des copies et JSON de la veille.
+GitHub Actions exécute les tests, la compilation, le parcours navigateur et les audits de dépendances sur les demandes de fusion et la branche `main`. Le contrôle manuel **Verify published sites** vérifie ensuite en lecture seule l’état des déploiements, dont les routes, les réponses de l’API et la veille.
 
-## Hébergement
+## Publier une version cohérente
 
-Netlify utilise `netlify.toml` à la racine : Node 22, sortie `frontend/build`, fonctions dans `netlify/functions`, proxy `/api/*` vers Render, routes React vers `index.html`. Les variables Vite exposées au navigateur ne doivent contenir aucun secret. Les anciens noms `REACT_APP_BROWSER_API_URL` restent pris en charge, avec `/api` par défaut en production.
+1. Vérifier les contenus et barèmes concernés avec l’enseignante, le périmètre des administrateurs et le fonctionnement avec des comptes fictifs. Prévoir une sauvegarde de la base avant toute migration de données.
+2. Préparer les deux services à partir de la **même révision**. L’API doit connaître les nouvelles routes et les nouveaux barèmes avant leur utilisation par le navigateur. Lorsque des barèmes changent, prévoir une période sans travail élève et vérifier la compatibilité des résultats précédents.
+3. Sur Render, le dossier racine est `backend`. Installer avec `npm ci`, démarrer avec `npm start`. Prévoir Node 22 à jour, `NODE_ENV=production`, `MONGO_URI` ou `MONGODB_URI`, `JWT_SECRET`, `FRONTEND_URL` et les paramètres Cloudinary. Le fichier `backend/render.yaml` est un modèle, à confronter à la configuration du service.
+4. Sur Netlify, partir de la racine du dépôt. `netlify.toml` installe les fonctions et le client, publie `frontend/build` et redirige `/api/*` vers Render. Le client et le serveur utilisent tous deux le dossier `backend/learning`. Le navigateur passe par `/api` par défaut. Les variables préfixées `VITE_` et `REACT_APP_` sont publiques, y compris une éventuelle substitution de `REACT_APP_BROWSER_API_URL`.
+5. Contrôler que `GET /api/health` indique `database: connected`, puis vérifier un lien direct vers un quiz et une copie de TP dans l’environnement de validation. Une réponse HTTP 200 seule ne prouve pas que MongoDB est connecté.
 
-Render : dossier racine `backend`, installation `npm ci`, démarrage `npm start`, `NODE_VERSION=22`, `NODE_ENV=production`. Renseigner `MONGO_URI` (ou `MONGODB_URI`), `JWT_SECRET`, `FRONTEND_URL` et les paramètres Cloudinary. `backend/render.yaml` est un modèle de Blueprint à relier explicitement au service existant, pas une preuve de ses réglages actuels.
-
-`GET /api/health` distingue un processus vivant d’une base réellement connectée : vérifier `database: connected`, pas seulement le code HTTP 200. Les cours restent ouverts pendant une panne de la base ; les comptes et copies nécessitent MongoDB. Vérifier les journaux Render, l’état du cluster Atlas et ses accès réseau en cas de panne.
-
-## Usage en classe
-
-- Les favoris et repères de lecture sont locaux, séparés par compte. Les cartes de révision utilisent uniquement le vocabulaire et les réponses déjà présents dans les cours.
-- Le TP AT5 conserve son brouillon sur l’appareil. Télécharger une copie avant de changer de poste. Les anciens brouillons restent compatibles.
-- « Mes copies » affiche les envois confirmés et le retour de l’enseignante. Un nouvel envoi remplace la copie active pour la même activité et demande une nouvelle correction.
-- Les corrections du TP sont chargées par une route réservée au compte administrateur. Aucun mot de passe professeur n’est intégré dans la page publique.
-- L’administratrice peut réinitialiser un mot de passe depuis la gestion des utilisateurs. Les anciennes sessions sont révoquées et l’élève choisit un nouveau mot de passe à la reconnexion.
-- Les chapitres encore sans contenu sont indiqués comme tels. Leur présence au sommaire ne signifie pas que le cours est rédigé.
-
-Voir [le rapport de refonte et de validation](docs/AUDIT-2026-09-24.md) pour les limites et le suivi de mise en ligne.
+Les anciens comptes avec mot de passe restent utilisables. Les nouvelles inscriptions publiques donnent un compte élève. Les actions enseignantes nécessitent le rôle `admin` sur le serveur. Aucun compte de démonstration ne doit être créé sur la base de production.

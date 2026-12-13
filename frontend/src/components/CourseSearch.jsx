@@ -1,94 +1,163 @@
 import React, { useEffect, useState } from 'react';
-import { Link, useSearchParams } from 'react-router-dom';
-import { Search, ArrowUpRight, Bookmark, Check } from 'lucide-react';
-import { courseIndex, loadFullTextIndex, searchCourses } from '../data/courseIndex';
+import { Link, useNavigate, useSearchParams } from 'react-router-dom';
+import { Bookmark, BookOpen, Check, CircleHelp, CornerDownRight, Search, SlidersHorizontal, X } from 'lucide-react';
+import { loadFullTextIndex, searchCourses, suggestCourse } from '../data/courseIndex';
+import { findPassage } from '../data/searchMatch';
+import { catalog } from '../services/progress';
+import { useProgress } from '../context/ProgressContext';
 import useStudyProgress from '../hooks/useStudyProgress';
 
-export default function CourseSearch() {
-  const [params, setParams] = useSearchParams();
-  const { bookmarks, completed } = useStudyProgress();
-  const query = params.get('q') || '';
-  const level = params.get('niveau') || '';
-  const favorites = params.get('favoris') === '1';
-  const available = params.get('disponibles') === '1';
-  const searching = Boolean(query || level || favorites || available);
-  const [indexStatus, setIndexStatus] = useState('idle');
+const subjects = {
+  'biotechnologies-transversal': 'Travail au laboratoire',
+  'biotechnologies-fondamentaux': 'Techniques de biotechnologies',
+  'biochimie-biologie-thematiques': 'Nutrition et reproduction',
+  'biochimie-biologie-transversaux': 'Cellules, molécules et méthodes',
+  'partie-s': 'Mécanismes du vivant',
+  'partie-t': 'Technologies',
+  'partie-l': 'Laboratoire et projet',
+};
+
+export function useTextIndex(query) {
+  const [status, setStatus] = useState('idle');
   const [attempt, setAttempt] = useState(0);
   const hasQuery = Boolean(query.trim());
   useEffect(() => {
     if (!hasQuery) return undefined;
     let active = true;
-    setIndexStatus('loading');
-    loadFullTextIndex().then((ready) => { if (active) setIndexStatus(ready ? 'ready' : 'error'); });
+    setStatus('loading');
+    loadFullTextIndex().then((ready) => { if (active) setStatus(ready ? 'ready' : 'error'); });
     return () => { active = false; };
   }, [hasQuery, attempt]);
-  const pending = hasQuery && (indexStatus === 'loading' || indexStatus === 'idle');
-  const partial = hasQuery && indexStatus === 'error';
-  const results = searching ? searchCourses(query, { level, available, bookmarks: favorites ? bookmarks : undefined }) : [];
+  return {
+    pending: hasQuery && ['idle', 'loading'].includes(status),
+    partial: hasQuery && status === 'error',
+    retry: () => setAttempt((n) => n + 1),
+  };
+}
+
+function LessonRow({ item, quiz, records, bookmarked, completed, query }) {
+  const passage = query ? findPassage(item, query) : null;
+  const course = records['course:' + item.id];
+  const figure = !quiz && catalog['figure:' + item.id];
+  const result = records['quiz:' + item.id];
+  const total = catalog['quiz:' + item.id].total;
+  const mistakes = result?.missed?.filter(i => !result.corrected?.includes(i)).length || 0;
+  const retry = !result?.pending && mistakes > 0;
+  const label = result?.pending ? 'Reprendre' : retry ? 'Revoir' : result?.attempts ? 'Refaire' : 'Quiz';
+  const courseLink = <Link key="lesson" to={item.path} className="library-action" aria-label={`Cours · ${item.title}`}>
+    <BookOpen size={16} aria-hidden="true" />Cours
+  </Link>;
+  const quizLink = <Link key="quiz" to={item.path + (retry ? '?onglet=quiz&reprise=1' : '?onglet=quiz')} className="library-action" aria-label={`${label} · ${item.title} · ${total} questions`}>
+    <CircleHelp size={16} aria-hidden="true" />{label}
+  </Link>;
+  return <li className="lesson-row">
+    <div className="min-w-0">
+      <div className="lesson-meta">
+        <span>{item.levelTitle} · {item.code}</span>
+        {bookmarked && <Bookmark size={14} fill="currentColor" aria-label="Favori" />}
+        {(course?.reviewed ?? completed) ? <span className="inline-flex items-center gap-1"><Check size={14} /> Revu</span>
+          : !!course?.marked?.length && <span>{course.marked.length}/{course.total} parties lues</span>}
+        {result?.pending ? <span>Quiz en cours · {result.pending.count}/{total}</span> :
+          result?.attempts ? <span>Dernier quiz · {result.last}/{total}{retry ? ` · ${mistakes} à revoir` : result.corrected?.length ? ' · erreurs corrigées' : ''}</span> : quiz && <span>{total} questions</span>}
+      </div>
+      <h3><Link to={quiz ? item.path + '?onglet=quiz' : item.path}>{item.title}</Link></h3>
+      {passage ? <Link to={passage.path} className="search-passage">
+        <CornerDownRight className="mt-1 shrink-0" size={15} aria-hidden="true" />
+        <span><b>{passage.label}</b> · {passage.title}</span>
+      </Link> : !quiz && item.summary && <p className="mt-1.5 hidden text-sm leading-6 text-ink-600 lg:block">{item.summary}</p>}
+      {figure && <Link to={item.path + '#figure-interactive'} className="search-passage">
+        <SlidersHorizontal size={15} className="mt-1 shrink-0" aria-hidden="true" />
+        <span>Figure · {figure.title}{records['figure:' + item.id]?.last === 1 ? ' · Réussie' : ''}</span>
+      </Link>}
+    </div>
+    <div className="library-actions">{quiz ? [quizLink, courseLink] : [courseLink, quizLink]}</div>
+  </li>;
+}
+
+export default function CourseSearch({ quiz, selected, levels }) {
+  const [params, setParams] = useSearchParams();
+  const navigate = useNavigate();
+  const { bookmarks, completed } = useStudyProgress();
+  const { records } = useProgress();
+  const query = params.get('q') || '';
+  const level = selected?.id || '';
+  const favorites = params.get('favoris') === '1';
+  const retryOnly = params.get('revoir') === '1';
+  const figures = !quiz && params.get('figures') === '1';
+  const { pending, partial, retry } = useTextIndex(query);
+  const sections = (selected ? [selected] : levels).flatMap(l => l.sections);
+  const theme = sections.find(s => s.id === params.get('theme'))?.id || '';
   const change = (key, value) => {
     const next = new URLSearchParams(params);
     if (value) next.set(key, value); else next.delete(key);
-    setParams(next, { replace: true });
+    setParams(next, { replace: true, preventScrollReset: true });
   };
-  return (
-    <section className="mt-10" aria-label="Rechercher un cours">
-      <div className="rounded-frame border border-ink-900/10 bg-white p-5 shadow-soft sm:p-7">
-        <label htmlFor="course-search" className="font-mono text-[11px] font-medium uppercase tracking-[0.18em] text-ink-500">Quel sujet veux-tu travailler ?</label>
-        <div className="mt-4 flex flex-col gap-3 sm:flex-row">
-          <div className="relative flex-1">
-            <Search size={20} strokeWidth={1.6} className="pointer-events-none absolute left-0 top-1/2 -translate-y-1/2 text-ink-500" aria-hidden="true" />
-            <input
-              id="course-search"
-              type="search"
-              className="block min-h-14 w-full border-0 border-b border-ink-900/20 bg-transparent pl-9 font-display text-2xl text-ink-900 placeholder:text-ink-600 focus:border-biogy-600 focus:ring-0 sm:text-[1.75rem]"
-              placeholder="Un chapitre, une notion, un code…"
-              value={query}
-              onChange={(e) => change('q', e.target.value)}
-            />
-          </div>
-          <select aria-label="Niveau" className="input min-h-12 self-end sm:w-52" value={level} onChange={(e) => change('niveau', e.target.value)}>
-            <option value="">Tous les niveaux</option>
-            <option value="premiere">Première STL</option>
-            <option value="terminale">Terminale STL</option>
-          </select>
+  const changeLevel = (id) => {
+    const next = new URLSearchParams(params);
+    next.delete('theme');
+    if (quiz && id) next.set('niveau', id); else next.delete('niveau');
+    navigate({ pathname: quiz ? '/quiz' : '/apprendre' + (id ? '/' + id : ''), search: next.toString() });
+  };
+  const results = searchCourses(query, { level, available: true, bookmarks: favorites ? bookmarks : undefined })
+    .filter(item => {
+      const result = records['quiz:' + item.id];
+      return item.content && (!figures || catalog['figure:' + item.id]) && (!retryOnly || result?.missed?.some(i => !result.corrected?.includes(i)));
+    });
+  const matches = theme ? results.filter(item => item.sectionId === theme) : results;
+  const suggestion = query && !pending && !results.length && !favorites && !figures && !retryOnly && suggestCourse(query, level);
+  const reset = () => setParams(quiz && level ? { niveau: level } : {}, { replace: true });
+  const filters = [{ id: '', title: 'Tous les thèmes' }, ...sections].map(({ id, title }) => ({
+    id, name: subjects[id] || title, count: id ? results.filter(item => item.sectionId === id).length : results.length,
+  }));
+  return <section aria-label="Rechercher un cours">
+    <div className="library-tools">
+      <div className="library-search bg-white">
+        <Search size={20} aria-hidden="true" />
+        <input id="course-search" type="search" aria-label="Rechercher un cours" placeholder="Une notion, un titre, un code…" value={query} onChange={(e) => change('q', e.target.value)} />
+        {query && <button type="button" className="grid min-h-11 min-w-10 place-items-center" aria-label="Effacer la recherche" onClick={() => { change('q', ''); document.getElementById('course-search')?.focus(); }}><X size={16} /></button>}
+      </div>
+      <div className="library-levels" role="group" aria-label="Niveau">
+        {[{ id: '', shortTitle: 'Tous' }, ...levels].map(item => (
+          <button type="button" key={item.id} aria-pressed={level === item.id} onClick={() => changeLevel(item.id)}>{item.shortTitle}</button>
+        ))}
+      </div>
+    </div>
+    <div className="library-body">
+      <div className="library-themes">
+        <div className="hidden lg:block">
+          <h2 className="mb-3 text-sm font-semibold">Par thème</h2>
+          {filters.map(({ id, name, count }) => <button type="button" key={id} aria-pressed={theme === id}
+            onClick={() => change('theme', id)}><span>{name}</span><span>{count}</span></button>)}
         </div>
-        <div className="mt-5 flex flex-wrap items-center gap-x-6 gap-y-3 text-sm text-ink-600">
-          {(available || courseIndex.some((entry) => !entry.available)) && <label className="flex min-h-8 cursor-pointer items-center gap-2"><input type="checkbox" className="h-4 w-4 accent-biogy-700" checked={available} onChange={(e) => change('disponibles', e.target.checked ? '1' : '')} />Contenus disponibles</label>}
-          <label className="flex min-h-8 cursor-pointer items-center gap-2"><input type="checkbox" className="h-4 w-4 accent-biogy-700" checked={favorites} onChange={(e) => change('favoris', e.target.checked ? '1' : '')} /><Bookmark size={14} />Mes favoris</label>
-          {searching && <button type="button" className="link min-h-8 text-biogy-700 underline underline-offset-4" onClick={() => setParams({}, { replace: true })}>Réinitialiser</button>}
+        <select className="input lg:hidden" aria-label="Filtrer par thème" value={theme} onChange={event => change('theme', event.target.value)}>
+          {filters.map(({ id, name, count }) => <option key={id} value={id}>{name} ({count})</option>)}
+        </select>
+        <div className="library-checks">
+          <label><input type="checkbox" checked={favorites} onChange={event => change('favoris', event.target.checked ? '1' : '')} />Mes favoris</label>
+          <label><input type="checkbox" checked={retryOnly} onChange={event => change('revoir', event.target.checked ? '1' : '')} />Quiz à revoir</label>
+          {!quiz && <label><input type="checkbox" checked={figures} onChange={event => change('figures', event.target.checked ? '1' : '')} />Figures interactives</label>}
         </div>
       </div>
-      {searching && (
-        <div className="mt-6">
-          <p className="mb-4 font-mono text-[11px] uppercase tracking-[0.16em] text-ink-500" role="status">{pending ? 'Recherche dans le texte des cours…' : `${results.length} résultat${results.length > 1 ? 's' : ''}`}</p>
-          {partial && <div className="mb-4 rounded-frame border border-surface-line bg-white p-4 text-sm"><p role="status">La recherche dans le texte des leçons est indisponible. Les titres et les résumés restent consultables.</p><button type="button" className="mt-2 font-semibold text-biogy-800 underline" onClick={() => setAttempt((n) => n + 1)}>Réessayer</button></div>}
-          {results.length ? (
-            <ul className="grid gap-3 md:grid-cols-2">
-              {results.map((item) => (
-                <li key={item.path}>
-                  <Link to={item.path} className="card card-hover group block h-full p-5">
-                    <div className="flex items-center justify-between gap-2">
-                      <span className="tag">{item.levelTitle} · {item.code}</span>
-                      {completed.includes(item.path) && <span className="inline-flex items-center gap-1 text-xs text-biogy-700"><Check size={14} />Revu</span>}
-                    </div>
-                    <h3 className="mt-3 font-display text-xl leading-snug text-ink-900">{item.title}</h3>
-                    <p className="mt-2 line-clamp-2 text-sm leading-relaxed text-ink-600">{item.summary}</p>
-                    <span className="mt-4 inline-flex items-center gap-2 text-sm font-medium text-ink-900">
-                      <span className="link-draw">{item.lessons?.length > 1 && !item.content ? `Voir les ${item.lessons.length} leçons du chapitre` : item.available ? 'Ouvrir le cours' : 'Voir le programme · contenu à venir'}</span><ArrowUpRight size={16} />
-                    </span>
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          ) : !pending && !partial && (
-            <div className="card-flat p-8 text-center">
-              <Search className="mx-auto text-ink-400" size={28} />
-              <h3 className="mt-3 font-display text-xl">Aucune ressource pour ces critères</h3>
-              <p className="mt-2 text-sm text-ink-600">Essaie un mot plus court ou un autre niveau. Pour ajouter un favori, ouvre un cours et utilise le bouton « Garder en favori ».</p>
-            </div>
-          )}
+      <div className="min-w-0">
+        <div className="flex min-h-10 items-center justify-between gap-2 text-sm text-ink-600">
+          <h2 className="sr-only">Résultats</h2>
+          <p role="status">{pending ? 'Recherche dans les cours…' : `${matches.length} ${query ? 'résultat' : quiz ? 'quiz' : 'cours'}${query && matches.length > 1 ? 's' : ''}`}</p>
+          {(theme || favorites || figures || query || retryOnly) && <button className="min-h-10 font-semibold text-biogy-800 underline" onClick={reset}>Réinitialiser</button>}
         </div>
-      )}
-    </section>
-  );
+        {partial && <p className="notice my-3" role="alert">La recherche est limitée aux titres et résumés. <button className="underline" onClick={retry}>Réessayer</button></p>}
+        {matches.length ? <ul>
+          {matches.map(item => <LessonRow key={item.id} item={item} records={records} quiz={quiz} query={query} bookmarked={bookmarks.includes(item.path)} completed={completed.includes(item.path)} />)}
+        </ul> : !pending && <div className="card mt-3 p-6">
+          <h3 className="font-display text-2xl">Aucun résultat pour cette sélection</h3>
+          {suggestion && <button className="study-tool" onClick={() => {
+            change('q', suggestion);
+            document.getElementById('course-search')?.focus();
+          }}>Rechercher « {suggestion} »</button>}
+          <p className="mt-2 text-ink-600">{favorites && !bookmarks.length ? 'Ouvre un cours et choisis « Garder en favori » pour le retrouver ici.' :
+            retryOnly ? 'Ce filtre affiche les quiz terminés dans lesquels il te reste des erreurs.' : 'Essaie un mot plus court ou enlève un filtre.'}</p>
+          <button className="btn-secondary mt-4" onClick={reset}>Effacer les filtres</button>
+        </div>}
+      </div>
+    </div>
+  </section>;
 }

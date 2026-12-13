@@ -1,0 +1,75 @@
+export default {
+  figure: {
+    part: 5, model: 'logarithm',
+    title: "Deux axes pour la même série",
+    instruction: "Un musée compare sa fréquentation sur cinq week-ends. Change la graduation verticale et observe les points qui correspondent à 10, 100 et 1 000 entrées.",
+  },
+  inquiry: {
+    part: 4,
+    paragraphs: [
+      'Deux graphiques peuvent avoir la même allure tout en décrivant des effectifs très différents. Un **indice base 100** donne à chaque série la valeur 100 à une date choisie. À une autre date, l’indice vaut cent fois le rapport de la valeur observée à la valeur de départ. Le point de départ doit donc être non nul.',
+      'Pour passer d’un indice à l’autre, le facteur d’évolution est le quotient des deux indices. Les pourcentages successifs portent sur des valeurs de référence différentes. Ils ne s’additionnent donc généralement pas. Lorsque l’unité de temps change, il faut aussi préciser la durée sur laquelle on a calculé la variation.',
+    ],
+    example: ['Un aller-retour trompeur', 'Un effectif de 80 augmente de 25 %. Il atteint 100. Une diminution de 25 % le ramène à 75. Pour revenir exactement à 80 depuis 100, il aurait fallu une baisse de 20 %.'],
+    references: [
+      { title: 'Définition d’un indice · Insee', url: 'https://www.insee.fr/fr/metadonnees/definition/c1055' },
+    ],
+    title: 'Comparer deux séries d’observations ornithologiques',
+    context: 'Deux réserves publient les indices du nombre de nids occupés chaque printemps. En 2023, on recensait 80 nids dans les dunes et 200 dans le marais. L’effort d’observation est resté comparable.',
+    caption: 'Indices du nombre de nids occupés, base 100 en 2023',
+    head: ['Année', 'Dunes', 'Marais'],
+    rows: [
+      ['2023', '100', '100'],
+      ['2024', '125', '110'],
+      ['2025', '150', '125'],
+    ],
+    questions: [
+      ['Retrouve les deux effectifs de 2025 à partir des indices.', 'L’indice 150 signifie 1,5 fois la valeur de référence.', 'Les dunes comptent 80 × 1,50 = 120 nids. Le marais en compte 200 × 1,25 = 250.'],
+      ['Dans quelle réserve observe-t-on le plus grand gain en nombre de nids ? Et en pourcentage ?', 'Soustrais d’abord les effectifs de 2023, puis utilise les indices de 2025.', 'Le marais gagne 50 nids contre 40 dans les dunes. La hausse relative est plus forte dans les dunes avec 50 % contre 25 % dans le marais.'],
+      ['Le gain annuel de 25 points dans les dunes correspond-il chaque fois à une hausse de 25 % ?', 'Pour la deuxième année, le dénominateur est 125.', 'De 100 à 125, la hausse vaut 25 %. De 125 à 150, elle vaut 25/125 = 20 %. L’écart d’indice est constant, le facteur multiplicatif varie.'],
+    ],
+  },
+  critique: {
+    part: 5,
+    title: 'Des marches égales sur le graphique',
+    context: 'Un manuel représente les consultations mensuelles de ses fiches sur une échelle logarithmique en base dix. Trois repères, 100, 1 000 et 10 000 consultations, sont régulièrement espacés. Trois mois successifs correspondent exactement à ces repères.',
+    claim: 'La même hausse se répète chaque mois. Le manuel gagne toujours 900 consultations.',
+    prompt: 'Comment décrire la régularité visible en conservant les bonnes unités ?',
+    analysis: [
+      '**Calcule les deux écarts.** Entre les deux premiers mois, la différence vaut 1 000 − 100 = 900 consultations. Entre les deux suivants, elle vaut 10 000 − 1 000 = 9 000 consultations. Cette seconde différence est dix fois plus grande.',
+      '**Compare maintenant les rapports.** Les deux quotients valent 10. C’est la propriété utile de cet axe. Une même distance verticale représente une même variation du logarithme, donc un même facteur multiplicatif. Le rapport est sans dimension puisqu’on divise deux nombres de consultations.',
+    ],
+    rewrite: 'Le nombre de consultations est multiplié par dix chaque mois sur la période observée. La hausse en valeur absolue passe de 900 à 9 000 consultations.',
+  },
+  skill: 'Reconnaître un modèle d’évolution à partir de valeurs et préciser son domaine de validité.',
+  parts: [
+    ['Choisir entre une somme et un produit',
+      'Une courbe qui monte peut traduire des évolutions très différentes. À intervalles de temps égaux, une **augmentation additive** apporte la même quantité. Une **augmentation multiplicative** applique le même facteur. La différence se lit mieux en calculant les écarts et les quotients successifs.',
+      { type: 'table', head: ['Année', 'Collection A', 'Collection B'], rows: [['0', '100', '100'], ['1', '120', '120'], ['2', '140', '144'], ['3', '160', '172,8']] },
+      'Ces deux indices représentent des collections d’images. Pour A, l’écart vaut toujours 20. Pour B, on retrouve le facteur 1,20. L’augmentation de 20 % porte chaque fois sur un total différent. Les deux premières valeurs seules ne permettent donc pas de choisir entre les modèles.',
+      { type: 'note', title: 'Une précision utile', text: 'Si deux dates sont séparées d’un an puis de trois ans, les rapports bruts ne portent pas sur la même durée. Vérifie les abscisses avant de comparer.' }],
+    ['Lire une échelle logarithmique',
+      'Sur un axe vertical linéaire, deux pas de même hauteur représentent le même écart. Sur un axe logarithmique, ils représentent le même facteur. Ainsi les valeurs 1, 10, 100 et 1 000 peuvent être à égale distance.',
+      'Avec le temps en abscisse linéaire et des valeurs positives en ordonnée logarithmique, une évolution exponentielle apparaît sous forme de droite. Sur un axe logarithmique de base 10, le logarithme d’un produit est la somme des logarithmes. Les multiplications par un même facteur deviennent des additions répétées.',
+      'Un alignement sur quelques points suggère un modèle valable sur un intervalle donné. Si les points suivants s’en écartent, on décrit le changement. La forme de la courbe ne livre pas à elle seule une explication du phénomène.'],
+  ],
+  activity: {
+    title: 'Un modèle pour les consultations d’une photothèque',
+    context: 'Le lycée publie une collection de microphotographies. Le graphique indique le nombre de consultations par semaine, chaque semaine complète étant traitée séparément.',
+    caption: 'Consultations hebdomadaires de la collection', graph: true,
+    head: ['Semaine', 'Nombre de consultations'], rows: [['Semaine 1', 80], ['Semaine 2', 120], ['Semaine 3', 180], ['Semaine 4', 270], ['Semaine 5', 300]],
+    questions: [
+      ['Quel modèle décrit les quatre premières semaines ?', 'Compare les écarts, puis les rapports de deux valeurs consécutives.', 'Les écarts sont 40, 60 et 90. Les trois rapports valent 1,5. Le modèle multiplicatif décrit ces quatre semaines.'],
+      ['Quelle valeur ce modèle prévoirait-il pour la semaine 5 ? Mesure l’écart avec le relevé.', 'Applique le facteur à la semaine 4.', '270 × 1,5 = 405 consultations prévues. On en observe 300, soit 105 de moins que la prévision.'],
+      ['Un camarade affirme que la fréquentation a baissé en semaine 5. Comment lui répondre ?', 'Distingue le niveau observé de la vitesse de progression.', 'Le nombre de consultations passe de 270 à 300. Il augmente encore, mais plus lentement que ne le prévoyait le premier modèle.'],
+    ],
+  },
+  vocabulary: [
+    ['Facteur multiplicatif', 'Quotient de la valeur finale par la valeur initiale lorsque celle-ci est non nulle.'],
+    ['Échelle logarithmique', 'Échelle sur laquelle des distances égales traduisent des rapports égaux.'],
+    ['Extrapolation', 'Estimation au-delà de l’intervalle couvert par les observations.'],
+  ],
+  mistake: ['La pente diminue, donc la valeur diminue.', 'Une pente encore positive traduit une augmentation, même quand elle est moins forte.'],
+  takeaway: 'Compare les écarts et les rapports sur des durées égales et précise les dates entre lesquelles le modèle convient.',
+  exercise: ['Composer des variations', 'Un indice de 200 progresse de 10 % deux fois de suite. Un élève propose 240. Quelle base utilise-t-il à tort ?', 'Le second gain porte sur 220, donc vaut 22. L’indice final est 242. Le calcul proposé réutilise la base initiale de 200.'],
+};

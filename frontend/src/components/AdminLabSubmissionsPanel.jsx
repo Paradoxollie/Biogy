@@ -1,25 +1,16 @@
-import React, { useCallback, useEffect, useMemo, useState, useRef } from 'react';
-import { BROWSER_API_URL } from '../config';
+import React, { useEffect, useRef, useState } from 'react';
+import { Link, useSearchParams } from 'react-router-dom';
+import { ArrowDown, ArrowUp, Check, ChevronRight, RefreshCw } from 'lucide-react';
+import { apiRequest } from '../services/request';
+import { normalizeSearch } from '../data/courseIndex';
+import SubmittedCopy from './SubmittedCopy';
+import './copies.css';
 
 const REVIEW_STATUS_OPTIONS = [
   { value: 'submitted', label: 'À corriger' },
   { value: 'reviewed', label: 'Corrigée' },
   { value: 'follow-up', label: 'À reprendre' },
 ];
-
-const REVIEW_BADGES = {
-  submitted: 'bg-amber-50 text-amber-700 border-amber-200',
-  reviewed: 'bg-green-50 text-green-700 border-green-200',
-  'follow-up': 'bg-red-50 text-red-700 border-red-200',
-};
-
-const AUTO_REVIEW_BADGES = {
-  correct: 'bg-green-50 text-green-700 border-green-200',
-  incorrect: 'bg-red-50 text-red-700 border-red-200',
-  missing: 'bg-amber-50 text-amber-700 border-amber-200',
-  detailed: 'bg-green-50 text-green-700 border-green-200',
-  brief: 'bg-amber-50 text-amber-700 border-amber-200',
-};
 
 const formatDate = (value) => new Date(value).toLocaleString('fr-FR', {
   day: '2-digit',
@@ -52,383 +43,248 @@ const formatAutoReviewValue = (item, value) => {
     }
   }
 
-  return value;
+  return typeof value === 'string' || typeof value === 'number' ? value : 'non renseigné';
 };
 
-function AdminLabSubmissionsPanel({ userInfo, onUnauthorized }) {
-  const [submissions, setSubmissions] = useState([]);
-  const [loading, setLoading] = useState(true);
+
+function ReviewChecks({ review }) {
+  const { score, items, writing, teacherNote } = review;
+  return <details className="copy-checks">
+    <summary className="cursor-pointer py-3 font-semibold">
+      Vérifications automatiques · {score.earned}/{score.total} réussies
+      {score.ratio != null && ' (' + score.ratio + ' %)'}
+    </summary>
+    <p className="mb-3 text-sm leading-6 text-ink-700">{teacherNote}</p>
+    {[items, writing].map((checks, i) => checks?.length ? <div key={i}>
+      <h4 className="mb-1 mt-4 font-semibold">{i ? 'Repères de rédaction' : 'Résultats et valeurs attendues'}</h4>
+      <dl>{checks.map(item => <div key={item.key}>
+        <dt>{item.label}</dt>
+        <dd>
+          <strong className={['correct','detailed'].includes(item.status) ? 'text-biogy-800' : 'text-accent-800'}>
+            {AUTO_REVIEW_LABELS[item.status] || item.status}
+          </strong>
+          {!i && <p>Élève · {formatAutoReviewValue(item, item.actual)}{item.actual != null && item.unit ? ' ' + item.unit : ''}
+            <br />Attendu · {formatAutoReviewValue(item, item.expected ?? 'à calculer')}{item.expected != null && item.unit ? ' ' + item.unit : ''}</p>}
+          {item.hint && <p className="mt-1 text-ink-700">{item.hint}</p>}
+        </dd>
+      </div>)}</dl>
+    </div> : null)}
+  </details>;
+}
+
+const reviewLabel = item => REVIEW_STATUS_OPTIONS.find(option => option.value === item.review?.status)?.label || 'À corriger';
+
+function CopyReview({ summary, token, drafts, onSaved, onUnauthorized, saving, setSaving, onBack }) {
+  const id = summary._id;
+  const [copy, setCopy] = useState(null);
+  const [reload, setReload] = useState(0);
   const [error, setError] = useState('');
-  const [selectedId, setSelectedId] = useState(null);
-  const [selectedSubmission, setSelectedSubmission] = useState(null);
-  const [detailLoading, setDetailLoading] = useState(false);
-  const [savingReview, setSavingReview] = useState(false);
   const [savedNotice, setSavedNotice] = useState('');
-  const detailRequest = useRef(0);
-  const [reviewStatus, setReviewStatus] = useState('submitted');
-  const [reviewFeedback, setReviewFeedback] = useState('');
+  const [form, setForm] = useState({});
+  const [previous, setPrevious] = useState('');
+  const [conflict, setConflict] = useState(false);
+  const notice = useRef(null);
 
-  const authHeaders = useMemo(() => ({
-    Authorization: `Bearer ${userInfo.token}`,
-    'Content-Type': 'application/json',
-  }), [userInfo.token]);
+  useEffect(() => {
+    let current = true;
+    setError('');
+    setSavedNotice('');
+    setCopy(null);
+    setConflict(false);
+    apiRequest('/admin/lab-submissions/' + id, { headers: { Authorization: 'Bearer ' + token }, cache: 'no-store' })
+      .then(data => {
+        if (!current) return;
+        const draft = drafts.current.get(id);
+        const changed = draft && draft.updatedAt !== data.updatedAt;
+        setCopy(data);
+        setForm(draft && !changed ? draft : { status: data.review?.status || 'submitted', feedback: data.review?.feedback || '' });
+        setPrevious(changed ? draft.feedback : '');
+        if (changed) setSavedNotice('La copie ou sa correction a changé. Ton commentaire précédent reste disponible ci-dessous.');
+      }).catch(err => {
+        if (!current) return;
+        if (err.status === 401) onUnauthorized();
+        else setError(err.message);
+      });
+    return () => { current = false; };
+  }, [id, token, drafts, reload, onUnauthorized]);
 
-  const fetchSubmissions = useCallback(async () => {
+  function edit(update) {
+    const next = { ...form, ...update, updatedAt: copy.updatedAt };
+    setForm(next);
+    setSavedNotice('');
+    drafts.current.set(id, next);
+  }
+
+  async function saveReview(event) {
+    event.preventDefault();
+    if (!copy || saving || conflict) return;
+    setSaving(true);
+    setError('');
+    setSavedNotice('');
+    try {
+      const { submission } = await apiRequest('/admin/lab-submissions/' + id + '/review', {
+        method: 'PUT', headers: { Authorization: 'Bearer ' + token, 'Content-Type': 'application/json' },
+        body: JSON.stringify({ status: form.status, feedback: form.feedback, version: copy.version, updatedAt: copy.updatedAt }),
+      });
+      drafts.current.delete(id);
+      setPrevious('');
+      setCopy({ ...copy, updatedAt: submission.updatedAt, review: submission.review });
+      setForm({ status: submission.review.status, feedback: submission.review.feedback });
+      setSavedNotice('Correction enregistrée. L’élève peut la consulter dans « Mes TP envoyés ».');
+      onSaved(submission);
+    } catch (err) {
+      if (err.status === 401) return onUnauthorized();
+      setConflict(err.status === 409);
+      setError(err.message);
+    } finally { setSaving(false); }
+  }
+
+  const again = <button type="button" className="study-tool" onClick={() => setReload(n => n + 1)}>
+    <RefreshCw size={15} />{copy ? 'Ouvrir la dernière version' : 'Réessayer'}
+  </button>;
+  if (!copy) return error ? <div role="alert" className="notice">{error} {again}</div> : <p role="status">Ouverture de la copie…</p>;
+  const changed = form.status !== copy.review?.status || form.feedback !== (copy.review?.feedback || '');
+  return <article className="copy-detail">
+    <div className="flex flex-wrap items-start justify-between gap-3">
+      <div className="min-w-0">
+        <p className="text-sm font-semibold text-biogy-800">{copy.activityTitle}</p>
+        <h3 className="mt-2 font-display text-3xl">{copy.usernameSnapshot}</h3>
+        <p className="mt-1 text-sm leading-6 text-ink-600">
+          {formatDate(copy.lastSubmittedAt)} · Version {copy.version} · {copy.answerCount}/{copy.fieldCount || '—'} champs renseignés
+        </p>
+      </div>
+      <button type="button" className="study-tool" onClick={() => notice.current?.focus()}><ArrowDown size={16} />Écrire un retour</button>
+    </div>
+    {copy.autoReview && <ReviewChecks review={copy.autoReview} />}
+    <SubmittedCopy html={copy.submissionHtml} title={'Copie de ' + copy.usernameSnapshot} />
+    <form className="space-y-4" onSubmit={saveReview}>
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <h4 className="scroll-mt-24 font-display text-2xl" ref={notice} tabIndex={-1}>Ton retour à {copy.usernameSnapshot}</h4>
+        <label className="flex items-center gap-3 text-sm font-medium">Statut
+          <select id="review-status" className="input min-w-0" value={form.status} disabled={saving || conflict} onChange={e => edit({ status: e.target.value })}>
+            {REVIEW_STATUS_OPTIONS.map(option => <option key={option.value} value={option.value}>{option.label}</option>)}
+          </select>
+        </label>
+      </div>
+      {previous && <div className="rounded-frame bg-accent-50 p-4 text-sm leading-6">
+        <p className="font-semibold">Ton brouillon sur la version précédente</p>
+        <p className="whitespace-pre-wrap">{previous}</p>
+        <button type="button" className="study-tool" onClick={() => { edit({ feedback: [form.feedback, previous].filter(Boolean).join('\n') }); setPrevious(''); }}>Ajouter ce texte au commentaire</button>
+      </div>}
+      <label className="block text-sm font-medium" htmlFor="review-feedback">Commentaire visible par l’élève après enregistrement
+        <textarea id="review-feedback" rows={4} className="input mt-2 leading-6" value={form.feedback} readOnly={saving || conflict}
+          placeholder="Un point réussi, une piste à retravailler…" onChange={e => edit({ feedback: e.target.value })} />
+      </label>
+      {savedNotice && <p role="status" className="text-sm font-medium leading-6 text-biogy-800"><Check className="mr-2 inline" size={16} />{savedNotice}</p>}
+      {error && <div role="alert" className="notice">{error} {conflict && again}</div>}
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <button type="button" className="study-tool" onClick={onBack}><ArrowUp size={15} />Liste des copies</button>
+        <button className="btn-primary" disabled={saving || conflict || !changed}>{saving ? 'Enregistrement…' : 'Enregistrer la correction'}</button>
+      </div>
+      {changed && <p className="text-sm text-ink-600">Brouillon non publié. Il reste disponible dans l’espace enseignant jusqu’à ce que tu quittes cet espace ou recharges la page.</p>}
+    </form>
+  </article>;
+}
+
+function AdminLabSubmissionsPanel({ userInfo, onUnauthorized, drafts, returnToStudent }) {
+  const [params, setParams] = useSearchParams();
+  const [copies, setCopies] = useState(null);
+  const [query, setQuery] = useState('');
+  const [status, setStatus] = useState('');
+  const [group, setGroup] = useState('');
+  const [reload, setReload] = useState(0);
+  const [error, setError] = useState('');
+  const [saving, setSaving] = useState(false);
+  const [loading, setLoading] = useState(true);
+  const list = useRef(null);
+  const detail = useRef(null);
+  const requested = params.get('copie');
+  const { token } = userInfo;
+
+  useEffect(() => {
+    let current = true;
+    setError('');
     setLoading(true);
-    setError('');
+    apiRequest('/admin/lab-submissions', { headers: { Authorization: 'Bearer ' + token }, cache: 'no-store' })
+      .then(data => { if (current) setCopies(data); })
+      .catch(err => {
+        if (!current) return;
+        if (err.status === 401) onUnauthorized();
+        else setError(err.message);
+      }).finally(() => { if (current) setLoading(false); });
+    return () => { current = false; };
+  }, [token, onUnauthorized, reload]);
 
-    try {
-      const response = await fetch(`${BROWSER_API_URL}/admin/lab-submissions`, {
-        signal: AbortSignal.timeout(15000),
-        headers: {
-          Authorization: `Bearer ${userInfo.token}`,
-        },
-      });
-      const data = await response.json();
-
-      if (!response.ok) {
-        if (response.status === 401) {
-          onUnauthorized();
-          return;
-        }
-
-        throw new Error(data.message || 'Erreur lors du chargement des copies.');
-      }
-
-      setSubmissions(data);
-
-      if (data.length) {
-        setSelectedId((current) => current || data[0]._id);
-      }
-    } catch (fetchError) {
-      console.error(fetchError);
-      setError(fetchError.message || 'Erreur lors du chargement des copies.');
-    } finally {
-      setLoading(false);
-    }
-  }, [onUnauthorized, userInfo.token]);
-
-  const fetchSubmissionDetail = useCallback(async (submissionId) => {
-    if (!submissionId) {
-      setSelectedSubmission(null);
-      return;
-    }
-
-    const request = ++detailRequest.current;
-    setDetailLoading(true);
-    setError('');
-    setSavedNotice('');
-
-    try {
-      const response = await fetch(`${BROWSER_API_URL}/admin/lab-submissions/${submissionId}`, {
-        signal: AbortSignal.timeout(15000),
-        headers: {
-          Authorization: `Bearer ${userInfo.token}`,
-        },
-      });
-      const data = await response.json();
-
-      if (!response.ok) {
-        if (response.status === 401) {
-          onUnauthorized();
-          return;
-        }
-
-        throw new Error(data.message || 'Erreur lors du chargement de la copie.');
-      }
-
-      if (request !== detailRequest.current) return;
-      setSelectedSubmission(data);
-      setReviewStatus(data.review?.status || 'submitted');
-      setReviewFeedback(data.review?.feedback || '');
-    } catch (fetchError) {
-      if (request === detailRequest.current) setError(fetchError.message || 'Erreur lors du chargement de la copie.');
-    } finally {
-      if (request === detailRequest.current) setDetailLoading(false);
-    }
-  }, [onUnauthorized, userInfo.token]);
-
-  useEffect(() => {
-    fetchSubmissions();
-  }, [fetchSubmissions]);
-
-  useEffect(() => {
-    fetchSubmissionDetail(selectedId);
-  }, [fetchSubmissionDetail, selectedId]);
-
-  const handleSaveReview = async () => {
-    if (!selectedSubmission || savingReview) {
-      return;
-    }
-
-    setSavingReview(true);
-    setError('');
-    setSavedNotice('');
-
-    try {
-      const response = await fetch(`${BROWSER_API_URL}/admin/lab-submissions/${selectedSubmission._id}/review`, {
-        method: 'PUT',
-        signal: AbortSignal.timeout(15000),
-        headers: authHeaders,
-        body: JSON.stringify({
-          status: reviewStatus,
-          feedback: reviewFeedback,
-        }),
-      });
-      const data = await response.json();
-
-      if (!response.ok) {
-        if (response.status === 401) {
-          onUnauthorized();
-          return;
-        }
-
-        throw new Error(data.message || 'Erreur lors de l enregistrement de la correction.');
-      }
-
-      setSelectedSubmission((current) => current?._id === selectedSubmission._id ? {
-        ...current,
-        review: data.submission.review,
-      } : current);
-
-      setSavedNotice('Correction enregistrée.');
-      setSubmissions((current) => current.map((submission) => (
-        submission._id === selectedSubmission._id
-          ? { ...submission, review: data.submission.review }
-          : submission
-      )));
-    } catch (saveError) {
-      console.error(saveError);
-      setError(saveError.message || 'Erreur lors de l enregistrement de la correction.');
-    } finally {
-      setSavingReview(false);
-    }
-  };
-
-  return (
-    <section className="space-y-6">
+  const selected = requested ? copies?.find(c => c._id === requested) : copies?.[0];
+  const groups = [...new Set(copies?.map(c => c.user?.studyGroup).filter(Boolean))].sort();
+  const filtered = (copies || []).filter(c =>
+    (!status || c.review?.status === status) &&
+    (!group || (group === '*' ? !c.user?.studyGroup : c.user?.studyGroup === group)) &&
+    normalizeSearch([c.usernameSnapshot, c.user?.username, c.activityTitle].join(' ')).includes(normalizeSearch(query))
+  );
+  function open(id) {
+    setParams({ onglet: 'lab', copie: id }, { replace: true });
+    requestAnimationFrame(() => { detail.current?.focus({ preventScroll: true }); detail.current?.scrollIntoView({ block: 'start' }); });
+  }
+  function onSaved(submission) {
+    setCopies(prev => prev.map(item => item._id === submission._id ?
+      { ...item, review: submission.review, updatedAt: submission.updatedAt } : item));
+  }
+  return <section>
+    {returnToStudent && <Link to="/admin?onglet=suivi" className="study-tool mb-3">← Retour à la fiche de suivi</Link>}
+    <div className="flex flex-wrap items-start justify-between gap-3">
       <div>
-        <h2 className="text-2xl font-semibold text-gray-800">TP envoyés par les élèves</h2>
-        <p className="mt-2 text-sm leading-6 text-gray-600">
+        <h2 className="font-display text-3xl">TP envoyés par les élèves</h2>
+        <p className="mt-2 text-sm leading-6 text-ink-700">
           Sélectionne un envoi pour lire le travail de l’élève et lui transmettre un retour.
         </p>
       </div>
-
-      {savedNotice && <p role="status" className="rounded-card bg-biogy-50 p-4 text-biogy-800">{savedNotice}</p>}
-      {error ? (
-        <div role="alert" className="rounded-2xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
-          {error}
+      <button className="study-tool" disabled={saving || loading} onClick={() => setReload(n => n + 1)}>
+        <RefreshCw size={15} />{loading ? 'Chargement…' : 'Actualiser la liste'}
+      </button>
+    </div>
+    {error && <p role="alert" className="notice my-4">{error}</p>}
+    {copies && (copies.length ? <div className="copies-grid">
+      <div ref={list} tabIndex={-1} className="copy-picker">
+        <input type="search" className="input" placeholder="Pseudo ou titre du TP" aria-label="Pseudo ou titre du TP"
+          value={query} onChange={event => setQuery(event.target.value)} />
+        <div className="flex flex-wrap gap-2">
+          <select aria-label="Groupe de classe" className="input" value={group} onChange={e => setGroup(e.target.value)}>
+            <option value="">Tous les groupes</option>
+            <option value="*">Sans groupe</option>
+            {groups.map(name => <option key={name}>{name}</option>)}
+          </select>
+          <select aria-label="État des corrections" className="input" value={status} onChange={e => setStatus(e.target.value)}>
+            <option value="">Tous les statuts</option>
+            {REVIEW_STATUS_OPTIONS.map(option => <option key={option.value} value={option.value}>{option.label}</option>)}
+          </select>
         </div>
-      ) : null}
-
-      {loading ? (
-        <div className="rounded-2xl border border-gray-200 bg-white px-6 py-10 text-center text-gray-600 shadow-sm">
-          Chargement des copies...
+        <div className="flex min-h-11 flex-wrap items-center justify-between gap-x-3 text-sm text-ink-700">
+          <span role="status">{filtered.length} sur {copies.length} copie{copies.length > 1 ? 's' : ''}</span>
+          {(status || group || query) && <button className="study-tool" onClick={() => { setGroup(''); setStatus(''); setQuery(''); }}>Effacer les filtres</button>}
         </div>
-      ) : submissions.length === 0 ? (
-        <div className="rounded-2xl border border-gray-200 bg-white px-6 py-10 text-center text-gray-600 shadow-sm">
-          Aucune copie envoyée pour le moment.
-        </div>
-      ) : (
-        <div className="grid gap-6 xl:grid-cols-[360px_minmax(0,1fr)]">
-          <div className="space-y-4">
-            {submissions.map((submission) => (
-              <button
-                key={submission._id}
-                type="button"
-                onClick={() => setSelectedId(submission._id)}
-                className={`w-full rounded-3xl border p-4 text-left transition ${
-                  selectedId === submission._id
-                    ? 'border-lab-teal bg-lab-teal/5 shadow-md'
-                    : 'border-gray-200 bg-white shadow-sm hover:-translate-y-0.5 hover:shadow-md'
-                }`}
-              >
-                <div className="flex items-start justify-between gap-3">
-                  <div>
-                    <p className="text-sm font-semibold text-gray-900">{submission.usernameSnapshot}</p>
-                    <p className="mt-1 text-xs uppercase tracking-[0.18em] text-gray-500">{submission.activityTitle}</p>
-                  </div>
-                  <span className={`rounded-full border px-2.5 py-1 text-xs font-semibold ${REVIEW_BADGES[submission.review?.status || 'submitted']}`}>
-                    {REVIEW_STATUS_OPTIONS.find((item) => item.value === (submission.review?.status || 'submitted'))?.label}
-                  </span>
-                </div>
-
-                <div className="mt-4 grid grid-cols-2 gap-3 text-xs text-gray-500">
-                  <div className="rounded-2xl bg-gray-50 px-3 py-2">
-                    <div className="font-semibold text-gray-700">{submission.answerCount}/{submission.fieldCount || '...'}</div>
-                    <div>champs renseignés</div>
-                  </div>
-                  <div className="rounded-2xl bg-gray-50 px-3 py-2">
-                    <div className="font-semibold text-gray-700">v{submission.version}</div>
-                    <div>version envoyée</div>
-                  </div>
-                </div>
-
-                <p className="mt-4 text-xs text-gray-500">
-                  Envoyée le {formatDate(submission.lastSubmittedAt)}
-                </p>
-              </button>
-            ))}
-          </div>
-
-          <div className="rounded-[2rem] border border-gray-200 bg-white p-5 shadow-lg">
-            {detailLoading || !selectedSubmission ? (
-              <div className="flex min-h-[320px] items-center justify-center text-gray-500">
-                Chargement de la copie...
-              </div>
-            ) : (
-              <div className="space-y-5">
-                <div className="flex flex-col gap-4 border-b border-gray-100 pb-5 lg:flex-row lg:items-start lg:justify-between">
-                  <div>
-                    <p className="text-sm uppercase tracking-[0.2em] text-gray-500">{selectedSubmission.activityTitle}</p>
-                    <h3 className="mt-2 text-2xl font-bold text-gray-900">{selectedSubmission.usernameSnapshot}</h3>
-                    <p className="mt-2 text-sm text-gray-500">
-                      Dernier envoi le {formatDate(selectedSubmission.lastSubmittedAt)}
-                    </p>
-                  </div>
-
-                  <div className="grid gap-3 text-sm text-gray-600 sm:grid-cols-2">
-                    <div className="rounded-2xl bg-gray-50 px-4 py-3">
-                      <div className="font-semibold text-gray-900">{selectedSubmission.answerCount}/{selectedSubmission.fieldCount || '...'}</div>
-                      <div>champs complétés</div>
-                    </div>
-                    <div className="rounded-2xl bg-gray-50 px-4 py-3">
-                      <div className="font-semibold text-gray-900">Version {selectedSubmission.version}</div>
-                      <div>copie active</div>
-                    </div>
-                  </div>
-                </div>
-
-                {selectedSubmission.autoReview ? (
-                  <div className="rounded-[1.75rem] border border-lab-teal/20 bg-lab-teal/5 p-5">
-                    <div className="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
-                      <div>
-                        <p className="text-xs font-semibold uppercase tracking-[0.2em] text-lab-teal">Pré-correction automatique</p>
-                        <h4 className="mt-2 text-lg font-semibold text-gray-900">
-                          {selectedSubmission.autoReview.score.earned}/{selectedSubmission.autoReview.score.total} vérifications automatiques validées
-                        </h4>
-                        <p className="mt-2 text-sm leading-6 text-gray-600">
-                          {selectedSubmission.autoReview.teacherNote}
-                        </p>
-                      </div>
-
-                      <div className="rounded-2xl bg-white px-4 py-3 text-center shadow-sm">
-                        <div className="text-2xl font-bold text-gray-900">
-                          {selectedSubmission.autoReview.score.ratio ?? 0}%
-                        </div>
-                        <div className="text-xs uppercase tracking-[0.18em] text-gray-500">
-                          score auto
-                        </div>
-                      </div>
-                    </div>
-
-                    {selectedSubmission.autoReview.items?.length ? (
-                      <div className="mt-5 grid gap-3 lg:grid-cols-2">
-                        {selectedSubmission.autoReview.items.map((item) => (
-                          <div key={item.key} className="rounded-2xl border border-white/70 bg-white/90 p-4 shadow-sm">
-                            <div className="flex items-start justify-between gap-3">
-                              <p className="text-sm font-semibold text-gray-900">{item.label}</p>
-                              <span className={`rounded-full border px-2.5 py-1 text-xs font-semibold ${AUTO_REVIEW_BADGES[item.status] || 'bg-gray-50 text-gray-700 border-gray-200'}`}>
-                                {AUTO_REVIEW_LABELS[item.status] || item.status}
-                              </span>
-                            </div>
-                            <div className="mt-3 space-y-1 text-sm text-gray-600">
-                              <p>
-                                Attendu : <span className="font-medium text-gray-900">{formatAutoReviewValue(item, item.expected ?? 'à calculer')}</span>{item.unit && item.expected !== null && item.expected !== undefined ? ` ${item.unit}` : ''}
-                              </p>
-                              <p>
-                                Élève : <span className="font-medium text-gray-900">{formatAutoReviewValue(item, item.actual)}</span>{item.unit && item.actual !== undefined && item.actual !== null ? ` ${item.unit}` : ''}
-                              </p>
-                              {item.hint ? (
-                                <p className="text-xs leading-5 text-gray-500">{item.hint}</p>
-                              ) : null}
-                            </div>
-                          </div>
-                        ))}
-                      </div>
-                    ) : null}
-
-                    {selectedSubmission.autoReview.writing?.length ? (
-                      <div className="mt-5">
-                        <h5 className="text-sm font-semibold text-gray-900">Repères de rédaction</h5>
-                        <div className="mt-3 grid gap-3 lg:grid-cols-2">
-                          {selectedSubmission.autoReview.writing.map((item) => (
-                            <div key={item.key} className="rounded-2xl border border-white/70 bg-white/90 p-4 shadow-sm">
-                              <div className="flex items-start justify-between gap-3">
-                                <p className="text-sm font-semibold text-gray-900">{item.label}</p>
-                                <span className={`rounded-full border px-2.5 py-1 text-xs font-semibold ${AUTO_REVIEW_BADGES[item.status] || 'bg-gray-50 text-gray-700 border-gray-200'}`}>
-                                  {AUTO_REVIEW_LABELS[item.status] || item.status}
-                                </span>
-                              </div>
-                              <p className="mt-3 text-sm text-gray-600">
-                                {item.hint}
-                              </p>
-                            </div>
-                          ))}
-                        </div>
-                      </div>
-                    ) : null}
-                  </div>
-                ) : null}
-
-                <iframe
-                  title={`Copie de ${selectedSubmission.usernameSnapshot}`}
-                  srcDoc={selectedSubmission.submissionHtml}
-                  sandbox=""
-                  className="h-[68vh] w-full rounded-3xl border border-gray-200 bg-white"
-                />
-
-                <div className="grid gap-4 lg:grid-cols-[220px_minmax(0,1fr)]">
-                  <div>
-                    <label htmlFor="review-status" className="block text-sm font-semibold text-gray-700">
-                      Statut
-                    </label>
-                    <select
-                      id="review-status"
-                      value={reviewStatus}
-                      onChange={(event) => setReviewStatus(event.target.value)}
-                      className="mt-2 w-full rounded-xl border border-gray-200 bg-white px-3 py-2 text-sm text-gray-700"
-                    >
-                      {REVIEW_STATUS_OPTIONS.map((option) => (
-                        <option key={option.value} value={option.value}>
-                          {option.label}
-                        </option>
-                      ))}
-                    </select>
-                  </div>
-
-                  <div>
-                    <label htmlFor="review-feedback" className="block text-sm font-semibold text-gray-700">
-                      Retour enseignant
-                    </label>
-                    <textarea
-                      id="review-feedback"
-                      value={reviewFeedback}
-                      onChange={(event) => setReviewFeedback(event.target.value)}
-                      rows={5}
-                      className="mt-2 w-full rounded-2xl border border-gray-200 px-4 py-3 text-sm leading-7 text-gray-700"
-                      placeholder="Commentaire de correction, axes d amélioration, validation..."
-                    />
-                  </div>
-                </div>
-
-                <div className="flex justify-end">
-                  <button
-                    type="button"
-                    onClick={handleSaveReview}
-                    disabled={savingReview}
-                    className="rounded-xl bg-lab-teal px-5 py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-lab-teal/90 disabled:cursor-not-allowed disabled:bg-gray-400"
-                  >
-                    {savingReview ? 'Enregistrement...' : 'Enregistrer la correction'}
-                  </button>
-                </div>
-              </div>
-            )}
-          </div>
-        </div>
-      )}
-    </section>
-  );
+        {filtered.length ? <div className="copy-list">
+          {filtered.map(item => <button key={item._id} aria-pressed={selected?._id === item._id} onClick={() => open(item._id)} disabled={saving}>
+            <span className="flex flex-wrap items-center gap-x-2 gap-y-1">
+              <strong className="mr-auto text-base font-semibold">{item.usernameSnapshot}</strong>
+              <span className={item.review?.status === 'reviewed' ? 'font-medium text-biogy-800' : 'font-medium text-accent-800'}>{reviewLabel(item)}</span>
+              <ChevronRight className="shrink-0 text-biogy-700" size={16} aria-hidden="true" />
+            </span>
+            <span className="mt-1 block">{item.activityTitle}</span>
+            <span className="mt-1 block text-xs leading-5 text-ink-600">
+              {item.user?.studyGroup && item.user.studyGroup + ' · '}{formatDate(item.lastSubmittedAt)} · v{item.version}
+            </span>
+          </button>)}
+        </div> : <p className="text-sm text-ink-700">Aucune copie pour ces filtres.</p>}
+      </div>
+      <div ref={detail} tabIndex={-1} className="min-w-0 scroll-mt-24">
+        {selected ? <CopyReview key={selected._id} summary={selected} token={token}
+          drafts={drafts} saving={saving} setSaving={setSaving} onUnauthorized={onUnauthorized} onSaved={onSaved}
+          onBack={() => { list.current.focus({ preventScroll: true }); list.current.scrollIntoView({ block: 'start' }); }} />
+          : <p role="alert" className="notice">Cette copie est introuvable. Choisis un autre envoi dans la liste.</p>}
+      </div>
+    </div> : <p className="progress-empty mt-6">Aucune copie envoyée pour le moment.</p>)}
+  </section>;
 }
 
 export default AdminLabSubmissionsPanel;

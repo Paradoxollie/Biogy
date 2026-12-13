@@ -1,0 +1,62 @@
+.teacher-guide {
+  margin: auto;
+  padding: 0;
+  width: min(41rem, calc(100vw - 1.5rem));
+  max-width: none;
+  background: rgb(var(--card));
+  color: rgb(var(--ink-900));
+  max-height: min(88dvh, 60rem);
+  border: none;
+  border-radius: 1.1rem;
+  overscroll-behavior: contain;
+}
+.teacher-guide::backdrop { background: #041d20b0; }
+.teacher-guide header {
+  display:flex;
+  align-items: center;
+  justify-content: space-between;
+  position: sticky;
+  top: 0;
+  padding: .8rem clamp(.85rem, 3vw, 1.65rem);
+  border-bottom: 1px solid rgb(var(--paper-300));
+  background: rgb(var(--card));
+  z-index: 1;
+}
+.teacher-guide header button { padding: .5rem; min-width: 44px; }
+.teacher-guide-body { padding: 1rem clamp(.85rem, 3vw, 1.65rem) 1.35rem; font-size: .92rem; line-height: 1.65; }
+.teacher-guide-body p { color: rgb(var(--ink-700)); }
+.teacher-guide-body p + p { margin-top: .5rem; }
+.teacher-guide-body ol { counter-reset: stage; margin: 1.4rem 0; }
+.teacher-guide-body li { counter-increment: stage; padding-left: 2.4rem; position: relative; }
+.teacher-guide-body li + li { margin-top: 1.25rem; }
+.teacher-guide-body li::before {
+  content: counter(stage);
+  position: absolute;
+  left: 0;
+  top: 0;
+  border-radius: 50%;
+  font-size: .87rem;
+  font-weight: 600;
+  color: rgb(var(--biogy-800));
+  background: rgb(var(--biogy-100));
+  width: 1.8rem;
+  line-height: 1.8rem;
+  text-align: center;
+}
+.teacher-guide-body h3 { font-family: var(--font-display, Newsreader), serif; font-size: 1.45rem; line-height: 1.25; margin-bottom: .35rem; }
+.teacher-guide-body aside { padding: 1rem; margin-bottom: 1.25rem; background: rgb(var(--biogy-50)); border-radius: .75rem; }
+.teacher-guide-body a { color: rgb(var(--biogy-800)); text-decoration: underline; text-underline-offset: .15em; font-weight: 600; }
+.teacher-guide-body details { border-top: 1px solid rgb(var(--paper-300)); }
+.teacher-guide-body summary { cursor: pointer; font-weight: 600; padding-block: .8rem; }
+.teacher-guide-body details[open] { padding-bottom: .9rem; }
+.teacher-guide :is(summary, a) { scroll-margin-block: 5rem 1rem; }
+@media (max-width: 650px) {
+  .teacher-bar { margin-bottom: .75rem; }
+  .teacher-bar h1 { font-size: clamp(1.48rem, 6.95vw, 2.1rem); line-height: 1.1; }
+  .teacher-bar .teacher-guide-button { gap: .3rem; padding: .5rem; }
+  .teacher-tabs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .35rem; margin-bottom: .95rem; }
+  .teacher-tabs a { padding-inline: .5rem; font-size: .83rem; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .teacher-guide[open] { animation: search-enter .17s ease-out; }
+}

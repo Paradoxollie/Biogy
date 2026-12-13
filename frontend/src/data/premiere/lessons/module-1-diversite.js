@@ -2,31 +2,41 @@ import { img, simulatedMicrograph } from '../media';
 import microscopeSchema from '../../../assets/courses/premiere/module-1-diversite/microscope-schema.webp';
 import etatFrais from '../../../assets/courses/premiere/module-1-diversite/etat-frais.webp';
 import gram from '../../../assets/courses/premiere/module-1-diversite/gram.webp';
+import gram720 from '../../../assets/courses/premiere/module-1-diversite/gram-720.webp';
 import morphologies from '../../../assets/courses/premiere/module-1-diversite/morphologies.webp';
+import morphologies720 from '../../../assets/courses/premiere/module-1-diversite/morphologies-720.webp';
 import dessinMoisissure from '../../../assets/courses/premiere/module-1-diversite/dessin-moisissure.webp';
 import moisissureMicro from '../../../assets/courses/premiere/module-1-diversite/moisissure.webp';
+import moisissureMicro720 from '../../../assets/courses/premiere/module-1-diversite/moisissure-720.webp';
 import cellules from '../../../assets/courses/premiere/module-1-diversite/cellules.webp';
+import cellules720 from '../../../assets/courses/premiere/module-1-diversite/cellules-720.webp';
 import arbre from '../../../assets/courses/premiere/module-1-diversite/arbre.webp';
+import arbre720 from '../../../assets/courses/premiere/module-1-diversite/arbre-720.webp';
 import microAlgues from '../../../assets/courses/premiere/module-1-diversite/micro-algues.webp';
+import microAlgues720 from '../../../assets/courses/premiere/module-1-diversite/micro-algues-720.webp';
 import levures from '../../../assets/courses/premiere/module-1-diversite/levures.webp';
+import levures720 from '../../../assets/courses/premiere/module-1-diversite/levures-720.webp';
 import metBacterie from '../../../assets/courses/premiere/module-1-diversite/met-bacterie.webp';
+import metBacterie720 from '../../../assets/courses/premiere/module-1-diversite/met-bacterie-720.webp';
 import hemocytometer from '../../../assets/courses/open/hemocytometer-grid.jpg';
+import hemocytometer720 from '../../../assets/courses/open/hemocytometer-grid-720.webp';
 import microscopePhoto from '../../../assets/visuals/photo-microscope-lg.webp';
+import microscopePhoto720 from '../../../assets/visuals/photo-microscope-lg-720.webp';
 
 const IMG = {
   microscope: img(microscopeSchema, 'Schéma annoté du microscope optique : oculaire, tube optique, revolver, objectif, platine, valet, condenseur, diaphragme, source lumineuse, vis macrométrique, vis micrométrique, potence.', 'schema', 933, 1400),
   etatFrais: simulatedMicrograph(etatFrais, 'Microphotographie d’un état frais : petites bactéries en bâtonnet et quelques levures ovales, non colorées.', 1536, 1024),
-  gram: simulatedMicrograph(gram, 'Frottis coloré par la méthode de Gram : coques violettes en amas et bacilles roses.', 1536, 1024),
-  morphologies: img(morphologies, 'Planche des formes et groupements bactériens : coques, diplocoques, streptocoques, staphylocoques, bacilles, coccobacilles, vibrions, spirilles.', 'schema', 1400, 933),
+  gram: simulatedMicrograph(gram, 'Frottis coloré par la méthode de Gram : coques violettes en amas et bacilles roses.', 1536, 1024, gram720),
+  morphologies: img(morphologies, 'Planche des formes et groupements bactériens : coques, diplocoques, streptocoques, staphylocoques, bacilles, coccobacilles, vibrions, spirilles.', 'schema', 1400, 933, morphologies720),
   dessinMoisissure: img(dessinMoisissure, 'Dessin d’observation légendé de l’appareil sporifère d’une moisissure Aspergillus, avec barre d’échelle.', 'schema', 933, 1400),
-  moisissure: simulatedMicrograph(moisissureMicro, 'Microphotographie d’Aspergillus coloré au bleu coton : hyphes, conidiophores et têtes aspergillaires.', 1536, 1024),
-  cellules: img(cellules, 'Schéma comparé d’une bactérie (procaryote) et d’une levure (eucaryote) avec leurs structures légendées.', 'schema', 1400, 933),
-  arbre: img(arbre, 'Arbre du vivant simplifié : ancêtre commun, bactéries, archées, eucaryotes (champignons, végétaux et micro-algues, animaux).', 'schema', 1400, 933),
-  microAlgues: simulatedMicrograph(microAlgues, 'Microphotographie d’un échantillon d’eau douce : micro-algues vertes sphériques, desmidiées et diatomée.', 1536, 1024),
-  levures: simulatedMicrograph(levures, 'Microphotographie de levures de boulanger colorées au bleu de méthylène, certaines en bourgeonnement.', 1536, 1024),
-  met: simulatedMicrograph(metBacterie, 'Cliché de microscopie électronique à transmission d’une coupe de bactérie, en noir et blanc.', 1536, 1024),
-  malassez: img(hemocytometer, 'Quadrillage d’un hématimètre de type Neubauer observé au microscope.', 'photo', 1280, 1024),
-  microscopePhoto: img(microscopePhoto, 'Microscope optique éclairé par la lumière d’une fenêtre, une lame colorée sur la platine.', 'photo', 1024, 1536),
+  moisissure: simulatedMicrograph(moisissureMicro, 'Microphotographie d’Aspergillus coloré au bleu coton : hyphes, conidiophores et têtes aspergillaires.', 1536, 1024, moisissureMicro720),
+  cellules: img(cellules, 'Schéma comparé d’une bactérie (procaryote) et d’une levure (eucaryote) avec leurs structures légendées.', 'schema', 1400, 933, cellules720),
+  arbre: img(arbre, 'Arbre du vivant simplifié : ancêtre commun, bactéries, archées, eucaryotes (champignons, végétaux et micro-algues, animaux).', 'schema', 1400, 933, arbre720),
+  microAlgues: simulatedMicrograph(microAlgues, 'Microphotographie d’un échantillon d’eau douce : micro-algues vertes sphériques, desmidiées et diatomée.', 1536, 1024, microAlgues720),
+  levures: simulatedMicrograph(levures, 'Microphotographie de levures de boulanger colorées au bleu de méthylène, certaines en bourgeonnement.', 1536, 1024, levures720),
+  met: simulatedMicrograph(metBacterie, 'Cliché de microscopie électronique à transmission d’une coupe de bactérie, en noir et blanc.', 1536, 1024, metBacterie720),
+  malassez: img(hemocytometer, 'Quadrillage d’un hématimètre de type Neubauer observé au microscope.', 'photo', 1280, 1024, hemocytometer720),
+  microscopePhoto: img(microscopePhoto, 'Microscope optique éclairé par la lumière d’une fenêtre, une lame colorée sur la platine.', 'photo', 1024, 1536, microscopePhoto720),
 };
 
 const lesson = {
@@ -219,6 +229,18 @@ const lesson = {
           { type: 'p', text: 'On peut aussi comparer la cellule au quadrillage d’un **hématimètre** (cellule de Malassez), dont les dimensions sont connues : un rectangle mesure 0,25 mm × 0,20 mm et chaque petit carré mesure **0,05 mm de côté, soit 50 µm**.' },
           { type: 'figure', image: IMG.malassez, caption: 'Quadrillage d’un hématimètre vu au microscope (ici une cellule de Neubauer, aux carrés de 0,2 mm). Chaque modèle a ses propres dimensions : celles de la cellule de Malassez sont données ci-dessus.', credit: 'Jeffrey M. Vinocur — CC BY 2.5', size: 'normal' },
           {
+            type: 'critique',
+            title: 'La cellule la plus longue sur la page',
+            context: 'Sur le cliché A, une cellule de feuille occupe 30 mm et une barre de 10 mm représente 20 µm. Sur le cliché B, une autre cellule occupe 20 mm et une barre de 5 mm représente 20 µm.',
+            claim: 'La cellule A est la plus grande. Elle mesure un centimètre de plus sur le document.',
+            prompt: 'Quelle référence de longueur permet de comparer ces deux clichés ?',
+            analysis: [
+              'Rapporte chaque longueur à la barre de son propre cliché. Sur A, la barre tient trois fois dans l’image de la cellule. Sur B, elle tient quatre fois.',
+              'Les barres représentent la même longueur réelle et sont imprimées à des tailles différentes. Il faut donc effectuer une conversion distincte pour chaque image.',
+            ],
+            rewrite: 'La cellule A mesure environ 3 × 20 = 60 µm et la cellule B environ 4 × 20 = 80 µm. La cellule B est la plus longue.',
+          },
+          {
             type: 'retenir',
             items: [
               '1 mm = 1 000 µm ; 1 µm = 1 000 nm.',
@@ -316,9 +338,9 @@ const lesson = {
         questions: [
           { text: 'Par quel objectif faut-il commencer l’observation ? Justifie.', hint: 'Pense à la taille du champ et à la distance entre l’objectif et la lame.', answer: 'On commence par l’objectif le plus faible (×4 ou ×10) : le champ est large, on repère facilement la préparation et l’objectif est loin de la lame, donc il n’y a pas de risque de l’écraser.' },
           { text: 'Calcule le grossissement obtenu avec chacun des quatre objectifs.', hint: 'G = G oculaire × G objectif.', answer: '×4 → ×40 ; ×10 → ×100 ; ×40 → ×400 ; ×100 → ×1 000.' },
-          { text: 'Tu passes de l’objectif ×10 à l’objectif ×40. Quelle vis utilises-tu, et pourquoi ?', answer: 'Uniquement la vis micrométrique : à ×40, l’objectif est très proche de la lame ; la vis macrométrique risquerait d’écraser la lame et d’abîmer l’objectif.' },
+          { text: 'Tu passes de l’objectif ×10 à l’objectif ×40. Quelle vis utilises-tu, et pourquoi ?', hint: 'Dans le document, compare la place dont dispose l’observateur entre la lame et chacun des objectifs.', answer: 'Uniquement la vis micrométrique : à ×40, l’objectif est très proche de la lame ; la vis macrométrique risquerait d’écraser la lame et d’abîmer l’objectif.' },
           { text: 'En passant à ×400, l’image devient plus sombre et on voit moins de levures. Explique ces deux observations et propose un réglage.', hint: 'Que devient le champ microscopique quand on grossit ?', answer: 'Le champ est plus petit : on voit une plus petite surface de la lame, donc moins de levures. La lumière est répartie sur une image plus agrandie, donc l’image est plus sombre. On ouvre un peu le diaphragme ou on augmente l’intensité lumineuse.' },
-          { text: 'Pourquoi met-on une goutte d’huile pour utiliser l’objectif ×100 ?', answer: 'L’huile à immersion a presque le même indice de réfraction que le verre : la lumière n’est pas déviée, l’image est plus lumineuse et plus détaillée.' },
+          { text: 'Pourquoi met-on une goutte d’huile pour utiliser l’objectif ×100 ?', hint: 'En optique, que devient un rayon lumineux quand il passe d’un milieu transparent à un autre ?', answer: 'L’huile à immersion a presque le même indice de réfraction que le verre : la lumière n’est pas déviée, l’image est plus lumineuse et plus détaillée.' },
         ],
       },
       {
@@ -332,10 +354,10 @@ const lesson = {
         ],
         questions: [
           { text: 'Décris les deux types de bactéries visibles : forme, mode de groupement et couleur.', hint: 'Utilise le vocabulaire de la planche des formes bactériennes (Partie 2 du cours).', answer: 'On observe des coques (sphériques) groupées en amas, colorées en violet, et des bacilles (bâtonnets) isolés ou par deux, colorés en rose.' },
-          { text: 'Donne le résultat de Gram de chaque type de bactérie.', answer: 'Les coques en amas sont Gram positif (violettes) ; les bacilles sont Gram négatif (roses).' },
+          { text: 'Donne le résultat de Gram de chaque type de bactérie.', hint: 'Appuie ta phrase sur la légende de la planche et distingue la couleur observée de son interprétation.', answer: 'Les coques en amas sont Gram positif (violettes) ; les bacilles sont Gram négatif (roses).' },
           { text: 'À l’aide du document 3, explique pourquoi les bacilles sont roses.', hint: 'Que fait l’alcool à une paroi fine entourée de lipides ?', answer: 'Leur paroi fine est entourée d’une membrane externe lipidique. L’alcool dissout cette membrane et entraîne le violet : les bacilles sont décolorés, puis colorés en rose par la fuchsine.' },
           { text: 'Un élève a laissé l’alcool agir une minute entière. Quelle erreur risque-t-il de commettre dans sa conclusion ?', answer: 'Une décoloration trop longue peut aussi décolorer les bactéries Gram positif : elles apparaîtraient roses et seraient classées à tort Gram négatif.' },
-          { text: 'Pourquoi l’état frais ne permet-il pas d’obtenir ce résultat ?', answer: 'L’état frais n’est pas coloré : il montre la forme, le groupement et la mobilité des cellules vivantes, mais pas la structure de leur paroi.' },
+          { text: 'Pourquoi l’état frais ne permet-il pas d’obtenir ce résultat ?', hint: 'Compare la nature des informations disponibles sur les deux types d’images.', answer: 'L’état frais n’est pas coloré : il montre la forme, le groupement et la mobilité des cellules vivantes, mais pas la structure de leur paroi.' },
         ],
       },
       {
@@ -355,9 +377,9 @@ const lesson = {
         ],
         questions: [
           { text: 'Calcule la taille réelle d’une levure.', hint: 'Taille réelle = (taille de l’objet ÷ taille de la barre) × valeur de la barre.', answer: 'Taille réelle = (1,2 ÷ 3,2) × 20 = 7,5 µm.' },
-          { text: 'Calcule la taille réelle du bourgeon.', answer: '(0,5 ÷ 3,2) × 20 ≈ 3,1 µm.' },
-          { text: 'Ces cellules peuvent-elles être des bactéries ? Justifie avec les ordres de grandeur et un caractère visible.', answer: 'Non : 7,5 µm correspond à la taille d’une levure (5 à 10 µm), une bactérie mesure 1 à 5 µm. De plus, le bourgeonnement est caractéristique des levures.' },
-          { text: 'Dans une cellule de Malassez, un petit carré mesure 50 µm de côté. Combien de levures de 7,5 µm pourrait-on aligner sur un côté ?', answer: '50 ÷ 7,5 ≈ 6,7 : environ 6 à 7 levures.' },
+          { text: 'Calcule la taille réelle du bourgeon.', hint: 'Exprime les deux longueurs mesurées sur le dessin dans une même unité avant de calculer leur rapport.', answer: '(0,5 ÷ 3,2) × 20 ≈ 3,1 µm.' },
+          { text: 'Ces cellules peuvent-elles être des bactéries ? Justifie avec les ordres de grandeur et un caractère visible.', hint: 'Vérifie à la fois la taille estimée et ce que montre le contour des cellules.', answer: 'Non : 7,5 µm correspond à la taille d’une levure (5 à 10 µm), une bactérie mesure 1 à 5 µm. De plus, le bourgeonnement est caractéristique des levures.' },
+          { text: 'Dans une cellule de Malassez, un petit carré mesure 50 µm de côté. Combien de levures de 7,5 µm pourrait-on aligner sur un côté ?', hint: 'Combien de fois la longueur de 7,5 µm tient-elle entièrement dans le segment de 50 µm ?', answer: '50 ÷ 7,5 ≈ 6,7 : environ 6 à 7 levures.' },
         ],
       },
       {
@@ -370,7 +392,7 @@ const lesson = {
         ],
         questions: [
           { text: 'Réalise le dessin d’un appareil sporifère en respectant les règles du dessin d’observation.', hint: 'Choisis un seul appareil sporifère bien net, dessine grand, au crayon, sans ombres.', answer: 'Compare ton dessin au modèle de la Partie 4 : traits nets et continus, proportions respectées, un seul appareil sporifère, taille suffisante.' },
-          { text: 'Légende ton dessin avec : hyphe, conidiophore, vésicule, phialides, conidies.', answer: 'Les légendes sont alignées à droite, horizontales, reliées par des traits de rappel à la règle qui ne se croisent pas.' },
+          { text: 'Légende ton dessin avec : hyphe, conidiophore, vésicule, phialides, conidies.', hint: 'Évite de croiser les traits et place chaque extrémité sur la structure qu’elle désigne.', answer: 'Les légendes sont alignées à droite, horizontales, reliées par des traits de rappel à la règle qui ne se croisent pas.' },
           { text: 'Rédige le titre complet de ton dessin.', hint: 'Quoi ? Avec quelle technique ? À quel grossissement ?', answer: 'Exemple : « Appareil sporifère d’Aspergillus observé au microscope optique (×400) après coloration au bleu coton ».' },
           { text: 'Sachant que la vésicule mesure environ 30 µm de diamètre et qu’elle mesure 3 cm sur ton dessin, calcule le grandissement de ton dessin.', hint: 'Grandissement = taille de l’image ÷ taille réelle, dans la même unité (1 cm = 10 000 µm).', answer: '3 cm = 30 000 µm. Grandissement = 30 000 ÷ 30 = ×1 000.' },
         ],
@@ -385,10 +407,10 @@ const lesson = {
           { label: 'Document 8', title: 'Coupe d’une cellule', image: IMG.met, caption: 'Vue pédagogique de l’organisation interne d’une bactérie.' },
         ],
         questions: [
-          { text: 'Le document 7 montre des micro-algues. Relève deux critères visibles qui le justifient.', answer: 'Les cellules sont vertes, ce qui indique la présence de chloroplastes (photosynthèse) ; on distingue des formes variées (sphères, diatomée) et des structures internes.' },
+          { text: 'Le document 7 montre des micro-algues. Relève deux critères visibles qui le justifient.', hint: 'Donne deux observations distinctes. Le nom de l’organisme dans le titre ne compte pas comme un critère visible.', answer: 'Les cellules sont vertes, ce qui indique la présence de chloroplastes (photosynthèse) ; on distingue des formes variées (sphères, diatomée) et des structures internes.' },
           { text: 'Quel microscope permettrait d’examiner l’épaisseur d’une membrane sur une coupe réelle comparable au document 8 ?', hint: 'Compare une épaisseur de quelques nanomètres à la résolution de 200 nm en microscopie optique classique.', answer: 'Un microscope électronique à transmission permet d’observer une coupe fine et d’y résoudre des détails de quelques nanomètres. La couleur de la figure, à elle seule, ne permettrait pas de choisir le microscope.' },
-          { text: 'La cellule du document 8 est-elle procaryote ou eucaryote ? Justifie.', answer: 'Procaryote : on ne voit pas de noyau entouré d’une membrane, l’ADN occupe une zone claire (nucléoïde) dans le cytoplasme. C’est une bactérie.' },
-          { text: 'Place une levure, une micro-algue et une bactérie dans les trois domaines du vivant.', answer: 'La bactérie appartient au domaine des Bactéries ; la levure (champignon) et la micro-algue appartiennent au domaine des Eucaryotes.' },
+          { text: 'La cellule du document 8 est-elle procaryote ou eucaryote ? Justifie.', hint: 'Distingue ce qui se voit sur l’image de ce qui est indiqué dans sa légende. Quel indice porte sur l’organisation interne ?', answer: 'Procaryote : on ne voit pas de noyau entouré d’une membrane, l’ADN occupe une zone claire (nucléoïde) dans le cytoplasme. C’est une bactérie.' },
+          { text: 'Place une levure, une micro-algue et une bactérie dans les trois domaines du vivant.', hint: 'Le nombre de domaines proposés t’oblige-t-il à utiliser chacun d’eux une seule fois ?', answer: 'La bactérie appartient au domaine des Bactéries ; la levure (champignon) et la micro-algue appartiennent au domaine des Eucaryotes.' },
         ],
       },
     ],
@@ -434,14 +456,14 @@ const lesson = {
       { wrong: 'Écrire qu’une levure est une bactérie parce qu’elle est unicellulaire.', right: 'Une levure est un champignon unicellulaire eucaryote : elle possède un noyau.' },
     ],
     quiz: [
-      { question: 'Avec un oculaire ×10 et un objectif ×40, le grossissement est de :', choices: ['×50', '×400', '×4 000', '×40'], answer: 1, explanation: 'G = 10 × 40 = ×400.' },
-      { question: 'Quelle vis utilise-t-on avec l’objectif ×100 ?', choices: ['La vis macrométrique', 'La vis micrométrique', 'Les deux', 'Aucune'], answer: 1, explanation: 'Aux forts grossissements, seule la vis micrométrique est utilisée pour ne pas écraser la lame.' },
-      { question: 'L’état frais permet surtout d’observer :', choices: ['La couleur de Gram', 'La mobilité des bactéries', 'L’ADN des cellules', 'Les virus'], answer: 1, explanation: 'Les cellules sont vivantes et non colorées : on peut observer leur mobilité.' },
-      { question: 'Dans la coloration de Gram, l’étape qui différencie les deux groupes est :', choices: ['Le violet de gentiane', 'Le lugol', 'L’alcool', 'La fuchsine'], answer: 2, explanation: 'L’alcool décolore les Gram négatif mais pas les Gram positif.' },
-      { question: 'Une bactérie Gram négatif apparaît :', choices: ['Violette', 'Rose', 'Bleue', 'Incolore'], answer: 1, explanation: 'Décolorée par l’alcool, elle est recolorée en rose par la fuchsine.' },
-      { question: '1 mm correspond à :', choices: ['100 µm', '1 000 µm', '10 000 µm', '0,001 µm'], answer: 1, explanation: '1 mm = 1 000 µm.' },
-      { question: 'Une cellule de 8 µm qui bourgeonne et possède un noyau est probablement :', choices: ['Une bactérie', 'Un virus', 'Une levure', 'Une archée'], answer: 2, explanation: 'Taille de 5 à 10 µm, noyau et bourgeonnement : c’est une levure.' },
-      { question: 'Un cliché en noir et blanc montrant des membranes internes avec une échelle de 200 nm provient :', choices: ['D’un microscope optique', 'D’un microscope électronique', 'D’une loupe binoculaire', 'D’un appareil photo'], answer: 1, explanation: 'Le noir et blanc et l’échelle en nanomètres sont caractéristiques de la microscopie électronique.' },
+      { question: 'Un oculaire grossit ×10 et un objectif ×40. Quel est le grossissement optique total ?', choices: ['×50', '×400', '×4 000', '×40'], answer: 1, explanation: 'Chaque grossissement multiplie l’autre. On obtient 10 × 40 = 400, ce qui se note ×400.', hints: ['Tu as additionné les deux valeurs. L’oculaire agrandit à son tour l’image fournie par l’objectif.', '', '×4 000 demanderait un facteur dix supplémentaire. Combien de zéros obtiens-tu en multipliant 10 et 40 ?', 'La valeur ×40 correspond à l’objectif seul. Il reste à prendre en compte l’oculaire.'], studyPart: 1, questionType: 'calculs' },
+      { question: 'Une photographie microscopique est agrandie deux fois sur un diaporama. Quelle affirmation reste exacte ?', choices: ['On distingue deux fois plus de détails fins.', 'Les dimensions sur l’écran doublent, sans gain de résolution de l’image initiale.', 'La cellule observée devient deux fois plus grande en réalité.', 'Le grossissement de l’objectif double.'], answer: 1, explanation: 'Agrandir l’image étale les informations déjà enregistrées. Deux détails que l’instrument n’a pas résolus resteront confondus.', hints: ['La taille des détails sur le tirage augmente. Quelle nouvelle information aurait été enregistrée par la caméra ?', '', 'La taille réelle de la cellule ne dépend pas de la mise en page de la photo.', 'L’agrandissement numérique après la prise de vue ne change pas l’objectif qui a fourni l’image.'], studyPart: 1, questionType: 'donnees' },
+      { question: 'Sur une photographie, une barre de 2 cm représente 4 µm. Un détail de 3 cm sur ce tirage mesure en réalité…', choices: ['1,5 µm', '6 µm', '2,7 µm', '1 µm'], answer: 1, explanation: 'Le rapport entre les longueurs sur le tirage vaut 3 ÷ 2 = 1,5. La taille réelle du détail est donc 1,5 × 4 µm, soit 6 µm.', hints: ['Le rapport 3 ÷ 2 vaut 1,5. Il exprime un nombre de barres, à multiplier par la longueur associée à chacune.', '', 'La structure mesurée est plus longue que la barre. Vérifie le rapport entre les deux longueurs sur la photo.', 'La différence entre les deux longueurs imprimées ne donne pas directement une taille en micromètres.'], studyPart: 3, questionType: 'calculs' },
+      { question: 'Une micrographie fixe montre plusieurs formes alignées. Quelle légende se limite à décrire l’observation ?', choices: ['Les cellules appartiennent à la même espèce.', 'Les cellules se déplacent rapidement.', 'Quatre formes ovales se trouvent côte à côte.', 'Ces cellules assurent la même fonction.'], answer: 2, explanation: 'Le nombre, la forme et la position sont visibles sur cette image. La fonction, l’identité et le mouvement demandent d’autres indices.', hints: ['Le nom proposé est une identification. Peut-on voir ce nom sur la photographie ?', 'La vitesse d’un déplacement nécessite un repère de temps. La photo est fixe.', '', 'La fonction est une interprétation. Cherche ce que deux personnes pourraient directement décrire sur l’image.'], studyPart: 4, questionType: 'donnees' },
+      { question: 'Une image doit être affichée sur des écrans différents. Quel élément permet de comparer les tailles des structures après redimensionnement proportionnel ?', choices: ['Le seul nombre de centimètres du premier tirage', 'Une barre d’échelle intégrée à l’image avec sa valeur réelle', 'La couleur des structures observées', 'La diagonale du premier écran'], answer: 1, explanation: 'La barre et l’objet subissent le même changement d’échelle. Le rapport de leurs longueurs est donc conservé.', hints: ['Si la photo est redimensionnée, les valeurs physiques inscrites près de la barre restent les mêmes.', '', 'Une couleur peut dépendre de la préparation ou du rendu. Elle ne sert pas de référence de longueur.', 'La taille de l’écran change la taille affichée. Le rapport entre l’objet et la barre reste identique.'], studyPart: 4, questionType: 'demarche' },
+      { question: 'À combien de micromètres correspond un millimètre ?', choices: ['100 µm', '1 000 µm', '10 000 µm', '0,001 µm'], answer: 1, explanation: 'Le millimètre vaut 10^-3^ m et le micromètre 10^-6^ m. Il faut ainsi 1 000 µm pour obtenir 1 mm.', hints: ['Cent micromètres correspondent à un dixième de millimètre. Multiplie encore par dix.', '', 'Dix mille micromètres représentent un centimètre. Vérifie l’unité de départ.', 'Le micromètre est plus petit que le millimètre. Il faut donc plusieurs micromètres pour former un millimètre.'], studyPart: 3, questionType: 'calculs' },
+      { question: 'Une planche de cours montre une cellule possédant un noyau délimité par une enveloppe. Dans quel groupe la classer ?', choices: ['Aux bactéries', 'Aux virus', 'Aux eucaryotes', 'Aux archées'], answer: 2, explanation: 'Un noyau délimité par une enveloppe est caractéristique de l’organisation eucaryote. La présence d’un noyau ne suffit pas à préciser l’espèce.', hints: ['Un noyau délimité par une enveloppe oriente vers une cellule eucaryote. Les bactéries sont procaryotes.', 'Un virus ne présente pas l’organisation d’une cellule pourvue d’un noyau.', '', 'Comme les bactéries, les archées n’ont pas de noyau entouré d’une enveloppe.'], studyPart: 5, questionType: 'donnees' },
+      { question: 'Deux détails espacés de 20 nm sont nettement séparés sur une coupe. Parmi ces instruments, lequel offre la résolution nécessaire ?', choices: ['Un microscope optique classique', 'Un microscope électronique', 'Une loupe binoculaire', 'Un appareil photo seul'], answer: 1, explanation: 'Pour séparer deux détails espacés de 20 nm, il faut une limite de résolution inférieure ou égale à cette distance. Parmi les appareils proposés, la microscopie électronique permet cette observation.', hints: ['20 nm sont dix fois plus petits qu’une limite de résolution de 200 nm. Un grossissement supérieur ne suffit pas.', '', 'La loupe permet d’examiner des objets bien plus grands que quelques dizaines de nanomètres.', 'Un appareil photographique enregistre une image. À lui seul, il ne détermine pas la résolution de l’instrument.'], studyPart: 1, questionType: 'demarche' },
     ],
     exercises: [
       {

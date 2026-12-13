@@ -1,0 +1,75 @@
+export default {
+  figure: {
+    part: 4, model: 'labels',
+    title: "Quelle ligne ou quelle colonne faut-il lire ?",
+    instruction: "Le moteur de recherche signale les fiches indexées avec le mot « lait ». Une relecture des ingrédients sert de référence. Change le groupe de départ et regarde le total sélectionné.",
+  },
+  inquiry: {
+    part: 1,
+    paragraphs: [
+      'Pour décrire une protéine, on peut commencer par l’ordre des acides aminés reliés par des liaisons peptidiques dans chaque chaîne. C’est la **structure primaire**. Des segments de la chaîne peuvent former des hélices ou des feuillets. Le repliement d’ensemble place ensuite dans une même région de l’espace des acides aminés qui étaient éloignés dans la suite écrite.',
+      'Cette organisation explique pourquoi une représentation en ruban et une représentation de la surface apportent des informations complémentaires. La première aide à suivre le trajet de la chaîne. La seconde montre les zones exposées. Un motif peut dépendre de la proximité dans l’espace de groupes portés par plusieurs segments.',
+    ],
+    example: ['Deux cartes d’un même objet', 'Sur un collier de perles, les perles 3 et 26 sont éloignées si l’on suit le fil. Une fois le fil replié, elles peuvent être voisines. Un dessin à plat qui n’indique que leur rang ne permet pas de trancher la question de leur proximité dans l’espace.'],
+    references: [
+      { title: 'Protéines et structure tridimensionnelle · NHGRI (en anglais)', url: 'https://www.genome.gov/genetics-glossary/Protein' },
+    ],
+    title: 'Choisir la bonne représentation pour la légende',
+    context: 'Un manuel présente trois vues d’une même protéine. Les repères bleus et orangés désignent deux acides aminés de la chaîne. On doit associer chaque phrase de la légende à la vue qui la justifie.',
+    caption: 'Notes prises au cours de la lecture',
+    head: ['Vue', 'Ce que la représentation montre'],
+    rows: [
+      ['A · Suite écrite', 'Les repères occupent les positions 12 et 58.'],
+      ['B · Ruban replié', 'Les deux segments se rapprochent dans l’espace.'],
+      ['C · Surface', 'Les deux repères sont visibles au bord de la même cavité.'],
+    ],
+    questions: [
+      ['Combien d’acides aminés se trouvent strictement entre les deux repères le long de la chaîne ?', 'Compte les positions 13 à 57 incluses.', '58 − 12 − 1 = 45 acides aminés. Les deux positions repérées sont exclues du calcul.'],
+      ['Les vues A et B se contredisent-elles ? Justifie en précisant ce que mesure chaque distance.', 'Compare le chemin parcouru le long du fil et la distance directe entre deux points.', 'A donne un écart de rang le long de la chaîne. B renseigne sur la proximité spatiale après repliement. Deux positions éloignées le long de la chaîne peuvent donc se rejoindre dans l’espace.'],
+      ['La vue C prouve-t-elle qu’un anticorps donné se fixe dans cette cavité ? Propose une légende rigoureuse.', 'Quel partenaire manque à toutes les vues ?', '« Deux régions éloignées dans la suite d’acides aminés bordent une même cavité à la surface de la protéine. » Les vues décrivent la protéine seule. La liaison avec un anticorps précis n’est pas établie.'],
+    ],
+    source: 'Protéine schématique',
+  },
+  critique: {
+    part: 3,
+    title: 'Un signal suffit-il à nommer une molécule ?',
+    context: 'Une fiche de musée présente trois fibres anciennes. Les protéines A et B portent toutes deux le motif représenté par un triangle. La protéine C en est dépourvue. La notice précise que le pictogramme bleu signale la présence de ce motif. Il figure sur la fiche d’une fibre de composition inconnue.',
+    claim: 'Le pictogramme prouve que cette fibre contient la protéine A et uniquement celle-ci.',
+    prompt: 'Quel détail de la notice suffit à montrer que cette phrase est trop précise ?',
+    analysis: [
+      '**Vérifie ce que le symbole désigne.** La notice associe le bleu à un motif. Or deux protéines du dossier portent le même motif. Une fibre contenant seulement B serait compatible avec le pictogramme bleu. Ce contre-exemple suffit à écarter la certitude annoncée.',
+      '**Pense aussi aux mélanges.** La présence d’une molécule qui porte le motif peut rendre compte du signal même si une autre, dépourvue de ce motif, est aussi présente. Le signal seul ne renseigne donc pas sur la pureté de la fibre.',
+    ],
+    rewrite: 'Le pictogramme indique la présence du motif. Parmi les protéines citées, A et B pourraient expliquer ce résultat, seules ou ensemble. La présence éventuelle de C reste indéterminée.',
+  },
+  skill: 'Lire les résultats d’un classement en distinguant détection, erreur et incertitude.',
+  parts: [
+    ['De la présence d’un motif à la nature d’un produit',
+      'Une biomolécule peut présenter plusieurs zones de reconnaissance. Si un document décrit la reconnaissance d’un motif, la conclusion porte d’abord sur ce motif. Un motif semblable peut exister sur une autre molécule. La structure reconnue donne donc la portée de l’information.',
+      'Un musée s’interroge sur la présence de soie dans des tissus anciens. Un signal associé à une protéine de la soie permet d’étayer l’hypothèse. Il reste à distinguer plusieurs questions. Le tissu contient-il de la soie ? Est-il entièrement en soie ? De quelle époque date-t-il ? Une réponse à la première ne règle pas les deux autres.',
+      { type: 'example', title: 'Une fibre, plusieurs informations', text: 'La nature d’une protéine apporte un indice de composition. La date de fabrication, la provenance géographique ou l’auteur du tissage réclament d’autres documents.' }],
+    ['Lire un tableau à double entrée',
+      'Quand la composition est déjà connue par une référence indépendante, on peut comparer le classement annoncé à cette référence. Une réponse positive pour un textile dépourvu de soie est un **faux positif**. Une réponse négative malgré la présence de soie est un **faux négatif**.',
+      'Le dénominateur dépend de la question. « Parmi les textiles en soie, combien sont signalés ? » part des objets dont la composition est connue. « Parmi les textiles signalés, combien contiennent de la soie ? » part des résultats annoncés. Entoure mentalement le groupe désigné après « parmi ».',
+      { type: 'warning', title: 'Des collections différentes', text: 'Si la soie est rare dans une seconde collection, la proportion de réponses justes parmi les alertes peut changer. Il faut relire les effectifs de cette collection avant de reprendre un pourcentage.' }],
+  ],
+  activity: {
+    title: 'La collection de foulards du musée',
+    context: 'Pour une exposition, un musée compare 100 fiches de détection de soie à un inventaire de référence. Les lignes décrivent la composition de référence et les colonnes la réponse des fiches.',
+    caption: 'Confrontation des fiches au catalogue',
+    head: ['Référence', 'Réponse positive', 'Réponse négative'], rows: [['Soie présente', '36', '4'], ['Soie absente', '6', '54']],
+    questions: [
+      ['Repère les faux positifs et les faux négatifs.', 'Une erreur se trouve à l’intersection de deux indications incompatibles.', 'Les six réponses positives de la ligne « Soie absente » sont des faux positifs. Les quatre réponses négatives de la ligne « Soie présente » sont des faux négatifs.'],
+      ['Quelle proportion des foulards qui contiennent de la soie est signalée ?', 'Le total recherché est celui de la première ligne.', 'Sur les 40 foulards qui contiennent de la soie, 36 sont signalés. La proportion est 36/40 = 90 %.'],
+      ['Quelle part des réponses positives correspond à de la soie selon la référence ?', 'Additionne les deux cases de la première colonne de résultats.', 'Il y a 36 + 6 = 42 réponses positives. Parmi elles, 36 sont justes, soit environ 85,7 %. La base de calcul a changé.'],
+    ],
+  },
+  vocabulary: [
+    ['Faux positif', 'Réponse positive alors que la référence indique l’absence de la cible.'],
+    ['Faux négatif', 'Réponse négative alors que la référence indique la présence de la cible.'],
+    ['Sensibilité de classification', 'Proportion de réponses positives parmi les objets qui présentent effectivement la caractéristique recherchée.'],
+  ],
+  mistake: ['La part des cibles signalées égale toujours la part des signaux justes.', 'Ces deux proportions prennent pour base deux groupes différents.'],
+  takeaway: 'Précise ce qui est reconnu et distingue la composition de référence du résultat annoncé.',
+  exercise: ['Vérifier une phrase', 'Un catalogue compte 25 tissus en soie. Sur 30 fiches positives, 21 concernent ces tissus. Que signifie le calcul 21/30 ?', 'Il donne la proportion de réponses positives justes, soit 70 %. La part des tissus en soie signalés est 21/25, soit 84 %.'],
+};

@@ -1,11 +1,55 @@
-import React, { useEffect } from 'react';
-import { Bookmark, Check, Printer } from 'lucide-react';
+import React, { lazy, Suspense, useEffect, useRef, useState } from 'react';
+import { useLocation } from 'react-router-dom';
+import { Bookmark, Check, ClipboardList } from 'lucide-react';
+import { useAuth } from '../context/AuthContext';
+import PrintLesson from './lesson/PrintLesson';
+import { useProgress } from '../context/ProgressContext';
 import useStudyProgress from '../hooks/useStudyProgress';
+import SyncStatus from './SyncStatus';
 
-export default function StudyToolbar({ path, title, levelTitle }) {
+const LessonAssignment = lazy(() => import('./LessonAssignment'));
+
+export default function StudyToolbar({ id, path, title, levelTitle }) {
+  const { userInfo } = useAuth();
+  const [assigning, setAssigning] = useState(false);
+  const assignButton = useRef(null);
+  const closeEditor = () => {
+    setAssigning(false);
+    requestAnimationFrame(() => assignButton.current?.focus({ preventScroll: true }));
+  };
   const { bookmarks, completed, toggle, recordVisit, storageAvailable } = useStudyProgress();
-  useEffect(() => { recordVisit({ path, title, levelTitle }); }, [path, title, levelTitle, recordVisit]);
+  const { records, track } = useProgress();
+  const { search, hash } = useLocation();
+  const tab = hash === '#qcm' ? 'quiz' : new URLSearchParams(search).get('onglet');
+  const currentPath = path + (['bilan', 'quiz', 'guide'].includes(tab) ? '?onglet=' + tab : '');
+  useEffect(() => { recordVisit({ path: currentPath, title, levelTitle, visited: Date.now() }); }, [currentPath, title, levelTitle, recordVisit]);
   const bookmarked = bookmarks.includes(path);
-  const reviewed = completed.includes(path);
-  return <div className="no-print mt-6"><div className="flex flex-wrap gap-2"><button type="button" aria-pressed={bookmarked} onClick={() => toggle('bookmarks', path)} className={bookmarked ? 'btn-primary' : 'btn-secondary'}><Bookmark size={16} fill={bookmarked ? 'currentColor' : 'none'} />{bookmarked ? 'Dans mes favoris' : 'Garder en favori'}</button><button type="button" aria-pressed={reviewed} onClick={() => toggle('completed', path)} className={reviewed ? 'btn-primary' : 'btn-secondary'}><Check size={16} />{reviewed ? 'Cours revu' : 'Marquer comme revu'}</button><button type="button" className="btn-ghost" onClick={() => window.print()}><Printer size={16} />Imprimer</button></div><p className="mt-2 text-xs text-ink-500" role="status">{storageAvailable ? 'Tes repères de lecture sont conservés sur cet appareil.' : 'Le navigateur ne permet pas la sauvegarde. Tes repères seront perdus à la fermeture.'}</p></div>;
+  const key = 'course:' + id;
+  const reviewed = records[key]?.reviewed ?? completed.includes(path);
+  const mark = () => {
+    track({ key, reviewed: !reviewed });
+    if (completed.includes(path) === reviewed) toggle('completed', path);
+  };
+  const bookmarkTitle = bookmarked ? 'Dans mes favoris' : 'Garder en favori';
+  const reviewTitle = reviewed ? 'Cours revu' : 'Marquer comme revu';
+  return <><div className="no-print lesson-tools">
+    <div className="lesson-tool-buttons">
+      <button type="button" aria-pressed={bookmarked} title={bookmarkTitle} aria-label={bookmarkTitle} onClick={() => toggle('bookmarks', path)} className="study-tool">
+        <Bookmark size={16} fill={bookmarked ? 'currentColor' : 'none'} /><span>{bookmarkTitle}</span>
+      </button>
+      <button type="button" aria-pressed={reviewed} title={reviewTitle} aria-label={reviewTitle} onClick={mark} className="study-tool">
+        <Check size={16} /><span>{reviewTitle}</span>
+      </button>
+      {userInfo?.role === 'admin' && <button type="button" className="study-tool give-work" ref={assignButton}
+        title="Donner à la classe" aria-label="Donner à la classe" aria-haspopup="dialog" onClick={() => setAssigning(true)}>
+        <ClipboardList size={16} aria-hidden="true" /><span>Donner à la classe</span>
+      </button>}
+      <PrintLesson key={currentPath} tab={tab} title={title} />
+    </div>
+    {storageAvailable ? <SyncStatus compact /> : <p className="text-sm text-accent-800" role="status">Favoris temporaires sur cet appareil.</p>}
+  </div>
+    {assigning && userInfo?.role === 'admin' && <Suspense fallback={<p role="status">Ouverture de la consigne…</p>}>
+      <LessonAssignment id={id} tab={tab} onClose={closeEditor} />
+    </Suspense>}
+  </>;
 }

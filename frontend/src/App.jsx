@@ -1,18 +1,18 @@
 import React, { Suspense, lazy } from 'react';
 import { Navigate, Route, Routes } from 'react-router-dom';
+import { loadLibrary, loadChapter, useStudyLinks } from './hooks/useStudyLinks';
 import Layout from './components/Layout';
-import NotFoundPage from './components/NotFoundPage';
 
-// Route-level code splitting: chaque page est chargee a la demande
-// pour reduire drastiquement le bundle initial (important sur wifi lycee).
+// Charger uniquement les écrans visités, y compris pour les erreurs de lien.
+const NotFoundPage = lazy(() => import('./components/NotFoundPage'));
 const Homepage = lazy(() => import('./components/Homepage'));
-const ApprendrePage = lazy(() => import('./components/ApprendrePage'));
+const ApprendrePage = lazy(loadLibrary);
+const PracticePage = lazy(() => import('./components/PracticePage'));
 const LaboratoryPage = lazy(() => import('./components/LaboratoryPage'));
 const WorkshopPage = lazy(() => import('./components/WorkshopPage'));
 const BacPracticePage = lazy(() => import('./components/BacPracticePage'));
 const LaboratoryActivityPage = lazy(() => import('./components/LaboratoryActivityPage'));
-const CourseLevelPage = lazy(() => import('./components/CourseLevelPage'));
-const CourseChapterPage = lazy(() => import('./components/CourseChapterPage'));
+const CourseChapterPage = lazy(loadChapter);
 const ShareProjectPage = lazy(() => import('./components/ShareProjectPage'));
 const LoginPage = lazy(() => import('./components/LoginPage'));
 const RegisterPage = lazy(() => import('./components/RegisterPage'));
@@ -24,6 +24,7 @@ const ForumPage = lazy(() => import('./components/ForumPage'));
 const TopicPage = lazy(() => import('./components/TopicPage'));
 const NewTopicPage = lazy(() => import('./components/NewTopicPage'));
 const ProfilePage = lazy(() => import('./components/ProfilePage'));
+const ProgressPage = lazy(() => import('./components/ProgressPage'));
 const ProfileEditPage = lazy(() => import('./components/ProfileEditPage'));
 const RevisionPage = lazy(() => import('./components/RevisionPage'));
 const HelpPage = lazy(() => import('./components/HelpPage'));
@@ -43,6 +44,7 @@ function RouteFallback() {
 const MyCopiesPage = React.lazy(() => import('./components/MyCopiesPage'));
 
 function App() {
+  useStudyLinks();
   return (
     <>
       <Layout>
@@ -50,7 +52,11 @@ function App() {
           <Routes>
             <Route path="/" element={<Homepage />} />
             <Route path="/apprendre" element={<ApprendrePage />} />
+            <Route path="/quiz" element={<ApprendrePage quiz />} />
+            <Route path="/quiz/reprise" element={<PracticePage />} />
+            <Route path="/quiz/memoire" element={<PracticePage delayed />} />
             <Route path="/mes-copies" element={<MyCopiesPage />} />
+            <Route path="/progression" element={<ProgressPage />} />
             <Route path="/revisions" element={<RevisionPage />} />
             <Route path="/aide" element={<HelpPage />} />
             <Route path="/change-password" element={<ChangePasswordPage />} />
@@ -59,7 +65,7 @@ function App() {
             <Route path="/bac" element={<BacPracticePage />} />
             <Route path="/classe" element={<Navigate to="/laboratoire" replace />} />
             <Route path="/laboratoire/:activityId" element={<LaboratoryActivityPage />} />
-            <Route path="/apprendre/:levelId" element={<CourseLevelPage />} />
+            <Route path="/apprendre/:levelId" element={<ApprendrePage />} />
             <Route path="/apprendre/:levelId/:chapterId" element={<CourseChapterPage />} />
             <Route path="/apprendre/:levelId/:chapterId/:lessonId" element={<CourseChapterPage />} />
             <Route path="/recherche" element={<Navigate to="/laboratoire" replace />} />

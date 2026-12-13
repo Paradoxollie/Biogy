@@ -1,0 +1,84 @@
+.report-preview {
+  width: min(49rem, calc(100vw - 1rem));
+  max-width: none;
+  padding: 0;
+  background: #fff;
+  color: #172e2c;
+  border-radius: .9rem;
+  margin: auto;
+  max-height: 92dvh;
+  overscroll-behavior: contain;
+  border: none;
+}
+.report-preview::backdrop { background: #041d20b0; }
+.report-actions {
+  position: sticky;
+  z-index: 1;
+  top: 0;
+  display: flex;
+  gap: .55rem;
+  align-items: center;
+  padding: .8rem 1.3rem;
+  background: rgb(var(--card));
+  color: rgb(var(--ink-900));
+  border-bottom: 1px solid rgb(var(--paper-300));
+}
+.report-actions h2 { margin-right: auto; }
+.report-actions .btn-secondary { padding: .5rem; min-width: 44px; }
+.progress-paper {
+  font-size: .88rem;
+  line-height: 1.45;
+  letter-spacing: normal;
+  padding: clamp(1rem, 3.5vw, 2rem);
+  background: #fff;
+  color: #172e2c;
+  overflow-wrap: anywhere;
+  font-variant-numeric: tabular-nums;
+}
+.progress-paper h2, .progress-paper h3, .progress-paper dd, .report-top b { font-family: Newsreader, Georgia, serif; color: #07544a; line-height: 1.12; font-weight: 550; }
+.report-top { display: flex; flex-wrap: wrap; align-items: baseline; gap: .1em 1em; border-bottom: 2px solid #134e46; padding-bottom: .6em; }
+.report-top > b { font-size: 1.55em; font-weight: 700; }
+.report-top time { margin-left: auto; }
+.report-name { display: flex; justify-content: space-between; align-items: baseline; gap: .25em .9em; margin: 1.1em 0 .25em; }
+.report-name p { font-size: 1.13em; min-width: 0; overflow-wrap: anywhere; }
+.report-name p, .report-name b, .report-name span { word-break: break-word; }
+.report-name h2 { font-size: 2.45em; flex: none; }
+.progress-paper dl { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .7em; margin: 1.3em 0; padding-block: .9em; border-block: 1px solid #6f8884; }
+.progress-paper dt { font-size: .9em; }
+.progress-paper dd { font-size: 1.85em; margin-top: .2em; }
+.progress-paper h3 { font-size: 1.5em; margin: 1.15em 0 .4em; }
+.progress-paper table { width: 100%; table-layout: fixed; font-size: .95em; border-collapse: collapse; }
+.progress-paper th, .progress-paper td { color: #172e2c; padding: .42em .45em; border-bottom: 1px solid #c0cecc; text-align: center; }
+.progress-paper th { font-weight: 450; }
+.progress-paper thead th { font-weight: 650; color: #07544a; border-bottom-color: #42756c; }
+.progress-paper th:first-child { width: 55%; text-align: left; padding-left: 0; }
+.progress-paper small { display: block; font-size: .9em; color: #405653; }
+.report-note { font-size: .89em; color: #3c514e; margin-top: .75em; }
+.report-task { margin-block: .35em; }
+.report-tip { border-left: 2px solid #307266; padding-left: 1em; margin-top: .8em; }
+.report-lines > div { height: 2em; border-bottom: 1px solid #acbdb9; }
+.report-print { display: none; }
+@media screen and (max-width: 660px) {
+  .report-name { display: block; }
+  .report-name h2 { font-size: 2.1em; margin-bottom: .25em; }
+  .report-actions { padding: .6rem; }
+  .report-actions h2 { font-size: 1.25rem; line-height: 1.1; }
+  .report-actions .btn-primary { font-size: .84rem; padding: .5rem .65rem; }
+  .progress-paper dl { grid-template-columns: repeat(2, minmax(0,1fr)); }
+  .progress-paper th:first-child { width: 40%; }
+  .progress-paper th:nth-child(3) { width: 24%; }
+  .progress-paper thead th { font-size: .94em; }
+  .progress-paper table { font-size: .88em; }
+  .progress-paper th, .progress-paper td { padding-inline: .2em; hyphens: auto; }
+}
+@media print {
+  .printing-progress > :not(.report-print), .printing-progress .report-preview::backdrop { display: none !important; }
+  .printing-progress, html:has(.printing-progress) { background: #fff !important; height: auto !important; overflow: visible !important; }
+  .printing-progress > .report-print { display: block !important; }
+  .progress-paper { padding: 0; font-size: 10.4pt; line-height: 1.33; }
+  .progress-paper[data-dense="true"] { font-size: 9.65pt; line-height: 1.3; }
+  .progress-paper h3 { margin-top: .95em; }
+  .progress-paper th, .progress-paper td { padding-block: .3em; }
+  .progress-paper dl { padding-block: .75em; margin: .9em 0; }
+  .progress-paper .report-lines div { height: 1.85em; }
+}

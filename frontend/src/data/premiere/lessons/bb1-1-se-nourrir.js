@@ -1,12 +1,15 @@
 import { img } from '../media';
 import plateauRepas from '../../../assets/courses/premiere/bb1-1-se-nourrir/plateau-repas.webp';
+import plateauRepas720 from '../../../assets/courses/premiere/bb1-1-se-nourrir/plateau-repas-720.webp';
 import testsBiomolecules from '../../../assets/courses/premiere/bb1-1-se-nourrir/tests-biomolecules.webp';
+import testsBiomolecules720 from '../../../assets/courses/premiere/bb1-1-se-nourrir/tests-biomolecules-720.webp';
 import alimentsPlanche from '../../../assets/courses/premiere/bb1-1-se-nourrir/aliments-planche.webp';
+import alimentsPlanche720 from '../../../assets/courses/premiere/bb1-1-se-nourrir/aliments-planche-720.webp';
 
 const IMG = {
-  plateau: img(plateauRepas, 'Plateau de cantine vu de dessus : carottes râpées, filet de poisson avec riz complet et haricots verts, yaourt nature, pomme, pain et carafe d’eau.', 'photo', 1536, 1024),
-  tests: img(testsBiomolecules, 'Quatre tubes à essai sur un portoir : solution bleu-noir, précipité rouge brique, solution violette et couche d’huile colorée en rouge orangé au-dessus de l’eau.', 'photo', 1536, 1024),
-  aliments: img(alimentsPlanche, 'Planche au crayon d’aliments courants : pain de campagne, verre de lait, huile, brocoli, lentilles, œufs, fromage, pomme, maquereau, noix et carotte.', 'pencil', 1400, 933),
+  plateau: img(plateauRepas, 'Plateau de cantine vu de dessus : carottes râpées, filet de poisson avec riz complet et haricots verts, yaourt nature, pomme, pain et carafe d’eau.', 'photo', 1536, 1024, plateauRepas720),
+  tests: img(testsBiomolecules, 'Quatre tubes à essai sur un portoir : solution bleu-noir, précipité rouge brique, solution violette et couche d’huile colorée en rouge orangé au-dessus de l’eau.', 'photo', 1536, 1024, testsBiomolecules720),
+  aliments: img(alimentsPlanche, 'Planche au crayon d’aliments courants : pain de campagne, verre de lait, huile, brocoli, lentilles, œufs, fromage, pomme, maquereau, noix et carotte.', 'pencil', 1400, 933, alimentsPlanche720),
 };
 
 const lesson = {
@@ -63,7 +66,7 @@ const lesson = {
               ['Fibres alimentaires', 'Glucides non digestibles par nos enzymes (cellulose…)', 'Légumes, fruits, céréales complètes, légumineuses', 'Régulent le transit intestinal et nourrissent les bactéries du côlon.'],
             ],
           },
-          { type: 'definition', term: 'Groupe d’aliments', text: 'ensemble d’aliments qui apportent principalement les mêmes constituants et jouent un rôle nutritionnel proche. Les repères du PNNS distinguent sept groupes.' },
+          { type: 'definition', term: 'Groupe d’aliments', text: 'ensemble d’aliments qui apportent principalement les mêmes constituants et jouent un rôle nutritionnel proche. Ce cours utilise sept groupes pour comparer des repas.' },
           {
             type: 'cards',
             items: [
@@ -173,6 +176,19 @@ const lesson = {
           },
           { type: 'warning', text: 'Un produit « allégé en matières grasses » peut être très sucré ; un produit « sans sucres ajoutés » peut contenir beaucoup de sucres naturellement présents (jus de fruits, lait). Lis toujours le tableau nutritionnel en entier.' },
           { type: 'note', title: 'Le Nutri-Score', text: 'Ce logo facultatif classe les produits de A (vert foncé) à E (orange foncé). Il est calculé pour 100 g à partir de points « défavorables » (énergie, sucres, acides gras saturés, sel) et « favorables » (fibres, protéines, fruits, légumes et légumineuses). Il sert surtout à **comparer des produits d’une même catégorie** (deux céréales de petit-déjeuner, par exemple).' },
+          { type: 'explore', model: 'portion', title: 'Comparer deux portions', instruction: 'Les étiquettes indiquent la quantité de glucides pour 100 g de produit. Fais varier la masse de la portion de A pour trouver celle qui apporte autant de glucides que la portion de B.' },
+          {
+            type: 'critique',
+            title: 'Déchiffrer la ligne « dont sucres »',
+            context: 'Une étiquette indique, pour 100 g de produit, 24 g de glucides dont 8 g de sucres. La portion analysée pèse 50 g.',
+            claim: 'Ma portion contient 16 g de glucides. J’ai additionné 24 et 8 puis divisé par deux.',
+            prompt: 'Quel mot de l’étiquette change le sens du calcul ?',
+            analysis: [
+              'Le mot **dont** indique qu’une partie du total est détaillée. Les 8 g de sucres sont déjà comptés dans les 24 g de glucides.',
+              'La portion correspond à la moitié de la masse de référence. La règle de proportionnalité s’applique séparément à la ligne du total et à celle des sucres.',
+            ],
+            rewrite: 'Une portion de 50 g apporte 12 g de glucides, dont 4 g de sucres. Les autres glucides représentent 8 g.',
+          },
           {
             type: 'retenir',
             items: [
@@ -192,7 +208,7 @@ const lesson = {
           { type: 'p', text: 'La dépense énergétique quotidienne comprend le **métabolisme de base** (60 à 70 % : fonctionnement des organes au repos, maintien de la température), l’**activité physique** (très variable), l’énergie utilisée pour digérer les repas (environ 10 %) et, chez l’adolescent, la **croissance**. Elle dépend donc de l’âge, du sexe, de la masse corporelle, de l’activité et de l’état physiologique (croissance, grossesse).' },
           {
             type: 'table',
-            caption: 'Besoins énergétiques : ordres de grandeur pour une activité physique modérée',
+            caption: 'Dépenses journalières estimées pour les exemples du cours. Les besoins varient selon la personne et son activité.',
             head: ['Personne', 'Besoin énergétique quotidien'],
             rows: [
               ['Adolescente de 16 ans', 'Environ 2 200 kcal (9 200 kJ)'],
@@ -204,19 +220,19 @@ const lesson = {
           },
           {
             type: 'table',
-            caption: 'Répartition conseillée de l’apport énergétique total (ANSES)',
+            caption: 'Part des macronutriments dans l’énergie quotidienne chez l’adulte (repères de l’Anses)',
             head: ['Macronutriment', 'Part de l’énergie totale', 'Repère complémentaire'],
             rows: [
-              ['Glucides', '40 à 55 %', 'Sucres (hors lactose) : moins de 100 g par jour chez l’adulte'],
+              ['Glucides', '40 à 55 %', 'Sucres hors lactose et galactose, au maximum 100 g par jour chez l’adulte'],
               ['Lipides', '35 à 40 %', 'Limiter les acides gras saturés ; assurer les oméga 3'],
               ['Protéines', '10 à 20 %', 'Environ 0,83 g par kg de masse corporelle et par jour chez l’adulte'],
               ['Fibres', '—', 'Environ 30 g par jour'],
             ],
           },
-          { type: 'example', title: 'calculer un besoin en protéines', text: 'Un adolescent a besoin de 2 800 kcal par jour. Si 15 % de cette énergie provient des protéines : 0,15 × 2 800 = 420 kcal, soit 420 ÷ 4 = **105 g de protéines** par jour.' },
+          { type: 'example', title: 'passer d’une part d’énergie à une masse de protéines', text: 'Dans une ration fictive de 2 800 kcal, les protéines fournissent 15 % de l’énergie. Cela représente 0,15 × 2 800 = 420 kcal, soit 420 ÷ 4 = **105 g de protéines**. Ce calcul décrit la ration. Il ne détermine pas les besoins d’une personne.' },
           { type: 'definition', term: 'Besoins qualitatifs', text: 'nature des constituants que l’alimentation doit obligatoirement apporter, parce que l’organisme ne sait pas les fabriquer ou pas en quantité suffisante : certains acides aminés et acides gras, les vitamines, les minéraux, l’eau.' },
-          { type: 'definition', term: 'Acide aminé essentiel (ou indispensable)', text: 'acide aminé que l’organisme humain ne sait pas synthétiser et qui doit donc être apporté par l’alimentation. Sur les 20 acides aminés des protéines, **9** sont essentiels chez l’adulte : histidine, isoleucine, leucine, lysine, méthionine, phénylalanine, thréonine, tryptophane, valine.' },
-          { type: 'p', text: 'Les protéines animales (œuf, lait, viande, poisson) contiennent tous les acides aminés essentiels en bonnes proportions. Les protéines végétales sont souvent pauvres en l’un d’eux : les céréales manquent de **lysine**, les légumineuses de **méthionine**. En associant céréales et légumineuses dans un même repas, on obtient un apport complet : semoule et pois chiches (couscous), riz et lentilles, maïs et haricots rouges.' },
+          { type: 'definition', term: 'Acide aminé essentiel (ou indispensable)', text: 'acide aminé que l’organisme humain ne peut pas produire en quantité suffisante et qui doit donc être apporté par l’alimentation. Sur les 20 acides aminés des protéines, **9** sont essentiels chez l’adulte : histidine, isoleucine, leucine, lysine, méthionine, phénylalanine, thréonine, tryptophane, valine.' },
+          { type: 'p', text: 'Les sources de protéines diffèrent par leurs proportions d’acides aminés. Les céréales sont souvent relativement pauvres en **lysine** et les légumineuses en acides aminés soufrés, dont la **méthionine**. Le riz et les lentilles peuvent ainsi se compléter. Dans une alimentation diversifiée et suffisante, il n’est pas nécessaire de les associer systématiquement au même repas.' },
           { type: 'definition', term: 'Acide gras essentiel', text: 'acide gras que l’organisme ne sait pas fabriquer. Il y en a deux : l’**acide linoléique** (famille des oméga 6 ; huiles de tournesol, de noix) et l’**acide alpha-linolénique** (famille des oméga 3 ; huiles de colza, de noix, de lin). Ils entrent dans la composition des membranes (cerveau, rétine) et sont les précurseurs d’autres acides gras et de molécules de signalisation. Les poissons gras apportent directement des oméga 3 à longue chaîne (EPA, DHA).' },
           {
             type: 'compare',
@@ -228,14 +244,14 @@ const lesson = {
           },
           {
             type: 'table',
-            caption: 'Quelques micronutriments (références ANSES, ordres de grandeur pour un adolescent)',
-            head: ['Micronutriment', 'Besoin quotidien', 'Sources', 'Conséquence d’une carence'],
+            caption: 'Repères de l’Anses pour les 15 à 17 ans. Ces valeurs concernent une population et ne permettent pas de diagnostiquer une carence.',
+            head: ['Micronutriment', 'Repère journalier', 'Sources', 'Conséquence d’une carence'],
             rows: [
               ['Calcium', 'Environ 1 150 mg', 'Produits laitiers, eaux calciques, amandes', 'Mauvaise minéralisation des os'],
               ['Fer', '11 à 13 mg selon les pertes (règles)', 'Viandes, boudin, légumineuses', 'Anémie (fatigue, pâleur, essoufflement)'],
               ['Vitamine C', 'Environ 100 mg', 'Agrumes, kiwi, poivron, chou', 'Scorbut (gencives qui saignent, mauvaise cicatrisation)'],
               ['Vitamine D', 'Environ 15 µg', 'Poissons gras, œufs ; synthèse dans la peau au soleil', 'Rachitisme chez l’enfant, os fragiles'],
-              ['Iode', 'Environ 150 µg', 'Produits de la mer, sel iodé', 'Goitre (augmentation du volume de la thyroïde)'],
+              ['Iode', '130 µg', 'Produits de la mer, sel iodé', 'Goitre (augmentation du volume de la thyroïde)'],
             ],
           },
           {
@@ -273,7 +289,7 @@ const lesson = {
               ['Activité physique', 'Au moins 1 heure par jour d’activité modérée à intense'],
             ],
           },
-          { type: 'p', text: 'Sur la journée, l’énergie est classiquement répartie en quatre prises : petit-déjeuner (environ 25 %), déjeuner (environ 35 %), goûter (environ 15 %) et dîner (environ 25 %). Sauter le petit-déjeuner favorise le grignotage dans la matinée.' },
+          { type: 'p', text: 'Pour les exercices, on étudie une journée fictive où le petit-déjeuner fournit 25 % de l’énergie, le déjeuner 35 %, le goûter 15 % et le dîner 25 %. Cette répartition sert de point de comparaison. Un repas isolé ne suffit pas pour juger de l’équilibre alimentaire.' },
           {
             type: 'compare',
             title: 'Déséquilibres alimentaires et pathologies',
@@ -328,11 +344,11 @@ const lesson = {
         ],
         questions: [
           { text: 'Quel est le rôle du tube d’eau distillée ?', hint: 'Que montre un tube qui ne contient que le réactif ?', answer: 'C’est le témoin négatif : il montre la couleur de chaque réactif en l’absence de la molécule recherchée. Un résultat n’est positif que s’il est différent de ce témoin.' },
-          { text: 'Indique les biomolécules mises en évidence dans le lait, puis dans la farine.', answer: 'Lait : sucres réducteurs (lactose, Fehling rouge brique), protéines (biuret violet) et lipides (Soudan III). Farine : amidon (eau iodée bleu-noir) et un peu de protéines (biuret violet pâle : il s’agit surtout du gluten).' },
-          { text: 'Le jus de pomme est sucré, et pourtant le biuret reste bleu clair. Que peux-tu conclure ?', answer: 'Le jus de pomme contient des sucres réducteurs (glucose et fructose) mais pas de protéines en quantité détectable.' },
+          { text: 'Indique les biomolécules mises en évidence dans le lait, puis dans la farine.', hint: 'Pour chaque aliment, lis toute la ligne en comparant chaque couleur à la légende de son propre test.', answer: 'Lait : sucres réducteurs (lactose, Fehling rouge brique), protéines (biuret violet) et lipides (Soudan III). Farine : amidon (eau iodée bleu-noir) et un peu de protéines (biuret violet pâle : il s’agit surtout du gluten).' },
+          { text: 'Le jus de pomme est sucré, et pourtant le biuret reste bleu clair. Que peux-tu conclure ?', hint: 'La saveur sucrée et le réactif du biuret renseignent-ils sur la même famille de molécules ?', answer: 'Le jus de pomme contient des sucres réducteurs (glucose et fructose) mais pas de protéines en quantité détectable.' },
           { text: 'Un élève teste une solution de sucre de table (saccharose) : la liqueur de Fehling reste bleue. Il conclut que cette solution ne contient pas de glucide. A-t-il raison ? Propose une expérience pour le vérifier.', hint: 'Tous les glucides sont-ils réducteurs ?', answer: 'Non. Le saccharose est un glucide, mais il n’est pas réducteur : il ne réagit pas avec la liqueur de Fehling. On peut d’abord l’hydrolyser (chauffage avec un acide, ou action d’une enzyme, la saccharase) : il libère du glucose et du fructose, réducteurs, et le test de Fehling devient positif (précipité rouge brique).' },
-          { text: 'Quel autre test simple permettrait de confirmer la présence de lipides dans le lait ou l’huile ?', answer: 'Le test de la tache translucide : une goutte déposée sur du papier filtre laisse une tache translucide qui persiste après séchage, alors qu’une tache d’eau disparaît.' },
-          { text: 'Conclus : pourquoi dit-on qu’un aliment est un « mélange » de constituants ?', answer: 'Un même aliment donne plusieurs tests positifs : le lait contient à la fois des glucides, des protides et des lipides (et des ions calcium). Un aliment n’est donc presque jamais formé d’une seule biomolécule.' },
+          { text: 'Quel autre test simple permettrait de confirmer la présence de lipides dans le lait ou l’huile ?', hint: 'Pense à la trace laissée par un aliment gras sur une feuille de papier.', answer: 'Le test de la tache translucide : une goutte déposée sur du papier filtre laisse une tache translucide qui persiste après séchage, alors qu’une tache d’eau disparaît.' },
+          { text: 'Conclus : pourquoi dit-on qu’un aliment est un « mélange » de constituants ?', hint: 'Choisis un aliment du tableau pour lequel tu peux citer au moins deux familles de constituants.', answer: 'Un même aliment donne plusieurs tests positifs : le lait contient à la fois des glucides, des protides et des lipides (et des ions calcium). Un aliment n’est donc presque jamais formé d’une seule biomolécule.' },
         ],
       },
       {
@@ -365,10 +381,10 @@ const lesson = {
         ],
         questions: [
           { text: 'Calcule la valeur énergétique de 100 g de céréales au chocolat à partir des glucides, des lipides et des protéines. Compare avec l’étiquette et explique l’écart.', hint: 'E = 4 × glucides + 9 × lipides + 4 × protéines.', answer: 'E = 4 × 68 + 9 × 15 + 4 × 8 = 272 + 135 + 32 = 439 kcal. L’étiquette indique 448 kcal : les 9 kcal d’écart correspondent aux fibres (4,5 g × 2 kcal/g = 9 kcal).' },
-          { text: 'Inès mange un bol de 40 g de céréales au chocolat. Calcule la masse de sucres consommée.', answer: '30 g × 40 ÷ 100 = 12 g de sucres, soit l’équivalent de deux à trois morceaux de sucre, avant même d’ajouter du lait.' },
+          { text: 'Inès mange un bol de 40 g de céréales au chocolat. Calcule la masse de sucres consommée.', hint: 'À quelle masse de céréales correspond la valeur de l’étiquette ? Écris la fraction de cette masse que représente le bol.', answer: '30 g × 40 ÷ 100 = 12 g de sucres, soit l’équivalent de deux à trois morceaux de sucre, avant même d’ajouter du lait.' },
           { text: 'L’allégation « Source de fibres » est-elle autorisée ? Suffit-elle à faire de ce produit un bon choix ?', hint: 'Le règlement exige au moins 3 g de fibres pour 100 g.', answer: 'Oui : 4,5 g de fibres pour 100 g dépasse le seuil de 3 g, l’allégation est légale. Mais elle ne porte que sur les fibres : le produit contient aussi 30 % de sucres et 15 % de matières grasses. Les flocons d’avoine apportent plus de fibres (10 g) sans l’annoncer.' },
-          { text: 'Classe chacune des trois mentions du document 4 : allégation ou recommandation ? Justifie.', answer: '« Source de fibres » et « Riche en céréales » sont des allégations : ce sont des messages du fabricant, sur son produit, qui ont aussi un but commercial. « Évitez de manger trop gras, trop sucré, trop salé » est une recommandation des autorités de santé (PNNS), qui concerne l’alimentation en général.' },
-          { text: 'Quel produit conseilles-tu à Inès ? Argumente avec au moins trois données chiffrées.', answer: 'Les flocons d’avoine : 30 fois moins de sucres (1 g contre 30 g), plus de fibres (10 g contre 4,5 g), plus de protéines (13 g contre 8 g), moitié moins de lipides et presque pas de sel. Ils sont aussi un aliment peu transformé.' },
+          { text: 'Classe chacune des trois mentions du document 4 : allégation ou recommandation ? Justifie.', hint: 'Examine qui prend la parole. La phrase décrit-elle une propriété d’un produit ou donne-t-elle un repère général ?', answer: '« Source de fibres » et « Riche en céréales » sont des allégations : ce sont des messages du fabricant, sur son produit, qui ont aussi un but commercial. « Évitez de manger trop gras, trop sucré, trop salé » est une recommandation des autorités de santé (PNNS), qui concerne l’alimentation en général.' },
+          { text: 'Quel produit conseilles-tu à Inès ? Argumente avec au moins trois données chiffrées.', hint: 'Compare les mêmes portions et utilise plusieurs lignes du tableau. Précise le critère retenu pour justifier ton choix dans cet exercice.', answer: 'Les flocons d’avoine : 30 fois moins de sucres (1 g contre 30 g), plus de fibres (10 g contre 4,5 g), plus de protéines (13 g contre 8 g), moitié moins de lipides et presque pas de sel. Ils sont aussi un aliment peu transformé.' },
         ],
       },
       {
@@ -397,11 +413,11 @@ const lesson = {
           },
         ],
         questions: [
-          { text: 'Classe les aliments du plateau dans les groupes du PNNS. Quels groupes sont représentés ?', answer: 'Fruits et légumes : carottes, haricots verts, pomme (3 portions). Féculents : riz complet, pain. Produits laitiers : yaourt. Viandes, poissons, œufs : colin. Matières grasses : huile de la vinaigrette. Boisson : eau. Seul le groupe des produits sucrés est absent, ce qui n’est pas un problème.' },
-          { text: 'Lucas a besoin d’environ 2 800 kcal par jour. Quelle part de ses besoins ce repas couvre-t-il ? Compare au repère de 35 % pour le déjeuner.', answer: '730 ÷ 2 800 ≈ 0,26, soit 26 % : un peu moins que les 35 % conseillés. Lucas pourrait reprendre du pain ou du riz s’il a encore faim, surtout s’il fait du sport.' },
-          { text: 'Calcule la part de l’énergie du repas apportée par chaque macronutriment et compare aux repères de l’ANSES.', hint: 'Énergie des protéines = 38 × 4 ; pense à diviser par 730 kcal.', answer: 'Protéines : 38 × 4 = 152 kcal, soit 21 % (repère 10 à 20 %, limite haute). Lipides : 21 × 9 = 189 kcal, soit 26 % (repère 35 à 40 % : un peu faible). Glucides : 90 × 4 = 360 kcal, soit 49 % (repère 40 à 55 % : conforme).' },
-          { text: 'Le colin est un poisson maigre. Quel repère du PNNS concernant le poisson Lucas devra-t-il penser à respecter dans la semaine ?', answer: 'Manger du poisson deux fois par semaine, dont un poisson gras (sardine, maquereau, saumon), source d’oméga 3.' },
-          { text: 'Propose deux aliments à ajouter au goûter de Lucas pour compléter sa journée de façon équilibrée.', answer: 'Par exemple une poignée de noix ou d’amandes (lipides de bonne qualité, oméga 3 pour les noix) et un produit laitier ou un morceau de pain avec du fromage (calcium, protéines, énergie).' },
+          { text: 'Classe les aliments du plateau dans les groupes du PNNS. Quels groupes sont représentés ?', hint: 'Pour un plat composé, distingue l’ingrédient principal et les autres éléments du repas avant de les regrouper.', answer: 'Fruits et légumes : carottes, haricots verts, pomme (3 portions). Féculents : riz complet, pain. Produits laitiers : yaourt. Viandes, poissons, œufs : colin. Matières grasses : huile de la vinaigrette. Boisson : eau. Seul le groupe des produits sucrés est absent, ce qui n’est pas un problème.' },
+          { text: 'Le déjeuner de Lucas fournit 730 kcal. Quelle part représente-t-il sur une journée estimée à 2 800 kcal ? Compare au déjeuner de la journée fictive du cours.', hint: 'Rapporte l’énergie du repas à celle de la journée fictive. Pense à multiplier le rapport par cent.', answer: '730 ÷ 2 800 × 100 ≈ 26 %. La part du déjeuner est donc inférieure de 9 points aux 35 % de la journée fictive. On ne connaît pas les apports des autres repas.' },
+          { text: 'Calcule la part des protéines, des lipides et des glucides dans les 730 kcal. Les trois résultats totalisent-ils 100 % ? Propose une explication à partir du tableau.', hint: 'Pour les protéines, multiplie 38 g par 4 kcal/g. Rapporte ensuite ce résultat à 730 kcal.', answer: 'Les protéines fournissent 152 kcal, soit 21 %, les lipides 189 kcal, soit 26 %, et les glucides 360 kcal, soit 49 %. Leur somme vaut 701 kcal. Les 12 g de fibres contribuent pour environ 24 kcal. On retrouve ainsi 725 kcal, proches des 730 kcal estimées. Les arrondis peuvent expliquer les 5 kcal restantes.' },
+          { text: 'Le colin est un poisson maigre. Quel repère du PNNS concernant le poisson Lucas devra-t-il penser à respecter dans la semaine ?', hint: 'Dans le repère du cours, relève la fréquence mais aussi la précision concernant les différents types de poissons.', answer: 'Manger du poisson deux fois par semaine, dont un poisson gras (sardine, maquereau, saumon), source d’oméga 3.' },
+          { text: 'Propose deux aliments à ajouter au goûter de Lucas pour compléter sa journée de façon équilibrée.', hint: 'Regarde les groupes déjà représentés dans le reste de la journée de Lucas et ceux que le dossier mentionne peu.', answer: 'Par exemple une poignée de noix ou d’amandes (lipides de bonne qualité, oméga 3 pour les noix) et un produit laitier ou un morceau de pain avec du fromage (calcium, protéines, énergie).' },
         ],
       },
       {
@@ -410,15 +426,15 @@ const lesson = {
         skills: ['Exploiter des documents', 'Calculer', 'Argumenter'],
         context: 'Deux situations sont présentées : elles décrivent des cas typiques rencontrés par les médecins et diététiciens, simplifiés pour l’exercice.',
         documents: [
-          { label: 'Document 7', title: 'Situation 1 : Chloé, 16 ans', text: ['Chloé se sent fatiguée, essoufflée à l’effort et elle est pâle. Elle ne mange jamais de viande ni de poisson et rarement des légumineuses. Ses règles sont abondantes.', 'Son analyse de sang indique une concentration d’hémoglobine de 10,2 g pour 100 mL (valeurs de référence chez l’adolescente : 12 à 16 g pour 100 mL). Son apport en fer est estimé à 6 mg par jour.'] },
-          { label: 'Document 8', title: 'Situation 2 : Hugo, 16 ans', text: ['Hugo boit chaque jour environ 1 L de soda (10,6 g de sucres pour 100 mL) et grignote des biscuits devant les écrans. Il pratique peu d’activité physique. Sa masse augmente régulièrement depuis deux ans.', 'Repère : les apports en sucres (hors lactose) ne devraient pas dépasser 100 g par jour chez l’adulte, et moins chez l’enfant.'] },
+          { label: 'Document 7', title: 'Situation 1 : Chloé, 16 ans', text: ['Chloé se sent fatiguée, essoufflée à l’effort et elle est pâle. Elle ne mange jamais de viande ni de poisson et rarement des légumineuses. Ses règles sont abondantes.', 'Son analyse de sang fictive indique une concentration d’hémoglobine de 10,2 g pour 100 mL (valeurs de référence chez l’adolescente : 12 à 16 g pour 100 mL). Son apport en fer est estimé à 6 mg par jour.'] },
+          { label: 'Document 8', title: 'Situation 2 : Hugo, 16 ans', text: ['Hugo boit chaque jour environ 1 L de soda (10,6 g de sucres pour 100 mL) et grignote des biscuits devant les écrans. Il pratique peu d’activité physique. Sa masse augmente régulièrement depuis deux ans.', 'Pour les adolescents de 13 à 17 ans, l’Anses indique un maximum de 100 g de sucres par jour, hors lactose et galactose. Dans cet exemple, le soda est sucré au saccharose.'] },
         ],
         questions: [
-          { text: 'Situation 1 : quelle anomalie l’analyse de sang révèle-t-elle ? Relie-la à l’alimentation de Chloé.', hint: 'Le fer est un constituant de l’hémoglobine, qui transporte le dioxygène.', answer: 'L’hémoglobine (10,2 g pour 100 mL) est inférieure aux valeurs de référence : Chloé est anémiée. Son apport en fer (6 mg par jour) est environ deux fois trop faible par rapport aux besoins (11 à 13 mg), alors que ses pertes sont élevées. Le fer est indispensable à la fabrication de l’hémoglobine : sans assez d’hémoglobine, le sang transporte moins de dioxygène, d’où la fatigue et l’essoufflement.' },
-          { text: 'Propose à Chloé deux changements alimentaires compatibles avec ses choix.', answer: 'Manger plus souvent des légumineuses (lentilles, pois chiches) et des céréales complètes, riches en fer, en les associant à un aliment riche en vitamine C (agrumes, poivron), qui améliore l’absorption du fer végétal. Un avis médical permettra de décider d’une éventuelle supplémentation.' },
-          { text: 'Situation 2 : calcule la masse de sucres et l’énergie apportées chaque jour par le soda d’Hugo.', answer: '1 L = 1 000 mL, donc 10,6 × 10 = 106 g de sucres, soit 106 × 4 = 424 kcal. Le soda seul dépasse le repère de 100 g de sucres par jour.' },
-          { text: 'Explique pourquoi la masse d’Hugo augmente et cite deux maladies que ce comportement favorise à long terme.', answer: 'Ses apports énergétiques dépassent ses dépenses (peu d’activité physique) : l’excès d’énergie est stocké sous forme de lipides (triglycérides) dans le tissu adipeux, d’où la prise de masse. À long terme, cela favorise l’obésité, le diabète de type 2, les maladies cardiovasculaires et les caries.' },
-          { text: 'Ces deux situations montrent deux types de déséquilibres. Nomme-les.', answer: 'Chloé présente une carence (apport insuffisant en un micronutriment, le fer) ; Hugo présente un excès (apport énergétique et en sucres supérieur aux besoins).' },
+          { text: 'Compare le résultat de Chloé à l’intervalle fourni. En quoi les informations sur le fer suggèrent-elles une explication ? Que reste-t-il à vérifier ?', hint: 'Le fer intervient dans la synthèse de l’hémoglobine, qui transporte le dioxygène.', answer: 'La concentration de 10,2 g pour 100 mL est inférieure à la borne basse de 12 g pour 100 mL. Cette valeur indique une anémie dans le cas étudié. Un apport estimé à 6 mg de fer par jour et des pertes importantes rendent plausible un manque de fer. Il faudrait toutefois d’autres données, notamment sur les réserves de fer, pour en établir la cause.' },
+          { text: 'Propose à Chloé deux changements alimentaires compatibles avec ses choix.', hint: 'Commence par noter les préférences indiquées dans le portrait de Chloé. Retrouve dans le tableau des aliments compatibles avec ces choix.', answer: 'Manger plus souvent des légumineuses (lentilles, pois chiches) et des céréales complètes, riches en fer, en les associant à un aliment riche en vitamine C (agrumes, poivron), qui améliore l’absorption du fer végétal. Un avis médical permettra de décider d’une éventuelle supplémentation.' },
+          { text: 'Situation 2 : calcule la masse de sucres et l’énergie apportées chaque jour par le soda d’Hugo.', hint: 'Combien de portions de 100 mL contient le volume total ? Utilise ce nombre séparément pour les sucres et pour l’énergie.', answer: '1 L = 1 000 mL, donc 10,6 × 10 = 106 g de sucres, soit 106 × 4 = 424 kcal. Le soda seul dépasse le repère de 100 g de sucres par jour.' },
+          { text: 'Un élève affirme que le soda explique à lui seul l’évolution de la masse d’Hugo. Les données suffisent-elles ? Donne deux informations qui manquent.', hint: 'Un seul élément de la journée suffit-il à représenter les apports totaux et les dépenses de la personne ?', answer: 'Le calcul montre un apport important en sucres. On ignore les autres apports de la journée, les dépenses énergétiques et l’évolution de la taille d’Hugo, en pleine croissance. On peut discuter du risque associé à une consommation fréquente de boissons sucrées sans attribuer à cette seule boisson l’évolution observée.' },
+          { text: 'Distingue les deux écarts observés par rapport aux références nutritionnelles.', hint: 'Pour chaque situation, nomme la grandeur étudiée et précise de quel côté de la référence se situe la valeur.', answer: 'Chez Chloé, l’apport estimé en fer se situe en dessous du repère pour son âge. Chez Hugo, les sucres du soda dépassent à eux seuls le repère journalier.' },
         ],
       },
     ],
@@ -469,15 +485,15 @@ const lesson = {
       { wrong: 'Dire que les lipides sont à éviter.', right: 'Les lipides représentent 35 à 40 % de l’énergie conseillée et apportent les acides gras essentiels ; c’est leur qualité et leur excès qui comptent.' },
     ],
     quiz: [
-      { question: 'Quel réactif met en évidence l’amidon ?', choices: ['La liqueur de Fehling', 'L’eau iodée', 'Le réactif du biuret', 'Le Soudan III'], answer: 1, explanation: 'L’eau iodée donne une coloration bleu-violet à noir en présence d’amidon.' },
-      { question: 'Un précipité rouge brique avec la liqueur de Fehling à chaud indique la présence :', choices: ['De protéines', 'De lipides', 'De sucres réducteurs', 'D’amidon'], answer: 2, explanation: 'La liqueur de Fehling réagit avec les sucres réducteurs (glucose, fructose, maltose, lactose).' },
-      { question: 'Quelle est la valeur énergétique de 10 g de lipides ?', choices: ['40 kcal', '90 kcal', '17 kcal', '37 kcal'], answer: 1, explanation: '1 g de lipides libère 9 kcal : 10 × 9 = 90 kcal (soit 370 kJ).' },
-      { question: '« Riche en calcium », inscrit par le fabricant sur un yaourt, est :', choices: ['Une recommandation', 'Une allégation', 'Un repère du PNNS', 'Une obligation légale'], answer: 1, explanation: 'C’est un message facultatif du fabricant sur son produit : une allégation nutritionnelle, encadrée par la loi.' },
-      { question: 'Combien d’acides aminés sont essentiels chez l’adulte ?', choices: ['2', '9', '20', '50'], answer: 1, explanation: '9 des 20 acides aminés des protéines ne sont pas synthétisés par l’organisme.' },
-      { question: 'Lequel de ces constituants est un micronutriment ?', choices: ['L’amidon', 'Les protéines', 'La vitamine C', 'Les triglycérides'], answer: 2, explanation: 'La vitamine C est nécessaire en très petite quantité (environ 100 mg par jour) et n’apporte pas d’énergie.' },
-      { question: 'L’acide alpha-linolénique est :', choices: ['Un acide gras essentiel de la famille des oméga 3', 'Un acide aminé essentiel', 'Une vitamine liposoluble', 'Un sucre réducteur'], answer: 0, explanation: 'C’est l’un des deux acides gras essentiels, présent dans les huiles de colza, de noix et de lin.' },
-      { question: 'Selon les repères du PNNS, un adolescent devrait consommer chaque jour :', choices: ['1 produit laitier', '3 produits laitiers', '5 produits laitiers', 'Aucun produit laitier'], answer: 1, explanation: 'Le repère est de 3 produits laitiers par jour de 3 à 17 ans (2 chez l’adulte).' },
-      { question: 'Une alimentation pauvre en fer peut provoquer :', choices: ['Le scorbut', 'Le goitre', 'Une anémie', 'Le rachitisme'], answer: 2, explanation: 'Le fer est indispensable à la synthèse de l’hémoglobine ; sa carence provoque une anémie.' },
+      { question: 'Quel réactif met en évidence l’amidon ?', choices: ['La liqueur de Fehling', 'L’eau iodée', 'Le réactif du biuret', 'Le Soudan III'], answer: 1, explanation: 'L’eau iodée donne une coloration bleu-violet à noir en présence d’amidon.', hints: ['Cette réaction renseigne sur les sucres réducteurs. L’amidon est un glucide complexe.', '', 'Le biuret renseigne sur la présence de liaisons peptidiques dans les protéines.', 'Le Soudan III met en évidence des lipides. L’amidon appartient à une autre famille.'], studyPart: 2, questionType: 'notions' },
+      { question: 'Un précipité rouge brique avec la liqueur de Fehling à chaud indique la présence :', choices: ['De protéines', 'De lipides', 'De sucres réducteurs', 'D’amidon'], answer: 2, explanation: 'La liqueur de Fehling réagit avec les sucres réducteurs (glucose, fructose, maltose, lactose).', hints: ['Le document sur les protéines associe une coloration violette à la présence de liaisons peptidiques.', 'Les lipides sont associés au Soudan III dans le tableau du cours.', '', 'Tous les glucides ne présentent pas la même réaction. Ce résultat ne permet pas de reconnaître l’amidon.'], studyPart: 2, questionType: 'donnees' },
+      { question: 'L’étiquette indique 9 kcal par gramme de lipides. Quel apport énergétique représentent 10 g de lipides ?', choices: ['40 kcal', '90 kcal', '17 kcal', '37 kcal'], answer: 1, explanation: 'Chaque gramme apporte 9 kcal. Pour 10 g, on multiplie 9 kcal/g par 10 g, ce qui donne 90 kcal.', hints: ['La valeur 40 kcal correspondrait à 10 g d’un constituant fournissant 4 kcal par gramme.', '', '17 est un ordre de grandeur en kilojoules pour un gramme de glucides. Relis la famille et l’unité demandées.', '37 correspond à peu près au nombre de kilojoules pour un gramme de lipides. La question porte sur 10 g et demande des kilocalories.'], studyPart: 1, questionType: 'calculs' },
+      { question: 'Sur l’emballage d’un yaourt, comment classer la mention « riche en calcium » ajoutée par le fabricant ?', choices: ['Une recommandation alimentaire', 'Une allégation nutritionnelle', 'Un repère du PNNS', 'Une liste d’ingrédients'], answer: 1, explanation: 'La mention valorise une caractéristique nutritionnelle du produit. Une recommandation porterait sur les habitudes alimentaires.', hints: ['Un conseil porterait sur une pratique alimentaire. Ici, la mention s’applique à un produit précis.', '', 'Le PNNS propose des repères pour la population. Qui a ajouté cette mention sur le produit ?', 'La liste des ingrédients nomme ce qui entre dans la composition du yaourt, sans qualifier sa richesse nutritionnelle.'], studyPart: 3, questionType: 'notions' },
+      { question: 'Combien d’acides aminés sont essentiels chez l’adulte ?', choices: ['2', '9', '20', '11'], answer: 1, explanation: 'Parmi les 20 acides aminés usuels des protéines, 9 sont indispensables chez l’adulte. L’organisme ne peut pas en produire suffisamment pour couvrir ses besoins.', hints: ['Le cours cite deux précurseurs lipidiques indispensables. Les acides aminés appartiennent à une autre famille.', '', 'Vingt est le nombre d’acides aminés usuels des protéines. L’organisme peut en synthétiser une partie en quantité suffisante.', 'Onze correspond au nombre complémentaire dans le modèle à vingt acides aminés.'], studyPart: 4, questionType: 'notions' },
+      { question: 'Lequel de ces constituants est un micronutriment ?', choices: ['L’amidon', 'Les protéines', 'La vitamine C', 'Les triglycérides'], answer: 2, explanation: 'Comme les autres vitamines, la vitamine C intervient en petites quantités dans le fonctionnement de l’organisme. Elle ne contribue pas directement à l’apport énergétique.', hints: ['L’amidon est un glucide complexe. L’alimentation peut en fournir plusieurs dizaines de grammes par jour.', 'Les protéines font partie des nutriments dont les apports se chiffrent en grammes.', '', 'Les triglycérides représentent une grande part des lipides alimentaires. Ce sont des macronutriments.'], studyPart: 1, questionType: 'notions' },
+      { question: 'À quelle famille appartient l’acide alpha-linolénique (ALA) ?', choices: ['Un acide gras essentiel de la famille des oméga 3', 'Un acide aminé essentiel', 'Une vitamine liposoluble', 'Un sucre réducteur'], answer: 0, explanation: 'L’ALA est un acide gras indispensable, précurseur de la famille des oméga 3. On en trouve notamment dans les huiles de colza et de noix.', hints: ['', 'Malgré son nom, cette molécule ne fait pas partie des unités qui composent les protéines.', 'Certaines vitamines sont solubles dans les graisses. L’acide alpha-linolénique est lui-même un constituant lipidique.', 'Les sucres réducteurs sont des glucides. Repère la famille de l’acide alpha-linolénique dans le tableau des lipides.'], studyPart: 4, questionType: 'notions' },
+      { question: 'Pour quelle quantité quotidienne de produits laitiers le PNNS donne-t-il un repère pendant l’adolescence ?', choices: ['1 produit laitier', '3 produits laitiers', '5 produits laitiers', 'Aucun produit laitier'], answer: 1, explanation: 'Le repère français pour les enfants et les adolescents est de trois produits laitiers par jour. Il dépend de l’âge et porte sur la journée entière.', hints: ['Vérifie le repère sur l’ensemble de la journée. Il est ici question d’un adolescent.', '', 'Le nombre cinq évoque un repère portant sur les fruits et légumes.', 'Le repère français pour les adolescents concerne une consommation quotidienne. Relis la ligne correspondant à cet âge.'], studyPart: 5, questionType: 'notions' },
+      { question: 'Quelle conséquence peut avoir une carence prolongée en fer ?', choices: ['Le scorbut', 'Le goitre', 'Une anémie', 'Le rachitisme'], answer: 2, explanation: 'Le fer entre dans la composition de l’hémoglobine. Son manque peut limiter la production d’hémoglobine et entraîner une anémie.', hints: ['Le scorbut est associé à une carence en vitamine C. À quelle molécule des globules rouges le fer participe-t-il ?', 'Un goitre peut être associé à un apport insuffisant en iode. Le fer intervient dans une autre fonction.', '', 'Le rachitisme peut notamment être lié à une carence en vitamine D. Reviens à la fonction du fer dans le sang.'], studyPart: 5, questionType: 'mecanismes' },
     ],
     exercises: [
       {
@@ -486,14 +502,14 @@ const lesson = {
         answer: ['a) E = 4 × 5,0 + 9 × 1,5 + 4 × 4,0 = 20 + 13,5 + 16 = 49,5 kcal pour 100 g, soit 49,5 × 4,18 ≈ 207 kJ.', 'b) Pour 125 g : 49,5 × 1,25 ≈ 62 kcal.'],
       },
       {
-        title: 'Besoins en protéines',
-        statement: 'Une adolescente de 55 kg a besoin d’environ 2 200 kcal par jour. a) Calcule son besoin en protéines si elles représentent 15 % de l’énergie. b) Compare au repère de 0,83 g par kg et par jour. c) Explique pourquoi un adolescent a besoin de protéines en quantité suffisante.',
-        answer: ['a) 0,15 × 2 200 = 330 kcal, soit 330 ÷ 4 ≈ 83 g de protéines par jour.', 'b) 0,83 × 55 ≈ 46 g : 83 g couvre largement ce besoin minimal (on reste dans la fourchette de 10 à 20 % de l’énergie).', 'c) Les protéines ont un rôle plastique : la croissance nécessite la fabrication de nouvelles cellules (muscles, os, sang), donc beaucoup d’acides aminés, dont les 9 essentiels.'],
+        title: 'Apport en protéines et portée du calcul',
+        statement: 'Une ration fournit 2 200 kcal, dont 15 % proviennent des protéines. a) À quelle masse de protéines cela correspond-il ? b) Quelle proportion de l’énergie proviendrait des protéines si cette ration en contenait 66 g, à apport énergétique total constant ? c) Peut-on en déduire les besoins d’une adolescente ?',
+        answer: ['a) Les protéines fournissent 0,15 × 2 200 = 330 kcal, soit 330 ÷ 4 = 82,5 g.', 'b) Les 66 g fournissent 264 kcal. La part vaut 264 ÷ 2 200 × 100 = 12 %.', 'c) Ce calcul renseigne sur la composition des rations. Pour discuter des besoins, il faut tenir compte notamment de l’âge et de la croissance. La référence de 0,83 g/kg/j du tableau concerne les adultes en bonne santé.'],
       },
       {
         title: 'Complémentarité des protéines végétales',
         statement: 'Un plat traditionnel associe du riz et des lentilles. Sachant que les céréales sont pauvres en lysine et les légumineuses pauvres en méthionine, explique l’intérêt nutritionnel de cette association pour une personne végétarienne.',
-        answer: 'La lysine et la méthionine sont des acides aminés essentiels : ils doivent être apportés par l’alimentation. Le riz apporte la méthionine qui manque aux lentilles, et les lentilles apportent la lysine qui manque au riz. Associés dans le même repas, ils fournissent tous les acides aminés essentiels, comme une protéine animale.',
+        answer: 'Les lentilles apportent proportionnellement davantage de lysine que le riz. Les protéines du riz complètent les apports en acides aminés soufrés des lentilles. L’exemple illustre la complémentarité de sources de protéines, sans imposer leur association à chaque repas.',
       },
     ],
     selfCheck: [
@@ -506,6 +522,11 @@ const lesson = {
       'Je sais analyser un repas avec les repères du PNNS et relier une carence ou un excès à une maladie.',
     ],
     sources: [
+      { title: 'Anses · Les protéines et les acides aminés indispensables', url: 'https://www.anses.fr/fr/article/proteines-role-sources-et-apports-recommandes' },
+      { title: 'Anses · Références en vitamines et minéraux selon l’âge', url: 'https://www.anses.fr/fr/article/references-nutritionnelles-vitamines-mineraux' },
+      { title: 'Anses · Les sucres dans l’alimentation', url: 'https://www.anses.fr/fr/article/sucres-lalimentation' },
+      { title: 'Anses · Les oméga 3', url: 'https://www.anses.fr/fr/article/acides-gras-omega-3' },
+      { title: 'Manger Bouger · Les produits laitiers selon l’âge', url: 'https://www.mangerbouger.fr/l-essentiel/les-recommandations-sur-l-alimentation-l-activite-physique-et-la-sedentarite/aller-vers/aller-vers-une-consommation-de-produits-laitiers-suffisante-mais-limitee' },
       { title: 'Programmes et ressources en série STL — Éduscol', url: 'https://eduscol.education.gouv.fr/5859/programmes-et-ressources-en-serie-stl' },
       { title: 'Manger Bouger — repères du PNNS (Santé publique France)', url: 'https://www.mangerbouger.fr/' },
       { title: 'Table de composition nutritionnelle des aliments Ciqual — ANSES', url: 'https://ciqual.anses.fr/' },

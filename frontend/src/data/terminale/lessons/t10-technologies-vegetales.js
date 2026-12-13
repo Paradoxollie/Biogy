@@ -1,4 +1,6 @@
-export default {
+import { extendLesson } from '../extendLesson';
+import unit from '../cases/t10-technologies-vegetales.js';
+export default extendLesson({
   version: 2,
   id: "t10-technologies-vegetales",
   duration: "35 à 45 min",
@@ -40,7 +42,7 @@ export default {
         blocks: [
           {
             type: "p",
-            text: "La micropropagation multiplie des végétaux à partir de tissus d’un pied d’origine. Les descendants issus des divisions cellulaires constituent une lignée clonale, avec une variation possible. Les semis issus de reproduction sexuée regroupent des combinaisons génétiques nouvelles.",
+            text: "La micropropagation multiplie des végétaux à partir de tissus d’un pied d’origine. Les descendants issus des divisions cellulaires constituent une **lignée clonale**, avec une variation possible. Les semis issus de reproduction sexuée regroupent des combinaisons génétiques nouvelles.",
           },
           {
             type: "table",
@@ -140,30 +142,60 @@ export default {
     ],
     quiz: [
       {
-        question: "Que montre l’apparition d’un bourgeon organisé ?",
-        choices: ["La formation d’un organe", "Une reproduction sexuée certaine", "Un patrimoine génétique nouveau"],
-        answer: 0,
-        explanation: "On observe une étape d’organogenèse.",
+        question: "Que montre directement l’image d’un bourgeon organisé en formation sur une branche ?",
+        choices: ["La mise en place d’organes végétaux", "Une reproduction sexuée certaine", "L’apparition d’un nouveau patrimoine génétique"],
+        answer: 0, studyPart: 1, questionType: 'donnees',
+        hints: ["", "La présence d’un bourgeon ne permet pas de savoir si une fécondation a eu lieu.", "L’apparition d’une structure différenciée peut mobiliser le patrimoine génétique déjà présent."],
+        explanation: "Un bourgeon organisé est un indice de formation d’organes. La seule augmentation de masse ne suffirait pas à le montrer.",
       },
       {
-        question: "Une lignée clonale est issue…",
-        choices: [
-          "De croisements entre plusieurs pieds",
-          "De la multiplication végétative d’un pied",
-          "De semis obligatoirement différents",
-        ],
-        answer: 1,
+        question: "Dans un verger, quelle origine commune définit ici une lignée clonale ?",
+        choices: ["Des croisements entre plusieurs pieds distincts", "La multiplication végétative d’un même pied", "Des semis de graines issues de plusieurs croisements"],
+        answer: 1, studyPart: 2, questionType: 'notions',
+        hints: ["Des croisements réunissent généralement des informations génétiques de deux parents.", "", "Un semis fait intervenir une graine. Cela ne définit pas la filiation clonale demandée ici."],
         explanation: "Le terme clonal décrit l’origine commune par multiplication végétative.",
       },
       {
-        question: "Quel document permet de comparer des taux ?",
-        choices: [
-          "Les seuls nombres finaux",
-          "Le nom du technicien",
-          "Les effectifs initiaux et le nombre de réussites définies identiquement",
-        ],
-        answer: 2,
+        question: "Deux groupes sont suivis pendant la même durée. Quelles données permettent de comparer leurs taux de réussite ?",
+        choices: ["Les seuls nombres finaux", "Les seules durées de suivi", "Les effectifs initiaux et le nombre de réussites définies identiquement"],
+        answer: 2, studyPart: 4, questionType: 'demarche',
+        hints: ["Deux groupes peuvent aboutir au même effectif final avec des effectifs de départ différents.", "Une durée commune facilite une comparaison. Elle ne donne aucun effectif.", ""],
         explanation: "Le numérateur et le dénominateur doivent correspondre à la même définition pour les cohortes comparées.",
+      },
+      {
+        question: "Une cellule nucléée de feuille et une cellule nucléée de racine du même arbre ont des fonctions différentes. Quelle explication convient souvent ?",
+        choices: ["Elles expriment des ensembles de gènes différents", "Une seule possède un patrimoine génétique", "Elles possèdent nécessairement des codes génétiques différents"],
+        answer: 0, studyPart: 3, questionType: 'mecanismes',
+        hints: ["", "Les cellules nucléées d’une feuille et d’une racine possèdent toutes deux de l’ADN.", "Le code génétique établit la correspondance entre codons et acides aminés. Il ne suffit pas à expliquer la spécialisation."],
+        explanation: "La spécialisation dépend notamment des gènes exprimés. Le patrimoine nucléaire est en général partagé.",
+      },
+      {
+        question: "Deux arbres d’une même lignée clonale ont des hauteurs différentes. Quelle conclusion est prudente ?",
+        choices: ["Ils descendent forcément de lignées différentes", "Le milieu peut contribuer à la différence", "Leur hauteur ne dépend que de leurs gènes"],
+        answer: 1, studyPart: 3, questionType: 'donnees',
+        hints: ["Une différence de taille peut apparaître entre deux individus de la même lignée.", "", "La hauteur dépend aussi des conditions de développement et de l’âge."],
+        explanation: "Un caractère observable dépend aussi des conditions de vie. Une différence de hauteur seule ne démontre pas une différence génétique.",
+      },
+      {
+        question: "Quel relevé renseigne directement sur la répartition des lignées dans un verger ?",
+        choices: ["La masse totale de la récolte", "La hauteur moyenne des arbres", "Le nombre d’arbres de chaque lignée"],
+        answer: 2, studyPart: 4, questionType: 'demarche',
+        hints: ["La production totale ne dit pas combien d’arbres appartiennent à chaque lignée.", "Une même moyenne de hauteur peut correspondre à différentes répartitions.", ""],
+        explanation: "Les effectifs par lignée permettent de voir si l’une domine ou si plusieurs sont également représentées.",
+      },
+      {
+        question: "Une collection compte 12 individus A, 3 B et 5 C. Quelle part représente A ?",
+        choices: ["60 %", "12 %", "75 %"],
+        answer: 0, studyPart: 4, questionType: 'calculs',
+        hints: ["", "12 désigne les individus de la lignée A. Additionne d’abord les effectifs des trois lignées.", "Les trois lignées A, B et C entrent dans le dénominateur."],
+        explanation: "La collection réunit 20 individus. Le rapport 12/20 vaut 0,6.",
+      },
+      {
+        question: "Un verger passe de 20 à 40 arbres en ajoutant des individus de lignées déjà présentes. Quelle grandeur reste identique ?",
+        choices: ["L’effectif total", "Le nombre de lignées représentées", "L’effectif de chaque lignée"],
+        answer: 1, studyPart: 4, questionType: 'donnees',
+        hints: ["Le nombre total d’arbres est passé de 20 à 40.", "", "Au moins une lignée compte des individus supplémentaires."],
+        explanation: "Le nombre d’individus augmente, mais aucune nouvelle lignée ne rejoint l’inventaire.",
       },
     ],
     selfCheck: [
@@ -178,4 +210,4 @@ export default {
       },
     ],
   },
-};
+}, unit);

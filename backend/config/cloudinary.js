@@ -29,9 +29,9 @@ const uploadToCloudinary = (fileBuffer, options = {}) => {
 };
 
 // Optionnel : Fonction helper pour supprimer des fichiers
-const deleteFromCloudinary = (publicId) => {
+const deleteFromCloudinary = (publicId, fileType = 'image') => {
     return new Promise((resolve, reject) => {
-        cloudinary.uploader.destroy(publicId, (error, result) => {
+        cloudinary.uploader.destroy(publicId, { resource_type: fileType === 'video' ? 'video' : 'image' }, (error, result) => {
             if (error) {
                 return reject(error);
             }
@@ -45,4 +45,4 @@ module.exports = {
     cloudinary, 
     uploadToCloudinary,
     deleteFromCloudinary
-}; 
+};

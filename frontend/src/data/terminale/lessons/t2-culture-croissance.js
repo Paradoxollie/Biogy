@@ -1,6 +1,8 @@
+import { extendLesson } from '../extendLesson';
+import unit from '../cases/t2-culture-croissance.js';
 import chart from '../../../assets/courses/terminale/croissance-levure.png';
 
-export default {
+export default extendLesson({
   version: 2,
   id: "t2-culture-croissance",
   duration: "35 à 45 min, travail guidé compris",
@@ -22,7 +24,7 @@ export default {
         blocks: [
           {
             type: "p",
-            text: "Dans un milieu non renouvelé, une phase de latence peut précéder une phase exponentielle. Pendant la phase exponentielle idéale, des durées égales correspondent à un même facteur multiplicatif. Le nombre ajouté par intervalle augmente donc lui aussi. Une phase stationnaire puis éventuellement un déclin peuvent suivre."
+            text: "Dans un milieu non renouvelé, une phase de latence peut précéder une phase exponentielle. Pendant la phase exponentielle idéale, des durées égales correspondent à un même **facteur multiplicatif**. Le nombre ajouté par intervalle augmente donc lui aussi. Une phase stationnaire puis éventuellement un déclin peuvent suivre."
           },
           {
             type: "p",
@@ -161,31 +163,67 @@ export default {
     ],
     quiz: [
       {
-        question: "Sur quel intervalle estimer un temps de génération représentatif ?",
-        choices: [
-          "Le plateau",
-          "La phase exponentielle",
-          "La seule première mesure"
-        ],
-        answer: 1,
-        explanation: "Le temps de génération s’interprète sur une phase de croissance exponentielle identifiée."
+        question: "Deux jardins botaniques publient chaque année le nombre de visiteurs de leurs serres. Sur le graphique, quelle information faut-il pour interpréter les écarts entre les points ?",
+        choices: ["La hauteur du dernier point de chaque série", "Les dates et la graduation des deux axes", "La première valeur pour un seul jardin"],
+        answer: 1, studyPart: 5, questionType: 'demarche',
+        hints: ["La hauteur finale seule ne décrit pas l’évolution entre deux dates.", "", "Avec une seule valeur, plusieurs évolutions différentes restent possibles."],
+        explanation: "Les dates indiquent la durée entre deux relevés. La graduation détermine comment interpréter une même distance sur la figure.",
       },
       {
-        question: "Passer de 5 à 40 correspond à…",
-        choices: [
-          "8 doublements",
-          "4 doublements",
-          "3 doublements"
-        ],
-        answer: 2,
-        explanation: "5 → 10 → 20 → 40 représente trois doublements."
-      }
+        question: "Le nombre de planches d’un herbier numérisées par le lycée passe de 5 à 40. Le total double chaque mois. Combien de mois séparent les deux relevés ?",
+        choices: ["8 mois", "4 mois", "3 mois"],
+        answer: 2, studyPart: 4, questionType: 'calculs',
+        hints: ["8 est ici le facteur global. Il ne compte pas le nombre de mois.", "Écris la suite des valeurs, puis compte les intervalles entre elles.", ""],
+        explanation: "On passe de 5 à 10, puis à 20, puis à 40 planches. Ces quatre relevés délimitent trois intervalles mensuels.",
+      },
+      {
+        question: "Le nombre de planches classées dans un herbier scolaire vaut successivement 80, 120, 160 et 200 lors des bilans de juin. Quelle relation se répète ?",
+        choices: ["Un facteur 1,5", "Un gain de 40", "Une hausse de 40 %"],
+        answer: 1, studyPart: 4, questionType: 'donnees',
+        hints: ["Ce facteur convient entre les deux premières dates seulement.", "", "Une hausse de 40 % sur 80 donnerait une augmentation de 32."],
+        explanation: "Chaque différence est 40. Le rapport 120/80 diffère de 160/120.",
+      },
+      {
+        question: "Quel facteur correspond à une hausse de 25 % ?",
+        choices: ["1,25", "0,25", "2,5"],
+        answer: 0, studyPart: 4, questionType: 'calculs',
+        hints: ["", "Le nombre 0,25 représente seulement la fraction ajoutée à la valeur de départ.", "Un facteur 2,5 correspondrait à une valeur finale de 250 % de la valeur initiale."],
+        explanation: "On conserve la valeur initiale, soit 100 %, et on ajoute 25 %. Le total atteint 125 % de la base.",
+      },
+      {
+        question: "Sur une échelle logarithmique, 2 et 20 sont séparés d’un pas. Quelle valeur est un pas au-dessus de 20 ?",
+        choices: ["38", "40", "200"],
+        answer: 2, studyPart: 5, questionType: 'calculs',
+        hints: ["Tu as ajouté l’écart numérique de 18 comme sur un axe linéaire.", "Le pas de 2 à 20 correspond à un facteur dix.", ""],
+        explanation: "Un pas multiplie ici la valeur par 10. Le pas suivant fait donc passer de 20 à 200.",
+      },
+      {
+        question: "Un jardin botanique recense 100, puis 120, puis 125 espèces à trois dates espacées d’un an. Comment évolue le nombre d’espèces recensées ?",
+        choices: ["Une baisse la seconde année", "Une hausse qui ralentit", "Une hausse à vitesse constante"],
+        answer: 1, studyPart: 4, questionType: 'donnees',
+        hints: ["125 reste supérieur à 120. Ce qui diminue est l’écart entre deux années.", "", "Compare les deux écarts successifs, 20 puis 5."],
+        explanation: "Les écarts sont +20 puis +5. Ils sont positifs, mais le second est plus petit.",
+      },
+      {
+        question: "Un modèle tiré des années 1 à 4 sert à estimer l’année 8. Comment qualifier cette estimation ?",
+        choices: ["Extrapolation", "Interpolation", "Mesure directe"],
+        answer: 0, studyPart: 5, questionType: 'notions',
+        hints: ["", "Une interpolation donne une estimation entre des valeurs déjà disponibles.", "Le chiffre de l’année 8 vient d’un modèle appliqué hors de la période observée."],
+        explanation: "L’année 8 se trouve en dehors de l’intervalle observé. La prévision dépend de la poursuite supposée du modèle.",
+      },
+      {
+        question: "Deux effectifs sont multipliés par trois, l’un en un an, l’autre en cinq ans. Quel énoncé est justifié ?",
+        choices: ["Le gain annuel moyen est forcément identique", "Les gains absolus sont forcément identiques", "Le même facteur global porte sur des durées différentes"],
+        answer: 2, studyPart: 4, questionType: 'donnees',
+        hints: ["Il faudrait connaître les valeurs de départ et la répartition des variations au cours du temps.", "Multiplier deux valeurs différentes par trois peut donner des gains différents.", ""],
+        explanation: "Le facteur global ne donne à lui seul ni la durée ni les valeurs initiales. Le rythme annuel doit tenir compte du temps écoulé.",
+      },
     ],
     sources: [
       {
         title: "Programme de Terminale STL · T2",
-        url: "https://cache.media.education.gouv.fr/file/SPE8_MENJ_25_7_2019/16/5/spe260_annexe2_1159165.pdf#page=22"
+        url: "https://eduscol.education.gouv.fr/sites/default/files/document/spe260annexe21159165pdf-82701.pdf#page=22"
       }
     ]
   }
-};
+}, unit);

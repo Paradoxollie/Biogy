@@ -1,13 +1,14 @@
 import { img } from '../media';
 import brassageInter from '../../../assets/courses/premiere/bb2-5-transmission-caracteres/brassage-inter.webp';
 import brassageIntra from '../../../assets/courses/premiere/bb2-5-transmission-caracteres/brassage-intra.webp';
+import brassageIntra720 from '../../../assets/courses/premiere/bb2-5-transmission-caracteres/brassage-intra-720.webp';
 import arbreAlbinisme from '../../../assets/courses/premiere/bb2-5-transmission-caracteres/arbre-albinisme.webp';
 import arbreHemophilie from '../../../assets/courses/premiere/bb2-5-transmission-caracteres/arbre-hemophilie.webp';
 import arbreHuntington from '../../../assets/courses/premiere/bb2-5-transmission-caracteres/arbre-huntington.webp';
 
 const IMG = {
   inter: img(brassageInter, 'Schéma du brassage interchromosomique pour deux paires de chromosomes portant les gènes A et B : deux dispositions équiprobables des paires en métaphase I donnent quatre types de gamètes, (A/ ; B/), (a/ ; b/), (A/ ; b/) et (a/ ; B/), chacun représentant 25 % des gamètes.', 'schema', 1400, 840),
-  intra: img(brassageIntra, 'Schéma du brassage intrachromosomique : appariement de deux chromosomes homologues portant A et B ou a et b, chiasma et crossing-over entre chromatides non sœurs, puis quatre gamètes : deux parentaux (A B) et (a b), deux recombinés (A b) et (a B).', 'schema', 1400, 840),
+  intra: img(brassageIntra, 'Schéma du brassage intrachromosomique : appariement de deux chromosomes homologues portant A et B ou a et b, chiasma et crossing-over entre chromatides non sœurs, puis quatre gamètes : deux parentaux (A B) et (a b), deux recombinés (A b) et (a B).', 'schema', 1400, 840, brassageIntra720),
   albinisme: img(arbreAlbinisme, 'Arbre généalogique sur trois générations : deux parents sains ont une fille atteinte (II-4) ; leur fils sain II-2 et son épouse saine II-1 ont un fils atteint (III-2).', 'schema', 1300, 760),
   hemophilie: img(arbreHemophilie, 'Arbre généalogique sur trois générations : seuls des garçons sont atteints (II-2 et III-3), nés de mères saines ; le fils de l’homme atteint II-2 est sain.', 'schema', 1300, 760),
   huntington: img(arbreHuntington, 'Arbre généalogique sur trois générations : le caractère est présent à chaque génération, chez des hommes et des femmes ; chaque personne atteinte a un parent atteint, et le père atteint I-1 a un fils atteint II-4.', 'schema', 1300, 760),
@@ -20,7 +21,7 @@ const lesson = {
   hook: {
     image: IMG.intra,
     question: 'Pourquoi des frères et sœurs, nés des mêmes parents, ne se ressemblent-ils jamais parfaitement ?',
-    text: 'Chaque enfant reçoit la moitié des chromosomes de chacun de ses parents, mais jamais la même moitié : la méiose mélange les allèles, puis la fécondation associe au hasard deux gamètes uniques. Dans ce chapitre, tu apprends à expliquer cette diversité par des dessins, puis à lire un arbre généalogique comme le font les généticiens pour comprendre comment une maladie se transmet dans une famille.',
+    text: 'Deux enfants d’une même famille peuvent recevoir des combinaisons différentes d’allèles. Comment la méiose et la fécondation expliquent-elles cette diversité ? Dans ce chapitre, tu construis un tableau de croisement puis tu lis un arbre généalogique pour discuter la transmission d’un caractère.',
   },
   objectives: [
     'Expliquer par un dessin comment la méiose réalise un brassage interchromosomique et un brassage intrachromosomique.',
@@ -153,6 +154,19 @@ const lesson = {
               ['Mère : X^h^ (1/2)', 'X^H^X^h^ : fille conductrice, saine (1/4)', 'X^h^Y : garçon hémophile (1/4)'],
             ],
           },
+          { type: 'explore', model: 'inheritance', title: 'Quatre cases pour une probabilité', instruction: 'Choisis les génotypes des deux parents pour un caractère autosomique. Lis les gamètes du parent 1 en ligne et ceux du parent 2 en colonne.' },
+          {
+            type: 'critique',
+            title: 'Un tableau à quatre cases n’annonce pas quatre naissances',
+            context: 'On étudie un caractère autosomique dans un modèle où les deux parents sont Aa. Chaque parent transmet A ou a avec la même probabilité. Les événements sont indépendants d’une naissance à l’autre.',
+            claim: 'Le premier enfant est aa. Les trois suivants ne pourront donc pas être aa.',
+            prompt: 'Que représentent les quatre cases du tableau de croisement ?',
+            analysis: [
+              'Les cases décrivent les quatre associations équiprobables pour **une** fécondation. L’association aa occupe une case sur quatre.',
+              'Le tableau est réutilisable à chaque naissance. Aucun résultat n’est retiré des possibilités une fois qu’il s’est produit. Sur quatre naissances, le nombre d’individus aa peut donc varier.',
+            ],
+            rewrite: 'Pour chaque naissance de ce modèle, la probabilité d’obtenir aa est de 1/4. Le résultat de la première naissance ne modifie pas cette probabilité.',
+          },
           {
             type: 'retenir',
             items: [
@@ -179,10 +193,10 @@ const lesson = {
           },
           {
             type: 'steps',
-            title: 'Méthode : identifier le mode de transmission',
+            title: 'Méthode pour lire un arbre dans le modèle mendélien simple',
             items: [
-              { title: 'L’allèle est-il dominant ou récessif ?', text: 'Si deux parents **non atteints** ont un enfant **atteint**, l’allèle responsable est **récessif** : chaque parent le portait sans l’exprimer. Si deux parents atteints ont un enfant non atteint, l’allèle est dominant. Un caractère présent à chaque génération, chaque atteint ayant un parent atteint, suggère un allèle dominant.' },
-              { title: 'Le gène est-il porté par un autosome ou par le chromosome X ?', text: 'Teste l’hypothèse « gène porté par X ». Pour un allèle **récessif lié à X** : une fille atteinte a forcément un père atteint, et les garçons atteints sont bien plus nombreux. Une **transmission de père à fils** exclut un gène porté par X, car un père transmet son chromosome Y à ses fils. Si l’hypothèse X est contredite, le gène est **autosomique**.' },
+              { title: 'L’allèle est-il dominant ou récessif ?', text: 'Dans ces exercices, on suppose qu’un seul gène intervient, qu’il n’y a pas de nouvelle mutation et que le caractère attendu se manifeste toujours. Pour un gène autosomique en dominance complète, deux parents non atteints ayant un enfant atteint orientent vers un allèle récessif. Deux parents atteints ayant un enfant non atteint orientent vers un allèle dominant. Un caractère présent à chaque génération, chaque atteint ayant un parent atteint, suggère un allèle dominant.' },
+              { title: 'Le gène est-il porté par un autosome ou par le chromosome X ?', text: 'Teste l’hypothèse « gène porté par X ». Pour un allèle **récessif lié à X** : une fille atteinte a forcément un père atteint, et les garçons atteints sont bien plus nombreux. Une **transmission de père à fils** exclut un gène porté par X, car un père transmet son chromosome Y à ses fils. Attention, un père et un fils atteints peuvent aussi l’être pour des raisons indépendantes. Vérifie la transmission de l’allèle avec les autres individus de l’arbre.' },
               { title: 'Écrire les génotypes', text: 'Commence par les personnes dont le génotype est certain (les atteints pour un caractère récessif), puis remonte aux parents et descends aux enfants.' },
               { title: 'Calculer un risque', text: 'Utilise un tableau de croisement à partir des génotypes des parents ; si un génotype est incertain, multiplie les probabilités.' },
             ],
@@ -204,9 +218,9 @@ const lesson = {
           {
             type: 'retenir',
             items: [
-              'Deux parents sains qui ont un enfant atteint → allèle **récessif**.',
+              'Dans le modèle autosomique simple, un enfant atteint né de deux parents non atteints oriente vers un allèle **récessif**.',
               'Une fille atteinte dont le père est sain → pour un allèle récessif, le gène n’est **pas lié à X** : il est **autosomique**.',
-              'Une transmission **père → fils** exclut un gène porté par le chromosome X.',
+              'Une transmission directe démontrée **père → fils** exclut une localisation sur la partie spécifique du chromosome X.',
               'On argumente en citant les individus, puis on écrit les génotypes et on calcule les risques avec un tableau de croisement.',
             ],
           },
@@ -227,10 +241,10 @@ const lesson = {
           { label: 'Document 1', title: 'Brassage interchromosomique', image: IMG.inter, caption: 'Les deux dispositions possibles en métaphase I.' },
         ],
         questions: [
-          { text: 'Explique pourquoi les deux dispositions de la métaphase I ont la même probabilité.', answer: 'L’orientation de chaque paire de chromosomes homologues sur le plan équatorial est aléatoire et indépendante de celle de l’autre paire : le chromosome portant B a autant de chances de se placer du même côté que celui portant A que du côté opposé.' },
-          { text: 'Écris les génotypes des gamètes obtenus et leurs proportions.', answer: 'Quatre types de gamètes : (A/ ; B/), (a/ ; b/), (A/ ; b/) et (a/ ; B/), chacun dans la proportion de 1/4 (25 %).' },
+          { text: 'Explique pourquoi les deux dispositions de la métaphase I ont la même probabilité.', hint: 'Une origine parentale impose-t-elle une orientation vers un pôle donné dans le modèle de répartition au hasard ?', answer: 'L’orientation de chaque paire de chromosomes homologues sur le plan équatorial est aléatoire et indépendante de celle de l’autre paire : le chromosome portant B a autant de chances de se placer du même côté que celui portant A que du côté opposé.' },
+          { text: 'Écris les génotypes des gamètes obtenus et leurs proportions.', hint: 'Suis un exemplaire de chaque paire vers un même pôle. Répète le raisonnement pour les deux orientations du dessin.', answer: 'Quatre types de gamètes : (A/ ; B/), (a/ ; b/), (A/ ; b/) et (a/ ; B/), chacun dans la proportion de 1/4 (25 %).' },
           { text: 'Réalise le même dessin pour un individu (A//a ; B//b ; D//d), les trois gènes étant sur trois paires différentes. Combien de types de gamètes obtiens-tu ?', hint: 'Combien de dispositions différentes des trois paires sont possibles en métaphase I ?', answer: 'Il existe 4 dispositions possibles des trois paires, chacune donnant deux types de gamètes : on obtient 2^3^ = 8 types de gamètes : (A/ ; B/ ; D/), (A/ ; B/ ; d/), (A/ ; b/ ; D/), (A/ ; b/ ; d/), (a/ ; B/ ; D/), (a/ ; B/ ; d/), (a/ ; b/ ; D/), (a/ ; b/ ; d/), chacun dans la proportion de 1/8.' },
-          { text: 'Calcule le nombre de combinaisons de chromosomes possibles dans les gamètes humains, puis le nombre de cellules-œufs différentes que peut produire un couple, sans tenir compte des crossing-over.', answer: '2^23^ = 8 388 608, soit environ 8,4 millions de combinaisons par parent. Pour un couple : 8,4 millions × 8,4 millions ≈ 7 × 10^13^, soit environ 70 000 milliards de cellules-œufs génétiquement différentes.' },
+          { text: 'Calcule le nombre de combinaisons de chromosomes possibles dans les gamètes humains, puis le nombre de cellules-œufs différentes que peut produire un couple, sans tenir compte des crossing-over.', hint: 'Chaque paire apporte deux choix possibles. Une fois le calcul fait pour un gamète, combien de couples de gamètes peut-on former ?', answer: '2^23^ = 8 388 608, soit environ 8,4 millions de combinaisons par parent. Pour un couple : 8,4 millions × 8,4 millions ≈ 7 × 10^13^, soit environ 70 000 milliards de cellules-œufs génétiquement différentes.' },
         ],
       },
       {
@@ -243,10 +257,10 @@ const lesson = {
           { label: 'Document 3', title: 'Une donnée de comptage', text: 'Dans l’ensemble des méioses de cet individu, on estime qu’un crossing-over se produit entre les gènes A et B dans 20 % des cellules. Chaque crossing-over ne concerne que deux des quatre chromatides de la paire.' },
         ],
         questions: [
-          { text: 'Sans crossing-over, quels types de gamètes cet individu produit-il ?', answer: 'Seulement deux types de gamètes parentaux, en proportions égales : (A B/) et (a b/).' },
+          { text: 'Sans crossing-over, quels types de gamètes cet individu produit-il ?', hint: 'Recopie les associations d’allèles déjà présentes sur chacun des deux chromosomes homologues.', answer: 'Seulement deux types de gamètes parentaux, en proportions égales : (A B/) et (a b/).' },
           { text: 'Dessine la paire de chromosomes en prophase I avec un chiasma entre A et B, puis les quatre chromatides après le crossing-over.', hint: 'Les chromatides sœurs d’un même chromosome sont identiques avant l’échange.', answer: 'Avant l’échange : deux chromatides A B (chromosome 1) et deux chromatides a b (chromosome 2). Au chiasma, une chromatide A B et une chromatide a b échangent leur segment portant B ou b. Après l’échange : A B, A b, a B, a b. Compare avec le document 2.' },
-          { text: 'Quelle proportion de gamètes recombinés une cellule ayant réalisé ce crossing-over produit-elle ?', answer: 'Elle produit quatre gamètes : deux parentaux (A B/) et (a b/), et deux recombinés (A b/) et (a B/), soit 2 sur 4 = 50 % de gamètes recombinés.' },
-          { text: 'À l’aide du document 3, calcule le pourcentage de gamètes recombinés produits par cet individu.', answer: 'Seules 20 % des méioses comportent un crossing-over entre A et B, et elles donnent 50 % de gamètes recombinés : 20 % × 0,5 = 10 % de gamètes recombinés (5 % (A b/) et 5 % (a B/)) ; les 90 % restants sont parentaux (45 % (A B/) et 45 % (a b/)).' },
+          { text: 'Quelle proportion de gamètes recombinés une cellule ayant réalisé ce crossing-over produit-elle ?', hint: 'Sur les quatre chromatides du dessin, combien participent à l’échange représenté ?', answer: 'Elle produit quatre gamètes : deux parentaux (A B/) et (a b/), et deux recombinés (A b/) et (a B/), soit 2 sur 4 = 50 % de gamètes recombinés.' },
+          { text: 'À l’aide du document 3, calcule le pourcentage de gamètes recombinés produits par cet individu.', hint: 'Le dénominateur est l’ensemble des gamètes du document, y compris ceux provenant des cellules sans échange entre les deux repères.', answer: 'Seules 20 % des méioses comportent un crossing-over entre A et B, et elles donnent 50 % de gamètes recombinés : 20 % × 0,5 = 10 % de gamètes recombinés (5 % (A b/) et 5 % (a B/)) ; les 90 % restants sont parentaux (45 % (A B/) et 45 % (a b/)).' },
         ],
       },
       {
@@ -258,10 +272,10 @@ const lesson = {
           { label: 'Document 4', title: 'Une famille touchée par l’hémophilie A', image: IMG.hemophilie, caption: 'Arbre généalogique.' },
         ],
         questions: [
-          { text: 'L’allèle responsable de l’hémophilie est-il dominant ou récessif ? Justifie à partir de l’arbre.', answer: 'II-2 est atteint alors que ses parents I-1 et I-2 sont sains : l’allèle responsable est récessif. On le note h, l’allèle normal H.' },
-          { text: 'Relève deux observations de l’arbre compatibles avec un gène porté par le chromosome X.', answer: 'Seuls des garçons sont atteints (II-2 et III-3), et tous sont nés de mères saines (I-2 et II-5), qui sont donc conductrices. De plus, le fils de l’homme atteint II-2 (III-2) est sain : il n’y a pas de transmission de père à fils.' },
+          { text: 'L’allèle responsable de l’hémophilie est-il dominant ou récessif ? Justifie à partir de l’arbre.', hint: 'Cherche une génération où le caractère apparaît chez un enfant alors que les deux parents sont représentés sans le caractère.', answer: 'II-2 est atteint alors que ses parents I-1 et I-2 sont sains : l’allèle responsable est récessif. On le note h, l’allèle normal H.' },
+          { text: 'Relève deux observations de l’arbre compatibles avec un gène porté par le chromosome X.', hint: 'Observe à la fois la répartition des symboles et les liens entre les pères et leurs fils dans cet arbre.', answer: 'Seuls des garçons sont atteints (II-2 et III-3), et tous sont nés de mères saines (I-2 et II-5), qui sont donc conductrices. De plus, le fils de l’homme atteint II-2 (III-2) est sain : il n’y a pas de transmission de père à fils.' },
           { text: 'Écris les génotypes de I-2, II-2, II-5, III-1 et III-2.', hint: 'Un garçon reçoit son chromosome X de sa mère et son Y de son père.', answer: 'I-2 : X^H^X^h^ (conductrice, elle a transmis X^h^ à II-2). II-2 : X^h^Y. II-5 : X^H^X^h^ (elle a un fils atteint, III-3, dont le X vient d’elle). III-1 : X^H^X^h^ (elle a forcément reçu le X^h^ de son père II-2) : conductrice. III-2 : X^H^Y (il a reçu Y de son père et X^H^ de sa mère II-1).' },
-          { text: 'II-5 et II-6 attendent un nouvel enfant. Quelle est la probabilité qu’il soit un garçon hémophile ? Si l’on sait que c’est un garçon, quelle est la probabilité qu’il soit hémophile ?', answer: 'Croisement X^H^X^h^ × X^H^Y : 1/4 X^H^X^H^, 1/4 X^H^X^h^, 1/4 X^H^Y, 1/4 X^h^Y. La probabilité d’un garçon hémophile est de 1/4. Si l’on sait que c’est un garçon, il reçoit X^H^ ou X^h^ de sa mère avec la même probabilité : 1/2.' },
+          { text: 'II-5 et II-6 attendent un nouvel enfant. Quelle est la probabilité qu’il soit un garçon hémophile ? Si l’on sait que c’est un garçon, quelle est la probabilité qu’il soit hémophile ?', hint: 'Dessine toutes les branches du croisement du modèle. Pour la seconde question, ne garde que celles correspondant aux garçons.', answer: 'Croisement X^H^X^h^ × X^H^Y : 1/4 X^H^X^H^, 1/4 X^H^X^h^, 1/4 X^H^Y, 1/4 X^h^Y. La probabilité d’un garçon hémophile est de 1/4. Si l’on sait que c’est un garçon, il reçoit X^H^ ou X^h^ de sa mère avec la même probabilité : 1/2.' },
         ],
       },
       {
@@ -273,10 +287,10 @@ const lesson = {
           { label: 'Document 5', title: 'Une famille touchée par la maladie de Huntington', image: IMG.huntington, caption: 'Arbre généalogique (personnes atteintes identifiées à l’âge adulte).' },
         ],
         questions: [
-          { text: 'Montre que l’hypothèse d’un allèle dominant est la plus probable.', answer: 'Chaque personne atteinte (II-2, II-4, III-1, III-3, III-4) a un parent atteint, et la maladie est présente à chaque génération. Si l’allèle était récessif, les conjoints sains venus d’autres familles (I-2, II-1, II-5) devraient tous être porteurs, ce qui est très improbable pour une maladie rare. L’allèle responsable est donc dominant.' },
-          { text: 'Le gène peut-il être porté par le chromosome X ? Justifie avec un individu précis.', answer: 'Non : I-1, homme atteint, a un fils atteint (II-4), et II-4 a lui aussi un fils atteint (III-4). Or un père transmet son chromosome Y, et non son X, à ses fils : une transmission de père à fils exclut un gène porté par X. Le gène est autosomique, ce que confirme sa localisation sur le chromosome 4.' },
-          { text: 'Écris les génotypes de I-1, I-2, II-4 et III-5, en notant H l’allèle de la maladie et h l’allèle normal.', answer: 'I-2 et III-5, sains : (h//h). I-1 est atteint et a des enfants sains (II-3) : il est hétérozygote (H//h). II-4, atteint, a une mère saine (h//h) : il a reçu h d’elle, il est donc (H//h).' },
-          { text: 'Quelle est la probabilité que le futur enfant de III-3 (atteint) et d’une conjointe saine soit porteur de l’allèle de la maladie ?', answer: 'III-3 est (H//h), car sa mère II-2 est atteinte et son père II-1 sain (h//h). Croisement (H//h) × (h//h) : 1/2 (H//h) et 1/2 (h//h). La probabilité est de 1/2, à chaque naissance.' },
+          { text: 'Montre que l’hypothèse d’un allèle dominant est la plus probable.', hint: 'Vérifie si les individus représentés avec le caractère ont aussi un parent concerné. Pourquoi l’arbre seul appelle-t-il une hypothèse ?', answer: 'Chaque personne atteinte (II-2, II-4, III-1, III-3, III-4) a un parent atteint, et la maladie est présente à chaque génération. Si l’allèle était récessif, les conjoints sains venus d’autres familles (I-2, II-1, II-5) devraient tous être porteurs, ce qui est très improbable pour une maladie rare. L’allèle responsable est donc dominant.' },
+          { text: 'Le gène peut-il être porté par le chromosome X ? Justifie avec un individu précis.', hint: 'Repère une transmission entre un père et son fils. Quel chromosome le père transmet-il à son fils dans le modèle ?', answer: 'Non : I-1, homme atteint, a un fils atteint (II-4), et II-4 a lui aussi un fils atteint (III-4). Or un père transmet son chromosome Y, et non son X, à ses fils : une transmission de père à fils exclut un gène porté par X. Le gène est autosomique, ce que confirme sa localisation sur le chromosome 4.' },
+          { text: 'Écris les génotypes de I-1, I-2, II-4 et III-5, en notant H l’allèle de la maladie et h l’allèle normal.', hint: 'Commence par le génotype qui ne laisse aucun choix dans le modèle, puis remonte aux allèles possibles des parents.', answer: 'I-2 et III-5, sains : (h//h). I-1 est atteint et a des enfants sains (II-3) : il est hétérozygote (H//h). II-4, atteint, a une mère saine (h//h) : il a reçu h d’elle, il est donc (H//h).' },
+          { text: 'Quelle est la probabilité que le futur enfant de III-3 (atteint) et d’une conjointe saine soit porteur de l’allèle de la maladie ?', hint: 'Utilise le génotype de III-3 établi à partir de ses parents. La question porte sur la transmission de l’allèle.', answer: 'III-3 est (H//h), car sa mère II-2 est atteinte et son père II-1 sain (h//h). Croisement (H//h) × (h//h) : 1/2 (H//h) et 1/2 (h//h). La probabilité est de 1/2, à chaque naissance.' },
         ],
       },
       {
@@ -289,8 +303,8 @@ const lesson = {
         ],
         questions: [
           { text: 'Quels sont les génotypes possibles de II-3 ? Avec quelles probabilités ?', hint: 'Ses parents sont (A//a) × (A//a), et l’on sait qu’elle n’est pas atteinte.', answer: 'Ses parents sont (A//a) × (A//a) : un enfant est (A//A) avec une probabilité de 1/4, (A//a) de 1/2, (a//a) de 1/4. Comme II-3 n’est pas atteinte, on ne garde que les cas (A//A) et (A//a) : (A//A) avec une probabilité de 1/3 et (A//a) avec une probabilité de 2/3.' },
-          { text: 'Son conjoint est hétérozygote (A//a). Calcule la probabilité que leur enfant soit atteint.', answer: 'L’enfant ne peut être atteint que si II-3 est (A//a), probabilité 2/3. Dans ce cas, le croisement (A//a) × (A//a) donne 1/4 d’enfants (a//a). Probabilité totale : 2/3 × 1/4 = 1/6.' },
-          { text: 'Et si son conjoint est issu d’une famille sans albinisme, et considéré comme (A//A) ?', answer: 'Un parent (A//A) transmet toujours A : l’enfant reçoit au moins un allèle A et ne peut pas être atteint. La probabilité est nulle ; l’enfant peut seulement être porteur (A//a).' },
+          { text: 'Son conjoint est hétérozygote (A//a). Calcule la probabilité que leur enfant soit atteint.', hint: 'Distingue la probabilité que la première personne porte l’allèle et la probabilité de transmission par les deux parents.', answer: 'L’enfant ne peut être atteint que si II-3 est (A//a), probabilité 2/3. Dans ce cas, le croisement (A//a) × (A//a) donne 1/4 d’enfants (a//a). Probabilité totale : 2/3 × 1/4 = 1/6.' },
+          { text: 'Et si son conjoint est issu d’une famille sans albinisme, et considéré comme (A//A) ?', hint: 'Prends le génotype proposé comme hypothèse de calcul. L’absence de cas connus ne suffit pas à elle seule à l’établir.', answer: 'Un parent (A//A) transmet toujours A : l’enfant reçoit au moins un allèle A et ne peut pas être atteint. La probabilité est nulle ; l’enfant peut seulement être porteur (A//a).' },
         ],
       },
     ],
@@ -339,14 +353,14 @@ const lesson = {
       { wrong: 'Conclure « lié au sexe » dès que plus de garçons que de filles sont atteints dans une petite famille.', right: 'Il faut tester l’hypothèse avec des individus précis (fille atteinte et son père, transmission père → fils).' },
     ],
     quiz: [
-      { question: 'Un individu (A//a) de phénotype [A] montre que :', choices: ['L’allèle a est dominant', 'L’allèle A est dominant', 'Les allèles sont codominants', 'Il est homozygote'], answer: 1, explanation: 'Chez l’hétérozygote, seul l’allèle A s’exprime : il est dominant, a est récessif.' },
-      { question: 'Le brassage interchromosomique a lieu :', choices: ['En prophase I', 'En anaphase I', 'En anaphase II', 'Lors de la fécondation uniquement'], answer: 1, explanation: 'Il résulte de la répartition aléatoire des chromosomes homologues lors de leur séparation en anaphase I.' },
-      { question: 'Un individu (A//a ; B//b), gènes sur deux paires différentes, produit :', choices: ['2 types de gamètes', '4 types de gamètes équiprobables', '8 types de gamètes', '1 seul type de gamète'], answer: 1, explanation: '(A/ ; B/), (A/ ; b/), (a/ ; B/), (a/ ; b/), chacun 25 %.' },
-      { question: 'Le crossing-over :', choices: ['Sépare les chromatides sœurs', 'Échange des segments entre chromatides non sœurs', 'Double le nombre de chromosomes', 'A lieu pendant la mitose'], answer: 1, explanation: 'En prophase I, deux chromatides de chromosomes homologues échangent des segments au niveau d’un chiasma.' },
-      { question: 'Deux parents (A//a) ont un enfant. La probabilité qu’il soit [a] est :', choices: ['1/2', '3/4', '1/4', '0'], answer: 2, explanation: 'Seule la combinaison (a//a), une case sur quatre du tableau de croisement, donne le phénotype [a].' },
-      { question: 'Deux parents sains ont un enfant atteint. On peut conclure que l’allèle responsable est :', choices: ['Dominant', 'Récessif', 'Lié à Y', 'Mitochondrial'], answer: 1, explanation: 'Les parents portaient l’allèle sans l’exprimer : il est récessif.' },
-      { question: 'Une transmission d’un père atteint à son fils atteint permet d’exclure :', choices: ['Un gène autosomique', 'Un gène porté par le chromosome X', 'Un allèle dominant', 'Une transmission héréditaire'], answer: 1, explanation: 'Un père transmet son chromosome Y à ses fils, jamais son X.' },
-      { question: 'Une femme conductrice de l’hémophilie a pour génotype :', choices: ['X^h^X^h^', 'X^H^Y', 'X^H^X^h^', 'X^h^Y'], answer: 2, explanation: 'Elle porte un allèle h masqué par l’allèle H : elle est saine mais peut le transmettre.' },
+      { question: 'Dans le modèle de dominance complète, (A//a) et (A//A) ont le même phénotype [A]. Qu’en déduit-on ?', choices: ['L’allèle a est dominant.', 'L’allèle A est dominant.', 'Les allèles sont codominants.', 'L’individu (A//a) est homozygote.'], answer: 1, explanation: 'Pour le caractère étudié, une copie de A suffit à donner le phénotype [A]. On dit que A est dominant sur a.', hints: ['Si a était dominant, l’hétérozygote présenterait le phénotype associé à a.', '', 'Une codominance permettrait de reconnaître les effets des deux allèles chez l’hétérozygote.', 'Le génotype (A//a) indique deux allèles différents, même si le phénotype est le même que chez (A//A).'], studyPart: 1, questionType: 'donnees' },
+      { question: 'À quel moment les chromosomes homologues de chaque paire se séparent-ils vers les deux pôles lors du brassage interchromosomique ?', choices: ['En prophase I', 'En anaphase I', 'En anaphase II', 'Lors de la fécondation uniquement'], answer: 1, explanation: 'L’orientation des paires est aléatoire en métaphase I. En anaphase I, les chromosomes homologues se séparent en suivant cette orientation.', hints: ['Les homologues s’apparient pendant la prophase I. Leur migration vers les pôles vient ensuite.', '', 'En anaphase II, ce sont les chromatides sœurs qui se séparent.', 'Les gamètes se forment avant la fécondation. La séparation a déjà eu lieu lorsqu’ils se rencontrent.'], studyPart: 2, questionType: 'mecanismes' },
+      { question: 'On étudie deux gènes situés sur des paires de chromosomes différentes chez un individu (A//a ; B//b). Quel résultat prévoit le modèle de répartition indépendante sur un grand nombre de méioses ?', choices: ['2 types de gamètes en proportions égales', '4 types de gamètes équiprobables', '8 types de gamètes équiprobables', '1 seul type de gamète'], answer: 1, explanation: 'Pour chaque gène, le gamète reçoit un des deux allèles. Deux choix indépendants donnent 2 × 2 = 4 possibilités, AB, Ab, aB et ab, de probabilité 1/4 chacune.', hints: ['Deux combinaisons suffiraient pour un seul gène hétérozygote. Il faut tenir compte du second gène.', '', 'Il y a deux choix pour chacun de deux gènes, soit deux facteurs dans le produit des possibilités.', 'Les deux paires peuvent être réparties indépendamment. Tous les gamètes ne reçoivent donc pas la même combinaison.'], studyPart: 2, questionType: 'calculs' },
+      { question: 'À quoi correspond un crossing-over entre deux chromosomes homologues au cours de la méiose ?', choices: ['À la séparation des chromatides sœurs', 'À un échange de segments entre chromatides non sœurs', 'Au doublement du nombre de chromosomes', 'À la séparation des chromosomes homologues en mitose'], answer: 1, explanation: 'En prophase I de méiose, des chromatides non sœurs de chromosomes homologues peuvent échanger des segments. Des allèles auparavant portés par des chromosomes différents peuvent alors se trouver associés sur une chromatide.', hints: ['Les chromatides sœurs se séparent à l’anaphase II. L’événement demandé intervient plus tôt.', '', 'Un échange de segments modifie les associations d’allèles, tout en conservant le nombre de chromosomes.', 'Le phénomène étudié ici implique des chromosomes homologues appariés en prophase I de méiose.'], studyPart: 3, questionType: 'mecanismes' },
+      { question: 'A est dominant sur a. Deux parents (A//a) ont un enfant. Quelle est la probabilité du phénotype récessif [a] ?', choices: ['1/2', '3/4', '1/4', '0'], answer: 2, explanation: 'Chaque parent transmet a avec une probabilité de 1/2. Les deux transmissions sont indépendantes, donc la probabilité de (a//a) est 1/2 × 1/2 = 1/4.', hints: ['Un parent a une chance sur deux de transmettre a. Il faut aussi recevoir a de l’autre.', 'Trois cases sur quatre donnent le phénotype dominant.', '', 'Les deux parents peuvent transmettre a, même si leur phénotype est [A].'], studyPart: 4, questionType: 'calculs' },
+      { question: 'On étudie un gène autosomique avec dominance complète. Le phénotype attendu s’exprime toujours. Sans nouvelle mutation, deux parents non atteints ont un enfant atteint. Quel modèle l’explique ?', choices: ['L’allèle responsable est dominant.', 'L’allèle responsable est récessif.', 'Un seul des parents porte l’allèle responsable.', 'Aucun parent ne possède l’allèle responsable.'], answer: 1, explanation: 'Chacun des deux parents a transmis une copie sans présenter le caractère. Ce raisonnement suppose que tout phénotype attendu se manifeste et que l’enfant a hérité de ses deux allèles.', hints: ['Dans le modèle de dominance complète et d’expression systématique, un parent porteur de cet allèle dominant présenterait le caractère.', '', 'Un seul parent porteur ne pourrait pas transmettre les deux copies requises pour ce caractère récessif.', 'L’énoncé exclut une nouvelle mutation. Les allèles doivent donc provenir des parents.'], studyPart: 5, questionType: 'donnees' },
+      { question: 'On a établi qu’un père a transmis directement un allèle à son fils XY. Dans le modèle du cours, quelle localisation cette transmission exclut-elle ?', choices: ['Le chromosome 1', 'Le chromosome X, hors des régions communes à X et Y', 'Le chromosome 21', 'Le chromosome Y'], answer: 1, explanation: 'Le fils XY tient son chromosome Y de son père et son X de sa mère. Observer un père et un fils atteints ne suffit pas à démontrer une transmission directe entre eux.', hints: ['Le chromosome 1 est un autosome. Le fils reçoit l’un des deux exemplaires de son père.', '', 'Le chromosome 21 peut être transmis par le père comme par la mère. Il ne fait pas partie des chromosomes sexuels.', 'Dans ce modèle, le fils reçoit précisément son chromosome Y du père.'], studyPart: 5, questionType: 'donnees' },
+      { question: 'Pour un gène lié à X, on note H l’allèle dominant et h l’allèle récessif associé à l’hémophilie. Quel est le génotype d’une femme XX hétérozygote ?', choices: ['X^h^X^h^', 'X^H^Y', 'X^H^X^h^', 'X^H^X^H^'], answer: 2, explanation: 'La personne possède deux chromosomes X. Le terme hétérozygote indique qu’ils portent deux allèles différents pour le gène considéré.', hints: ['Les deux X portent le même allèle h. Le génotype est homozygote.', 'Ce génotype ne contient qu’un X. L’énoncé précise que les deux chromosomes sexuels sont des X.', '', 'Avec deux allèles H, le génotype serait homozygote. On en cherche deux différents.'], studyPart: 5, questionType: 'notions' },
     ],
     exercises: [
       {
@@ -375,6 +389,8 @@ const lesson = {
       'Je sais écrire les génotypes d’une famille et calculer un risque.',
     ],
     sources: [
+      { title: 'MedlinePlus · Transmission autosomique récessive (en anglais)', url: 'https://medlineplus.gov/ency/article/002052.htm' },
+      { title: 'MedlinePlus · Modes de transmission génétique (en anglais)', url: 'https://medlineplus.gov/genetics/understanding/inheritance/inheritancepatterns/' },
       { title: 'Programmes et ressources en série STL — Éduscol', url: 'https://eduscol.education.gouv.fr/5859/programmes-et-ressources-en-serie-stl' },
       { title: 'Enjambement (crossing-over) — Wikipédia', url: 'https://fr.wikipedia.org/wiki/Enjambement_(g%C3%A9n%C3%A9tique)' },
       { title: 'Hémophilie — Wikipédia', url: 'https://fr.wikipedia.org/wiki/H%C3%A9mophilie' },

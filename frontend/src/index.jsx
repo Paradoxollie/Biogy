@@ -3,6 +3,7 @@ import ReactDOM from 'react-dom/client';
 import { BrowserRouter } from 'react-router-dom';
 import App from './App'
 import { AuthProvider } from './context/AuthContext';
+import { ProgressProvider } from './context/ProgressContext';
 import './index.css'; // Import Tailwind CSS
 import ErrorBoundary from './ErrorBoundary';
 
@@ -34,7 +35,7 @@ root.render(
 
                 <BrowserRouter>
                     <AuthProvider>
-                        <App />
+                        <ProgressProvider><App /></ProgressProvider>
                     </AuthProvider>
                 </BrowserRouter>
 

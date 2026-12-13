@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Essayer Biogy · Démonstration locale</title>
+  <link rel="icon" href="/favicon.svg">
+  <style>
+    *{box-sizing:border-box}
+    body{margin:0;color:#163431;background:#f7f7f1;font:16px/1.6 "Segoe UI",sans-serif}
+    main{max-width:65rem;margin:auto;padding:2rem clamp(1.1rem,5vw,4rem)}
+    nav,nav a{display:flex;align-items:center;justify-content:space-between;gap:.5rem;flex-wrap:wrap}
+    nav a{font:600 1.65rem Georgia,serif;text-decoration:none}
+    nav span{font-size:.875rem}
+    header{margin:2rem 0;background:linear-gradient(90deg,#0b3131 0%,#0b3131 35%,#0b3131a0 68%,#0b313113),url(/demo-cover.webp) right 40% / 65% auto no-repeat #0b3131;border-radius:1rem;padding:clamp(1.5rem,5vw,3rem);color:white}
+    h1,h2{font:400 clamp(2.4rem,5vw,4.2rem)/1.07 Georgia,serif;margin:0;letter-spacing:-.035em}
+    h1 em{color:#b4edda}
+    h2{font-size:clamp(1.55rem,4vw,2.1rem)}
+    p{margin:.75rem 0 0}
+    header p{max-width:26rem}
+    .views{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1.55rem}
+    section{display:flex;flex-direction:column;align-items:start}
+    section p{margin-bottom:1.45rem;color:#344f4c}
+    section small{font-weight:600;letter-spacing:.04em;color:#126856;display:block;margin-bottom:.6rem}
+    button{font:600 .94rem/1.4 "Segoe UI",sans-serif;background:#095b4b;color:white;cursor:pointer;padding:.85rem 1.15rem;border:0;border-radius:.55rem;margin-top:auto}
+    button:hover{background:#053d34}
+    button:disabled{opacity:.7;cursor:progress}
+    :focus-visible{outline:3px solid #bc4d18;outline-offset:3px}
+    a{color:#075b49;font-weight:600;text-underline-offset:.2em}
+    [role=alert]{color:#923719}
+    aside{border-top:1px solid #cbd9ce;margin-top:1.8rem;padding:.45rem 0;font-size:.95rem;color:#344f4c}
+    aside p{max-width:49rem}
+    @media(max-width:670px){.views{grid-template-columns:1fr}header{background-size:cover;background-position:center;background-image:linear-gradient(110deg,#0b3131fa,#0b3131ba),url(/demo-cover.webp);margin:1.4rem 0}main{padding-top:1.2rem}section p{margin-bottom:1rem}button{width:100%}}
+  </style>
+</head>
+<body>
+  <main>
+    <nav aria-label="Accueil"><a href="/"><img src="/favicon.svg" height="32" width="32" alt="">Biogy</a><span>Démo locale · Données fictives</span></nav>
+    <header>
+      <h1>Biogy <em>en classe</em></h1>
+      <p>Douze pseudos, deux groupes et une consigne en Terminale. Essaie les deux côtés d’une même séance.</p>
+    </header>
+    <div class="views">
+      <section>
+        <small>Enseignante · Prof-demo</small>
+        <h2>Faire le point sur la classe</h2>
+        <p>Filtre le groupe TSTL Océan et ouvre un quiz à reprendre. Clique sur une erreur pour voir les choix des élèves puis ouvre la fiche de Lumen27.</p>
+        <button data-name="Prof-demo" data-path="/admin?onglet=suivi">Voir le suivi des élèves →</button>
+      </section>
+      <section>
+        <small>Élève · Lumen27</small>
+        <h2>Reprendre ma séance</h2>
+        <p>Retrouve le travail demandé, poursuis un quiz interrompu ou essaie « Qu’ai-je retenu ? » pour répondre aux questions corrigées deux jours plus tôt.</p>
+        <button data-name="Lumen27" data-path="/progression">Ouvrir mon carnet →</button>
+      </section>
+    </div>
+    <p role="alert"></p>
+    <aside>
+      <p><a href="/">Visiter le site</a> · <a href="/apprendre">Choisir un cours</a> · <a href="/quiz">Choisir un quiz</a> · <a href="/forum">Lire le forum d’exemple</a> · <a href="/projets">Voir les projets publiés</a></p>
+      <p>Reviens sur <a href="/demo">cette page</a> pour changer de rôle. Les onglets d’un même navigateur partagent la connexion. Utilise une fenêtre privée pour comparer les deux vues en parallèle.</p>
+      <p>Les données du serveur de démonstration disparaissent à son arrêt. Les brouillons restent dans le navigateur. La galerie et les actualités viennent du site public, en lecture seule. Les envois de fichiers sont désactivés. Utilise uniquement des exemples fictifs.</p>
+      <p>Micrographie de diatomées par Gordon T. Taylor, Stony Brook University, domaine public.</p>
+    </aside>
+  </main>
+  <script>
+    const buttons = document.querySelectorAll('button[data-name]');
+    buttons.forEach(button => button.addEventListener('click', async () => {
+      buttons.forEach(b => b.disabled = true);
+      const note = document.querySelector('[role=alert]');
+      note.textContent = '';
+      try {
+        const response = await fetch('/api/auth/login', {
+          method: 'POST', headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ username: button.dataset.name, password: 'Biogy-demo-2026!' }),
+        });
+        if (!response.ok) throw new Error();
+        const account = await response.json();
+        if (!account.token) throw new Error();
+        localStorage.setItem('userInfo', JSON.stringify(account));
+        window.location.assign(button.dataset.path);
+      } catch {
+        note.textContent = 'Démonstration indisponible. Vérifie que le serveur local fonctionne et que ce navigateur autorise le stockage.';
+        buttons.forEach(b => b.disabled = false);
+      }
+    }));
+  </script>
+</body>
+</html>

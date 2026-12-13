@@ -1,0 +1,72 @@
+export default {
+  inquiry: {
+    part: 3,
+    paragraphs: [
+      'Un événement peut avoir plusieurs antécédents. Pour construire un **arbre des causes**, on part du fait final et on recherche ce qui a contribué à sa survenue. Il peut s’agir d’un changement récent dans l’organisation ou d’une caractéristique habituelle du lieu. Un fait peut avoir été rapporté par un témoin. Il faut alors conserver la source du récit.',
+      'Deux faits qui se suivent dans le temps ne sont pas forcément liés. Pour défendre un lien, on cherche ce qui le rend plausible et si plusieurs faits ont dû se conjuguer. Lorsque l’information manque, la question reste ouverte. Les pistes de prévention seront examinées en lien avec les causes documentées et les règles de l’établissement.',
+    ],
+    example: ['Une formulation à reprendre', '« Le groupe a été imprudent » porte un jugement. « Le meuble a été déplacé lundi, puis le passage disponible a été mesuré à 70 cm mardi » rapporte deux faits datés. Ces faits peuvent être vérifiés. À eux seuls, ils ne suffisent pas à expliquer une chute.'],
+    references: [
+      { title: 'Analyse des accidents du travail · INRS', url: 'https://www.inrs.fr/demarche/analyse-accidents-travail/ce-qu-il-faut-retenir.html' },
+    ],
+    title: 'Rédiger le bilan d’un presque-accident',
+    context: 'Un compte rendu évoque une porte et un chariot dans un couloir du lycée. On cherche à comprendre pourquoi un passage a été interrompu. Il n’y a eu ni contact ni blessure.',
+    caption: 'Extraits des notes recueillies',
+    head: ['Source', 'Information rapportée'],
+    rows: [
+      ['Plan des locaux', 'La porte de la réserve s’ouvre sur le couloir.'],
+      ['Journal du service', 'La livraison du mardi a été décalée de 9 h à 10 h.'],
+      ['Témoin', 'À 10 h, une porte s’est ouverte devant le chariot, qui s’est arrêté.'],
+      ['Commentaire au crayon', 'Le livreur était forcément pressé.'],
+    ],
+    questions: [
+      ['Classe les quatre informations selon qu’elles décrivent un fait documenté, un fait rapporté ou une interprétation.', 'Quelle phrase attribue un état d’esprit sans observation précise ?', 'Le plan et le journal documentent le sens d’ouverture et le changement d’horaire. Le témoin rapporte l’ouverture et l’arrêt. La dernière phrase attribue une intention sans élément qui l’établisse.'],
+      ['Le changement d’horaire suffit-il à expliquer l’arrêt ? Formule une question encore ouverte.', 'Que sait-on du passage à cet endroit à 9 h ?', 'L’horaire a changé, mais le registre ne dit pas si la porte s’ouvre plus souvent à 10 h. On peut demander si les déplacements et l’usage de la réserve coïncident régulièrement à ce moment.'],
+      ['Écris deux phrases pour le bilan, sans attribuer de faute ni inventer de blessure.', 'Sépare le récit de l’événement de ce qui reste à vérifier.', '« Le témoin signale que le chariot s’est arrêté au moment où la porte s’ouvrait sur le couloir, sans contact ni blessure. Le rôle du changement d’horaire dans cette rencontre reste à examiner. »'],
+    ],
+    source: 'Situation fictive',
+  },
+  sources: [{ title: 'Prévention des chutes de plain-pied · INRS', url: 'https://www.inrs.fr/risques/chutes-de-plain-pied/mesures-de-prevention.html' }],
+  critique: {
+    part: 4,
+    title: 'Le registre des incidents suffit-il ?',
+    context: 'Deux salles d’un lycée sont utilisées pendant des durées différentes. Le registre de la salle A mentionne trois incidents pour 600 heures d’occupation. Celui de la salle B en mentionne deux pour 100 heures. Les fiches ne précisent ni la gravité des conséquences ni le nombre d’occupants.',
+    claim: 'La salle A est plus dangereuse. Il y a eu trois incidents contre deux en salle B.',
+    prompt: 'Quelle comparaison les chiffres permettent-ils de faire et quelle information manque pour hiérarchiser les risques ?',
+    analysis: [
+      '**Choisis un dénominateur commun.** La fréquence enregistrée pour 100 heures d’occupation vaut 3 × 100/600 = 0,5 dans la salle A et 2 dans la salle B. Une valeur de 0,5 pour 100 heures est un taux moyen. Les incidents se comptent bien par nombres entiers.',
+      '**Précise les limites du registre.** Un taux par heure de salle ne donne pas une exposition par personne. Les petits effectifs, de possibles écarts de déclaration et l’absence d’information sur la gravité limitent aussi la comparaison.',
+    ],
+    rewrite: 'Sur la période étudiée, les incidents déclarés par heure d’occupation sont plus fréquents en salle B. Ces données seules ne permettent pas de classer les deux salles selon leur niveau de risque.',
+  },
+  skill: 'Décrire un presque-accident et interpréter un bilan de prévention.',
+  parts: [
+    ['Revenir aux faits avant de chercher les causes',
+      'En entrant dans une salle, une élève fait un écart devant un sac et se rattrape. Personne n’est blessé. Ce **presque-accident** révèle une situation qui aurait pu provoquer un dommage. Il mérite d’être rapporté à l’enseignant.',
+      '« Elle ne regardait pas » est une interprétation. « Au changement de groupe, trois sacs occupaient le passage près de la porte » est un constat localisé. La seconde formulation permet de discuter le rangement, la place disponible et la circulation, y compris pour des personnes qui arrivent pour la première fois.',
+      { type: 'example', title: 'Une prévention qui dure', text: 'Prévoir une zone de rangement accessible hors du passage agit sur le problème pour tout le groupe. Une affiche de rappel peut accompagner cet aménagement. Il reste à observer si le passage reste libre quand deux groupes se croisent.' }],
+    ['Lire un bilan sans effacer les situations rares',
+      'Le nombre de signalements dépend de la fréquentation, des situations rencontrées et de l’habitude de les déclarer. Une nouvelle fiche plus facile à remplir peut faire monter les signalements alors que les conditions de circulation restent les mêmes.',
+      'Comparer des périodes demande un total de passages pour chacune. Un taux pour mille passages permet de les lire sur une même base. Pour autant, un taux faible ne suffit pas à écarter une situation dont les conséquences possibles sont graves.',
+      { type: 'warning', title: 'En classe', text: 'Si tu repères une situation dangereuse, interromps ton activité et préviens l’adulte responsable. Suis les consignes affichées et celles de l’enseignant. Une fiche de cours ne remplace pas les consignes propres à la salle.' }],
+  ],
+  activity: {
+    title: 'Un couloir moins encombré ?',
+    context: 'Après la mise en place de rangements, l’établissement compare deux mois de fréquentation. Au même moment, il a simplifié la fiche de signalement. Les deux mois ont la même durée.',
+    caption: 'Signalements de presque-accidents dans le couloir',
+    head: ['Période', 'Passages', 'Signalements'], rows: [['Avant', '2 000', '10'], ['Après', '4 000', '12']],
+    questions: [
+      ['Comment évolue le nombre brut de signalements ?', 'Compare seulement la dernière colonne.', 'On passe de 10 à 12 signalements. Le nombre brut augmente de 2, soit 20 %.'],
+      ['Quelle évolution obtient-on pour mille passages ?', 'Calcule le rapport signalements/passages puis multiplie par mille.', 'Avant, 10/2 000 × 1 000 donne 5 signalements pour mille passages. Après, 12/4 000 × 1 000 donne 3 pour mille. Le taux observé diminue.'],
+      ['Peut-on attribuer toute la variation à l’installation des rangements ?', 'Quels éléments ont changé au même moment ?', 'Les passages ont doublé et la déclaration a changé. Il faudrait aussi savoir si les usagers ont déclaré les événements de la même façon. Le tableau seul ne prouve pas une cause unique.'],
+    ],
+  },
+  vocabulary: [
+    ['Presque-accident', 'Événement sans dommage qui aurait pu entraîner une atteinte.'],
+    ['Exposition', 'Situation dans laquelle une personne se trouve au contact d’un danger ou à sa portée.'],
+    ['Prévention collective', 'Action qui réduit le risque pour l’ensemble des personnes concernées par une situation.'],
+  ],
+  mistake: ['Aucune blessure signalée signifie que tout risque est écarté.', 'Un passage encombré peut avoir provoqué des déséquilibres sans blessure. Ces événements sont utiles à la prévention.'],
+  takeaway: 'Décris les faits, repère les conditions communes au groupe et rapporte les signalements à la fréquentation.',
+  exercise: ['Rester factuel', 'Réécris « les élèves sont négligents » à partir de cette observation. À 14 h, quatre sacs sont posés dans l’allée et deux personnes les contournent.', '« À 14 h, quatre sacs occupent l’allée. Deux personnes font un détour pour passer. » Cette description sépare l’observation des intentions supposées.'],
+};

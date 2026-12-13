@@ -1,0 +1,28 @@
+.recent-work { font-size: .9rem; margin-block: 1.15rem; }
+.recent-work > summary { cursor: pointer; color: rgb(var(--biogy-800)); font-weight: 600; padding-block: .7rem; }
+.recent-work > summary svg { display: inline-block; vertical-align: -.2em; margin-right: .4rem; }
+.recent-work summary:hover { text-decoration: underline; text-underline-offset: .24em; }
+.recent-body { padding: clamp(.85rem,2vw,1.35rem); background: rgb(var(--card)); border: 1px solid rgb(var(--paper-300)); border-radius: .75rem; }
+.recent-period, .recent-controls { display: flex; flex-wrap: wrap; align-items: end; gap: .75rem 1rem; }
+.recent-period label { min-width: 0; max-width: 100%; font-weight: 600; }
+.recent-period label .input { min-width: 0; display: block; margin-top: .35rem; font-weight: 400; }
+.recent-controls { margin: 1.15rem 0 .85rem; justify-content: space-between; align-items: center; }
+.recent-list > li { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,3fr); gap: .75rem; padding: .6rem 0; border-top: 1px solid rgb(var(--paper-300)); overflow-wrap: anywhere; }
+.recent-list button, .recent-list summary { color: rgb(var(--biogy-800)); min-height: 44px; cursor: pointer; font-weight: 600; }
+.recent-list button { display: inline-flex; align-items: center; gap: .4rem; max-width: 100%; text-align: left; }
+.recent-list button svg { flex: none; }
+.recent-list button:hover { text-decoration: underline; }
+.recent-list summary { padding: .7rem 0; }
+.recent-list details li { display: grid; grid-template-columns: 8rem minmax(0,1.6fr) minmax(0,1fr); align-items: baseline; gap: .75rem; padding-block: .6rem; border-top: 1px solid rgb(var(--paper-300)); }
+.recent-list time { font-size: .82rem; color: rgb(var(--ink-700)); }
+.recent-quiet { display:grid; grid-template-columns: repeat(auto-fill,minmax(min(100%,12.5rem),1fr)); gap: .4rem 1rem; }
+.recent-quiet > li { grid-template-columns: minmax(0,1fr); }
+@media (max-width: 870px) {
+  .recent-list details li { grid-template-columns: minmax(0,1fr); gap:.3rem; }
+}
+@media (max-width: 600px) {
+  .recent-period label { width: 100%; }
+  .recent-controls { gap: .25rem; }
+  .recent-controls button { font-size: .8rem; }
+  .recent-list > li { grid-template-columns: minmax(0,1fr); gap: 0; }
+}
