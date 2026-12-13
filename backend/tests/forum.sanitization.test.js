@@ -43,6 +43,45 @@ test.beforeEach(async () => {
   await mongoose.connection.db.dropDatabase();
 });
 
+test('filter unanswered public threads by chapter before pagination and keep personal filters private', async () => {
+  const first = await createUserAndToken('Silex34');
+  const second = await createUserAndToken('Sauge28');
+  const lesson = 's1-enzymes-voies';
+  const create = (user, title, chapter = lesson) => request(app).post('/api/forum/topics')
+    .set('Authorization', 'Bearer ' + user.token)
+    .send({ title, content: 'Je compare les deux courbes.', category: 'question', lesson: chapter });
+  await create(first, 'Invalide', 'inconnu').expect(400);
+  const solved = (await create(first, 'Un graphique', lesson).expect(201)).body;
+  assert.equal(solved.lesson, lesson);
+  const open = (await create(second, 'Une légende').expect(201)).body;
+  const closed = (await create(first, 'Discussion terminée').expect(201)).body;
+  await Topic.updateOne({ _id: closed._id }, { $set: { isClosed: true } });
+  await create(second, 'Autre cours', '').expect(201);
+  const reply = (await request(app).post('/api/forum/topics/' + solved._id + '/discussions')
+    .set('Authorization', 'Bearer ' + second.token).field('content', 'Compare les unités.').expect(201)).body;
+  const filter = '/api/forum/topics?lesson=' + lesson + '&unanswered=1&limit=1';
+  const before = (await request(app).get(filter).expect(200)).body;
+  assert.equal(before.pagination.total, 1);
+  assert.equal(before.topics[0]._id, open._id);
+  await request(app).get('/api/forum/topics/mine').expect(401);
+  const mine = await request(app).get('/api/forum/topics/mine?lesson=' + lesson)
+    .set('Authorization', 'Bearer ' + first.token).expect(200);
+  assert.match(mine.headers['cache-control'], /no-store/);
+  assert.deepEqual(mine.body.topics.map(topic => topic._id).sort(), [closed._id, solved._id].sort());
+  await Discussion.updateOne({ _id: reply._id }, { $set: { isDeleted: true } });
+  await Topic.updateMany({}, { $unset: { openingDiscussionId: '' } });
+  const p1 = (await request(app).get(filter).expect(200)).body;
+  const p2 = (await request(app).get(filter + '&page=2').expect(200)).body;
+  assert.equal(p2.pagination.total, 2);
+  assert.equal(p2.pagination.pages, 2);
+  assert.deepEqual([p1.topics[0]._id, p2.topics[0]._id].sort(), [open._id, solved._id].sort());
+  await Discussion.deleteMany({ topic: open._id });
+  await Discussion.create({ topic: open._id, user: solved.user._id, content: 'Ancienne réponse.' });
+  const legacy = (await request(app).get(filter).expect(200)).body;
+  assert.equal(legacy.pagination.total, 1);
+  assert.equal(legacy.topics[0]._id, solved._id);
+});
+
 test('forum discussions are escaped before being returned by the API', async () => {
   const user = await createUserAndToken('forum-user');
 

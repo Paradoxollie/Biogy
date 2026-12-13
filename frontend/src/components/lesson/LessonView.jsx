@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useLocation, useSearchParams } from 'react-router-dom';
-import { ArrowRight, BookOpen, ClipboardList, Clock3, Expand, GraduationCap, ListChecks, CircleHelp, Check, Target, SlidersHorizontal, BookA } from 'lucide-react';
+import { ArrowRight, BookOpen, ClipboardList, Clock3, Expand, GraduationCap, ListChecks, CircleHelp, Check, Target, SlidersHorizontal, BookA, MessagesSquare } from 'lucide-react';
 import RichText, { Paragraphs, TermContext } from './RichText';
 import { termKey } from '../../data/glossary';
 import { curriculumLink } from '../../data/curriculumLink';
@@ -46,7 +46,7 @@ function useActiveSection(ids) {
 function Sommaire({ items, label, lesson, marked }) {
   const { search } = useLocation();
   const interactive = lesson?.course.parts.some(part => part.blocks.some(block => ['explore', 'scale', 'lineModel'].includes(block.type)));
-  const shortcuts = [
+  const shortcuts = <>{[
     ...(interactive ? [['#figure-interactive', SlidersHorizontal, 'Figure interactive']] : []),
     ['#copie-commentee', ClipboardList, 'Corriger une copie'],
   ].map(([hash, Icon, text]) => <Link key={hash} to={{ search, hash }}
@@ -55,7 +55,11 @@ function Sommaire({ items, label, lesson, marked }) {
       if (event.ctrlKey || event.metaKey || event.shiftKey) return;
       const panel = event.currentTarget.closest('.lesson-mobile-plan');
       if (panel) panel.open = false;
-    }}><Icon size={16} aria-hidden="true" />{text}</Link>);
+    }}><Icon size={16} aria-hidden="true" />{text}</Link>)}
+    {lesson && <Link to={'/forum?cours=' + lesson.id} className="flex min-h-11 items-center gap-2 border-t border-surface-line py-2 text-sm font-medium text-biogy-800 hover:underline">
+      <MessagesSquare size={16} aria-hidden="true" />Questions sur ce cours
+    </Link>}
+  </>;
   const active = useActiveSection(items.map((item) => item.id));
   const activeIndex = Math.max(0, items.findIndex((item) => item.id === active));
   return (

@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { Link, useParams } from 'react-router-dom';
+import { Link, useLocation, useParams } from 'react-router-dom';
 import { ArrowLeft, ArrowRight, BookOpen, CheckCircle2, Clock3, RotateCcw } from 'lucide-react';
 import { workshopAttempt } from '../data/workshopAttempt';
 import { seriesUpdate } from '../data/sessionUpdate';
@@ -88,6 +88,8 @@ function WorkshopDocument({ workshop }) {
 }
 
 function Workshop({ workshop, storageKey }) {
+  const level = useLocation().state?.labLevel;
+  const workshopList = '/laboratoire' + (['premiere', 'terminale'].includes(level) ? '?niveau=' + level : '') + '#atelier-' + workshop.id;
   const { records, track } = useProgress();
   const record = records['workshop:' + workshop.id];
   const [attempt, setAttempt] = useState(() => workshopAttempt(workshop, readStorage(storageKey), record, newAttempt));
@@ -156,7 +158,7 @@ function Workshop({ workshop, storageKey }) {
 
   return (
     <div className="page pb-16 pt-7 sm:pt-10">
-      <Link to="/laboratoire" className="inline-flex items-center gap-2 text-sm font-medium text-ink-600 hover:text-ink-900"><ArrowLeft size={16} /> Laboratoire</Link>
+      <Link to={workshopList} className="inline-flex items-center gap-2 text-sm font-medium text-ink-600 hover:text-ink-900"><ArrowLeft size={16} /> Laboratoire</Link>
       <header className="mt-7 max-w-3xl">
         <div className="flex flex-wrap items-center gap-3 text-sm text-ink-600">
           <span className="pill-biogy">{workshop.level} STL</span>
@@ -230,7 +232,7 @@ function Workshop({ workshop, storageKey }) {
                 <button className="btn-secondary" onClick={() => moveTo(0)}>Relire les questions</button>
                 <button className="btn-secondary" onClick={restart}><RotateCcw size={15} />Recommencer</button>
               </div>
-              <Link to={nextWorkshop ? `/laboratoire/entrainement/${nextWorkshop.id}` : '/laboratoire'} className="btn-primary mt-4">{nextWorkshop ? 'Atelier suivant' : 'Retrouver les ateliers'} <ArrowRight size={16} /></Link>
+              <Link to={nextWorkshop ? `/laboratoire/entrainement/${nextWorkshop.id}` : workshopList} className="btn-primary mt-4">{nextWorkshop ? 'Atelier suivant' : 'Retrouver les ateliers'} <ArrowRight size={16} /></Link>
             </>
           )}
           <div className="mt-4"><SyncStatus /></div>

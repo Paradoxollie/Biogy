@@ -22,6 +22,7 @@ const topicSchema = new mongoose.Schema({
     type: mongoose.Schema.Types.ObjectId,
     ref: 'Discussion'
   },
+  lesson: { type: String, maxlength: 140 },
   category: {
     type: String,
     enum: ['general', 'question', 'projet', 'methode', 'actualite', 'autre'],
@@ -65,6 +66,7 @@ topicSchema.methods.incrementViews = async function() {
 
 topicSchema.index({ isSticky: -1, lastActivity: -1 });
 topicSchema.index({ category: 1, lastActivity: -1 });
+topicSchema.index({ lesson: 1 }, { sparse: true });
 topicSchema.index({ user: 1, createdAt: -1 });
 
 const Topic = mongoose.model('Topic', topicSchema);

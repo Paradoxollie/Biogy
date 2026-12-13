@@ -1,127 +1,131 @@
-import React, { useEffect } from 'react';
-import { Link, useLocation, useNavigate } from 'react-router-dom';
-import { ArrowRight, ArrowUpRight, BookOpen, ChartNoAxesCombined, ClipboardList, Clock3, FlaskConical, Gauge, Pipette, Ruler, Scale, Timer } from 'lucide-react';
+import React from 'react';
+import { Link, useSearchParams } from 'react-router-dom';
+import { ArrowRight, ArrowUpRight, ChartNoAxesCombined, Check, ClipboardList, Clock3, Files, FlaskConical, Gauge, Pipette, Ruler, Scale, Timer } from 'lucide-react';
 import { useProgress } from '../context/ProgressContext';
+import { useAuth } from '../context/AuthContext';
 import { getLaboratoryActivities } from '../data/laboratoryActivities';
 import { workshopIndex } from '../data/workshopIndex';
-import PageHero from './ui/PageHero';
-import { Pencil, Reveal } from './ui/motion';
-import { PENCILS, PHOTOS } from '../data/visuals';
+import { PHOTOS } from '../data/visuals';
+import './topic-colors.css';
+import './library.css';
+import './laboratory.css';
 
 const workshopIcons = { curve: ChartNoAxesCombined, flask: FlaskConical, scale: Scale, quality: Gauge, clock: Timer, ruler: Ruler, pipette: Pipette, records: ClipboardList };
-const levels = [{ id: 'premiere', label: 'Première' }, { id: 'terminale', label: 'Terminale' }];
+const levels = [{ id: 'premiere', label: 'Première', color: 'cobalt' }, { id: 'terminale', label: 'Terminale', color: 'berry' }];
+const statusLabels = { submitted: 'Copie envoyée', 'follow-up': 'À reprendre', reviewed: 'Copie corrigée' };
+const photo = PHOTOS.metrologie;
+const workshopPath = id => '/laboratoire/entrainement/' + id;
+
+function Submission({ activity, copy, teacher }) {
+  const followUp = copy?.review?.status === 'follow-up';
+  return <article className="lab-session" data-topic={followUp ? 'rust' : 'lagoon'}>
+    <div className="lab-session-photo">
+      <img src={photo.src} srcSet={photo.srcSet} width={photo.width} height={photo.height} alt={photo.alt} sizes="(max-width: 700px) 140px, 430px" />
+    </div>
+    <div className="lab-session-body">
+      <p className="lab-stamp">{activity.code} · {activity.level.split(' STL')[0]} · 1 séance</p>
+      <h3 className="font-display">{activity.title}</h3>
+      <p className="lab-session-lead">{activity.summary}</p>
+      <div className="lab-session-actions">
+        {copy && <Link to={'/mes-copies#copie-' + copy._id} className="lab-feedback">
+          {statusLabels[copy.review?.status] || statusLabels.submitted} · Voir ma copie <ArrowRight size={15} aria-hidden="true" />
+        </Link>}
+        <a href={activity.launchPath} className={copy ? 'btn-secondary' : 'btn-primary'}>
+          {followUp ? 'Reprendre le TP' : 'Ouvrir le TP'} <ArrowRight size={16} aria-hidden="true" />
+        </a>
+        <Link to={'/laboratoire/' + activity.id} className="lab-prepare">Préparer le TP <ArrowUpRight size={15} aria-hidden="true" /></Link>
+      </div>
+      <p className="lab-session-help">{teacher ? 'Les copies à corriger sont dans ton espace enseignant.' :
+        copy ? 'Tout nouvel envoi remplace la copie précédente.' :
+          'Garde cet onglet ouvert. Dans le TP, connecte-toi puis choisis « Envoyer ma copie ».'}</p>
+    </div>
+  </article>;
+}
+
+function WorkshopRow({ item, record, level }) {
+  const Icon = workshopIcons[item.icon];
+  const pending = record?.pending;
+  const done = !pending && !!record?.attempts;
+  return <li id={'atelier-' + item.id}>
+    <Link to={workshopPath(item.id)} className="lab-row" state={{ labLevel: level }} data-resume={!!pending}>
+      <span className="lab-skill"><Icon size={22} strokeWidth={1.75} aria-hidden="true" /></span>
+      <div>
+        <p className="lab-skill-label">{item.skill} <span><Clock3 size={13} aria-hidden="true" />{item.duration}</span></p>
+        <h4 className="font-display">{item.title}</h4>
+        <p className="lab-row-summary">{item.summary}</p>
+      </div>
+      <span className="lab-action">
+        {pending ? <>Reprendre · Q{pending.count + 1}/{record.total}</> :
+          done ? <><Check size={16} aria-hidden="true" />Dernier essai · {record.last}/{record.total}</> : 'Commencer'}
+        <ArrowRight size={16} aria-hidden="true" />
+      </span>
+    </Link>
+  </li>;
+}
 
 export default function LaboratoryPage() {
-  const { records } = useProgress();
-  const activities = getLaboratoryActivities();
-  const { pathname, search, hash } = useLocation();
-  const navigate = useNavigate();
-  const params = new URLSearchParams(search);
-  const visibleLevels = levels.some(level => level.id === params.get('niveau'))
-    ? levels.filter(level => level.id === params.get('niveau')) : levels;
-
-  useEffect(() => {
-    if (hash === '#entrainements' || hash === '#seances') document.getElementById(hash.slice(1))?.scrollIntoView();
-  }, [hash]);
+  const { records, submissions } = useProgress();
+  const { userInfo } = useAuth();
+  const teacher = userInfo?.role === 'admin';
+  const [params, setParams] = useSearchParams();
+  const selected = levels.find(item => item.id === params.get('niveau'));
+  const visible = selected ? [selected] : levels;
+  const entries = workshopIndex.filter(item => !selected || item.level === selected.label);
+  const stateOf = item => records['workshop:' + item.id];
+  const pending = entries.filter(item => stateOf(item)?.pending).sort((a, b) => String(stateOf(b).updatedAt).localeCompare(String(stateOf(a).updatedAt)));
+  const finished = entries.filter(item => stateOf(item)?.attempts && !stateOf(item).pending).length;
 
   function filterLevel(id) {
     const next = new URLSearchParams(params);
     if (id) next.set('niveau', id);
     else next.delete('niveau');
-    navigate({ pathname, search: next.toString(), hash }, { replace: true, preventScrollReset: true });
+    setParams(next, { replace: true, preventScrollReset: true });
   }
-  return (
-    <>
-      <PageHero
-        eyebrow="Laboratoire"
-        title={[{ text: 'Les ateliers' }, { text: 'et les TP', className: 'accent-italic' }]}
-        lead="Entraîne-toi à lire des résultats, à choisir du matériel et à faire des calculs. Le TP de métrologie se trouve sous les ateliers."
-        image={PHOTOS.metrologie}
-        figureNumber={4}
-        frameClassName="aspect-[4/3]"
-        actions={<nav aria-label="Actions du laboratoire" className="flex flex-wrap gap-2">
-          <a href="#entrainements" className="btn-primary"><BookOpen size={16} aria-hidden="true" />Choisir un atelier</a>
-          <a href="#seances" className="btn-secondary"><FlaskConical size={16} aria-hidden="true" />Accéder au TP à rendre</a>
-        </nav>}
-      />
-
-      <div className="page">
-        <section id="entrainements" aria-labelledby="titre-ateliers" className="mt-12 scroll-mt-24">
-          <h2 id="titre-ateliers" className="font-display text-display-md">{workshopIndex.length} ateliers pour s’entraîner</h2>
-          <p className="mt-2 max-w-2xl text-sm leading-6 text-ink-600">Trois questions par atelier, avec des indices et une correction. Avec un compte, tu retrouves ton avancement sur les autres appareils. Sans compte, il reste dans ce navigateur.</p>
-          <div className="mt-5 flex flex-wrap gap-2" role="group" aria-label="Filtrer les ateliers par classe">
-            {[{ id: '', label: 'Toutes les classes' }, ...levels].map(level => {
-              const active = level.id ? visibleLevels.length === 1 && visibleLevels[0].id === level.id : visibleLevels.length === levels.length;
-              return <button type="button" key={level.id} aria-pressed={active} onClick={() => filterLevel(level.id)} className={active ? 'btn-primary' : 'btn-secondary'}>{level.label}</button>;
-            })}
+  return <div className="page lab-page">
+    <header className="lab-heading">
+      <h1 className="font-display text-display-lg">Laboratoire</h1>
+      <Link to={teacher ? '/admin?onglet=lab' : '/mes-copies'} className="btn-secondary">
+        <Files size={17} aria-hidden="true" />{teacher ? 'Copies à corriger' : 'Mes copies'}{!teacher && submissions.length ? ' · ' + submissions.length : ''}
+      </Link>
+    </header>
+    <div className="lab-content">
+      <section id="seances" className="lab-sessions" aria-labelledby="titre-seances">
+        <h2 id="titre-seances" className="font-display">TP <em className="accent-italic">à rendre</em></h2>
+        {getLaboratoryActivities().map(activity => <Submission key={activity.id} activity={activity} teacher={teacher}
+          copy={submissions.find(item => item.activityId === activity.id)} />)}
+      </section>
+      <section id="entrainements" className="lab-workshops" aria-labelledby="titre-ateliers">
+        <h2 id="titre-ateliers" className="font-display">Ateliers <em className="accent-italic">pour s’entraîner</em></h2>
+        <p className="lab-info">Trois questions par atelier, avec des indices et une correction. Aucune copie à envoyer.</p>
+        <div className="lab-options">
+          <div className="library-levels" role="group" aria-label="Filtrer les ateliers par classe">
+            {[{ id: '', label: 'Tous' }, ...levels].map(item => (
+              <button type="button" key={item.id} data-level={item.id} aria-pressed={(selected?.id || '') === item.id}
+                onClick={() => filterLevel(item.id)}>{item.label}</button>
+            ))}
           </div>
-          {visibleLevels.map(({ id, label: level }) => (
-            <div key={id} className="mt-8">
-              <h3 className="flex items-center gap-3 font-display text-2xl">{level} STL <span className="h-px flex-1 bg-surface-line" aria-hidden="true" /></h3>
-              <div className="mt-4 grid gap-4 md:grid-cols-2 lg:grid-cols-3">
-                {workshopIndex.filter(item => item.level === level).map(workshop => {
-                  const Icon = workshopIcons[workshop.icon];
-                  const record = records['workshop:' + workshop.id];
-                  const action = record?.pending ? 'Reprendre à la question ' + (record.pending.count + 1)
-                    : record?.attempts ? 'Dernier résultat · ' + record.last + '/' + record.total : 'Ouvrir l’atelier';
-                  return (
-                    <Link key={workshop.id} to={`/laboratoire/entrainement/${workshop.id}`} className="card card-hover group flex h-full flex-col p-5 sm:p-6">
-                      <div className="flex items-center justify-between gap-3 text-xs">
-                        <span className="inline-flex items-center gap-2 font-semibold text-biogy-700"><Icon size={17} aria-hidden="true" />{workshop.skill}</span>
-                        <span className="whitespace-nowrap text-ink-500">{workshop.duration}</span>
-                      </div>
-                      <h4 className="mt-4 font-display text-[1.65rem] leading-tight">{workshop.title}</h4>
-                      <p className="mb-5 mt-2 text-sm leading-6 text-ink-600">{workshop.summary}</p>
-                      <span className="mt-auto inline-flex items-center gap-2 text-sm font-semibold">{action} <ArrowRight size={16} aria-hidden="true" className="transition-transform group-hover:translate-x-1" /></span>
-                    </Link>
-                  );
-                })}
-              </div>
-            </div>
-          ))}
-          <Link to="/bac" className="btn-secondary mt-6">Dossier de synthèse de Terminale <ArrowRight size={16} /></Link>
-        </section>
-
-        <h2 id="seances" className="mt-16 scroll-mt-24 border-b border-ink-900/10 pb-5 font-display text-display-md">Le TP à rendre</h2>
-        <p className="mt-3 max-w-2xl text-sm leading-6 text-ink-600">Sans compte, garde le TP ouvert dans le même onglet. Connecte-toi depuis le TP pour reprendre ton brouillon et sélectionne « Envoyer ma copie ».</p>
-        <Link to="/mes-copies" className="mt-2 inline-flex min-h-11 items-center gap-1.5 text-sm font-semibold text-biogy-700 hover:underline">Mes TP envoyés <ArrowRight size={15} aria-hidden="true" /></Link>
-
-        <div className="mt-8 grid gap-6">
-          {activities.map((activity) => (
-            <Reveal key={activity.id}>
-              <article className="card grid overflow-hidden md:grid-cols-[minmax(0,320px)_minmax(0,1fr)]">
-                <div className="paper-grid relative flex flex-col justify-between gap-6 border-b border-surface-line bg-paper-50 p-7 md:border-b-0 md:border-r">
-                  <span className="tag w-fit">{activity.code} · Première</span>
-                  <Pencil drawing={PENCILS.pipette} className="mx-auto w-[46%] md:w-[58%]" />
-                </div>
-                <div className="flex flex-col p-7 sm:p-10">
-                  <div className="flex flex-wrap items-center gap-3">
-                    <span className="pill-biogy">{activity.level}</span>
-                    <span className="inline-flex items-center gap-1.5 text-xs text-ink-500"><Clock3 size={14} />{activity.duration}</span>
-                  </div>
-                  <h3 className="mt-5 font-display text-[2.4rem] leading-[1.05] tracking-tight">{activity.title}</h3>
-                  <p className="mt-4 max-w-2xl text-[15px] leading-7 text-ink-600">{activity.summary}</p>
-                  <ul className="mt-6 grid gap-2 sm:grid-cols-2">
-                    {activity.objectives.slice(0, 4).map((objective, index) => (
-                      <li key={objective} className="flex gap-3 border-t border-ink-900/10 pt-3 text-sm leading-6 text-ink-700">
-                        <span className="font-mono text-[11px] text-ink-500">0{index + 1}</span>{objective}
-                      </li>
-                    ))}
-                  </ul>
-                  <div className="mt-8 flex flex-wrap gap-3">
-                    <a href={activity.launchPath} className="btn-primary px-6">Commencer ou reprendre ce TP <ArrowRight size={16} className="btn-arrow" /></a>
-                    <Link to={`/laboratoire/${activity.id}`} className="btn-secondary px-6">Préparer le TP <ArrowUpRight size={15} /></Link>
-                  </div>
-                </div>
-              </article>
-            </Reveal>
-          ))}
+          <div className="lab-tally" role="status">
+            <b>{finished}/{entries.length}</b> ateliers terminés
+            <progress max={entries.length} value={finished} aria-label="Ateliers terminés" />
+          </div>
         </div>
-
-        <p className="mt-8 flex items-center gap-3 font-mono text-[11px] uppercase tracking-[0.14em] text-ink-500">
-          <span className="h-px w-8 bg-current" />Au laboratoire, suis toujours les consignes de sécurité de ton enseignante.
+        {pending.length > 0 && <Link className="lab-continue" to={workshopPath(pending[0].id)} state={{ labLevel: selected?.id }}>
+          <span><b>Reprendre à la question {stateOf(pending[0]).pending.count + 1}</b> · {pending[0].title}</span>
+          <ArrowRight size={18} aria-hidden="true" />
+        </Link>}
+        {visible.map(({ id, label, color }) => (
+          <section className="lab-level" key={id} data-topic={color} aria-labelledby={'lab-' + id}>
+            <h3 id={'lab-' + id} className="font-display">{label} STL</h3>
+            <ul>{entries.filter(item => item.level === label).map(item =>
+              <WorkshopRow key={item.id} item={item} record={stateOf(item)} level={selected?.id} />)}</ul>
+          </section>
+        ))}
+        <p className="lab-info">{userInfo ? 'Retrouve tes résultats dans ' : 'Sans compte, tes résultats restent dans ce navigateur. '}
+          <Link to="/progression" className="font-semibold text-biogy-800 underline underline-offset-2">Ma progression</Link>
         </p>
-      </div>
-    </>
-  );
+        {selected?.id !== 'premiere' && <Link to="/bac" className="btn-secondary mt-4">Dossiers de Terminale <ArrowRight size={16} aria-hidden="true" /></Link>}
+      </section>
+    </div>
+    <p className="lab-safety">Au laboratoire, suis toujours les consignes de sécurité de ton enseignante.</p>
+  </div>;
 }

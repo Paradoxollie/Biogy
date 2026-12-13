@@ -49,7 +49,7 @@ export default function usePageNavigation() {
     const show = () => {
       if (restore) {
         const { link: origin } = restore;
-        if (origin && /^(\/apprendre(\/(premiere|terminale))?|\/quiz)$/.test(location.pathname)) {
+        if (origin && /^(\/apprendre(\/(premiere|terminale))?|\/quiz|\/laboratoire)$/.test(location.pathname)) {
           const anchor = Array.from(main.querySelectorAll('a[href]')).find(a =>
             a.getAttribute('href') === origin.href && a.getAttribute('aria-label') === origin.label);
           if (!anchor) return false;

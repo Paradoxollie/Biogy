@@ -4,7 +4,8 @@ import { ArrowLeft, Send } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { apiRequest } from '../services/request';
 import { readStorage, studentStorageKey, writeStorage } from '../utils/storage';
-import { forumCategories, loginToForum } from './ForumPage';
+import { loginToForum } from './ForumPage';
+import { ChapterPicker, forumCategories, forumChapter } from './ForumChapters';
 import ForumAvatar from './ForumAvatar';
 
 export default function NewTopicPage() {
@@ -12,11 +13,12 @@ export default function NewTopicPage() {
   const { search, pathname } = useLocation();
   if (loadingAuth && !userInfo) return <p role="status" className="page py-8">Ouverture du forum…</p>;
   if (!userInfo) return <Navigate to={loginToForum(pathname + search)} replace />;
-  return <TopicForm key={userInfo._id} user={userInfo} search={search} />;
+  const chapter = forumChapter(new URLSearchParams(search).get('cours'))?.id || '';
+  return <TopicForm key={userInfo._id + chapter} chapter={chapter} user={userInfo} search={search} />;
 }
 
-function TopicForm({ user, search }) {
-  const key = studentStorageKey(user, 'biogy:forum:nouveau');
+function TopicForm({ user, search, chapter }) {
+  const key = studentStorageKey(user, 'biogy:forum:nouveau' + (chapter ? ':' + chapter : ''));
   const navigate = useNavigate();
   const alive = useRef(true);
   useEffect(() => {
@@ -32,6 +34,7 @@ function TopicForm({ user, search }) {
       title: typeof saved?.title === 'string' ? saved.title : '',
       content: typeof saved?.content === 'string' ? saved.content : '',
       tags: typeof saved?.tags === 'string' ? saved.tags : '',
+      lesson: saved?.lesson === '' ? '' : forumChapter(saved?.lesson)?.id || chapter,
       category: Object.hasOwn(forumCategories, category) ? category : 'question',
     };
   });
@@ -64,13 +67,20 @@ function TopicForm({ user, search }) {
           title: form.title.trim(),
           content: form.content.trim(),
           category: form.category,
+          lesson: form.lesson,
           tags: form.tags.trim(),
         }),
       });
       if (!topic._id)
         throw new Error('La publication n’a pas été confirmée. Vérifie la liste des sujets avant un nouvel envoi.');
       writeStorage(key, null);
-      if (alive.current) navigate('/forum/' + topic._id + search, { replace: true });
+      if (alive.current) {
+        const next = new URLSearchParams(search);
+        if (form.lesson) next.set('cours', form.lesson);
+        else next.delete('cours');
+        if (next.has('categorie')) next.set('categorie', form.category);
+        navigate('/forum/' + topic._id + (next.size ? '?' + next : ''), { replace: true });
+      }
     } catch (e) {
       if (alive.current) setError(e);
     } finally {
@@ -86,7 +96,7 @@ function TopicForm({ user, search }) {
       <div className="mt-3 flex items-center gap-2.5">
         <ForumAvatar user={user} size={36} />
         <p className="min-w-0 text-sm leading-6 text-ink-700">
-          Ton message sera visible dans le forum public{user.username && <> sous le nom <strong className="break-words text-ink-900">{user.username}</strong></>}.
+          Ton message sera public{user.username && <> sous le pseudo <strong className="break-words text-ink-900">{user.username}</strong></>}. N’indique ni nom, ni établissement, ni code de connexion.
         </p>
       </div>
       <form className="card mt-4 p-4 sm:p-6" onSubmit={submit} aria-busy={loading}>
@@ -117,6 +127,7 @@ function TopicForm({ user, search }) {
               ))}
             </select>
           </label>
+          <ChapterPicker id={form.lesson} onChange={id => change('lesson', id)} />
           <label className="grid gap-1 text-sm font-semibold">
             Ton message
             <textarea
@@ -175,7 +186,7 @@ function TopicForm({ user, search }) {
                   type="button"
                   onClick={() => {
                     const category = new URLSearchParams(search).get('categorie');
-                    setForm({ title: '', content: '', category: Object.hasOwn(forumCategories, category) ? category : 'question', tags: '' });
+                    setForm({ title: '', content: '', category: Object.hasOwn(forumCategories, category) ? category : 'question', tags: '', lesson: chapter });
                     setDraftSaved(writeStorage(key, null));
                     setClearConfirm(false);
                   }}

@@ -74,9 +74,45 @@ const prepareForumTopics = async (topics) => {
 };
 
 // A soft-deleted reply must not keep an old topic at the top of a public page.
-const findTopicsByVisibleActivity = async (query, skip, limit) => {
-  const rows = await Topic.aggregate([
-    { $match: query },
+// Une ouverture, même publiée sous forme de message, ne compte pas comme
+// réponse. Pour les anciens sujets, reproduire la règle de openingIdFor.
+// Le filtre porte sur tout le forum avant de prendre une page de résultats.
+const unansweredTopics = () => [
+  { $match: { 'visibleActivity.1': { $exists: false } } },
+  { $lookup: {
+    from: Discussion.collection.name,
+    localField: '_id',
+    foreignField: 'topic',
+    let: { author: '$user', body: '$content' },
+    pipeline: [
+      { $match: { parentDiscussion: null } },
+      { $sort: { createdAt: 1, _id: 1 } },
+      { $limit: 1 },
+      { $match: { $expr: { $and: [
+        { $eq: ['$user', '$$author'] },
+        { $or: [{ $eq: ['$content', '$$body'] }, { $eq: ['$isDeleted', true] }] },
+      ] } } },
+      { $project: { _id: 1 } },
+    ],
+    as: 'legacyOpening',
+  } },
+  { $match: { $or: [
+    { 'visibleActivity.0': { $exists: false } },
+    { $expr: { $eq: [
+      { $first: '$visibleActivity._id' },
+      { $cond: [
+        { $eq: [{ $type: '$openingDiscussionId' }, 'missing'] },
+        { $first: '$legacyOpening._id' },
+        '$openingDiscussionId',
+      ] },
+    ] } },
+  ] } },
+  { $unset: 'legacyOpening' },
+];
+
+const findTopicsByVisibleActivity = async (query, skip, limit, unanswered = false) => {
+  const [page] = await Topic.aggregate([
+    { $match: unanswered ? { ...query, isClosed: { $ne: true } } : query },
     { $lookup: {
       from: Discussion.collection.name,
       localField: '_id',
@@ -84,18 +120,24 @@ const findTopicsByVisibleActivity = async (query, skip, limit) => {
       pipeline: [
         { $match: { isDeleted: { $ne: true } } },
         { $sort: { createdAt: -1, _id: -1 } },
-        { $limit: 1 },
+        { $limit: unanswered ? 2 : 1 },
         { $project: { createdAt: 1 } },
       ],
       as: 'visibleActivity',
     } },
-    { $set: { visibleActivity: { $ifNull: [{ $first: '$visibleActivity.createdAt' }, '$createdAt'] } } },
-    { $sort: { isSticky: -1, visibleActivity: -1, _id: -1 } },
-    { $skip: skip },
-    { $limit: limit },
-    { $unset: 'visibleActivity' },
+    ...(unanswered ? unansweredTopics() : []),
+    { $facet: {
+      count: [{ $count: 'total' }],
+      rows: [
+        { $set: { visibleActivity: { $ifNull: [{ $first: '$visibleActivity.createdAt' }, '$createdAt'] } } },
+        { $sort: { isSticky: -1, visibleActivity: -1, _id: -1 } },
+        { $skip: skip },
+        { $limit: limit },
+        { $unset: 'visibleActivity' },
+      ],
+    } },
   ]);
-  return rows.map((row) => Topic.hydrate(row));
+  return { topics: page.rows.map((row) => Topic.hydrate(row)), total: page.count[0]?.total || 0 };
 };
 
 module.exports = { prepareForumTopics, rememberOpening, findTopicsByVisibleActivity };
