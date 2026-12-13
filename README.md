@@ -68,12 +68,15 @@ Le [guide de classe](docs/suivi-de-classe.md) explique les invitations, les indi
 4. Sur Netlify, partir de la racine du dépôt. `netlify.toml` installe les fonctions et le client, publie `frontend/build` et redirige `/api/*` vers Render. Le client et le serveur utilisent tous deux le dossier `backend/learning`. Le navigateur passe par `/api` par défaut. Les variables préfixées `VITE_` et `REACT_APP_` sont publiques, y compris une éventuelle substitution de `REACT_APP_BROWSER_API_URL`.
 5. Contrôler que `GET /api/health` indique `database: connected`, puis vérifier un lien direct vers un quiz et une copie de TP dans l’environnement de validation. Une réponse HTTP 200 seule ne prouve pas que MongoDB est connecté.
 
-Depuis une copie à jour, la vérification suivante compare le code servi par les trois sites et la révision de l’API à la branche publiée. Elle n’écrit aucune donnée.
+Depuis une copie à jour, la vérification suivante exige que les trois interfaces servent le commit de la branche publiée. Render peut conserver le dernier déploiement du dossier `backend` après une modification de l’interface seule. L’option `--compare-api-sources` accepte alors uniquement un commit ancêtre dont le dossier `backend` possède exactement la même empreinte Git. La commande affiche les deux références et ne crée aucune donnée. Elle échoue si l’historique nécessaire manque.
 
 ```powershell
+git fetch origin main
 $env:BIOGY_EXPECTED_REVISION = git rev-parse origin/main
-node scripts/verify-production.mjs
+node scripts/verify-production.mjs --compare-api-sources
 Remove-Item Env:\BIOGY_EXPECTED_REVISION
 ```
+
+Pour exiger le même commit partout, conserver la variable `BIOGY_EXPECTED_REVISION` et lancer la commande sans l’option. Sans variable ni option, le script vérifie les services et indique les versions observées.
 
 Les anciens comptes avec mot de passe restent utilisables. Les nouvelles inscriptions publiques donnent un compte élève. Les actions enseignantes nécessitent le rôle `admin` sur le serveur. Aucun compte de démonstration ne doit être créé sur la base de production.
