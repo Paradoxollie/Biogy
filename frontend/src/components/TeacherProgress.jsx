@@ -5,8 +5,9 @@ import { apiRequest } from '../services/request';
 import { classSnapshot } from '../services/classSnapshot';
 import { courseIndex, normalizeSearch } from '../data/courseIndex';
 import { dateLabel, progressSummary, difficultQuizzes, classSummary, taskProgress } from '../data/progressSummary';
-import { chapterSummaries, visibleChapters, chapterExport } from '../data/classChapters';
+import { chapterSummaries, visibleChapters } from '../data/classChapters';
 import { recallCounts } from '../data/practicePlan';
+import { downloadCsv } from '../services/classDownload';
 import ChapterRoster from './ChapterRoster';
 import RecentWork from './RecentWork';
 import QuizBreakdown from './QuizBreakdown';
@@ -17,6 +18,7 @@ import AccountAction from './AccountAction';
 import { LevelFilter, ProgressDetails } from './ProgressPage';
 
 const courses = courseIndex.filter(item => item.content);
+const ClassExport = lazy(() => import('./ClassExport'));
 const ClassInvitations = lazy(() => import('./ClassInvitations'));
 function matchesProgress(summary, state, work) {
   if (state === 'task-done') return work?.finished;
@@ -33,39 +35,6 @@ function matchesProgress(summary, state, work) {
   if (state === 'tp') return summary.rows.some(row => row.kind === 'submission');
   if (state === 'project') return summary.rows.some(row => row.kind === 'notebook' && row.marked?.length);
   return true;
-}
-
-function exportRows(students, selected) {
-  const values = [['Pseudo', 'Groupe', 'Niveau', 'Type', 'Titre', 'Avancement', 'Premier', 'Dernier', 'Meilleur', 'Sur', 'Essais', 'Dernier travail (UTC)', 'Erreurs au premier essai', 'Erreurs au dernier essai', 'Corrigées en reprise',
-    'Questions vérifiées après 48 h', 'Réponses retrouvées après 48 h', 'Nouvelles erreurs après 48 h',
-    'Chapitre demandé', 'Étapes faites', 'Étapes restantes', 'Date souhaitée']];
-  for (const { username, group, summary, work } of students) {
-    const start = values.length;
-    if (!summary.rows.length) values.push([username, group, selected?.levelTitle, '', selected?.title, 'Aucune activité']);
-    for (const row of summary.rows) {
-      const recall = recallCounts([row]);
-      values.push([username, group, row.levelLabel, row.label, row.title, row.detail,
-        row.first, row.last, row.best, row.grade ? row.total : null, row.attempts, row.updatedAt, row.firstMissed?.map(i => i + 1).join(', '),
-        row.missed?.map(i => i + 1).join(', '), row.corrected?.map(i => i + 1).join(', '),
-        ...(row.recall ? [recall.tried, recall.passed, recall.retry] : [])]);
-    }
-    if (work) for (let i = start; i < values.length; i++) {
-      values[i].length = values[0].length - 4;
-      values[i].push(work.course.title, work.count + '/' + work.steps.length, work.remaining.join(', '), work.due);
-    }
-  }
-  downloadCsv(values, 'suivi');
-}
-
-function downloadCsv(values, label) {
-  const cell = value => '"' + String(value ?? '').replace(/^(\s*[=+@-])/, "'$1").replaceAll('"', '""') + '"';
-  const csv = values.map(line => values[0].map((_, i) => cell(line[i])).join(';')).join('\r\n');
-  const url = URL.createObjectURL(new Blob(['\uFEFF', csv], { type: 'text/csv;charset=utf-8' }));
-  const link = document.createElement('a');
-  link.href = url;
-  link.download = `biogy-${label}-${new Date().toISOString().slice(0, 10)}.csv`;
-  link.click();
-  setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 
 function ClassOverview({ students, lesson }) {
@@ -196,6 +165,7 @@ export default function TeacherProgress({ userInfo, onUnauthorized, initial = {}
   const [status, setStatus] = useState(initial.status || '');
   const [live, setLive] = useState(Boolean(initial.live));
   const [organising, setOrganising] = useState(false);
+  const [exporting, setExporting] = useState(null);
   const [inviting, setInviting] = useState(false);
   const [openGroups, setOpenGroups] = useState([]);
   const [notice, setNotice] = useState('');
@@ -234,7 +204,7 @@ export default function TeacherProgress({ userInfo, onUnauthorized, initial = {}
   }, [userInfo.token, onUnauthorized]);
   useEffect(() => { load(); return () => { version.current++; }; }, [load]);
   useEffect(() => {
-    if (!live || loading || organising || assignment || inviting) return;
+    if (!live || loading || organising || assignment || inviting || exporting) return;
     const refresh = () => { if (!document.hidden && navigator.onLine) load(true); };
     const timer = setInterval(refresh, 30000);
     document.addEventListener('visibilitychange', refresh);
@@ -244,7 +214,7 @@ export default function TeacherProgress({ userInfo, onUnauthorized, initial = {}
       document.removeEventListener('visibilitychange', refresh);
       window.removeEventListener('online', refresh);
     };
-  }, [live, loading, organising, assignment, inviting, load]);
+  }, [live, loading, organising, assignment, inviting, exporting, load]);
   const groups = [...new Set([...(students || []).map(s => s.group).filter(Boolean), ...openGroups])].sort();
   const all = useMemo(() => {
     const byGroup = new Map(tasks.map(t => [t.group, t]));
@@ -446,11 +416,14 @@ export default function TeacherProgress({ userInfo, onUnauthorized, initial = {}
           </button>
           <button className="btn-secondary" disabled={loading || !filtered.length} aria-haspopup="dialog"
             onClick={() => { setNotice(''); setOrganising(true); }}><UsersRound size={16} /><span><span className="max-sm:sr-only">Organiser les </span>groupes</span></button>
-          <button className="btn-secondary" disabled={!filtered.length || (byChapter && !chapters.length)}
-            onClick={() => byChapter ? downloadCsv(chapterExport(chapters, filtered.length), 'chapitres') : exportRows(filtered, selected)}>
-            <Download size={15} />{byChapter ? 'Exporter les chapitres' : 'Exporter en CSV'}
+          <button type="button" className="btn-secondary" aria-haspopup="dialog" disabled={loading || !filtered.length || (byChapter && !chapters.length)}
+            onClick={() => setExporting({ students: filtered, chapters: byChapter ? chapters : null, selected, group, level, stamp })}>
+            <Download size={15} />Excel et CSV
           </button>
         </div>
+        {exporting && <Suspense fallback={<p role="status">Ouverture des exports…</p>}>
+          <ClassExport selection={exporting} onClose={() => setExporting(null)} />
+        </Suspense>}
         {inviting && <Suspense fallback={<p role="status">Ouverture des invitations…</p>}>
           <ClassInvitations groups={groups} initial={group === '*' ? '' : group} token={userInfo.token}
             onUpdate={load} onClose={() => setInviting(false)} onUnauthorized={onUnauthorized} />

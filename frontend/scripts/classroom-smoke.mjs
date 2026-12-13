@@ -5,6 +5,7 @@ import { readFile } from 'node:fs/promises';
 import { readLessonData } from './read-lessons.mjs';
 import { chromium } from 'playwright';
 import axe from 'axe-core';
+import { strFromU8, unzipSync } from 'fflate';
 import fixture from '../../backend/scripts/dev-test-server.js';
 
 const lesson = 's1-enzymes-voies';
@@ -149,10 +150,20 @@ try {
   await row.waitFor();
   assert.deepEqual(await teacher.locator('.task-summary dd').allTextContents(), ['1/1', '1/1', '1/1']);
   await checkPage(teacher, 'Suivi de classe');
+  await button(teacher, 'Excel et CSV').click();
+  await teacher.locator('#export-table').waitFor();
+  await checkPage(teacher, 'Export de la classe');
+  const excel = teacher.waitForEvent('download');
+  await button(teacher, 'Télécharger Excel').click();
+  const book = unzipSync(await readFile(await (await excel).path()));
+  const entries = Object.values(book).map(strFrom => strFromU8(strFrom)).join('\n');
+  assert(entries.includes(pupil) && entries.includes('Reprises') && !entries.includes(code));
+  await teacher.locator('#export-table').selectOption('complet');
   const download = teacher.waitForEvent('download');
   await button(teacher, 'Exporter en CSV').click();
   const csv = await readFile(await (await download).path(), 'utf8');
   assert(csv.includes(pupil) && csv.includes('3/3') && !csv.includes(code));
+  await button(teacher, 'Fermer les exports').click();
   await row.click();
   await teacher.getByText('Détail des résultats').first().click();
   await teacher.getByText('Corrigée en reprise', { exact: false }).first().waitFor();

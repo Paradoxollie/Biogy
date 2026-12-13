@@ -140,7 +140,7 @@ export function progressSummary({ records = {}, submissions = [] }, level = '', 
       key: 'submission:' + copy.activityId, title: copy.activityTitle, label: 'TP', kind: 'submission',
       path: '/mes-copies' + (copy._id ? '#copie-' + copy._id : ''),
       teacherPath: '/admin?onglet=lab' + (copy._id ? '&copie=' + encodeURIComponent(copy._id) : ''),
-      updatedAt: copy.lastSubmittedAt, level: 'premiere', levelLabel: 'Première', finished: true,
+      updatedAt: copy.lastSubmittedAt, version: copy.version, level: 'premiere', levelLabel: 'Première', finished: true,
       detail: ({ 'follow-up': 'À reprendre', reviewed: 'Corrigé', submitted: 'Envoyé' })[copy.review?.status] || 'Envoyé',
       retry: copy.review?.status === 'follow-up',
     });

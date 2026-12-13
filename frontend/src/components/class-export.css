@@ -1,0 +1,79 @@
+.class-export {
+  margin: auto;
+  padding: 0;
+  width: min(75rem, calc(100vw - 1.6rem));
+  max-width: none;
+  max-height: 92dvh;
+  background: rgb(var(--paper));
+  color: rgb(var(--ink-900));
+  border-radius: 1.1rem;
+  overflow-wrap: anywhere;
+  overscroll-behavior: contain;
+}
+.class-export::backdrop { background: rgb(3 23 25 / .6); backdrop-filter: blur(4px); }
+body:has(.class-export[open]) { overflow: hidden; }
+.class-export header, .class-export footer, .export-main { padding: 1.25rem 1.5rem; }
+.class-export header, .export-line, .export-book, .export-line label {
+  display: flex;
+  gap: .75rem;
+  align-items: center;
+  justify-content: space-between;
+}
+.class-export header, .class-export footer { background: rgb(var(--card)); }
+.class-export header { align-items: flex-start; border-bottom: 1px solid rgb(var(--ink-200)); }
+.class-export header button { min-width: 2.6rem; min-height: 2.6rem; justify-content: center; }
+.class-export h2 { font: 520 1.95rem/1.1 'Newsreader', Georgia, serif; letter-spacing: -.025em; }
+.class-export :is(p, footer) { color: rgb(var(--ink-600)); font-size: .865rem; line-height: 1.55; }
+.class-export footer { border-top: 1px solid rgb(var(--ink-200)); }
+.class-export svg { flex: none; }
+.export-main { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.2rem; }
+.export-book {
+  background: linear-gradient(110deg, rgb(var(--biogy-100)), rgb(var(--biogy-50)));
+  color: rgb(var(--biogy-900));
+  border-radius: .7rem;
+  padding: 1rem 1.1rem;
+  border: 1px solid rgb(var(--biogy-300));
+}
+.export-book div { flex: 1; }
+.export-book p { color: rgb(var(--biogy-800)); }
+.class-export h3, .export-line label { font-size: 1rem; font-weight: 680; }
+.export-line { flex-wrap: wrap; }
+.export-line label { gap: .52rem; }
+.export-line select { flex: 1; min-width: 0; width: auto; }
+.class-export .export-info { font-size: .8rem; }
+.export-main [role=status] { color: rgb(var(--biogy-800)); display: flex; gap: .4rem; align-items: center; }
+.export-main [role=status]:empty { display: none; }
+.export-preview { min-width: 0; }
+.export-preview h3::before {
+  content: '';
+  display: inline-block;
+  vertical-align: middle;
+  height: 1em;
+  width: .32rem;
+  border-radius: .1rem;
+  margin-right: .55rem;
+  background: var(--band);
+}
+.export-preview > p { margin-block: .3rem .6rem; }
+.export-preview .export-line span { font-size: .85rem; font-variant-numeric: tabular-nums; color: rgb(var(--ink-600)); }
+.export-preview .overflow-x-auto { border-radius: .5rem; border: 1px solid rgb(var(--ink-200)); }
+.export-preview table { border-collapse: separate; border-spacing: 0; min-width: 100%; font-size: .82rem; }
+.export-preview th, .export-preview td { max-width: 15rem; min-width: 5.2rem; padding: .55rem .65rem; line-height: 1.45; }
+.export-preview th { font-weight: 650; }
+.export-preview [scope=col] { background: var(--band); color: #fff; text-align: center; vertical-align: middle; }
+.export-preview tr > *:first-child { position: sticky; left: 0; width: 7rem; max-width: 8rem; box-shadow: 1px 0 rgb(var(--ink-200)); }
+.export-preview tr > *:nth-child(2) { min-width: 7rem; }
+.export-preview tbody tr > * { background: rgb(var(--card)); text-align: left; }
+.export-preview tbody tr:nth-child(even) > * { background: rgb(var(--paper-200)); }
+.export-preview td:is([data-kind=number],[data-kind=rate],[data-kind=time],[data-kind=date]) { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
+@media (max-width: 720px) {
+  .class-export header, .class-export footer, .export-main { padding: .85rem; }
+  .class-export h2 { font-size: 1.55rem; }
+  .export-main { gap: 1rem; }
+  .export-line, .export-book { gap: .5rem; flex-wrap: wrap; }
+  .export-line :is(button, select), .export-book button { flex-basis: 100%; }
+  .export-book { padding: .8rem; }
+  .export-book > svg { display: none; }
+  .export-preview .overflow-x-auto { max-height: 17rem; }
+  .class-export :is(p, footer) { font-size: .82rem; }
+}

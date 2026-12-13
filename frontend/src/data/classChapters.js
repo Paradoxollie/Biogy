@@ -6,7 +6,7 @@ const workshopCourses = new Map(workshopIndex.map(atelier => [
   atelier.id, lessons.find(lesson => lesson.path === atelier.course.path)?.id,
 ]));
 
-function lessonId(row) {
+export function lessonId(row) {
   const id = row.key.split(':')[1];
   if (row.kind === 'notebook') return 'l1-projet';
   if (row.kind === 'workshop') return workshopCourses.get(id);
