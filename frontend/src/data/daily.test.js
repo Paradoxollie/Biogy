@@ -61,6 +61,8 @@ describe('Défi quotidien', () => {
     expect(records[key].days[0].day).toBe(dayOffset(start, 1));
     const summary = progressSummary({ records });
     expect(summary.quizzes).toBe(0);
+    expect(summary.activities).toBe(0);
+    expect(summary.done).toBe(0);
     expect(summary.score).toBeNull();
     expect(summary.rows[0].detail).toContain('3/3');
     const tables = classTables({ students: [{ username: 'Ciel', summary }] });

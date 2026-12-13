@@ -53,6 +53,12 @@ export default function TeacherGuide() {
             <p>Ouvre un pseudo puis « Bilan individuel » pour préparer un échange sur papier ou en PDF. Le bilan reprend le niveau ou le chapitre choisi. Pour vérifier le raisonnement, demande à l’élève d’expliquer sa réponse.</p>
           </details>
           <details>
+            <summary>Quel export choisir ?</summary>
+            <p>Choisis le groupe, le chapitre ou le pseudo avant d’ouvrir « Excel et CSV ». La sélection entière est exportée, même si la liste occupe plusieurs pages. Vérifie les trois premières lignes dans l’aperçu.</p>
+            <p>Le classeur Excel sépare cours, quiz, essais, activités et copies. Les dates sont à l’heure de Paris. Le CSV contient un tableau à la fois, avec point-virgule et heures UTC. « Par chapitre » produit des synthèses sans pseudos.</p>
+            <p>Les trois questions du défi quotidien ont leur propre tableau. Le premier score de chaque journée est conservé pour les 28 derniers défis terminés par niveau. Il reste séparé des quiz et des activités.</p>
+          </details>
+          <details>
             <summary>Comment préparer une fiche papier ?</summary>
             <p>Dans le chapitre, ouvre le cours, les activités, le bilan ou le quiz puis « Imprimer ». Choisis la partie utile. Pour les activités et quiz, imprime séparément la fiche élève et son corrigé. Les figures interactives et les copies fictives ont aussi leur propre fiche.</p>
           </details>

@@ -1,6 +1,6 @@
 import React, { lazy, Suspense, useRef, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
-import { ArrowRight, BookOpen, Check, ChevronDown, ChevronRight, CircleHelp, Printer, RefreshCw, Search } from 'lucide-react';
+import { ArrowRight, BookOpen, Check, ChevronDown, ChevronRight, CircleHelp, Printer, RefreshCw, Search, Target, ClipboardCheck, Sun, NotepadText, Layers, ListChecks, BookMarked, FileChartColumn, NotebookPen, ChartNoAxesCombined } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { useClassUpdates, useProgress } from '../context/ProgressContext';
 import { dateLabel, progressSummary, nextStudyStep, searchRecords, studyAction, taskProgress } from '../data/progressSummary';
@@ -12,13 +12,23 @@ import QuestionReport from './QuestionReport';
 import QuizBreakdown from './QuizBreakdown';
 import SyncStatus from './SyncStatus';
 import DailyLink, { DailyResults } from './DailyLink';
+import './topic-colors.css';
 import './progress.css';
+import './progress-visuals.css';
+
+const activityIcons = {
+  course: [BookOpen, 'cobalt'], quiz: [CircleHelp, 'berry'], revision: [CircleHelp, 'berry'],
+  daily: [Sun, 'umber'], workshop: [ChartNoAxesCombined, 'marine'], submission: [FileChartColumn, 'marine'],
+  figure: [ChartNoAxesCombined, 'lagoon'], guide: [NotebookPen, 'orchard'], cards: [Layers, 'iris'],
+  critique: [NotepadText, 'iris'], notebook: [BookMarked, 'orchard'], reading: [BookOpen, 'rust'],
+};
+const filterColors = { retry: 'rust', pending: 'iris', courses: 'cobalt', quiz: 'berry', activities: 'orchard', daily: 'umber' };
 
 const ProgressReport = lazy(() => import('./ProgressReport'));
 
 export function LevelFilter({ level, onChange }) {
   return <div className="progress-level" role="group" aria-label="Niveau">
-    {['', 'premiere', 'terminale'].map((value, i) => <button key={value} aria-pressed={value === level} onClick={() => onChange(value)}>
+    {['', 'premiere', 'terminale'].map((value, i) => <button key={value} data-level={value} aria-pressed={value === level} onClick={() => onChange(value)}>
       {['Tous', 'Première', 'Terminale'][i]}
     </button>)}
   </div>;
@@ -73,9 +83,11 @@ export function ProgressDetails({ summary, username, group, scope, teacher = fal
     ['all', 'Tout', rows], ['retry', 'À revoir', retry], ['pending', 'En cours', pending],
     ['courses', 'Cours', rows.filter(x => x.kind === 'course')],
     ['quiz', 'Quiz', rows.filter(x => ['quiz', 'revision'].includes(x.kind))],
-    ['activities', 'Activités et TP', rows.filter(x => !['quiz', 'revision', 'course'].includes(x.kind))],
+    ['activities', 'Activités et TP', rows.filter(x => !['quiz', 'revision', 'course', 'daily'].includes(x.kind))],
+    ...(rows.some(row => row.kind === 'daily') ? [['daily', 'Défis', rows.filter(x => x.kind === 'daily')]] : []),
   ];
-  const available = filters.find(([id]) => id === filter)[2];
+  const active = filters.find(([id]) => id === filter) || filters[0];
+  const available = active[2];
   const entries = searchRecords(available, query);
   if (!rows.length && !teacher) return <section className="progress-start" aria-labelledby="start-progress">
     <div>
@@ -89,10 +101,10 @@ export function ProgressDetails({ summary, username, group, scope, teacher = fal
   </section>;
   return <section aria-label="Détail de la progression">
     <dl className="progress-metrics">
-      <div><dt>Cours consultés</dt><dd>{summary.courses}<span>{summary.reviewed} {summary.reviewed === 1 ? 'lu ou revu' : 'lus ou revus'}</span></dd></div>
-      <div><dt>Quiz terminés</dt><dd>{summary.quizzes}<span>par série distincte</span></dd></div>
-      <div><dt>Réponses justes</dt><dd>{summary.score === null ? '—' : summary.score + ' %'}<span>derniers quiz complets</span></dd></div>
-      <div><dt>Activités terminées</dt><dd>{summary.done}<small> / {summary.activities}</small><span>parmi celles commencées</span></dd></div>
+      <div data-topic="cobalt"><dt><BookOpen size={17} aria-hidden="true" />Cours consultés</dt><dd>{summary.courses}<span>{summary.reviewed} {summary.reviewed === 1 ? 'lu ou revu' : 'lus ou revus'}</span></dd></div>
+      <div data-topic="berry"><dt><CircleHelp size={17} aria-hidden="true" />Quiz terminés</dt><dd>{summary.quizzes}<span>par série distincte</span></dd></div>
+      <div data-topic="lagoon"><dt><Target size={17} aria-hidden="true" />Réponses justes</dt><dd>{summary.score === null ? '—' : summary.score + ' %'}<span>{summary.possible > 0 ? summary.correct + ' sur ' + summary.possible + ' · derniers quiz' : 'derniers quiz complets'}</span></dd></div>
+      <div data-topic="orchard"><dt><ClipboardCheck size={17} aria-hidden="true" />Activités terminées</dt><dd>{summary.done}<small> / {summary.activities}</small><span>parmi celles commencées</span></dd></div>
     </dl>
     <div className="progress-report-tools">
       <QuestionReport summary={summary} teacher={teacher} level={level} />
@@ -105,7 +117,7 @@ export function ProgressDetails({ summary, username, group, scope, teacher = fal
         scope={scope || (level === 'premiere' ? 'Première' : level === 'terminale' ? 'Terminale' : '')} onClose={() => setReport(false)} />
     </Suspense>}
     <div className="progress-filters" role="group" aria-label="Filtrer le travail">
-      {filters.map(([id, label, list]) => <button key={id} onClick={() => { setFilter(id); setLimit(batch); }} aria-pressed={id === filter}>{label} <span>{list.length}</span></button>)}
+      {filters.map(([id, label, list]) => <button key={id} data-topic={filterColors[id]} onClick={() => { setFilter(id); setLimit(batch); }} aria-pressed={id === active[0]}>{label} <span>{list.length}</span></button>)}
     </div>
     {(rows.length > 8 || query) && <div className="mb-4 flex flex-wrap items-center gap-x-4 gap-y-1">
       <label className="relative min-w-0 flex-[1_1_18rem] sm:max-w-sm">
@@ -127,9 +139,10 @@ export function ProgressDetails({ summary, username, group, scope, teacher = fal
         const { path, label } = teacher ? { path: row.teacherPath || row.path, label: row.kind === 'submission' ? 'Ouvrir la copie' : 'Ouvrir' } : studyAction(row);
         const newTab = teacher && row.kind !== 'submission';
         const destination = newTab ? { target: '_blank', rel: 'noopener noreferrer' } : {};
-        return <li key={row.key} className="progress-row">
+        const [Icon, color] = activityIcons[row.kind] || [ListChecks, 'orchard'];
+        return <li key={row.key} className="progress-row" data-topic={color}>
           <div>
-            <p className="text-sm font-semibold text-biogy-700">{row.levelLabel} · {row.label}</p>
+            <p className="progress-category"><Icon size={16} aria-hidden="true" />{row.label}<span>· {row.levelLabel}</span></p>
             <Heading className="mt-1.5 font-display text-[1.35rem] font-medium leading-tight">
               <Link to={path} {...destination}>{row.title}{newTab && <span className="sr-only"> (nouvel onglet)</span>}</Link>
             </Heading>
@@ -150,7 +163,7 @@ export function ProgressDetails({ summary, username, group, scope, teacher = fal
     </button>}
     <p className="mt-6 max-w-3xl text-sm leading-6 text-ink-600">
       Les lectures, les objectifs cochés, les cartes comprises, les séances du carnet et les parcours sont déclarés par l’élève.
-      Une réponse rédigée indique qu’un texte a été saisi. Le taux de réussite porte sur le dernier essai complet de chaque quiz. Les reprises ciblées sont comptées à part.
+      Une réponse rédigée indique qu’un texte a été saisi. Le taux de réussite porte sur le dernier essai complet de chaque quiz. Les reprises ciblées et les défis quotidiens sont comptés à part.
     </p>
   </section>;
 }

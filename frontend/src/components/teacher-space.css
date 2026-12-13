@@ -1,0 +1,25 @@
+.teacher-space { padding-block: 1.55rem 2.75rem; }
+.teacher-masthead { display: grid; align-items: center; gap: .75rem; margin-bottom: 1.3rem; padding-bottom: 1rem; border-bottom: 1px solid rgb(var(--ink-200)); }
+.teacher-masthead .teacher-bar, .teacher-masthead .teacher-tabs { margin: 0; border: 0; padding: 0; }
+.teacher-masthead .teacher-tabs a { font-size: .9rem; gap: .5rem; border: 1px solid rgb(var(--topic) / .22); color: rgb(var(--topic)); background: rgb(var(--topic) / .055); }
+.teacher-masthead .teacher-tabs svg { flex: none; }
+.teacher-masthead .teacher-tabs a:hover { background: rgb(var(--topic) / .13); }
+.teacher-masthead .teacher-tabs a[aria-current] { background: rgb(var(--topic)); color: rgb(var(--card)); }
+@media (min-width: 1180px) {
+  .teacher-masthead { grid-template-columns: minmax(0,1fr) auto; gap: 1rem; }
+  .teacher-masthead .teacher-bar { display: contents; }
+  .teacher-masthead h1 { font-size: clamp(2.1rem, 3.2vw, 2.5rem); line-height: 1.08; }
+  .teacher-masthead .teacher-guide-button { grid-column: 3; grid-row: 1; }
+  .teacher-masthead .teacher-tabs { grid-column: 2; grid-row: 1; }
+}
+@media (min-width: 651px) and (max-width: 1179px) {
+  .teacher-masthead h1 { font-size: 2.36rem; }
+  .teacher-masthead .teacher-tabs { display: grid; grid-template-columns: repeat(4, minmax(0,1fr)); }
+  .teacher-masthead .teacher-tabs a { font-size: .83rem; padding-inline: .4rem; }
+}
+@media (max-width: 650px) {
+  .teacher-space { padding-top: 1rem; }
+  .teacher-masthead { margin-bottom: .95rem; padding-bottom: .75rem; }
+  .teacher-masthead .teacher-tabs a { font-size: .82rem; padding-inline: .22rem; gap: .26rem; }
+}
+@media (max-width: 374px) { .teacher-masthead .teacher-tabs svg { display: none; } }

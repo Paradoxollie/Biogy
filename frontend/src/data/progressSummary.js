@@ -158,13 +158,13 @@ export function progressSummary({ records = {}, submissions = [] }, level = '', 
     .sort((a, b) => Date.parse(b.updatedAt) - Date.parse(a.updatedAt));
   const read = visible.filter(row => row.kind === 'course');
   const quizzes = visible.filter(row => ['quiz', 'revision'].includes(row.kind) && row.grade);
-  const activities = visible.filter(row => !['quiz', 'course', 'revision'].includes(row.kind));
+  const activities = visible.filter(row => !['quiz', 'course', 'revision', 'daily'].includes(row.kind));
   const corrected = quizzes.reduce((n, item) => n + (item.corrected?.length || 0), 0);
   const score = quizzes.reduce((total, item) => total + item.last, 0);
   const possible = quizzes.reduce((total, item) => total + item.total, 0);
   return {
     corrected, rows: visible, latest: visible[0], courses: read.length, reviewed: read.filter(row => row.finished).length,
-    quizzes: quizzes.length, score: possible ? Math.round(score * 100 / possible) : null,
+    quizzes: quizzes.length, correct: score, possible, score: possible ? Math.round(score * 100 / possible) : null,
     activities: activities.length, done: activities.filter(row => row.finished).length,
     retry: visible.filter(row => row.retry),
     pending: visible.filter(row => !row.finished && (row.kind !== 'daily' || row.day === parisDay())),

@@ -1,6 +1,9 @@
 import React, { lazy, Suspense, useCallback, useRef, useState } from 'react';
 import { Link, Navigate, useNavigate, useSearchParams } from 'react-router-dom';
+import { ChartNoAxesCombined, Files, Images, UsersRound } from 'lucide-react';
 import TeacherGuide from './TeacherGuide';
+import './topic-colors.css';
+import './teacher-space.css';
 import { useAuth } from '../context/AuthContext';
 
 const TeacherProgress = lazy(() => import('./TeacherProgress'));
@@ -9,10 +12,10 @@ const ManageAccounts = lazy(() => import('./ManageAccounts'));
 const AdminLabSubmissionsPanel = lazy(() => import('./AdminLabSubmissionsPanel'));
 
 const sections = [
-  ['suivi', '/admin?onglet=suivi', 'Progression'],
-  ['posts', '/admin', 'Projets à valider'],
-  ['users', '/admin?onglet=users', 'Comptes'],
-  ['lab', '/admin?onglet=lab', 'TP à corriger'],
+  ['suivi', '/admin?onglet=suivi', 'Progression', ChartNoAxesCombined, 'lagoon'],
+  ['posts', '/admin', 'Projets à valider', Images, 'iris'],
+  ['users', '/admin?onglet=users', 'Comptes', UsersRound, 'cobalt'],
+  ['lab', '/admin?onglet=lab', 'TP à corriger', Files, 'rust'],
 ];
 
 function TeacherWorkspace({ userInfo, activeTab, returnTo }) {
@@ -28,15 +31,17 @@ function TeacherWorkspace({ userInfo, activeTab, returnTo }) {
   }, [logout, navigate, returnTo]);
   const props = { userInfo, onUnauthorized: handleUnauthorized };
 
-  return <div className="page py-6 sm:py-8">
+  return <div className="page teacher-space">
+    <div className="teacher-masthead">
     <div className="teacher-bar mb-5 flex items-center justify-between gap-2">
-      <h1 className="font-display text-display-lg">Espace enseignant</h1>
+      <h1 className="font-display text-display-lg">Espace <em className="accent-italic">enseignant</em></h1>
       <TeacherGuide />
     </div>
     <nav className="teacher-tabs no-print mb-6 flex flex-wrap gap-2 border-b border-surface-line pb-3" aria-label="Administration">
-      {sections.map(([id, path, title]) => <Link key={id} to={path} aria-current={activeTab === id ? 'page' : undefined}
-        className={activeTab === id ? 'btn-primary' : 'btn-secondary'}>{title}</Link>)}
+      {sections.map(([id, path, title, Icon, ink]) => <Link key={id} to={path} data-topic={ink} aria-current={activeTab === id ? 'page' : undefined}
+        className={activeTab === id ? 'btn-primary' : 'btn-secondary'}><Icon size={17} aria-hidden="true" />{title}</Link>)}
     </nav>
+    </div>
     <Suspense fallback={<p role="status">Ouverture de la rubrique…</p>}>
       {activeTab === 'posts' ? <PendingProjects {...props} />
         : activeTab === 'suivi' ? <TeacherProgress {...props} initial={tracking} onFilters={setTracking} />

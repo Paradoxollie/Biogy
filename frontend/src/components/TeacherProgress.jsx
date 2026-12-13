@@ -1,6 +1,6 @@
 import React, { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowDown, ArrowLeft, ArrowUp, ChevronRight, Download, KeyRound, ListChecks, QrCode, RefreshCw, Search, SlidersHorizontal, UsersRound } from 'lucide-react';
+import { ArrowDown, ArrowLeft, ArrowUp, Download, KeyRound, ListChecks, QrCode, RefreshCw, Search, SlidersHorizontal, UsersRound } from 'lucide-react';
 import { apiRequest } from '../services/request';
 import { classSnapshot } from '../services/classSnapshot';
 import { courseIndex, normalizeSearch } from '../data/courseIndex';
@@ -8,6 +8,8 @@ import { dateLabel, progressSummary, difficultQuizzes, classSummary, taskProgres
 import { chapterSummaries, visibleChapters } from '../data/classChapters';
 import { recallCounts } from '../data/practicePlan';
 import { downloadCsv } from '../services/classDownload';
+import ClassRoster from './ClassRoster';
+import { orderClass, rosterOrders } from '../data/classOrder';
 import ChapterRoster from './ChapterRoster';
 import RecentWork from './RecentWork';
 import QuizBreakdown from './QuizBreakdown';
@@ -43,16 +45,16 @@ function ClassOverview({ students, lesson }) {
   if (!stats.count) return null;
   const recall = recallCounts(students.flatMap(student => student.summary.rows));
   const measures = [
-    ['Ont travaillé', stats.active],
-    ['Ont tenté un quiz', stats.started],
-    ['Ont fini un quiz', stats.completed],
+    ['Ont travaillé', stats.active, 'lagoon'],
+    ['Ont tenté un quiz', stats.started, 'cobalt'],
+    ['Ont fini un quiz', stats.completed, 'berry'],
   ];
   return <section className="class-overview" aria-label="Participation dans la sélection">
     <div>
       <h3 className="font-display text-[1.4rem] leading-tight">{lesson ? lesson.title : 'Participation'}</h3>
       <p className="mt-1 text-sm leading-6 text-ink-700" role="status">{stats.count} élève{stats.count > 1 ? 's' : ''} · {stats.notStarted} sans activité enregistrée</p>
     </div>
-    <dl>{measures.map(([title, number]) => <div key={title}>
+    <dl>{measures.map(([title, number, ink]) => <div key={title} data-topic={ink}>
       <dt>{title}</dt><dd><span aria-hidden="true"><i style={{ width: (100 * number / stats.count) + '%' }} /></span>
         <span>{number}/{stats.count}</span></dd>
     </div>)}</dl>
@@ -83,7 +85,7 @@ function Topics({ quizzes, students, onStudent }) {
   const [all, setAll] = useState(false);
   const limit = 3;
   const list = all ? quizzes : quizzes.slice(0, limit);
-  return <details className="class-topics" open>
+  return <details className="class-topics">
     <summary>{quizzes[0].toReview ? 'Quiz à reprendre en classe' : 'Erreurs corrigées en reprise'} · {quizzes.length}</summary>
     <p className="mt-2 text-sm leading-6 text-ink-700">Dernier essai complet de chaque élève. Les questions qui restent à retravailler passent en premier. Ouvre une question pour voir les réponses choisies et les pseudos concernés.</p>
     <ul>{list.map(q => <QuizTopic key={q.key} row={q} students={students} onStudent={onStudent} />)}</ul>
@@ -227,14 +229,10 @@ export default function TeacherProgress({ userInfo, onUnauthorized, initial = {}
   const state = !activeTask && status.startsWith('task-') ? '' : status;
   const current = all.find(s => s._id === studentId);
   const showFilters = level || chapter || query || group || state;
-  const filtered = all.filter(s => (!group || (group === '*' ? !s.group : s.group === group)) &&
-    normalizeSearch(s.username).includes(normalizeSearch(query)) && matchesProgress(s.summary, state, s.work))
-    .sort((a, b) => {
-      if (order === 'recent') return (b.summary.latest?.updatedAt || '').localeCompare(a.summary.latest?.updatedAt || '');
-      if (order === 'inactive') return a.summary.rows.length - b.summary.rows.length;
-      if (order === 'retry') return b.summary.retry.length - a.summary.retry.length;
-      return a.username.localeCompare(b.username, 'fr', { numeric: true });
-    });
+  const term = normalizeSearch(query);
+  const filtered = useMemo(() => orderClass(all.filter(s => (!group || (group === '*' ? !s.group : s.group === group)) &&
+    normalizeSearch(s.username).includes(term) && matchesProgress(s.summary, state, s.work)), order),
+  [all, group, term, state, order]);
   const quizzes = byChapter ? [] : difficultQuizzes(filtered.map(s => s.summary));
   const chapters = byChapter ? visibleChapters(chapterSummaries(filtered, level), chapterOrder, showAll) : [];
   const visibleCount = byChapter ? chapters.length : filtered.length;
@@ -393,7 +391,7 @@ export default function TeacherProgress({ userInfo, onUnauthorized, initial = {}
             {(!chapter || chapter === 'l1-projet') && level !== 'premiere' && <option value="project">Séance de projet validée</option>}
           </select>
           <select className="input min-w-0 class-extra" value={order} aria-label="Ordre des élèves" onChange={e => setOrder(e.target.value)}>
-            <option value="recent">Plus récents</option><option value="inactive">Sans activité d’abord</option><option value="retry">Le plus à revoir</option><option value="name">Par pseudo</option>
+            {rosterOrders.map(([id, label]) => <option key={id} value={id}>{label}</option>)}
           </select>
           </>}
         </div>
@@ -413,12 +411,12 @@ export default function TeacherProgress({ userInfo, onUnauthorized, initial = {}
             setNotice('');
             setAssignment({ group: group === '*' ? '' : group, lesson: chapter });
           }}><ListChecks size={17} />Donner du travail</button>
-          <button className="btn-secondary" disabled={loading} aria-haspopup="dialog" onClick={() => setInviting(true)}>
+          <button className="btn-secondary" data-topic="iris" disabled={loading} aria-haspopup="dialog" onClick={() => setInviting(true)}>
             <QrCode size={16} />Inviter ma classe
           </button>
-          <button className="btn-secondary" disabled={loading || !filtered.length} aria-haspopup="dialog"
+          <button className="btn-secondary" data-topic="cobalt" disabled={loading || !filtered.length} aria-haspopup="dialog"
             onClick={() => { setNotice(''); setOrganising(true); }}><UsersRound size={16} /><span><span className="max-sm:sr-only">Organiser les </span>groupes</span></button>
-          <button type="button" className="btn-secondary" aria-haspopup="dialog" disabled={loading || !filtered.length || (byChapter && !chapters.length)}
+          <button type="button" className="btn-secondary" data-topic="orchard" aria-haspopup="dialog" disabled={loading || !filtered.length || (byChapter && !chapters.length)}
             onClick={() => setExporting({ students: filtered, chapters: byChapter ? chapters : null, selected, group, level, stamp })}>
             <Download size={15} />Excel et CSV
           </button>
@@ -435,37 +433,22 @@ export default function TeacherProgress({ userInfo, onUnauthorized, initial = {}
           onOrganise={() => { setAssignment(null); if (!filtered.length) { setQuery(''); setStatus(''); setGroup(''); } setOrganising(true); }} />}
         {organising && <ClassGroups students={filtered} groups={groups} token={userInfo.token} onDismiss={() => setOrganising(false)} onSaved={saveGroups} />}
         {notice && <p className="mt-2 text-sm font-medium text-biogy-800" role="status">{notice}</p>}
+        <div className="class-context">
         <ClassTasks tasks={tasks} students={all} group={group} openGroups={openGroups} onSelect={followTask} onEdit={setAssignment} />
-        {activeTask && !!filtered.length && <TaskSummary work={activeTask} students={filtered} />}
         <ClassOverview students={filtered} lesson={selected} />
+        </div>
+        {activeTask && !!filtered.length && <TaskSummary work={activeTask} students={filtered} />}
+        <div className="class-insights">
         <RecentWork students={filtered} stamp={stamp} onStudent={showStudent} download={downloadCsv} />
         <QuestionReport students={filtered} onStudent={showStudent} teacher download={downloadCsv} />
         {!byChapter && !!quizzes.length && <Topics quizzes={quizzes} students={filtered} onStudent={showStudent} />}
+        </div>
         <div className="class-results" ref={results} tabIndex={-1}>
         {byChapter ? <ChapterRoster chapters={chapters} count={filtered.length} onOpen={openChapter} /> : <>
-        {!!filtered.length && <div className="roster-intro">
-          <div>
-            <h3 className="font-display text-2xl">Liste des élèves</h3>
-            <p className="text-sm leading-6 text-ink-700">Ouvre un pseudo pour voir le détail du travail ou attribuer un groupe.</p>
-          </div>
-          <button className="study-tool" onClick={() => jumpTo(jumpButton.current)}><ArrowUp size={15} aria-hidden="true" />Retour aux filtres</button>
-        </div>}
-        {filtered.length ? <div className="class-roster">
-          <div className="class-head" aria-hidden="true"><span>Pseudo</span><span>Dernier travail</span><span>Cours vus</span><span>Quiz finis</span><span>Réussite</span><span>Activités finies</span><span>À revoir</span></div>
-          {filtered.map(({ _id, username, group: classroom, work, summary: s }) => (
-            <button type="button" key={_id} id={'pupil-' + _id} className="class-row" onClick={event => showStudent(_id, event.currentTarget)}>
-              <span><b className="text-biogy-800">{username}</b>{classroom && <small>{classroom}</small>}{activeTask && work && <small>{work.count}/{work.steps.length} étapes</small>}</span>
-              <span><small>Dernier travail</small>{dateLabel(s.latest?.updatedAt)}</span>
-              <span><small>Cours vus</small>{s.courses}</span>
-              <span><small>Quiz finis</small>{s.quizzes}</span>
-              <span className="font-semibold"><small>Réussite</small>{s.score === null ? '—' : s.score + ' %'}</span>
-              <span><small>Activités finies</small>{s.done}</span>
-              <span className={s.retry.length ? 'font-semibold text-accent-800' : ''}><small>À revoir</small>{s.retry.length}</span>
-              <ChevronRight className="shrink-0 text-biogy-700" size={17} aria-hidden="true" />
-            </button>
-          ))}
-        </div> : <p className="progress-empty">{students.length ? 'Aucun pseudo pour ces filtres.' : 'Les élèves apparaîtront ici dès leur inscription gratuite.'}</p>}
-        <p className="mt-4 text-sm leading-6 text-ink-600">La réussite correspond au nombre de réponses justes sur le total des questions des derniers quiz terminés. Les activités comprennent les figures, copies commentées, ateliers, cartes, parcours, autoévaluations, réponses guidées, fiches de lecture, carnets de projet, dossiers du bac et TP envoyés.</p>
+        {filtered.length ? <ClassRoster key={JSON.stringify([level, chapter, query, group, state])}
+          students={filtered} activeTask={activeTask} order={order} sort={setOrder}
+          onOpen={showStudent} goBack={() => jumpTo(jumpButton.current)} />
+          : <p className="progress-empty">{students.length ? 'Aucun pseudo pour ces filtres.' : 'Les élèves apparaîtront ici dès leur inscription gratuite.'}</p>}
         </>}
         {visibleCount > 6 && !!filtered.length && <button className="study-tool mt-3" onClick={() => jumpTo(jumpButton.current)}><ArrowUp size={15} aria-hidden="true" />Retour aux filtres</button>}
         </div>

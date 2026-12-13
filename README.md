@@ -58,6 +58,8 @@ Le test navigateur utilise le site compilé, une API et une base temporaires sur
 
 GitHub Actions exécute les tests, la compilation, le parcours navigateur et les audits de dépendances sur les demandes de fusion et la branche `main`. Le contrôle manuel **Verify published sites** vérifie ensuite en lecture seule l’état des déploiements, dont les routes, les réponses de l’API et la veille.
 
+Le [guide de classe](docs/suivi-de-classe.md) explique les invitations, les indicateurs, le défi du jour, les tableaux Excel et CSV et la confidentialité. La démo utilise des comptes fictifs. La galerie et la revue peuvent lire les publications publiques en ligne. Les messages, consignes et résultats de la démo restent dans la base temporaire.
+
 ## Publier une version cohérente
 
 1. Vérifier les contenus et barèmes concernés avec l’enseignante, le périmètre des administrateurs et le fonctionnement avec des comptes fictifs. Prévoir une sauvegarde de la base avant toute migration de données.
@@ -65,5 +67,13 @@ GitHub Actions exécute les tests, la compilation, le parcours navigateur et les
 3. Sur Render, le dossier racine est `backend`. Installer avec `npm ci`, démarrer avec `npm start`. Prévoir Node 22 à jour, `NODE_ENV=production`, `MONGO_URI` ou `MONGODB_URI`, `JWT_SECRET`, `FRONTEND_URL` et les paramètres Cloudinary. Le fichier `backend/render.yaml` est un modèle, à confronter à la configuration du service.
 4. Sur Netlify, partir de la racine du dépôt. `netlify.toml` installe les fonctions et le client, publie `frontend/build` et redirige `/api/*` vers Render. Le client et le serveur utilisent tous deux le dossier `backend/learning`. Le navigateur passe par `/api` par défaut. Les variables préfixées `VITE_` et `REACT_APP_` sont publiques, y compris une éventuelle substitution de `REACT_APP_BROWSER_API_URL`.
 5. Contrôler que `GET /api/health` indique `database: connected`, puis vérifier un lien direct vers un quiz et une copie de TP dans l’environnement de validation. Une réponse HTTP 200 seule ne prouve pas que MongoDB est connecté.
+
+Depuis une copie à jour, la vérification suivante compare le code servi par les trois sites et la révision de l’API à la branche publiée. Elle n’écrit aucune donnée.
+
+```powershell
+$env:BIOGY_EXPECTED_REVISION = git rev-parse origin/main
+node scripts/verify-production.mjs
+Remove-Item Env:\BIOGY_EXPECTED_REVISION
+```
 
 Les anciens comptes avec mot de passe restent utilisables. Les nouvelles inscriptions publiques donnent un compte élève. Les actions enseignantes nécessitent le rôle `admin` sur le serveur. Aucun compte de démonstration ne doit être créé sur la base de production.

@@ -57,7 +57,7 @@ const progressUnits = {
 
 function studentTables({ students, selected, level }) {
   const overview = sheet('eleves', 'Élèves', topics.class, 'Suivi individuel de la sélection',
-    'Réussite sur les derniers quiz complets et séries de révision. Une case vide indique une absence de résultat.',
+    'Réussite sur les derniers quiz et séries complets. Activités avec TP, hors défis. Sans résultat, la case reste vide.',
     [...pupil, number('Cours ouverts'), number('Cours revus'), number('Activités finies', 13),
       number('Quiz finis'), number('Justes', 11), number('Sur', 10), rate(), number('Erreurs à reprendre', 15), date('Dernier travail')]);
   const tasks = sheet('consignes', 'Consignes', topics.tasks, 'Travail demandé à chaque groupe',
