@@ -21,7 +21,7 @@ module.exports = function demoPublic(local) {
   local.use('/api/posts', (_, res) => res.status(403).json({ message: 'Galerie en lecture seule sur la démonstration.' }));
   local.get('/.netlify/functions/biotech-veille', (req, res) => {
     const query = new URLSearchParams({ max: '25', biotechOnly: String(req.query.biotechOnly !== 'false') });
-    if (['red', 'green', 'white', 'blue', 'grey', 'yellow', 'black'].includes(req.query.color)) query.set('color', req.query.color);
+    if (['red', 'green', 'white', 'blue', 'multi', 'yellow'].includes(req.query.color)) query.set('color', req.query.color);
     return readPublic('/.netlify/functions/biotech-veille?' + query, res);
   });
 };

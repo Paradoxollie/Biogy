@@ -3,7 +3,7 @@ import { readStorage } from './storage';
 // Même marqueur dans le TP autonome. Aucun pseudo ni identifiant n’est gardé
 // dans ce signal qui empêche un autre onglet de restaurer un brouillon effacé.
 export const resetKey = user => 'biogy:poste:' + (user?._id ? 'compte' : 'invite');
-const guestDraft = /^biogy:(?:reponse|critique|autoeval|bac|parcours|atelier|carnet-projet|veille:fiche|projet:legende|forum:nouveau|invite:lab)(?::|$)/;
+const guestDraft = /^biogy:(?:reponse|critique|autoeval|bac|parcours|atelier|carnet-projet|veille:(?:fiche|a-lire)|projet:legende|forum:nouveau|invite:lab)(?::|$)/;
 const labDraft = /^biogy:lab:[^:]+:draft$/;
 const transfer = /^biogy:lab:[^:]+:reprise$/;
 
