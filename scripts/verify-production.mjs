@@ -1,8 +1,12 @@
 // Read-only deployment checks. No accounts, copies or messages are created.
 import assert from 'node:assert/strict';
+import { checkApiRevision } from './api-revision.mjs';
 
-const sites = process.argv.slice(2);
+const args = process.argv.slice(2);
+const compareApi = args.includes('--compare-api-sources');
+const sites = args.filter(arg => arg !== '--compare-api-sources');
 const expected = process.env.BIOGY_EXPECTED_REVISION;
+if (compareApi) assert.ok(expected, 'Set BIOGY_EXPECTED_REVISION to compare API sources');
 if (expected) assert.match(expected, /^[a-f0-9]{40}$/i, 'Expected a full Git revision');
 if (!sites.length) sites.push('https://biogy.netlify.app', 'https://biogy.vercel.app', 'https://imaginative-empanada-2acc34.netlify.app');
 let failures = 0;
@@ -20,8 +24,7 @@ const checks = [
   ['MongoDB connected and API version', async base => {
     const health = await json(base, '/api/health');
     assert.equal(health.database, 'connected');
-    if (expected) assert.equal(health.revision, expected, 'Unexpected API revision ' + (health.revision || 'absent'));
-    return health.revision;
+    return checkApiRevision(health.revision, expected, compareApi);
   }],
   ['SPA and JavaScript assets', async base => {
     const html = await (await request(base, '/apprendre')).text();
