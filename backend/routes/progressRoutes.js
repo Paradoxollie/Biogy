@@ -14,6 +14,7 @@ const submissions = (user) => LabSubmission.find(user ? { user } : {})
   .select('user activityId activityTitle lastSubmittedAt review.status version').sort({ _id: 1 }).lean();
 
 router.use(protect);
+router.use('/me/formulas', require('./formulaRoutes'));
 
 router.get('/me', async (req, res, next) => {
   try {

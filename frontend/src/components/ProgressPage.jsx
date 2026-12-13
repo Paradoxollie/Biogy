@@ -192,7 +192,10 @@ export default function ProgressPage() {
         <h1 className="mt-3 font-display text-display-lg">Ma progression</h1>
         <div className="mt-2 flex items-center gap-3"><SyncStatus />{userInfo && <button className="study-tool" onClick={sync}><RefreshCw size={14} />Actualiser</button>}</div>
       </div>
-      <LevelFilter level={level} onChange={setLevel} />
+      <div className="flex flex-wrap items-center gap-3">
+        <Link className="btn-secondary" to="/formules"><Layers size={17}/> Mes formules</Link>
+        <LevelFilter level={level} onChange={setLevel} />
+      </div>
     </div>
     {!userInfo && <p className="mt-4 rounded-card bg-biogy-50 p-4 text-sm leading-6 text-ink-700">
       Ton travail de visiteur reste sur cet appareil. Pour que ton enseignante voie tes prochaines séances,

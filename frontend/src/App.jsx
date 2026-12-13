@@ -26,6 +26,7 @@ const TopicPage = lazy(() => import('./components/TopicPage'));
 const NewTopicPage = lazy(() => import('./components/NewTopicPage'));
 const ProfilePage = lazy(() => import('./components/ProfilePage'));
 const ProgressPage = lazy(() => import('./components/ProgressPage'));
+const FormulasPage = lazy(() => import('./components/FormulasPage'));
 const ProfileEditPage = lazy(() => import('./components/ProfileEditPage'));
 const RevisionPage = lazy(() => import('./components/RevisionPage'));
 const HelpPage = lazy(() => import('./components/HelpPage'));
@@ -59,6 +60,7 @@ function App() {
             <Route path="/quiz/defi" element={<DailyPage />} />
             <Route path="/mes-copies" element={<MyCopiesPage />} />
             <Route path="/progression" element={<ProgressPage />} />
+            <Route path="/formules" element={<FormulasPage />} />
             <Route path="/revisions" element={<RevisionPage />} />
             <Route path="/aide" element={<HelpPage />} />
             <Route path="/change-password" element={<ChangePasswordPage />} />

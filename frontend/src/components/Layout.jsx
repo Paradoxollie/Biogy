@@ -128,6 +128,7 @@ function Layout({ children }) {
       {userInfo.role === 'admin'
         ? <Link className="btn-primary" to="/admin?onglet=suivi"><ChartNoAxesColumn size={17} />Suivi des élèves</Link>
         : <Link className="btn-primary" to="/progression"><ChartNoAxesColumn size={17} />Ma progression</Link>}
+      <Link to="/formules" className="btn-secondary">Mes formules</Link>
       <Link to="/profile" className="btn-secondary">Mon profil</Link>
       {userInfo.role === 'admin' ? <>
         <Link to="/admin?onglet=lab" className="btn-secondary">Corriger les TP</Link>
@@ -188,7 +189,7 @@ function Layout({ children }) {
             <section className="mt-5" aria-label="Compte personnel" aria-busy={loadingAuth}>
               <h3 className="mb-2 font-semibold text-ink-900 lg:hidden">Mon compte</h3>
               {userInfo?.username && <p className="mb-3 break-words text-sm text-ink-700">{userInfo.username}</p>}
-              <div className="flex flex-wrap gap-2">{!userInfo && <Link className="btn-secondary" to="/progression">Ma progression</Link>}{accountLinks}</div>
+              <div className="flex flex-wrap gap-2">{!userInfo && <><Link className="btn-secondary" to="/progression">Ma progression</Link><Link className="btn-secondary" to="/formules">Mes formules</Link></>}{accountLinks}</div>
               <Link to="/progression#poste" className="mt-2 inline-flex min-h-11 items-center text-sm font-medium text-biogy-800 underline underline-offset-4">Quitter un poste partagé</Link>
             </section>
           </div>

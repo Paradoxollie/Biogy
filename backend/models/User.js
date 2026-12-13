@@ -30,6 +30,8 @@ const userSchema = new mongoose.Schema({
   studyRecords: { type: mongoose.Schema.Types.Mixed, select: false },
   studyRevision: { type: Number, select: false },
   studyGroup: { type: String, select: false, maxlength: 40 },
+  formulaBook: { type: mongoose.Schema.Types.Mixed, select: false },
+  formulaRevision: { type: Number, select: false },
   role: {
     type: String,
     default: DEFAULT_USER_ROLE,

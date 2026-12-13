@@ -10,6 +10,7 @@ const destinations = [
   { title: 'Défi du jour', path: '/quiz/defi', Icon: Sun, text: 'Choisis ton niveau et essaie les trois questions du jour. Tu peux reprendre une erreur. Seul ton premier score du jour reste dans le calendrier. Le défi change à minuit, heure de Paris.' },
   { title: 'Laboratoire', path: '/laboratoire', Icon: FlaskConical, text: 'Les ateliers sont des entraînements avec une correction. Pour rendre le TP, ouvre-le puis choisis « Envoyer ma copie ». Vérifie ensuite la réception dans « Mes copies ».' },
   { title: 'Révisions', path: '/revisions', Icon: Layers, text: 'Choisis ton niveau pour répondre à des questions corrigées, revoir des cartes ou reprendre un parcours guidé.' },
+  { title: 'Mes formules', path: '/formules', Icon: Layers, text: 'Ouvre un cours lié à un calcul ou crée ta fiche. Touche un symbole dans la légende pour le repérer. « Me tester » masque la formule.' },
   { title: 'Forum', path: '/forum', Icon: MessagesSquare, text: 'Dans le plan du cours, « Questions sur ce cours » affiche les discussions du chapitre. Pour retrouver les réponses, ouvre « Mes sujets » dans le forum. Pseudo, messages et images sont publics.' },
   { title: 'Projets', path: '/projets', Icon: Images, text: 'Consulte la galerie sans compte. Pour un projet partagé, regarde « Mes envois ». Tu y retrouveras la décision de publication et le commentaire privé éventuel.' },
   { title: 'Actualités', path: '/actualites', Icon: Newspaper, text: 'Choisis un thème, recherche un sujet ou ajoute un article à la liste « À lire » sur cet appareil. Les dossiers de référence proposent des questions liées aux cours.' },
@@ -49,6 +50,7 @@ export default function HelpPage() {
           </div>
           <div>
             <h3 className="mb-1 font-semibold text-ink-900">Que voit ton enseignante ?</h3>
+            <p className="mt-2">Ton carnet de formules est personnel. Tes fiches, mémos et repères « À revoir » se synchronisent avec ton compte et restent en dehors du suivi de classe. En mode visiteur, ils restent sur ce navigateur, accessibles aux autres visiteurs du poste. Ils ne sont pas transférés à la connexion.</p>
             <p>Les personnes qui administrent Biogy voient ton pseudo, ton groupe, les dates de travail, les cours ouverts, les étapes cochées, les questions travaillées, les scores et les reprises. Elles voient aussi les propositions incorrectes que tu as choisies au dernier essai complet de chaque QCM.</p>
             <p className="mt-2">Le suivi garde les dix derniers scores datés par série, le nombre d’essais, le premier et le meilleur score. Pour un quiz en cours, ton enseignante voit combien de réponses tu as validées. Tes choix restent privés jusqu’à la fin de la série.</p>
             <p className="mt-2">Les 28 derniers défis terminés par niveau gardent leur date et leur premier score. Ton enseignante voit aussi combien de questions tu as tentées dans le défi en cours. Les défis sont comptés séparément.</p>

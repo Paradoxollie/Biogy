@@ -58,6 +58,7 @@ export default function RevisionPage() {
         <p>Un calcul, une carte ou une méthode à retravailler ? Choisis ta séance.</p>
       </div>
       <img src={sketch} alt="" width="96" height="96" />
+      <Link className="btn-secondary no-print" to="/formules"><Layers size={16}/> Mes formules</Link>
       <label className="no-print">
         <span className="sr-only">Mon niveau</span>
         <select id="revision-level" className="input" value={level} onChange={event => select('niveau', event.target.value)}>

@@ -7,6 +7,9 @@
 .lesson-tools .study-tool:hover { background: rgb(var(--paper-200)); }
 .lesson-tools > :last-child { min-width: 8.5rem; }
 .lesson-heading h1 { font-size: clamp(2.1rem, 3.65vw, 3.25rem); max-width: 36ch; text-wrap: pretty; }
+.lesson-formulas { display: inline-flex; gap: .55rem; min-height: 2.6rem; align-items: center; margin-top: .5rem; border-radius: .4rem; color: rgb(var(--topic, var(--biogy-800))); font-size: .88rem; font-weight: 600; }
+.lesson-formulas span { background: rgb(var(--topic, var(--biogy-800)) / .1); font: italic 600 1.2rem/1.5 Georgia,serif; text-align: center; width: 1.8rem; border-radius: .32rem; }
+.lesson-formulas:hover { text-decoration: underline; text-underline-offset: .2rem; }
 .lesson-grid [id] { scroll-margin-block-start: 4.5rem; }
 @media screen {
   .lesson-grid :is(section, li, figure, .lesson-term, header, aside)[tabindex="-1"]:focus-visible {

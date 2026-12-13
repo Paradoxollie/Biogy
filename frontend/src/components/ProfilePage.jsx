@@ -65,6 +65,7 @@ function ProfileView({ userInfo, own, profileId, logout }) {
     {own && state?.updated && <p className="mt-3 text-biogy-800" role="status">Profil enregistré.</p>}
     {own && <nav aria-label="Mon espace" className="mt-3 flex flex-wrap gap-x-5 gap-y-1">
       <Link to={teacher ? '/admin?onglet=suivi' : '/progression'} className="study-tool">{teacher ? 'Suivi des élèves' : 'Ma progression'} <ArrowRight size={16} /></Link>
+      <Link to="/formules" className="study-tool">Mes formules <ArrowRight size={16}/></Link>
       <Link to="/change-password" state={{ from: '/profile' }} className="study-tool">Choisir un nouveau mot de passe</Link>
     </nav>}
     {error ? <div role="alert" className="card mt-5 p-5"><p>{error.status === 403 ? 'Ce profil est privé.' : error.status === 404 ? 'Ce profil est introuvable.' : error.message}</p>

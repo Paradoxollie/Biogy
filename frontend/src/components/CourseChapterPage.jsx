@@ -10,6 +10,7 @@ import {
 
 import { courseIndex } from '../data/courseIndex';
 import { identifyTopic } from '../data/studyTopics';
+import { forCourse } from '../../../backend/learning/formulas.mjs';
 import './topic-colors.css';
 import StudyToolbar from './StudyToolbar';
 import LazyLesson from './lesson/LazyLesson';
@@ -121,6 +122,7 @@ function CourseChapterPage() {
   const contentItem = lesson || (chapter.content ? chapter : null);
   const entry = courseIndex.find(item => item.id === contentItem?.id && item.content);
   const topic = entry && identifyTopic(entry);
+  const formulaCount = entry && forCourse(entry.id).length;
   const chapterPath = `/apprendre/${level.id}/${chapter.id}`;
   const coursePath = lesson ? `${chapterPath}/${lesson.id}` : chapterPath;
   const workshops = workshopIndex.filter((workshop) => workshop.course.path === coursePath);
@@ -162,6 +164,10 @@ function CourseChapterPage() {
           <span>Pseudo</span><span>Classe</span><span>Date</span>
         </div>}
       </header>
+
+      {!!formulaCount && !quizTab && <Link to={'/formules?cours=' + entry.id} className="lesson-formulas no-print">
+        <span aria-hidden="true">ƒ</span> {formulaCount === 1 ? 'La formule du cours' : 'Les formules du cours (' + formulaCount + ')'} <FaAngleRight size={15}/>
+      </Link>}
 
       {!lesson && <ChapterLessons level={level} chapter={chapter} />}
 
