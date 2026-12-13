@@ -181,8 +181,36 @@ try {
   const linked = forCourse('module-5-solutions');
   await button(student, 'Ce cours ' + linked.length).waitFor();
   await button(student, 'Mon carnet ' + new Set([...linked, ...forCourse(lesson)]).size).waitFor();
-  await button(student, 'Modifier').click();
+  // La liste entière et la barre de symboles ne doivent prendre qu’un arrêt
+  // de tabulation chacune. Vérifier le retour au champ et sa sélection.
+  const index = student.locator('.formula-index');
+  await button(student, 'Fermer le cours').focus();
+  await student.keyboard.press('Tab');
+  await index.locator('input:checked:focus').waitFor({ state: 'attached' });
+  assert.equal(await index.locator('input:checked').inputValue(), 'concentration-masse');
+  await student.keyboard.press('ArrowDown');
+  assert.equal(await index.locator('input:checked').inputValue(), 'concentration-molaire');
+  await student.keyboard.press('ArrowUp');
+  await student.keyboard.press('Tab');
+  assert(await button(student, 'Fiche précédente').evaluate(el => el.matches(':focus')));
+  await button(student, 'Créer une fiche').click();
   const editor = student.locator('dialog[open]');
+  const equation = editor.locator('input[name=formula]');
+  await equation.fill('a  b');
+  await equation.press('Home');
+  await equation.press('ArrowRight');
+  await equation.press('ArrowRight');
+  await equation.press('Tab');
+  await student.keyboard.press('ArrowRight');
+  await student.keyboard.press('Enter');
+  assert.equal(await equation.inputValue(), 'a ÷ b');
+  assert(await equation.evaluate(el => el.matches(':focus')));
+  await student.keyboard.press('Tab');
+  await student.keyboard.press('Tab');
+  assert(await editor.locator('input[name=purpose]').evaluate(el => el.matches(':focus')));
+  await student.keyboard.press('Escape');
+  await button(editor, 'Abandonner').click();
+  await button(student, 'Modifier').click();
   await editor.locator('input[name=note]').fill(memo);
   await button(editor, 'Enregistrer').click();
   await student.getByText('Carnet synchronisé').waitFor();
