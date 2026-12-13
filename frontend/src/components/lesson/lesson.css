@@ -8,6 +8,13 @@
 .lesson-tools > :last-child { min-width: 8.5rem; }
 .lesson-heading h1 { font-size: clamp(2.1rem, 3.65vw, 3.25rem); max-width: 36ch; text-wrap: pretty; }
 .lesson-grid [id] { scroll-margin-block-start: 4.5rem; }
+@media screen {
+  .lesson-grid :is(section, li, figure, .lesson-term, header, aside)[tabindex="-1"]:focus-visible {
+    outline: 2px solid rgb(var(--topic));
+    outline-offset: 6px;
+    border-radius: .45rem;
+  }
+}
 .lesson-grid summary { color: rgb(var(--ink-800)); }
 .lesson-grid summary::marker { color: rgb(var(--biogy-700)); }
 .lesson-mobile-plan { border-bottom: 1px solid rgb(var(--paper-300)); font-size: .92rem; }
@@ -30,6 +37,7 @@
   .lesson-tools .study-tool { min-height: 44px; min-width: 44px; }
   .lesson-tools .study-tool svg { width: 18px; height: 18px; }
   .lesson-tools .study-tool > span { display: none; }
+  .lesson-tools .share-study > span { display: inline; }
   .lesson-grid { grid-template-columns: minmax(0,1fr); margin-inline: auto; max-width: 48rem; }
   .lesson-grid > div:last-child { width: 100%; }
   .lesson-context { padding-block: .5rem .85rem; }

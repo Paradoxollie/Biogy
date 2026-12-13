@@ -62,6 +62,8 @@
 
 @media screen {
   .figure-practice { margin-block: 1.7rem; }
+  /* Laisser le bouton de projection accessible sous les onglets fixes. */
+  .lesson-grid .figure-present ~ .figure-visual #figure-interactive { scroll-margin-block-start: calc(4.5rem + 44px); }
   .figure-visual > figure { margin-block: 0; border-bottom-left-radius: 0; border-bottom-right-radius: 0; }
 }
 .figure-transfer {

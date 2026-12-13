@@ -81,7 +81,7 @@ export default function QuizBreakdown({ row, students, onStudent }) {
         </summary>
         <div className="pb-3 text-sm leading-6">
           {item.context && <p className="mb-2"><RichText text={item.context} /></p>}
-          {item.table && <TableViewport className="mb-3">
+          {item.table && <TableViewport className="mb-3" alternative={{ headings: item.table.headers, rows: item.table.rows }}>
             <table><thead><tr>{item.table.headers.map(h => <th className="pr-3 text-left" key={h}>{h}</th>)}</tr></thead>
               <tbody>{item.table.rows.map((r,j) => <tr key={j}>{r.map((v,k) => <td className="pr-3" key={k}>{v}</td>)}</tr>)}</tbody>
             </table>

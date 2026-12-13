@@ -200,10 +200,66 @@ try {
   await work.locator('.is-next').filter({ hasText: 'Rédiger l’activité 2' }).click();
   await phone.waitForURL(site + path);
   await phone.locator('#activite-2').waitFor();
-  assert(await phone.locator('#activite-1 [role=region]').evaluate(table =>
-    table.tabIndex === 0 && table.scrollWidth > table.clientWidth));
+  assert(await phone.locator('#activite-2').evaluate(section => section === document.activeElement));
+  const views = phone.locator('#lesson-panel-guide .data-viewport');
+  await views.first().waitFor();
+  assert(await views.evaluateAll(boxes => boxes.every(box => {
+    const wide = box.scrollWidth > box.clientWidth;
+    return (box.tabIndex === 0) === wide && (box.getAttribute('role') === 'region') === wide;
+  })));
   assert.equal(await button(phone, 'Donner à la classe').count(), 0);
   await checkPage(phone, 'Activité ciblée sur mobile');
+  const link = phone.locator('#activite-3 .guide-map a').first();
+  const target = await link.getAttribute('href');
+  await link.click();
+  const question = phone.locator(target.slice(target.indexOf('#')));
+  await question.getByText('Répondre ici').click();
+  await question.locator('textarea').fill('Brouillon privé');
+  const documents = question.locator('.guide-question-meta button');
+  await documents.click();
+  const support = phone.locator('dialog.guide-document-view[open]');
+  assert(!(await support.innerText()).includes('Brouillon privé'));
+  const wide = support.locator('.data-viewport[role=region]').first();
+  await wide.waitFor();
+  const values = await wide.locator('tbody tr').evaluateAll(rows =>
+    rows.map(row => Array.from(row.cells, cell => cell.textContent)));
+  await support.getByRole('button', { name: 'Lire ligne par ligne' }).first().click();
+  assert.deepEqual(await support.locator('.table-by-row dl').evaluateAll(rows =>
+    rows.map(row => Array.from(row.querySelectorAll('dd'), cell => cell.textContent))), values);
+  await checkPage(phone, 'Lecture des données par ligne');
+  await phone.keyboard.press('Escape');
+  await support.waitFor({ state: 'detached' });
+  assert.equal(await question.locator('textarea').inputValue(), 'Brouillon privé');
+  assert(await documents.evaluate(node => node === document.activeElement));
+  await button(phone, 'Partager le lien ou le QR code').click();
+  const share = phone.locator('dialog.lesson-share[open]');
+  assert.equal(await share.getByLabel('Lien public').inputValue(), 'https://biogy.netlify.app' + target);
+  assert(!(await share.innerText()).includes(pupil));
+  await share.locator('canvas').waitFor();
+  await checkPage(phone, 'Partager une question');
+  await phone.keyboard.press('Escape');
+  await share.waitFor({ state: 'detached' });
+  await synced(phone);
+
+  // Un lien de fiche doit montrer le début de la figure et le bouton de
+  // projection, même si la mise en page de la leçon se stabilise ensuite.
+  await phone.goto(site + '/apprendre/terminale/' + lesson + '#figure-interactive');
+  await phone.locator('#figure-interactive').waitFor();
+  await phone.evaluate(async () => {
+    await document.fonts.ready;
+    document.documentElement.style.overflowAnchor = 'none';
+    const gap = document.createElement('div');
+    gap.style.height = '240px';
+    document.querySelector('.figure-practice').before(gap);
+  });
+  await phone.waitForFunction(() => {
+    const start = document.querySelector('.figure-present')?.getBoundingClientRect().top;
+    const limit = document.querySelector('.lesson-tabs').getBoundingClientRect().bottom;
+    return start >= limit && start < limit + 80;
+  });
+  await phone.keyboard.press('Tab');
+  assert(await phone.locator('.figure-practice').evaluate(block => block.contains(document.activeElement)));
+  await checkPage(phone, 'Lien direct vers la figure');
   assert.deepEqual(errors, []);
   console.log('Parcours vérifié sur trois appareils avec invitation, reprise, correction, bilan, export et consigne ciblée.');
 } finally {

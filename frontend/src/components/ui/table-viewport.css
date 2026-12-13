@@ -1,0 +1,75 @@
+@media screen {
+  .data-viewport[data-by-row] { display: none; }
+  .table-tools, .table-tools p, .table-tools button {
+    display: flex;
+    align-items: center;
+    gap: .45rem;
+  }
+  .table-tools { flex-wrap: wrap; margin-block: .35rem .55rem; }
+  .table-tools p { font-size: .85rem; line-height: 1.45; color: rgb(var(--ink-600)); }
+  .table-tools svg { flex: none; }
+  .table-tools button {
+    min-height: 40px;
+    background: rgb(var(--biogy-50));
+    border: 1px solid rgb(var(--biogy-300));
+    color: rgb(var(--biogy-800));
+    font-size: .85rem;
+    font-weight: 620;
+    padding: .3rem .65rem;
+    border-radius: .55rem;
+  }
+  .table-tools button:hover { background: rgb(var(--biogy-100)); }
+  .table-by-row { container-type: inline-size; margin-bottom: 1rem; text-align: left; }
+  .table-by-row dl {
+    border: 1px solid rgb(var(--paper-300));
+    background: rgb(var(--card));
+    border-radius: .7rem;
+    font-size: .91rem;
+    line-height: 1.45;
+    overflow: hidden;
+  }
+  .table-by-row dl + dl { margin-top: .75rem; }
+  .table-by-row dl > div {
+    display: grid;
+    grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr);
+    gap: .8rem;
+    padding: .57rem .78rem;
+    overflow-wrap: anywhere;
+  }
+  .table-by-row dl > div:nth-child(odd) { background: rgb(var(--paper-200) / .55); }
+  .table-by-row dl > div:first-child {
+    background: var(--band, rgb(var(--topic, var(--biogy-800))));
+    color: rgb(var(--card));
+  }
+  .table-by-row dt { font-weight: 570; }
+  .table-by-row dd { font-variant-numeric: tabular-nums; }
+  .table-by-row dl > div:first-child dd { font-weight: 680; }
+  .export-preview .table-by-row dl > div:first-child { color: white; }
+  @container (max-width: 22rem) {
+    .table-by-row dl > div { grid-template-columns: minmax(0, 1fr); gap: .08rem; }
+    .table-by-row dt { font-size: .8rem; }
+  }
+  @container (min-width: 42rem) {
+    .table-by-row dl { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .table-by-row dl > div:first-child { grid-column: 1 / -1; grid-template-columns: minmax(0, .45fr) minmax(0, 1.55fr); }
+    .table-by-row dl > div:nth-child(odd):not(:first-child) { background: none; border-left: 1px solid rgb(var(--paper-300)); }
+    .table-by-row dl > div:is(:nth-child(4n), :nth-child(4n+1)):not(:first-child) { background: rgb(var(--paper-200) / .55); }
+  }
+
+  .lesson-table { container-type: inline-size; }
+  @container (max-width: 30rem) {
+    .lesson-table :is(td, th) {
+      padding: .62rem .45rem;
+      font-size: .875rem;
+      line-height: 1.45;
+      overflow-wrap: normal;
+    }
+    .lesson-table thead th {
+      font-family: inherit;
+      letter-spacing: normal;
+      text-transform: none;
+      font-size: .8rem;
+      font-weight: 650;
+    }
+  }
+}

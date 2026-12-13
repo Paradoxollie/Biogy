@@ -198,7 +198,7 @@ describe('lecture des résultats', () => {
     const summary = progressSummary({ records }, 'terminale');
     expect(summary.quizzes).toBe(1);
     expect(summary.reviewed).toBe(0);
-    expect(summary.score).toBe(Math.round(100 * (expected.length - 1) / expected.length));
+    expect(summary.score).toBe(100 * (expected.length - 1) / expected.length);
     expect(summary.corrected).toBe(1);
     expect(summary.retry.map(r => r.kind)).toEqual(['cards']);
     expect(summary.rows.find(r => r.kind === 'course').path).toMatch(/#partie-2$/);
@@ -217,7 +217,7 @@ describe('lecture des résultats', () => {
     expect(topic.count).toBe(2);
     expect(topic.hardest).toEqual([1, 2]);
     expect(topic.repairs.get(1)).toBe(1);
-    expect(topic.rate).toBe(Math.round(100 * (expected.length - 1) / (expected.length * 2)));
+    expect(topic.rate).toBe(100 * (expected.length - 1) / (expected.length * 2));
   });
 });
 
@@ -259,7 +259,7 @@ it('la vue par chapitre conserve aussi les pseudos sans travail et lie les ateli
   const unrelated = mergeProgress({}, [{ key: 'course:s2-immunite', open: true }]);
   const worked = mergeProgress({}, [course, done, { key: quiz, answers: expected, attempt: 'a-later-complete-series' }]);
   const pupils = [unrelated, worked, {}].map(records => ({ summary: progressSummary({ records }, '', lesson) }));
-  expect(classSummary(pupils)).toEqual({ count: 3, notStarted: 2, active: 1, started: 1, completed: 1, repeats: 1, firstRate: 88, lastRate: 100 });
+  expect(classSummary(pupils)).toEqual({ count: 3, notStarted: 2, active: 1, started: 1, completed: 1, repeats: 1, firstRate: 87.5, lastRate: 100 });
   const practice = mergeProgress({}, [{ key: 'workshop:dilution', answers: [null], attempt }]);
   expect(progressSummary({ records: practice }, '', lesson).rows).toHaveLength(0);
   expect(progressSummary({ records: practice }, '', courseIndex.find(c => c.id === 'module-5-solutions')).rows).toHaveLength(1);

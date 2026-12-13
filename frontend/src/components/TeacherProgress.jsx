@@ -1,5 +1,6 @@
 import React, { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
+import { percentageText } from '../data/percentage';
 import { ArrowDown, ArrowLeft, ArrowUp, Download, KeyRound, ListChecks, QrCode, RefreshCw, Search, SlidersHorizontal, UsersRound } from 'lucide-react';
 import { apiRequest } from '../services/request';
 import { classSnapshot } from '../services/classSnapshot';
@@ -59,7 +60,7 @@ function ClassOverview({ students, lesson }) {
         <span>{number}/{stats.count}</span></dd>
     </div>)}</dl>
     {stats.repeats > 0 && <p className="class-change">
-      Sur {stats.repeats === 1 ? 'la série refaite' : `les ${stats.repeats} séries refaites`}, le taux de réussite passe de <b>{stats.firstRate} %</b> au premier essai à <b>{stats.lastRate} %</b> au dernier essai complet.
+      Sur {stats.repeats === 1 ? 'la série refaite' : `les ${stats.repeats} séries refaites`}, le taux de réussite passe de <b>{percentageText(stats.firstRate)}</b> au premier essai à <b>{percentageText(stats.lastRate)}</b> au dernier essai complet.
     </p>}
     {recall.tried > 0 && <p className="class-change">
       Révision différée · <b>{recall.passed}/{recall.tried}</b> {recall.passed === 1 ? 'réponse retrouvée' : 'réponses retrouvées'} au moins 48 h après une correction. Chaque question vérifiée compte une fois par élève, au dernier passage.
@@ -71,7 +72,7 @@ function QuizTopic({ row, students, onStudent }) {
   const [expanded, setExpanded] = useState(false);
   return <li>
     <Link to={row.path} target="_blank" rel="noopener noreferrer" className="font-medium text-biogy-800 hover:underline">{row.title} · {row.levelLabel}<span className="sr-only"> (nouvel onglet)</span></Link>
-    <span>{row.rate} % · {row.count} élève{row.count > 1 ? 's' : ''}</span>
+    <span>{percentageText(row.rate)} · {row.count} élève{row.count > 1 ? 's' : ''}</span>
     <button type="button" className="min-h-10 text-left font-semibold text-accent-900 underline underline-offset-4"
       aria-expanded={expanded} onClick={() => setExpanded(!expanded)}>
       {expanded ? 'Masquer les questions' : row.toReview

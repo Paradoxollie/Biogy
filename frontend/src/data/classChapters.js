@@ -1,5 +1,6 @@
 import { courseIndex } from './courseIndex';
 import { workshopIndex } from './workshopIndex';
+import { percentageNumber } from './percentage';
 
 const lessons = courseIndex.filter(c => c.content);
 const workshopCourses = new Map(workshopIndex.map(atelier => [
@@ -55,7 +56,7 @@ export function chapterSummaries(students, level = '') {
     }
   }
   return [...chapters.values()].map(item => ({
-    ...item, rate: item.total ? Math.round(100 * item.correct / item.total) : null,
+    ...item, rate: item.total ? 100 * item.correct / item.total : null,
   }));
 }
 
@@ -75,6 +76,6 @@ export function chapterExport(rows, count) {
       'Activités guidées commencées', 'Activités guidées terminées', 'Quiz commencés', 'Quiz finis',
       'Réussite (%)', 'Élèves avec des erreurs à reprendre', 'Réponses corrigées en reprise', 'Dernier travail (UTC)'],
     ...rows.map(r => [r.course.levelTitle, r.course.code, r.course.title, count, r.active, r.read, r.reviewed,
-      r.drafting, r.written, r.started, r.completed, r.rate, r.retry, r.corrected, r.latest]),
+      r.drafting, r.written, r.started, r.completed, percentageNumber(r.rate), r.retry, r.corrected, r.latest]),
   ];
 }

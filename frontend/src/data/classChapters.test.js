@@ -25,9 +25,10 @@ describe('suivi collectif par chapitre', () => {
     expect(rows).toHaveLength(Object.keys(catalog).filter(key => key.startsWith('course:')).length);
     expect(rows.find(row => row.course.id === id)).toMatchObject({
       active: 3, read: 1, reviewed: 1, drafting: 1, written: 0, started: 3, completed: 2,
-      retry: 1, corrected: 1, rate: 88,
+      retry: 1, corrected: 1, rate: 87.5,
     });
-    expect(visibleChapters(rows, 'score', false).map(c => c.rate)).toEqual([88, null]);
+    expect(visibleChapters(rows, 'score', false).map(c => c.rate)).toEqual([87.5, null]);
+    expect(chapterExport(rows.filter(r => r.course.id === id), group.length)[1][11]).toBe('87,5');
     expect(visibleChapters(rows, 'activity', true)[0].active).toBe(3);
   });
   it('comptabilise le dernier quiz complet, même après le début du suivant', () => {

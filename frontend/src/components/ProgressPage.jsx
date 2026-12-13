@@ -2,6 +2,7 @@ import React, { lazy, Suspense, useRef, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { ArrowRight, BookOpen, Check, ChevronDown, ChevronRight, CircleHelp, Printer, RefreshCw, Search, Target, ClipboardCheck, Sun, NotepadText, Layers, ListChecks, BookMarked, FileChartColumn, NotebookPen, ChartNoAxesCombined } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
+import { percentageText } from '../data/percentage';
 import { useClassUpdates, useProgress } from '../context/ProgressContext';
 import { dateLabel, progressSummary, nextStudyStep, searchRecords, studyAction, taskProgress } from '../data/progressSummary';
 import { practicePlan, recallCounts, recallPlan } from '../data/practicePlan';
@@ -103,7 +104,7 @@ export function ProgressDetails({ summary, username, group, scope, teacher = fal
     <dl className="progress-metrics">
       <div data-topic="cobalt"><dt><BookOpen size={17} aria-hidden="true" />Cours consultés</dt><dd>{summary.courses}<span>{summary.reviewed} {summary.reviewed === 1 ? 'lu ou revu' : 'lus ou revus'}</span></dd></div>
       <div data-topic="berry"><dt><CircleHelp size={17} aria-hidden="true" />Quiz terminés</dt><dd>{summary.quizzes}<span>par série distincte</span></dd></div>
-      <div data-topic="lagoon"><dt><Target size={17} aria-hidden="true" />Réponses justes</dt><dd>{summary.score === null ? '—' : summary.score + ' %'}<span>{summary.possible > 0 ? summary.correct + ' sur ' + summary.possible + ' · derniers quiz' : 'derniers quiz complets'}</span></dd></div>
+      <div data-topic="lagoon"><dt><Target size={17} aria-hidden="true" />Réponses justes</dt><dd>{percentageText(summary.score)}<span>{summary.possible > 0 ? summary.correct + ' sur ' + summary.possible + ' · derniers quiz' : 'derniers quiz complets'}</span></dd></div>
       <div data-topic="orchard"><dt><ClipboardCheck size={17} aria-hidden="true" />Activités terminées</dt><dd>{summary.done}<small> / {summary.activities}</small><span>parmi celles commencées</span></dd></div>
     </dl>
     <div className="progress-report-tools">

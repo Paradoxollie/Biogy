@@ -12,6 +12,12 @@ La [classe fictive](http://127.0.0.1:4178/demo) permet d’essayer les deux poin
 
 Une consigne est active par groupe. La date sert de repère. Un travail réalisé auparavant peut déjà en valider certaines étapes. La remplacer ou la retirer conserve les résultats. Lors d’un changement d’année, vérifier les anciennes consignes avant de réutiliser un nom de groupe.
 
+## Donner un accès direct à une question
+
+Dans **Activités guidées**, choisir le numéro de la question puis **Partager** en haut de l’écran. Vérifier le point d’arrivée dans le menu. Le QR code peut être projeté ou téléchargé pour une fiche. Il donne accès au chapitre public, sans les réponses du compte ni les paramètres d’une reprise. Sur la démo locale, il pointe vers le site public. Utiliser **Inviter ma classe** pour inscrire les élèves au groupe.
+
+Les repères numérotés montrent les réponses rédigées. **Documents** rouvre le support de la question sans afficher le brouillon. Dans un tableau trop large pour l’écran, **Lire ligne par ligne** associe à chaque donnée son en-tête de colonne. Cette option est aussi disponible dans l’aperçu des exports.
+
 ## Un exemple avec la lumière
 
 - Ouvrir **C8b · Spectrophotométrie et absorbance** et sa figure interactive. Faire prévoir individuellement l’éclairement après deux filtres, puis confronter les réponses à la figure en plein écran.

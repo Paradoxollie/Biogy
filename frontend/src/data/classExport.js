@@ -3,6 +3,7 @@ import { courseIndex } from './courseIndex';
 import { questionTypes, typesFor } from './questionTypes';
 import { chapterSummaries, chapterExport, lessonId } from './classChapters';
 import { recallCounts } from './practicePlan';
+import { percentageNumber } from './percentage';
 
 const byId = new Map(courseIndex.filter(row => row.content).map(row => [row.id, row]));
 const quizRow = row => row.kind === 'quiz' || row.kind === 'revision';
@@ -158,7 +159,7 @@ export function asCsv(table) {
   const heading = table.columns.map(({ label, kind }) => label + (kind === 'time' ? ' (UTC)' : kind === 'rate' ? ' (%)' : ''));
   const values = table.rows.map(row => row.map((value, i) => {
     if (value == null || value === '') return '';
-    if (table.columns[i].kind === 'rate') return String(Math.round(value * 10000) / 100).replace('.', ',');
+    if (table.columns[i].kind === 'rate') return percentageNumber(100 * value);
     return value;
   }));
   return [heading, ...values];
