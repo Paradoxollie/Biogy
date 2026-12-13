@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { applyProgress, catalog, mergeProgress } from '../../../../backend/learning/progress.mjs';
 import { progressSummary } from '../progressSummary';
 import { studyShortcuts } from '../studyShortcuts';
+import { writingGroups } from '../writingGroups';
 import { blueDocuments, blueSections, blueQuestions, skills } from './blueExam';
 import { annals, references } from './references';
 import { relecture } from './relecture';
@@ -180,5 +181,19 @@ describe('Carnet local de rédaction', () => {
     expect(studyShortcuts('BAC BLANC')[0][0]).toBe('/bac/blanc');
     expect(studyShortcuts('synthèse', 'premiere')).toEqual([]);
     expect(studyShortcuts('formule', 'premiere')[0][0]).toBe('/formules');
+  });
+
+  it('situe chaque élève une seule fois dans chaque dossier sélectionné', () => {
+    const students = [3, 0, 1, 2].map(n => {
+      const actions = Array.from({ length: n }, (_, index) => ({ key: 'synthese:pommes', checked: true, index }));
+      if (n === 1) actions.push({ key: 'bac:bleu', checked: true, index: 4 });
+      return { _id: String(n), username: 'Exemple' + n, summary: progressSummary({ records: mergeProgress({}, actions) }) };
+    });
+    const [apples, milk, , blue] = writingGroups(students);
+    expect(apples.active).toBe(3);
+    expect(apples.groups.map(g => g.pupils.map(p => p.id))).toEqual([['0'], ['1'], ['2'], ['3']]);
+    expect(milk.active).toBe(0);
+    expect(blue.active).toBe(1);
+    expect(blue.groups[0].pupils.find(p => p.id === '1').questions).toEqual([1, 16]);
   });
 });

@@ -4,6 +4,7 @@ import { percentageText } from '../data/percentage';
 import { ArrowDown, ArrowLeft, ArrowUp, Download, KeyRound, ListChecks, QrCode, RefreshCw, Search, SlidersHorizontal, UsersRound } from 'lucide-react';
 import { apiRequest } from '../services/request';
 import { classSnapshot } from '../services/classSnapshot';
+import ClassWriting from './ClassWriting';
 import { courseIndex, normalizeSearch } from '../data/courseIndex';
 import { dateLabel, progressSummary, difficultQuizzes, classSummary, taskProgress } from '../data/progressSummary';
 import { chapterSummaries, visibleChapters } from '../data/classChapters';
@@ -441,6 +442,7 @@ export default function TeacherProgress({ userInfo, onUnauthorized, initial = {}
         {activeTask && !!filtered.length && <TaskSummary work={activeTask} students={filtered} />}
         <div className="class-insights">
         <RecentWork students={filtered} stamp={stamp} onStudent={showStudent} download={downloadCsv} />
+        {!byChapter && !selected && level !== 'premiere' && <ClassWriting students={filtered} onStudent={showStudent}/>}
         <QuestionReport students={filtered} onStudent={showStudent} teacher download={downloadCsv} />
         {!byChapter && !!quizzes.length && <Topics quizzes={quizzes} students={filtered} onStudent={showStudent} />}
         </div>

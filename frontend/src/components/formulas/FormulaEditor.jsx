@@ -2,6 +2,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { Check, Plus, Trash2, X } from 'lucide-react';
 import { cleanContent, limits } from '../../../../backend/learning/formulas.mjs';
 import { Equation } from './FormulaFace';
+import { suggestedTerms } from '../../data/formulaDeck';
 
 export function NotebookDialog({ title, children, onCancel, wide = false }) {
   const dialog = useRef(null);
@@ -35,6 +36,13 @@ export default function FormulaEditor({ item, onSave, onClose }) {
   const [duplicate, setDuplicate] = useState(false);
   const fields = useRef(null);
   const last = useRef(null);
+  const suggestions = suggestedTerms(form.formula, form.terms);
+  const unlinked = form.terms.map(([symbol]) => symbol.trim()).filter(symbol => symbol && !form.formula.includes(symbol));
+  function prepareTerms() {
+    const written = form.terms.filter(row => row.some(cell => cell.trim()));
+    change('terms', [...written, ...suggestions.map(symbol => [symbol, '', ''])]);
+    requestAnimationFrame(() => fields.current?.querySelector('[data-row="' + written.length + '"][data-column="1"]')?.focus());
+  }
   const change = (key, value) => {
     setProblem('');
     setConfirm(false);
@@ -87,6 +95,12 @@ export default function FormulaEditor({ item, onSave, onClose }) {
       {field('purpose', 'À quoi sert-elle ?', 'Trouver la masse de soluté par litre de solution.')}
       <fieldset>
         <legend>Que signifie chaque symbole ?</legend>
+        {!!suggestions.length && <button className="formula-prepare" type="button" onClick={prepareTerms}>
+          <Plus size={15} aria-hidden="true"/>Préparer les légendes de {suggestions.join(', ')}
+        </button>}
+        {form.formula && !!unlinked.length && <p className="mt-2 text-sm text-accent-800">
+          Vérifie l’écriture de {unlinked.join(', ')}. Chaque symbole doit apparaître à l’identique dans la formule pour être surligné.
+        </p>}
         {form.terms.map((cells, i) => <div key={i} className="formula-term">
           {legend.map(([key, label, help], j) => <label key={key}>
             <span>{label}<span className="sr-only"> {i + 1}</span>{j === 2 && <small> (si utile)</small>}</span>

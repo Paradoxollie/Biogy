@@ -1,4 +1,4 @@
-import { personalId } from '../../../backend/learning/formulas.mjs';
+import { limits, personalId } from '../../../backend/learning/formulas.mjs';
 import { families, formulas } from './formulas';
 import { normalizeSearch } from './searchText.mjs';
 
@@ -65,4 +65,16 @@ export function formulaTokens(line, terms) {
   }
   if (plain) tokens.push({ text: plain });
   return tokens;
+}
+
+// Proposer les lettres d’une expression simple. L’élève décide lui-même
+// de leur sens et de l’unité. Garder les légendes déjà renseignées.
+export function suggestedTerms(formula, terms) {
+  if (!formula.includes('=')) return [];
+  const described = new Set(terms.map(row => row[0].trim()).filter(Boolean));
+  const names = new Set(formula.replace(/[⁰¹²³⁴⁵⁶⁷⁸⁹]/gu, '').match(/\p{L}[\p{L}\p{M}\p{N}_]*/gu) || []);
+  const missing = [...names].filter(name => !described.has(name) && name.length <= limits.symbol &&
+    name.replace(/[\p{N}\p{M}_]/gu, '').length <= 3 && !/^(?:log|sin|cos|tan|ln|exp|pi|π)(?:\p{N}+)?$/iu.test(name));
+  const used = terms.filter(row => row.some(cell => cell.trim())).length;
+  return missing.length + used <= limits.terms ? missing : [];
 }

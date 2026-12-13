@@ -132,6 +132,9 @@
 .formula-editor small { font-size: .8rem; color: var(--quiet); font-weight: 450; }
 .formula-editor fieldset { min-width: 0; padding: .25rem .8rem; border-radius: .6rem; margin-block: 1rem; border: 1px solid var(--line); }
 .formula-editor legend { padding-inline: .35rem; }
+.formula-prepare { display: inline-flex; gap: .4rem; align-items: center; min-height: 2.7rem; margin-top: .35rem; padding: .5rem .75rem; border-radius: .48rem; background: rgb(var(--biogy-50)); color: rgb(var(--biogy-800)); font-weight: 625; font-size: .865rem; text-align: left; overflow-wrap: anywhere; }
+.formula-prepare svg { flex: none; }
+.formula-prepare:hover { background: rgb(var(--biogy-100)); }
 .formula-term { display: grid; grid-template-columns: 1fr 2.4fr 1.2fr 2.25rem; gap: .5rem; align-items: end; }
 .formula-editor input[type=text],.formula-pager select { min-width: 0; width: 100%; padding: .6rem .72rem; color: var(--paper-ink);
   background: rgb(var(--paper-50)); font-weight: 400; font-size: 1rem; border: 1px solid rgb(var(--ink-900) / .26); border-radius: .45rem; margin-top: .23rem; }

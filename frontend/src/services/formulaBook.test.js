@@ -120,6 +120,23 @@ it('a shared computer reset discards late network replies and blocks further wri
   expect(() => book.save(palm, local)).toThrow(/session/);
   stop();
 });
+it('keeps warning about an unsaved change if the read cache fits but the queue cannot be persisted', async () => {
+  const put = localStorage.setItem;
+  localStorage.setItem = (key, value) => {
+    if (key.includes(':envoi:')) throw new Error('QuotaExceededError');
+    put(key, value);
+  };
+  const book = createFormulaBook(user, (path, req) => {
+    if (req.method === 'PUT') throw new Error('Offline');
+    return api(path, req);
+  });
+  const stop = book.start();
+  await settle(book);
+  book.save(palm, local);
+  await vi.waitFor(() => expect(book.getSnapshot().status).toBe('offline'), { interval: 5 });
+  expect(book.getSnapshot()).toMatchObject({ saved: false, pending: 1 });
+  stop();
+});
 it('invalidates malformed records individually', () => {
   const cards = bookSnapshot({ revision: 2, cards: { x: 7, 'pente': { card: {}, version: 9 },
     'portion': { card: { rating: 'known' }, version: 1 }, [palm]: { card: {}, version: 1 } } }).cards;

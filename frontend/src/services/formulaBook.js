@@ -30,6 +30,7 @@ export function createFormulaBook(user, request = apiRequest) {
   const headers = { Authorization: 'Bearer ' + user?.token };
   const listeners = new Set();
   const pending = new Map();
+  const unsaved = new Set();
   let active = false;
   let busy = false;
   let again = false;
@@ -61,13 +62,14 @@ export function createFormulaBook(user, request = apiRequest) {
       if (row.card) cards[id] = row.card;
       else delete cards[id];
     }
-    state = { cards, pending: pending.size, saved, status, problem, conflicts };
+    state = { cards, pending: pending.size, saved: saved && !unsaved.size, status, problem, conflicts };
     listeners.forEach(fn => fn());
   }
   function remember(id, row) {
     if (row) pending.set(id, row);
     else pending.delete(id);
-    saved = writeStorage(prefix + id, row) && saved;
+    if (!writeStorage(prefix + id, row) && row) unsaved.add(id);
+    else unsaved.delete(id);
   }
   function accept(data) {
     if (!data?.cards || !version(data.revision)) throw new Error('Carnet indisponible. Réessaie dans un instant.');
@@ -80,7 +82,7 @@ export function createFormulaBook(user, request = apiRequest) {
   function drop(id, item) {
     const other = readStorage(prefix + id);
     if (!other || item.tag === other.tag) remember(id, null);
-    else { pending.delete(id); restore(); }
+    else { pending.delete(id); unsaved.delete(id); restore(); }
   }
 
   async function sync() {

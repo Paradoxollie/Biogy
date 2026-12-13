@@ -21,9 +21,16 @@ const courses = new Map(courseIndex.filter(c => c.content).map(c => [c.id, c]));
 
 function BookState({ state, book }) {
   const { status, pending, saved, conflicts } = state;
+  const atRisk = !saved && (status === 'local' || pending > 0);
+  useEffect(() => {
+    if (!atRisk) return;
+    const warn = event => { event.preventDefault(); event.returnValue = true; };
+    window.addEventListener('beforeunload', warn);
+    return () => window.removeEventListener('beforeunload', warn);
+  }, [atRisk]);
   return <>
     <div className="formula-status" role="status">
-      {!saved ? 'Stockage local indisponible. Garde une copie si tu n’es pas connecté.' : null}
+      {!saved && <strong>{atRisk ? 'Stockage bloqué. Copie tes modifications avant de quitter.' : 'Copie hors connexion indisponible.'}</strong>}
       {status === 'synced' ? <><CircleCheck size={15}/> Carnet synchronisé</> :
         status === 'local' ? <span>Sur cet appareil · <Link to="/register" state={{ from: '/formules' }} className="underline">Créer un compte</Link></span> :
         status === 'offline' ? state.problem || (pending ? 'Modifications en attente. Rouvre le carnet en ligne.' : 'Hors connexion · carnet local') :

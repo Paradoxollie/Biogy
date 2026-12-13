@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { cleanContent, forCourse, formulaCourses } from '../../../backend/learning/formulas.mjs';
 import { courseIndex } from './courseIndex';
 import { formulas, families } from './formulas';
-import { checkNumber, formulaDeck, formulaTokens, searchDeck } from './formulaDeck';
+import { checkNumber, formulaDeck, formulaTokens, searchDeck, suggestedTerms } from './formulaDeck';
 
 const courses = new Map(courseIndex.filter(c => c.content).map(c => [c.id, c]));
 const decks = data => formulaDeck(data, {});
@@ -10,6 +10,15 @@ const all = decks({});
 const personal = 'perso-' + 'e'.repeat(32);
 
 describe('le carnet de formules', () => {
+  it('propose des légendes sans inventer des unités ni écraser les significations saisies', () => {
+    expect(suggestedTerms('ρ = m ÷ V', [['', '', '']])).toEqual(['ρ', 'm', 'V']);
+    expect(suggestedTerms('C₀ = F × C₁', [['F', 'Facteur', '']])).toEqual(['C₀', 'C₁']);
+    expect(suggestedTerms('t = (v₁ − v₀) ÷ v₀ × 100', [])).toEqual(['t', 'v₁', 'v₀']);
+    expect(suggestedTerms('A = −log₁₀(T)', [])).toEqual(['A', 'T']);
+    expect(suggestedTerms('A = x²', [])).toEqual(['A', 'x']);
+    expect(suggestedTerms('C₀', [])).toEqual([]);
+    expect(suggestedTerms('a=b+c+d+e+f+g+h+i', [])).toEqual([]);
+  });
   it('conserve des explications complètes et accessibles pour les deux niveaux', () => {
     expect(formulas.map(f => f.id).sort()).toEqual(Object.keys(formulaCourses).sort());
     expect(new Set(formulas.flatMap(f => f.courses.map(c => courses.get(c).levelId)))).toEqual(new Set(['premiere', 'terminale']));

@@ -61,6 +61,20 @@
 .class-insights > .class-topics { background: rgb(var(--accent-50)); border-color: rgb(var(--accent-200)); }
 .class-insights > details > summary { cursor: pointer; font-weight: 650; padding: .8rem 0; }
 .class-insights > details > summary:hover { text-decoration: underline; text-underline-offset: .18em; }
+.class-insights > .class-writing { border-color: rgb(var(--topic) / .34); }
+.class-writing > summary { color: rgb(var(--topic)); }
+.class-writing > p { line-height: 1.6; margin-bottom: .6rem; color: rgb(var(--ink-700)); max-width: 90ch; }
+.writing-choice { display: flex; flex-wrap: wrap; align-items: flex-end; gap: .45rem 1rem; margin-bottom: .8rem; }
+.writing-choice label { display: grid; width: min(100%, 22rem); gap: .45rem; font-weight: 575; }
+.writing-choice select { width: 100%; min-width: 0; font-weight: 510; }
+.writing-groups { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%,14rem),1fr)); gap: .6rem; margin-block: 1rem; }
+.writing-groups section { min-width: 0; padding: .8rem; background: rgb(var(--topic) / .065); border-radius: .55rem; border-top: 3px solid rgb(var(--topic)); }
+.writing-groups h3 { display: flex; align-items: baseline; justify-content: space-between; gap: .5rem; font-size: .96rem; font-weight: 650; color: rgb(var(--topic)); }
+.writing-groups section > p { color: rgb(var(--ink-600)); line-height: 1.5; font-size: .82rem; margin-block: .4rem; }
+.writing-groups li { border-top: 1px solid rgb(var(--topic) / .19); }
+.writing-groups li button { width: 100%; text-align: left; min-height: 2.7rem; font-weight: 615; color: rgb(var(--topic)); padding: .55rem 0; overflow-wrap: anywhere; }
+.writing-groups li button:hover { text-decoration: underline; text-underline-offset: .2em; }
+.writing-groups li small { display: block; font-size: .81rem; color: rgb(var(--ink-600)); font-weight: 500; }
 .class-insights > details[open] { padding-bottom: .95rem; }
 @media (min-width: 990px) {
   .class-context:has(> section.task-class + .class-overview) { grid-template-columns: repeat(2, minmax(0, 1fr)); }

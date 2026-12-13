@@ -14,6 +14,12 @@ export function useLocalWork(key, restore) {
   const [work, show] = useState(() => restore(readStorage(storage)));
   const current = useRef(work);
   const [saved, setSaved] = useState(true);
+  useEffect(() => {
+    if (saved) return;
+    const warn = event => { event.preventDefault(); event.returnValue = true; };
+    window.addEventListener('beforeunload', warn);
+    return () => window.removeEventListener('beforeunload', warn);
+  }, [saved]);
   function update(patch) {
     const next = { ...current.current, ...patch };
     current.current = next;
