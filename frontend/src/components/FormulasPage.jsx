@@ -61,12 +61,13 @@ function BookState({ state, book }) {
 
 function ListEntry({ item, selected, pick }) {
   return <li data-topic={families[item.family][1]}>
-    <button aria-current={selected ? 'true' : undefined} onClick={pick}>
+    <label data-current={selected || undefined}>
+      <input className="sr-only" type="radio" name="fiche" value={item.id} checked={selected} onChange={pick}/>
       <span>{item.content.title}</span>
       {item.rating === 'known' && <Check size={16} aria-label="Mémorisée" />}
       {item.rating === 'review' && <RotateCcw size={14} aria-label="À revoir" />}
       {selected && <ChevronRight size={17} aria-hidden="true"/>}
-    </button>
+    </label>
   </li>;
 }
 
@@ -108,10 +109,15 @@ export default function FormulasPage() {
 
   useEffect(() => {
     const list = sidebar.current;
-    const active = list?.querySelector('[aria-current]');
+    const active = list?.querySelector('[data-current]');
     if (!active) return;
     if (active.offsetTop < list.scrollTop || active.offsetTop + active.offsetHeight > list.scrollTop + list.clientHeight) {
       list.scrollTop = Math.max(0, active.offsetTop - list.clientHeight / 3);
+    }
+    // En suivant le bouton radio, le navigateur peut pousser le titre de la
+    // fiche sous la barre du site. Garder la fiche et le choix côte à côte.
+    if (active.contains(document.activeElement) && list.getBoundingClientRect().top < 76) {
+      list.scrollIntoView({ block: 'start', behavior: 'instant' });
     }
   }, [item?.id, chosen]);
   function pick(id) {
@@ -204,7 +210,7 @@ export default function FormulasPage() {
               ? 'Marque une fiche « À revoir » pour la retrouver ici.' : 'Ouvre un cours lié à un calcul ou choisis une formule dans la liste.'}</p>
             <button className="btn-secondary" onClick={() => selectFilter('all')}>Voir toutes les fiches <ArrowRight size={15}/></button>
           </section> : <div className="formula-workspace">
-            <aside aria-label="Fiches de formules" className="formula-index" ref={sidebar}>
+            <aside aria-label="Fiches de formules" className="formula-index" tabIndex={-1} ref={sidebar}>
               {Object.entries(families).map(([group, [title, topic]]) => {
                 const groupItems = items.filter(item => item.family === group);
                 if (!groupItems.length) return null;

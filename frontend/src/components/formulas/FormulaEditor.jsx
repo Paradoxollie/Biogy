@@ -46,7 +46,47 @@ export function NotebookDialog({ title, children, onCancel, wide = false, printa
 }
 
 const blank = { title: '', formula: '', purpose: '', terms: [['', '', '']], example: '', note: '' };
-const signs = ['×', '÷', '−', '±', 'Δ', 'ρ', 'λ', 'ε', 'µ', 'Σ', '₀', '₁', '₂', '⁻¹', '²', '³', '→'];
+const signs = [
+  ['×', 'Multiplier'], ['÷', 'Diviser'], ['−', 'Moins'], ['±', 'Plus ou moins'], ['≈', 'Environ égal à'], ['→', 'Flèche vers la droite'],
+  ['Δ', 'Delta majuscule'], ['ρ', 'Rhô'], ['λ', 'Lambda'], ['ε', 'Epsilon'], ['µ', 'Micro'], ['Σ', 'Sigma majuscule'],
+  ['₀', 'Indice zéro'], ['₁', 'Indice un'], ['₂', 'Indice deux'], ['⁻¹', 'Puissance moins un'],
+  ['²', 'Au carré'], ['³', 'Au cube'],
+];
+
+function Symbols({ insert }) {
+  const [current, select] = useState(0);
+  function move(event, index) {
+    if (event.altKey || event.metaKey || event.ctrlKey) return;
+    const buttons = event.currentTarget.parentElement.children;
+    if (event.key === 'ArrowUp' || event.key === 'ArrowDown') {
+      const step = event.key === 'ArrowDown' ? 1 : -1;
+      const column = Array.from(buttons).filter(button => button.offsetLeft === event.currentTarget.offsetLeft);
+      if (column.length > 1) {
+        event.preventDefault();
+        column[(column.indexOf(event.currentTarget) + step + column.length) % column.length].focus();
+      }
+      return;
+    }
+    const next = {
+      ArrowLeft: (index + signs.length - 1) % signs.length,
+      ArrowRight: (index + 1) % signs.length,
+      Home: 0, End: signs.length - 1,
+    }[event.key];
+    if (next === undefined) return;
+    event.preventDefault();
+    buttons[next].focus();
+  }
+  return <>
+    <div className="formula-keyboard" role="toolbar" aria-label="Insérer un symbole dans le champ sélectionné"
+      aria-describedby="formula-keyboard-help">
+      {signs.map(([sign, meaning], i) => <button key={sign} type="button" title={meaning} aria-label={sign + ' · ' + meaning}
+        data-topic={i < 6 ? 'lagoon' : i < 12 ? 'cobalt' : 'berry'}
+        tabIndex={i === current ? 0 : -1} onFocus={() => select(i)} onKeyDown={e => move(e, i)}
+        onMouseDown={e => e.preventDefault()} onClick={() => insert(sign)}>{sign}</button>)}
+    </div>
+    <small id="formula-keyboard-help">Utilise les flèches pour choisir, Entrée pour insérer et Tab pour continuer.</small>
+  </>;
+}
 const legend = [['symbol', 'Symbole', 'm'], ['description', 'Signification', 'Masse du soluté'], ['unit', 'Unité', 'g']];
 export default function FormulaEditor({ item, onSave, onClose }) {
   const [form, set] = useState(item?.content || blank);
@@ -107,9 +147,7 @@ export default function FormulaEditor({ item, onSave, onClose }) {
       onFocus={e => { if (e.target.tagName === 'INPUT' && e.target.type === 'text') last.current = e.target; }}>
       {field('title', 'Titre', 'Concentration en masse')}
       {field('formula', 'Formule', 'ρ = m ÷ V')}
-      <div className="formula-keyboard" role="group" aria-label="Insérer un symbole dans le champ sélectionné">
-        {signs.map(sign => <button key={sign} type="button" onMouseDown={e => e.preventDefault()} onClick={() => insert(sign)}>{sign}</button>)}
-      </div>
+      <Symbols insert={insert}/>
       {form.formula && <Equation content={form} />}
       {field('purpose', 'À quoi sert-elle ?', 'Trouver la masse de soluté par litre de solution.')}
       <fieldset>
