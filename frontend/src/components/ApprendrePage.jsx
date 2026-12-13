@@ -1,61 +1,91 @@
 import React from 'react';
-import { Link } from 'react-router-dom';
-import { ArrowRight } from 'lucide-react';
-import { getCourseLevels } from '../data/stlCurriculum';
-import CourseSearch from './CourseSearch';
-import StudyDashboard from './StudyDashboard';
-import { FocusImage } from './ui/motion';
-import { LEVEL_VISUALS } from '../data/visuals';
+import { Link, Navigate, useParams, useSearchParams } from 'react-router-dom';
+import { ArrowRight, ArrowUpRight, GraduationCap } from 'lucide-react';
+import { getCourseLevels, getCourseReferencesForLevel } from '../data/stlCurriculum';
 import { learningPathIndex, learningPathUrl } from '../data/learningPathIndex';
+import { progressSummary } from '../data/progressSummary';
+import { practicePlan, recallPlan } from '../data/practicePlan';
+import { useProgress } from '../context/ProgressContext';
+import CourseSearch from './CourseSearch';
+import DailyLink from './DailyLink';
+import './library.css';
 
-const LEVEL_COPY = {
-  premiere: 'Nutrition, reproduction, biomolécules et premières mesures au laboratoire.',
-  terminale: 'Enzymes, immunité, technologies d’analyse et conduite d’un projet.',
-};
+const levels = getCourseLevels();
 
-function ApprendrePage() {
-  const levels = getCourseLevels();
-  return (
-    <div className="page pb-12 pt-8 md:pb-16 md:pt-12">
-      <header className="border-b border-ink-900/15 pb-6">
-        <p className="eyebrow">Apprendre</p>
-        <h1 className="mt-4 font-display text-display-xl text-ink-900">Les cours de <span className="accent-italic">STL</span></h1>
-        <p className="mt-3 max-w-2xl text-[17px] leading-7 text-ink-700">
-          Ouvre le sommaire de ta classe ou recherche directement la notion que tu veux travailler.
-        </p>
-      </header>
-
-      <nav className="mt-6 grid gap-3 md:grid-cols-2 md:gap-5" aria-label="Sommaires par niveau">
-        {levels.map((level) => (
-          <Link key={level.id} to={`/apprendre/${level.id}`} className="card group grid grid-cols-[5.5rem_1fr_auto] items-stretch overflow-hidden transition-colors hover:border-biogy-700 sm:grid-cols-[8rem_1fr_auto]">
-            <FocusImage image={LEVEL_VISUALS[level.id]} className="min-h-28" parallax={0} priority sizes="128px" />
-            <div className="self-center py-4 pl-4 sm:py-5 sm:pl-5">
-              <h2 className="font-display text-[1.65rem] leading-tight text-ink-900 sm:text-3xl">{level.title}</h2>
-              <p className="mt-1.5 text-sm leading-5 text-ink-600">{LEVEL_COPY[level.id] || level.intro}</p>
-            </div>
-            <ArrowRight size={18} aria-hidden="true" className="mx-3 self-center text-biogy-700 sm:mx-5" />
-          </Link>
-        ))}
-      </nav>
-
-      <CourseSearch />
-      <section className="mt-8 border-t border-surface-line pt-6" aria-labelledby="guided-paths">
-        <h2 id="guided-paths" className="font-display text-3xl text-ink-900">Travailler une méthode</h2>
-        <div className="mt-4 grid gap-4 md:grid-cols-2">
-          {learningPathIndex.map((path) => (
-            <article key={path.id} className="card p-5">
-              <h3 className="font-display text-xl text-ink-900">{path.title}</h3>
-              <p className="mt-1 text-sm leading-6 text-ink-700">{path.need}</p>
-              <div className="mt-3 flex flex-wrap gap-3">
-                {levels.map((level) => <Link key={level.id} className="btn-secondary text-sm" to={learningPathUrl(level.id, path.id)} aria-label={`${path.title} en ${level.title}`}>{level.shortTitle}<ArrowRight size={14} aria-hidden="true" /></Link>)}
-              </div>
-            </article>
-          ))}
-        </div>
-      </section>
-      <div className="mt-6 empty:hidden"><StudyDashboard /></div>
-    </div>
-  );
+function PracticeLink({ level }) {
+  const { records, ready } = useProgress();
+  if (!ready) return null;
+  const summary = progressSummary({ records }, level);
+  const plan = practicePlan(summary, level);
+  const recall = recallPlan(summary, level);
+  return <>
+  {recall.count > 0 && <Link to={recall.path} className="mb-5 inline-flex min-h-11 items-center gap-2 text-sm font-semibold text-biogy-800 underline underline-offset-4">
+    Qu’ai-je retenu ? · {recall.count} {recall.count === 1 ? 'question à vérifier' : 'questions à vérifier'} <ArrowRight size={16} />
+  </Link>}
+  {plan.count > 0 && <Link to={plan.path} className="practice-link mb-6 flex flex-wrap items-center justify-between gap-3 rounded-frame bg-biogy-50 px-5 py-4 text-biogy-900 hover:bg-biogy-100">
+    <span>
+      <b className="font-semibold">{plan.count === 1 ? 'Une erreur à reprendre' : plan.count + ' erreurs à reprendre'}</b>
+      <span className="mt-1 block text-sm text-ink-700">{plan.topics > 1 ? 'Une séance qui mélange les questions de plusieurs quiz.' : 'Revois seulement les questions que tu as manquées.'}</span>
+    </span>
+    <span className="inline-flex items-center gap-2 text-sm font-semibold">Revoir {plan.queue.length === 1 ? 'la question' : plan.queue.length + ' questions'} <ArrowRight size={16} /></span>
+  </Link>}
+  </>;
 }
 
-export default ApprendrePage;
+export default function ApprendrePage({ quiz = false }) {
+  const { levelId } = useParams();
+  const [params] = useSearchParams();
+  const selected = levels.find(level => level.id === (levelId || params.get('niveau')));
+  if (levelId && !selected) return <Navigate to="/apprendre" replace />;
+  const heading = selected ? selected.title : 'STL';
+  const visible = selected ? [selected] : levels;
+  const references = [...new Set(visible.flatMap(getCourseReferencesForLevel))];
+  return <div className="page library">
+    <header className="library-heading">
+      <div>
+        <h1 className="font-display text-display-lg">{quiz ? 'Quiz' : 'Cours'} <em className="accent-italic">{heading}</em></h1>
+        <p className="mt-1 leading-6 text-ink-600">
+          {quiz ? 'Choisis un quiz, reprends une série en cours ou corrige tes erreurs.' : 'Choisis un thème ou cherche directement une notion.'}
+        </p>
+      </div>
+      {quiz ? <DailyLink level={selected?.id} /> : selected?.id === 'terminale' ? <Link to="/bac" className="btn-secondary"><GraduationCap size={17} /><span className="hidden sm:inline">Dossiers d’entraînement au bac</span><span className="sm:hidden">Bac</span></Link>
+        : <Link to="/progression" className="btn-secondary">
+          <span className="hidden sm:inline">Ma progression</span><span className="sm:hidden">Progression</span> <ArrowRight size={16} />
+        </Link>}
+    </header>
+
+    {quiz && <PracticeLink level={selected?.id || ''} />}
+    <CourseSearch quiz={quiz} selected={selected} levels={levels} />
+
+    <section className="mt-12 border-t border-surface-line pt-7" aria-labelledby="guided-paths">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <h2 id="guided-paths" className="font-display text-3xl">Travailler une méthode</h2>
+        {quiz && <div className="flex flex-wrap gap-3">
+          <Link className="btn-secondary" to={'/revisions?niveau=' + (selected?.id || 'premiere')}>Révisions par méthode <ArrowRight size={16} /></Link>
+          {selected?.id !== 'premiere' && <Link className="btn-secondary" to="/bac">Dossiers du bac <GraduationCap size={16} /></Link>}
+        </div>}
+      </div>
+      <div className="mt-4 grid gap-4 md:grid-cols-2">
+        {learningPathIndex.map((path) => (
+          <article key={path.id} className="card p-5">
+            <h3 className="font-display text-2xl">{path.title}</h3>
+            <p className="mt-1 text-sm leading-6 text-ink-700">{path.need}</p>
+            <div className="mt-3 flex flex-wrap gap-3">
+              {visible.map((level) => <Link key={level.id} className="btn-secondary text-sm" to={learningPathUrl(level.id, path.id)} aria-label={`${path.title} en ${level.title}`}>{level.shortTitle}<ArrowRight size={14} /></Link>)}
+            </div>
+          </article>
+        ))}
+      </div>
+    </section>
+    {!!references.length && <details className="mt-7 border-y border-surface-line">
+      <summary className="cursor-pointer py-4 font-semibold">Programmes et ressources de référence</summary>
+      <ul className="grid gap-2 pb-4 md:grid-cols-2">
+        {references.map(ref => <li key={ref.id}>
+          <a href={ref.url} target="_blank" rel="noopener noreferrer" className="flex min-h-11 items-center gap-2 text-sm text-biogy-800 hover:underline">
+            {ref.source} · {ref.title}<ArrowUpRight size={15} className="shrink-0" /><span className="sr-only">(nouvel onglet)</span>
+          </a>
+        </li>)}
+      </ul>
+    </details>}
+  </div>;
+}

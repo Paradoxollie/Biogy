@@ -1,0 +1,96 @@
+/* Les mêmes repères que dans le classeur de suivi. */
+.progress-level button[data-level="premiere"] { color: #205299; }
+.progress-level button[data-level="terminale"] { color: #833663; }
+.dark .progress-level button[data-level="premiere"] { color: #a5c5fc; }
+.dark .progress-level button[data-level="terminale"] { color: #f7b0dc; }
+.progress-level button[data-level="premiere"][aria-pressed=true] { background: #205299; color: white; }
+.progress-level button[data-level="terminale"][aria-pressed=true] { background: #833663; color: white; }
+.progress-metrics > [data-topic] {
+  border-color: rgb(var(--topic) / .2);
+  background: linear-gradient(120deg, rgb(var(--topic) / .082), rgb(var(--topic) / .02)) rgb(var(--card));
+}
+.progress-metrics [data-topic] dt { display: flex; align-items: center; gap: .45rem; color: rgb(var(--topic)); line-height: 1.35; }
+.progress-metrics [data-topic] dt svg { flex: none; }
+.progress-metrics [data-topic] dd { color: rgb(var(--topic)); font-variant-numeric: lining-nums; }
+.progress-filters [data-topic] { color: rgb(var(--topic)); background: rgb(var(--topic) / .068); }
+.progress-filters [data-topic]:hover { background: rgb(var(--topic) / .13); }
+.progress-filters [data-topic][aria-pressed=true] { color: rgb(var(--card)); background: rgb(var(--topic)); }
+.progress-category { font-weight: 650; color: rgb(var(--topic)); display: flex; flex-wrap: wrap; align-items: center; gap: .4rem; font-size: .85rem; }
+.progress-category span { font-weight: 520; color: rgb(var(--ink-600)); }
+.progress-row > div { min-width: 0; }
+.progress-row[data-topic] .study-tool { color: rgb(var(--topic)); }
+.progress-row > div:first-child { border-inline-start: .2rem solid rgb(var(--topic) / .44); padding-left: 1rem; }
+.progress-row:focus-within .progress-category, .progress-row:hover .progress-category { text-decoration: underline; text-underline-offset: .23em; }
+.progress-row > div:first-child:has(.results-detail[open]) { flex: 1; }
+@media (max-width: 620px) {
+  .progress-row[data-topic] { align-items: start; }
+  .progress-row > div:first-child { padding-left: .72rem; }
+  .progress-row > .study-tool { padding-left: .92rem; }
+  .progress-filters { gap: .3rem; }
+  .progress-filters button { font-size: .84rem; }
+  .progress-metrics > [data-topic] dt { font-size: .84rem; }
+}
+@media (max-width: 415px) {
+  .progress-metrics [data-topic] dt { min-height: 2.45em; }
+  .progress-metrics [data-topic] dt svg { display: none; }
+  .progress-metrics [data-topic] dd { margin-top: .5rem; }
+}
+
+/* Actions de classe et bilans. */
+@media (min-width: 821px) {
+  .class-tracking .chapter-picker { margin-block: .52rem .68rem; }
+  .class-tracking .class-filters { margin-block: .62rem .48rem; }
+  .class-tracking .progress-level button { min-height: 2.45rem; }
+  .class-tracking .class-filters .input, .class-tracking .chapter-picker .input { min-height: 2.9rem; font-size: .9rem; }
+}
+.class-actions button[data-topic] { color: rgb(var(--topic)); border-color: rgb(var(--topic) / .3); background: rgb(var(--topic) / .07); }
+.class-actions button[data-topic]:not(:disabled):hover { background: rgb(var(--topic) / .135); }
+.class-context { display: grid; grid-template-columns: minmax(0,1fr); gap: 1rem; margin-block: 1rem; }
+.class-context:empty, .class-insights:empty { display: none; }
+.class-context :is(.task-class,.class-overview) { margin: 0; }
+.class-context .task-class { padding: 1rem 1.2rem; }
+.class-context section.task-class li { padding-top: .65rem; }
+.class-context .class-overview { gap: .75rem 1.1rem; border: 1px solid rgb(var(--biogy-300) / .55); background: linear-gradient(125deg,rgb(var(--biogy-50)),rgb(var(--card))); padding: 1rem 1.2rem; }
+.class-overview dl > [data-topic] dt { font-weight: 600; color: rgb(var(--topic)); }
+.class-overview dl > [data-topic] dd > span:first-child { background: rgb(var(--topic) / .14); }
+.class-overview dl > [data-topic] i { background: rgb(var(--topic)); }
+.class-context .class-change { font-size: .86rem; padding-top: .65rem; }
+.class-insights { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%,17rem),1fr)); gap: .65rem; margin-block: 1rem 1.6rem; }
+.class-insights:has(> details[open]) { grid-template-columns: minmax(0,1fr); }
+.class-insights > details { min-width: 0; margin: 0; padding: 0 .9rem; align-self: stretch; border: 1px solid rgb(var(--ink-200)); border-radius: .68rem; background: rgb(var(--card)); font-size: .9rem; }
+.class-insights > .class-topics { background: rgb(var(--accent-50)); border-color: rgb(var(--accent-200)); }
+.class-insights > details > summary { cursor: pointer; font-weight: 650; padding: .8rem 0; }
+.class-insights > details > summary:hover { text-decoration: underline; text-underline-offset: .18em; }
+.class-insights > details[open] { padding-bottom: .95rem; }
+@media (min-width: 990px) {
+  .class-context:has(> section.task-class + .class-overview) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .class-context:has(> section.task-class + .class-overview) .class-overview { grid-template-columns: minmax(0,1fr); align-content: start; }
+  .class-context:has(> section.task-class + .class-overview) .class-overview > div { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 .75rem; }
+  .class-context:has(> section.task-class li:nth-child(2)) .task-class { max-height: 20rem; overflow: auto; }
+}
+.class-tracking .class-results, .roster-intro h3 { scroll-margin-top: 5.3rem; }
+.class-tracking .class-roster { overflow: clip; }
+.class-roster .class-row { scroll-margin-top: 9.5rem; padding-block: .78rem; }
+.class-roster .class-head { position: sticky; top: 70px; z-index: 4; background: rgb(var(--paper-50)); padding-block: .32rem; box-shadow: 0 1px 0 rgb(var(--ink-200)); }
+.class-head button { display: flex; align-items: center; gap: .35rem; min-height: 2.55rem; padding-inline: .5rem; margin-inline: -.5rem 0; color: rgb(var(--topic)); text-align: left; font-weight: 680; border-radius: .46rem; }
+.class-head button svg { flex: none; }
+.class-head button[aria-pressed=true], .class-head button:hover { background: rgb(var(--topic) / .09); }
+.class-roster .class-row:nth-child(odd):not(:hover,:focus-visible) { background: rgb(var(--ink-900) / .024); }
+.class-roster .class-row > span[data-topic] small { font-weight: 620; color: rgb(var(--topic)); }
+.roster-score { font-weight: 650; }
+.roster-score i { display: block; width: min(4.5rem,90%); border-radius: .3rem; margin-top: .35rem; height: .3rem; background: linear-gradient(to right, rgb(var(--biogy-700)) var(--percent),rgb(var(--ink-200)) var(--percent)); }
+.roster-review { display: inline-block; font-weight: 680; text-align: center; color: rgb(var(--topic)); background: rgb(var(--topic) / .12); min-width: 1.8rem; padding: .17rem .35rem; border-radius: .44rem; }
+.roster-pager { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .25rem .75rem; font-size: .89rem; font-variant-numeric: tabular-nums; margin-block: .45rem; }
+.roster-pager > div { display: flex; align-items: center; flex-wrap: wrap; gap: .75rem; }
+.roster-pager select { min-height: 2.55rem; background: rgb(var(--card)); border: 1px solid rgb(var(--ink-200)); border-radius: .55rem; padding-inline: .5rem; }
+.roster-pager .study-tool { font-size: .88rem; padding-inline: 0; }
+@media (max-width: 560px) {
+  .class-insights { gap: .45rem; margin-bottom: 1.2rem; }
+  .class-context :is(.task-class,.class-overview) { padding: .9rem; }
+  .class-context:has(> section.task-class + .class-overview) { gap: .7rem; }
+  .class-roster .class-row { gap: .65rem; padding: .9rem; }
+  .class-roster .class-row > span:first-child { border-bottom: 1px solid rgb(var(--ink-200)); padding-bottom: .6rem; }
+  .roster-pager > div { width: 100%; gap: .28rem; justify-content: space-between; }
+  .roster-pager select { padding-inline: .1rem; }
+  .roster-pager .study-tool { font-size: .8rem; gap: .17rem; }
+}

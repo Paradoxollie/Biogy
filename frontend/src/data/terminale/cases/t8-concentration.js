@@ -1,0 +1,71 @@
+export default {
+  inquiry: {
+    part: 1,
+    paragraphs: [
+      'Pour distinguer deux ordonnées fréquentes, imagine un faisceau dont une partie de la lumière parvient au détecteur. À une longueur d’onde donnée, la **transmittance** T compare la puissance lumineuse transmise à celle du faisceau de référence. Elle peut être écrite comme une fraction ou un pourcentage.',
+      'L’**absorbance décimale** est définie par A = −log₁₀(T), avec T écrit sous forme de fraction. Si la part transmise diminue, A augmente. Une augmentation d’une unité d’absorbance divise la transmittance par dix. Ce changement de graduation explique pourquoi deux graphiques issus des mêmes lectures peuvent avoir des formes différentes.',
+    ],
+    example: ['Lire le pourcentage avant le logarithme', 'Pour 10 % de lumière transmise, T vaut 0,10. Comme 10⁻¹ = 0,10, l’absorbance vaut 1. Pour 1 % de lumière transmise, T vaut 0,01 et l’absorbance vaut 2. Ces grandeurs sont sans dimension.'],
+    references: [
+      { title: 'Définition de l’absorbance décimale · IUPAC (en anglais)', url: 'https://goldbook.iupac.org/terms/view/D01536' },
+    ],
+    title: 'Rétablir l’axe d’un graphique effacé',
+    context: 'Deux fichiers décrivent les mêmes verres colorés, à la même longueur d’onde et avec la même référence. Le premier indique une transmittance en pourcentage. Le titre de la colonne du second a disparu.',
+    caption: 'Trois verres comparés',
+    head: ['Verre', 'Lumière transmise', 'Colonne sans titre'],
+    rows: [
+      ['I', '100 %', '0'],
+      ['II', '10 %', '1'],
+      ['III', '1 %', '2'],
+    ],
+    questions: [
+      ['Exprime les trois transmittances en fractions décimales.', 'Un pourcentage est un nombre rapporté à cent.', 'Les trois transmittances valent respectivement 1, 0,10 et 0,01.'],
+      ['Propose un titre pour la dernière colonne et vérifie-le sur les trois lignes.', 'Écris 1, 0,10 et 0,01 comme des puissances de dix.', '« Absorbance décimale ». Les puissances de dix ont pour exposants 0, −1 et −2. Les opposés de ces exposants valent bien 0, 1 et 2.'],
+      ['Le verre III laisse-t-il passer deux fois moins de lumière que le verre II ? Résume la comparaison.', 'Calcule le rapport des transmittances du III et du II.', '0,01/0,10 = 0,10. Le verre III transmet un dixième de la lumière transmise par II. C’est l’absorbance qui a doublé en passant de 1 à 2.'],
+    ],
+  },
+  critique: {
+    part: 3,
+    title: 'Deux fois plus de lumière ?',
+    context: 'Une exposition utilise un capteur dont la notice donne la relation S = 2E + 10 entre l’éclairement E, en lux, et le signal S, en unités de lecture. Ce modèle est fourni pour E compris entre 0 et 100 lux. À deux endroits, on lit 30 et 60 unités.',
+    claim: 'Le signal a doublé d’une pièce à l’autre. L’éclairement a donc doublé lui aussi.',
+    prompt: 'Comment le signal attendu à 0 lux change-t-il la comparaison ?',
+    analysis: [
+      '**Regarde le terme constant.** Le modèle prévoit 10 unités pour un éclairement nul. La partie qui varie proportionnellement à l’éclairement est donc S − 10. Les deux valeurs de cette partie sont 20 et 50 unités.',
+      'Pour le premier endroit, E = (30 − 10)/2 = 10 lux. Pour le second, E = (60 − 10)/2 = 25 lux. Ces valeurs appartiennent au domaine annoncé. Leur rapport vaut 25/10 = 2,5. Une droite peut avoir une pente constante sans passer par l’origine.',
+    ],
+    rewrite: 'Les signaux sont dans un rapport de deux. D’après le modèle affine de la notice, le second éclairement vaut 2,5 fois le premier.',
+  },
+  skill: 'Lire une relation affine sur un graphique et justifier les limites d’une estimation.',
+  parts: [
+    ['Interpréter les deux paramètres d’une droite',
+      'Un rapport sur des boissons associe à une concentration en pigment x, exprimée en mg/L, un indice de couleur y sans unité. La relation proposée sur le document est **y = 0,04 x + 0,10**. La **pente** 0,04 décrit la variation de l’indice pour une augmentation de 1 mg/L. Le terme 0,10 est la valeur du modèle à concentration nulle.',
+      'Le rapport y/x varie ici avec x. La droite est affine et ne passe pas par l’origine. Une règle de trois appliquée directement à l’indice donnerait une réponse inexacte.',
+      { type: 'example', title: 'Remonter du signal à la concentration', text: 'Pour un indice de 0,30, le modèle donne 0,04 x = 0,30 − 0,10 = 0,20. On obtient x = 5 mg/L. En sens inverse, 0,04 × 5 + 0,10 redonne bien 0,30.' },
+      { type: 'lineModel' }],
+    ['Lire la dispersion autour du modèle',
+      'Les points d’un relevé se placent rarement tous exactement sur la droite. L’écart vertical entre une valeur observée et la valeur prévue pour le même x est un **résidu**. Son signe indique si le point est au-dessus ou au-dessous de la droite.',
+      'Si les écarts se regroupent d’un même côté aux extrémités, on peut se demander si une droite décrit correctement toute la zone. Il est utile de regarder les points en plus de l’équation.',
+      'Entre deux références, une estimation par le modèle relève de l’**interpolation**. Au-delà des valeurs représentées, la poursuite de la droite est une hypothèse. Dans un compte rendu, précise l’intervalle documenté et distingue une estimation hors intervalle d’un résultat établi dans celui-ci.'],
+  ],
+  activity: {
+    title: 'Relire la figure du rapport sur les pigments',
+    context: 'La figure retient la droite y = 0,04 x + 0,10 pour x compris entre 0 et 10 mg/L. Le tableau donne les points réellement portés sur cette figure fictive.',
+    caption: 'Indice de couleur en fonction de la concentration annoncée',
+    head: ['Concentration x (mg/L)', 'Indice observé y'], rows: [['0', '0,10'], ['2', '0,19'], ['5', '0,29'], ['8', '0,42'], ['10', '0,50']],
+    questions: [
+      ['Calcule le résidu pour la concentration de 5 mg/L.', 'Soustrais la valeur prévue à la valeur observée.', 'La valeur prévue est 0,04 × 5 + 0,10 = 0,30. Le résidu vaut 0,29 − 0,30 = −0,01. Le point est légèrement sous la droite.'],
+      ['Quelle concentration le modèle associe-t-il à un indice de 0,38 ?', 'Isole x dans l’équation du rapport.', 'x = (0,38 − 0,10)/0,04 = 7 mg/L. Cette valeur se situe entre les références 5 et 8 mg/L.'],
+      ['À propos d’un indice de 0,62, un rédacteur annonce 13 mg/L sans réserve. Que manque-t-il ?', 'Compare la valeur trouvée à la plus grande référence.', 'Le calcul donne bien 13 mg/L, mais le domaine documenté s’arrête à 10 mg/L. L’annonce repose sur une extrapolation qui reste à justifier.'],
+    ],
+  },
+  vocabulary: [
+    ['Pente', 'Variation de l’ordonnée divisée par la variation correspondante de l’abscisse, entre deux points distincts d’une droite non verticale.'],
+    ['Résidu', 'Valeur observée moins valeur prédite par le modèle, pour la même abscisse.'],
+    ['Interpolation', 'Estimation à l’intérieur de l’intervalle couvert par les références.'],
+    ['Ordonnée à l’origine', 'Valeur de y donnée par le modèle lorsque x vaut zéro.'],
+  ],
+  mistake: ['Toute droite traduit une proportionnalité.', 'Une relation affine est proportionnelle si son ordonnée à l’origine est nulle.'],
+  takeaway: 'Vérifie le sens des axes, l’ordonnée à l’origine et le domaine de validité avant d’interpréter une lecture graphique.',
+  exercise: ['Éprouver une règle de trois', 'Pour y = 2 x + 3, un élève dit que doubler x double toujours y. Vérifie pour x = 1 et x = 2.', 'On passe de y = 5 à y = 7. Le double de 5 aurait été 10. Le terme constant empêche la proportionnalité.'],
+};

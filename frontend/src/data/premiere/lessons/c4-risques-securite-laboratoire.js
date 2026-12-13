@@ -1,30 +1,38 @@
 import { img } from '../media';
 import posteTravail from '../../../assets/courses/premiere/c4-risques-securite-laboratoire/poste-travail.webp';
+import posteTravail720 from '../../../assets/courses/premiere/c4-risques-securite-laboratoire/poste-travail-720.webp';
 import apparitionDommage from '../../../assets/courses/premiere/c4-risques-securite-laboratoire/apparition-dommage.webp';
 import voiesExposition from '../../../assets/courses/premiere/c4-risques-securite-laboratoire/voies-exposition.webp';
 import pictogrammesSgh from '../../../assets/courses/premiere/c4-risques-securite-laboratoire/pictogrammes-sgh.webp';
+import pictogrammesSgh720 from '../../../assets/courses/premiere/c4-risques-securite-laboratoire/pictogrammes-sgh-720.webp';
 import psm from '../../../assets/courses/premiere/c4-risques-securite-laboratoire/psm.webp';
+import psm720 from '../../../assets/courses/premiere/c4-risques-securite-laboratoire/psm-720.webp';
 import schema5m from '../../../assets/courses/premiere/c4/schema-5m.png';
 import epi from '../../../assets/courses/premiere/c4/epi.jpg';
+import epi720 from '../../../assets/courses/premiere/c4/epi-720.webp';
 import dangerBio from '../../../assets/courses/premiere/c4/danger-biologique.webp';
+import dangerBio720 from '../../../assets/courses/premiere/c4/danger-biologique-720.webp';
 import baobab from '../../../assets/courses/premiere/c4/baobab.png';
+import baobab720 from '../../../assets/courses/premiere/c4/baobab-720.webp';
 import dasri from '../../../assets/courses/premiere/c4/dasri.webp';
+import dasri720 from '../../../assets/courses/premiere/c4/dasri-720.webp';
 import acetone from '../../../assets/courses/premiere/c4/acetone.jpg';
 import bioethanol from '../../../assets/courses/premiere/c4/bioethanol.png';
+import bioethanol720 from '../../../assets/courses/premiere/c4/bioethanol-720.webp';
 
 const IMG = {
-  poste: img(posteTravail, 'Mains gantées de bleu ouvrant une boîte de Petri près d’un bec Bunsen allumé ; sur la paillasse : flacon pulvérisateur de désinfectant, rouleau de papier absorbant, collecteur jaune pour objets piquants, portoir de tubes et lunettes de protection.', 'photo', 1536, 1024),
+  poste: img(posteTravail, 'Mains gantées de bleu ouvrant une boîte de Petri près d’un bec Bunsen allumé ; sur la paillasse : flacon pulvérisateur de désinfectant, rouleau de papier absorbant, collecteur jaune pour objets piquants, portoir de tubes et lunettes de protection.', 'photo', 1536, 1024, posteTravail720),
   dommage: img(apparitionDommage, 'Schéma d’apparition du dommage : deux cercles « Danger » et « Manipulateur » se chevauchent ; leur zone commune, la situation exposante, mène par une flèche à un « Événement dangereux » puis au « Dommage ». Une barrière « Prévention » est placée avant l’événement dangereux, une barrière « Protection » avant le dommage.', 'schema', 1400, 933),
   voies: img(voiesExposition, 'Schéma d’une manipulatrice en blouse montrant les voies d’exposition : inhalation par le nez, ingestion par la bouche, contact avec les yeux, contact avec la peau de la main, piqûre ou coupure au bout du doigt.', 'schema', 933, 1400),
-  pictos: img(pictogrammesSgh, 'Les neuf pictogrammes de danger du SGH, losanges à bordure rouge : explosif, inflammable, comburant, gaz sous pression, corrosif, toxique, nocif ou irritant, danger pour la santé, danger pour l’environnement.', 'schema', 1400, 933),
-  psm: img(psm, 'Poste de sécurité microbiologique : enceinte en acier inoxydable à vitre frontale relevée, avec boîtes de Petri, tubes, micropipette et stérilisateur électrique d’anse ; des mains gantées travaillent par l’ouverture.', 'photo', 1536, 1024),
+  pictos: img(pictogrammesSgh, 'Les neuf pictogrammes de danger du SGH, losanges à bordure rouge : explosif, inflammable, comburant, gaz sous pression, corrosif, toxique, nocif ou irritant, danger pour la santé, danger pour l’environnement.', 'schema', 1400, 933, pictogrammesSgh720),
+  psm: img(psm, 'Poste de sécurité microbiologique : enceinte en acier inoxydable à vitre frontale relevée, avec boîtes de Petri, tubes, micropipette et stérilisateur électrique d’anse ; des mains gantées travaillent par l’ouverture.', 'photo', 1536, 1024, psm720),
   schema5m: img(schema5m, 'Schéma circulaire des 5 M : qui est le Manipulateur ? Quelle est la Matière utilisée ? Dans quel Milieu ? Quelle est la Méthode de travail ? Avec quel Matériel ?', 'schema', 660, 520),
-  epi: img(epi, 'Pictogrammes d’obligation bleus : mettre une blouse, utiliser des lunettes, utiliser des gants, utiliser la hotte aspirante, mettre un masque.', 'schema', 1018, 170),
-  dangerBio: img(dangerBio, 'Extrait de manuel sur le danger biologique, accompagné du pictogramme triangulaire jaune du danger biologique.', 'schema', 1794, 590),
-  baobab: img(baobab, 'En-tête de la base de données Baobab (Base d’observation des agents biologiques) sur le site de l’INRS.', 'schema', 1978, 544),
-  dasri: img(dasri, 'Document sur les DASRI : fût en plastique rigide jaune pour les déchets piquants et coupants, caisse en carton doublée d’un sac plastique jaune pour les déchets solides.', 'schema', 1778, 788),
+  epi: img(epi, 'Pictogrammes d’obligation bleus : mettre une blouse, utiliser des lunettes, utiliser des gants, utiliser la hotte aspirante, mettre un masque.', 'schema', 1018, 170, epi720),
+  dangerBio: img(dangerBio, 'Extrait de manuel sur le danger biologique, accompagné du pictogramme triangulaire jaune du danger biologique.', 'schema', 1794, 590, dangerBio720),
+  baobab: img(baobab, 'En-tête de la base de données Baobab (Base d’observation des agents biologiques) sur le site de l’INRS.', 'schema', 1978, 544, baobab720),
+  dasri: img(dasri, 'Document sur les DASRI : fût en plastique rigide jaune pour les déchets piquants et coupants, caisse en carton doublée d’un sac plastique jaune pour les déchets solides.', 'schema', 1778, 788, dasri720),
   acetone: img(acetone, 'Étiquette d’acétone : pictogrammes flamme et point d’exclamation, mention « DANGER », mentions de danger et conseils de prudence.', 'schema', 600, 696),
-  bioethanol: img(bioethanol, 'Étiquette simplifiée de bioéthanol à 96 % portant un pictogramme flamme et un pictogramme environnement, avec des températures d’ébullition et de fusion.', 'schema', 1374, 318),
+  bioethanol: img(bioethanol, 'Étiquette simplifiée de bioéthanol à 96 % portant un pictogramme flamme et un pictogramme environnement, avec des températures d’ébullition et de fusion.', 'schema', 1374, 318, bioethanol720),
 };
 
 const lesson = {
@@ -100,6 +108,18 @@ const lesson = {
             ],
           },
           { type: 'definition', term: 'Prévention', text: 'ensemble des dispositions prises **avant** la manipulation pour éviter ou réduire les risques. Au sens strict, une mesure de prévention diminue la **probabilité** que le dommage survienne, alors qu’une mesure de **protection** en diminue la **gravité** (voir partie 5).' },
+          {
+            type: 'critique',
+            title: 'Un risque existe-t-il seulement après un accident ?',
+            context: 'Une classe étudie une photographie d’un passage encombré. Aucun accident n’est enregistré dans le compte rendu du trimestre.',
+            claim: 'Comme personne n’est tombé, il n’y avait aucun risque.',
+            prompt: 'Quel élément de la situation l’auteur oublie-t-il ?',
+            analysis: [
+              'Le compte rendu décrit ce qui s’est produit pendant une période. Il ne recense pas toutes les situations qui auraient pu entraîner un dommage.',
+              'Distingue l’obstacle, l’exposition d’une personne qui emprunte le passage, l’événement possible et le dommage qui pourrait en résulter. Garde le conditionnel pour les faits non observés.',
+            ],
+            rewrite: 'Aucune chute n’a été signalée ce trimestre. Une personne qui emprunte ce passage pourrait toutefois trébucher sur l’obstacle et se blesser.',
+          },
           {
             type: 'retenir',
             items: [
@@ -430,18 +450,18 @@ const lesson = {
             ],
           },
           { type: 'warning', title: 'Erreurs dangereuses', text: 'Ne jamais jeter une lame ou une lamelle dans un sac ou un carton (risque de coupure pour la personne qui le manipule) ; ne jamais dépasser le trait de remplissage ; ne jamais vider un solvant dans l’évier.' },
-          { type: 'p', text: 'En cas d’accident, on applique la règle **P-A-S** : **Protéger** (éviter un sur-accident : couper le gaz, écarter les autres élèves), **Alerter** (le professeur immédiatement ; si besoin le 15, le 18 ou le 112), **Secourir** (premiers gestes adaptés). Les gestes précis pour un produit chimique figurent dans la rubrique 4 de sa FDS.' },
+          { type: 'warning', title: 'En cas d’accident, préviens immédiatement un adulte', text: 'Mets-toi en sécurité sans t’exposer davantage. **Alerte immédiatement le professeur ou fais-le alerter** et suis le protocole de secours du lycée. Pour un appel aux secours, indique le lieu précis, la nature de l’accident, les produits connus et le nombre de victimes. En cas d’urgence, appelle le 15, le 18 ou le 112. Les premiers secours propres à un produit figurent dans la rubrique 4 de sa fiche de données de sécurité.' },
           {
             type: 'table',
             caption: 'Conduite à tenir : les premiers gestes',
             head: ['Accident', 'Premiers gestes'],
             rows: [
-              ['Projection dans l’œil', 'Rincer **immédiatement** à l’eau (lave-œil), paupières bien écartées, pendant au moins 15 minutes ; alerter ; consultation médicale.'],
-              ['Projection de produit chimique sur la peau ou les vêtements', 'Retirer les vêtements souillés ; rincer abondamment à l’eau pendant 15 minutes (douche de sécurité si la surface est étendue) ; ne jamais tenter de « neutraliser » un acide par une base.'],
-              ['Coupure ou piqûre avec du matériel contaminé', 'Ne pas faire saigner ; nettoyer à l’eau et au savon, rincer, puis désinfecter pendant au moins 5 minutes avec l’antiseptique fourni ; alerter immédiatement le professeur ; l’accident est déclaré.'],
-              ['Culture renversée sur la paillasse', 'Prévenir ; recouvrir de papier absorbant ; verser le désinfectant de la périphérie vers le centre ; laisser agir le temps indiqué ; ramasser avec des gants et éliminer en DASRI ; désinfecter de nouveau.'],
+              ['Projection chimique dans l’œil', 'Faire alerter immédiatement. Rincer aussitôt et abondamment à l’eau, de préférence au rince-œil, paupières écartées, pendant au moins 15 minutes. Une prise en charge médicale est nécessaire.'],
+              ['Projection chimique sur la peau ou les vêtements', 'Faire alerter immédiatement. Rincer aussitôt et abondamment à l’eau pendant au moins 15 minutes, en retirant les vêtements souillés sous la douche de sécurité si nécessaire. Suivre les consignes spécifiques du produit et des secours.'],
+              ['Coupure ou piqûre avec du matériel contaminé', 'Alerter immédiatement. Ne pas faire saigner. Laver à l’eau et au savon, rincer et suivre sans délai le protocole de soins du lycée avec l’adulte responsable. Une évaluation médicale urgente est nécessaire.'],
+              ['Culture renversée sur la paillasse', 'Éviter tout contact. Prévenir immédiatement le professeur et les personnes proches. Laisser le personnel formé prendre en charge la zone selon les consignes du lycée.'],
               ['Brûlure par la chaleur', 'Refroidir aussitôt sous l’eau tempérée (environ 15 °C) pendant une quinzaine de minutes ; ne rien appliquer sur la brûlure ; alerter.'],
-              ['Feu sur les vêtements ou dans un bécher', 'Ne pas courir ; étouffer les flammes (couverture anti-feu, couvercle sur le bécher) ; couper le gaz ; alerter.'],
+              ['Départ de feu sur la paillasse', 'S’éloigner du danger, prévenir immédiatement le professeur et suivre les consignes d’alerte et d’évacuation de l’établissement. Ne pas tenter d’intervenir soi-même.'],
               ['Ingestion d’un produit', 'Ne pas faire vomir ; rincer la bouche ; alerter ; appeler le centre antipoison, la FDS du produit à la main.'],
             ],
           },
@@ -451,7 +471,7 @@ const lesson = {
               'Les DASRI vont dans des emballages jaunes, rigides pour les objets piquants, coupants ou cassants, en carton doublé d’un sac pour les déchets solides mous.',
               'Les déchets chimiques vont dans des bidons de récupération, jamais à l’évier.',
               'En cas d’accident : Protéger, Alerter, Secourir.',
-              'Œil ou peau : rincer à l’eau au moins 15 minutes ; coupure contaminée : ne pas faire saigner, laver, désinfecter, alerter.',
+              'Alerter immédiatement un adulte, signaler toute exposition même sans douleur et appliquer les consignes de secours du lycée.',
             ],
           },
         ],
@@ -497,6 +517,7 @@ const lesson = {
           },
           {
             text: 'Complète le schéma d’apparition du dommage (danger → situation exposante → événement dangereux → dommage) pour cette situation.',
+            hint: 'Écris une phrase par étape. Le danger est présent avant l’accident, le dommage décrit ce qui arrive à la personne.',
             answer: 'Danger : eau bouillante → Situation exposante : la personne égoutte les pâtes au-dessus de l’évier → Événement dangereux : l’eau bouillante éclabousse ou la casserole glisse → Dommage : brûlure des mains et des avant-bras.',
           },
           {
@@ -578,6 +599,7 @@ const lesson = {
           },
           {
             text: 'Associe à chaque risque analysé une mesure de prévention ou de protection, et précise s’il s’agit d’un EPC, d’un EPI ou d’une mesure d’organisation.',
+            hint: 'Pour classer une mesure citée dans le document, demande-toi si elle concerne le groupe, une seule personne ou l’organisation de la séance.',
             answer: [
               'Brûlure : cheveux attachés, blouse en coton fermée, ne pas passer le bras au-dessus de la flamme, bec Bunsen placé au fond de la paillasse (organisation) ; éteindre ou mettre en veilleuse la flamme dès qu’elle ne sert plus.',
               'Aérosol au flambage : flamber progressivement l’anse en commençant par la tige (méthode) ou utiliser une anse stérile à usage unique (substitution) ; travailler sous poste de sécurité microbiologique (EPC) avec une culture à risque.',
@@ -643,6 +665,7 @@ const lesson = {
           },
           {
             text: 'Relie la chaîne de transmission de _Pseudomonas aeruginosa_ au laboratoire : réservoir, mode de transmission, porte d’entrée. Propose une mesure qui coupe un maillon.',
+            hint: 'Distingue dans le texte ce qui désigne un lieu, un déplacement et une partie du corps. Pour la prévention, réfère-toi aux consignes de l’enseignant.',
             answer: 'Réservoir : une culture ou un évier contaminé → mode de transmission : contact des mains avec une surface contaminée, ou projection → porte d’entrée : une plaie de la main (voie cutanée) ou l’œil. Mesures : couvrir les plaies par un pansement et porter des gants (porte d’entrée), désinfecter la paillasse (réservoir), se laver les mains (mode de transmission).',
           },
           {
@@ -652,6 +675,7 @@ const lesson = {
           },
           {
             text: 'Classe de même _Saccharomyces cerevisiae_ et _Mycobacterium tuberculosis_ (document 7).',
+            hint: 'Relève les intitulés exacts du document 7 et justifie chaque classement par un critère du tableau.',
             answer: '_Saccharomyces cerevisiae_ : groupe 1, elle n’est pas susceptible de provoquer une maladie chez l’être humain (elle est même consommée dans le pain). _Mycobacterium tuberculosis_ : groupe 3, car il provoque une maladie grave, transmissible par voie aérienne (propagation possible), mais il existe un vaccin et des traitements.',
           },
         ],
@@ -690,6 +714,7 @@ const lesson = {
           },
           {
             text: 'Indique le conteneur DASRI à choisir pour une lame, une lamelle, des pipettes en verre et une boîte de Petri après culture. Justifie.',
+            hint: 'Regarde les catégories écrites sur les affiches du laboratoire et demande confirmation à l’enseignant en cas de doute.',
             answer: [
               'Lame, lamelle et pipettes en verre : le **collecteur rigide** pour déchets piquants, coupants et cassants, car ils peuvent se briser et blesser ; le plastique rigide résiste à la perforation.',
               'Boîte de Petri en plastique après culture : la **caisse en carton doublée d’un sac plastique**, prévue pour les déchets solides mous contaminés.',
@@ -706,6 +731,7 @@ const lesson = {
           },
           {
             text: 'Le lavage des mains protège-t-il le manipulateur, le produit, ou les deux ? Argumente en distinguant le lavage avant et le lavage après la manipulation.',
+            hint: 'Distingue la personne ou l’objet que chaque consigne vise à protéger. Appuie-toi sur le règlement de la salle.',
             answer: 'Les deux. **Avant** la manipulation, il élimine une grande partie de la flore de la peau : il protège le **produit** (la culture) contre une contamination qui fausserait les résultats. **Après** la manipulation, il élimine les micro-organismes manipulés : il protège le **manipulateur** (pas d’ingestion par les mains portées à la bouche) et l’**environnement** (on n’emporte pas les micro-organismes hors du laboratoire).',
           },
         ],
@@ -752,10 +778,12 @@ const lesson = {
           },
           {
             text: 'Cite deux précautions à prendre lors de l’utilisation de l’acétone au laboratoire, en les reliant à un danger.',
+            hint: 'Mets en regard une mention de danger de l’étiquette et le conseil de prudence qui lui correspond.',
             answer: 'Éteindre les becs Bunsen et éloigner toute flamme ou étincelle, car l’acétone est très inflammable. Porter des lunettes de protection, car elle irrite fortement les yeux. On peut aussi travailler sous hotte ou dans une salle ventilée pour ne pas respirer les vapeurs (somnolence, vertiges) et refermer le flacon aussitôt.',
           },
           {
             text: 'À partir des étiquettes observées, associe chaque pictogramme au danger principal qu’il signale.',
+            hint: 'Commence par décrire la forme au centre du losange, puis vérifie son intitulé dans la légende.',
             answer: 'Flamme (SGH02) : produit inflammable. Point d’exclamation (SGH07) : produit irritant ou nocif (irritation des yeux, somnolence). Arbre mort et poisson (SGH09) : produit dangereux pour l’environnement aquatique.',
           },
           {
@@ -769,6 +797,7 @@ const lesson = {
           },
           {
             text: 'Dans quelle rubrique de la FDS cherches-tu : le type de gants à porter ? ce qu’il faut faire après une projection dans l’œil ? comment éliminer le produit ? comment le ranger ?',
+            hint: 'Utilise le sommaire de la fiche. Cherche séparément les titres portant sur la protection, les premiers secours, les déchets et le stockage.',
             answer: 'Type de gants : rubrique 8 (protection individuelle). Projection dans l’œil : rubrique 4 (premiers secours). Élimination : rubrique 13. Rangement : rubrique 7 (manipulation et stockage).',
           },
         ],
@@ -823,16 +852,16 @@ const lesson = {
       { wrong: 'Faire saigner une coupure contaminée.', right: 'On ne fait pas saigner : on lave à l’eau et au savon, on rince, on désinfecte et on alerte.' },
     ],
     quiz: [
-      { question: 'Un flacon de soude concentrée, bouché, rangé dans l’armoire des produits corrosifs, représente :', choices: ['Un risque élevé', 'Un danger, sans risque tant que personne n’est exposé', 'Un dommage', 'Une situation exposante'], answer: 1, explanation: 'Le danger est une propriété du produit ; il n’y a risque que s’il y a exposition.' },
-      { question: 'Le niveau d’un risque dépend :', choices: ['Uniquement de la gravité du dommage', 'Uniquement du pictogramme', 'De la probabilité d’apparition du dommage et de sa gravité', 'Du nombre de manipulateurs'], answer: 2, explanation: 'On évalue le risque en combinant la probabilité (rare, possible, fréquente) et la gravité (légère, sérieuse, grave).' },
-      { question: 'Le pictogramme « flamme au-dessus d’un cercle » signale un produit :', choices: ['Comburant', 'Inflammable', 'Explosif', 'Toxique'], answer: 0, explanation: 'SGH03 : le produit comburant favorise ou aggrave un incendie. La flamme seule (SGH02) signale un produit inflammable.' },
-      { question: 'Sur une étiquette, le mot « Attention » est :', choices: ['Une mention de danger', 'Un conseil de prudence', 'Un pictogramme', 'Une mention d’avertissement'], answer: 3, explanation: 'La mention d’avertissement est « Danger » (dangers les plus graves) ou « Attention » (moins graves).' },
-      { question: 'Quelle rubrique de la FDS indique les gants et les lunettes à porter ?', choices: ['Rubrique 2', 'Rubrique 4', 'Rubrique 8', 'Rubrique 13'], answer: 2, explanation: 'La rubrique 8 traite des contrôles de l’exposition et de la protection individuelle.' },
-      { question: 'Un agent biologique pouvant provoquer une maladie grave, à propagation possible, mais pour lequel il existe un traitement, appartient au groupe :', choices: ['1', '2', '3', '4'], answer: 2, explanation: 'C’est la définition du groupe 3 (exemple : le bacille de la tuberculose).' },
-      { question: 'Le pipetage à la bouche expose surtout le manipulateur par voie :', choices: ['Digestive', 'Percutanée', 'Oculaire', 'Respiratoire'], answer: 0, explanation: 'Le liquide peut être aspiré dans la bouche et avalé : c’est la voie digestive. On utilise toujours un pipeteur.' },
-      { question: 'Lequel de ces équipements est un EPC ?', choices: ['Les gants en nitrile', 'Les lunettes de protection', 'La blouse en coton', 'Le poste de sécurité microbiologique'], answer: 3, explanation: 'Le PSM protège toutes les personnes présentes (et le produit) : c’est un équipement de protection collective.' },
-      { question: 'Une lamelle utilisée pour un état frais doit être jetée :', choices: ['Dans la poubelle ordinaire', 'Dans le collecteur rigide pour objets piquants et coupants', 'Dans le carton DASRI avec les boîtes de Petri', 'Dans l’évier'], answer: 1, explanation: 'Le verre peut couper : il va dans le collecteur rigide, résistant à la perforation.' },
-      { question: 'Après une projection de produit chimique dans l’œil, il faut d’abord :', choices: ['Frotter l’œil avec un mouchoir', 'Appliquer une pommade', 'Rincer immédiatement à l’eau pendant au moins 15 minutes', 'Attendre de voir si l’œil rougit'], answer: 2, explanation: 'Le rinçage immédiat et prolongé au lave-œil limite la gravité de la brûlure ; on alerte ensuite.' },
+      { question: 'Sur un flacon, la mention « provoque de graves brûlures » renseigne directement sur quel élément de l’analyse ?', choices: ['Le niveau de risque dans la salle', 'Un danger du produit', 'Un dommage déjà subi', 'Une situation exposante précise'], answer: 1, explanation: 'Le danger est la capacité de causer un dommage. Pour évaluer le risque, il faut aussi décrire les conditions dans lesquelles une personne pourrait être exposée.', hints: ['Le niveau de risque dépend aussi des circonstances d’exposition. L’étiquette seule ne décrit pas la situation.', '', 'Le dommage serait une lésion constatée. Ici, on connaît une propriété du produit.', 'Aucune personne en contact avec le produit n’est décrite. On ne peut pas identifier une situation d’exposition à partir de cette seule mention.'], studyPart: 1, questionType: 'notions' },
+      { question: 'Quelles dimensions combine-t-on pour estimer un risque dans la grille proposée ?', choices: ['La gravité du dommage et le nom du produit', 'La couleur de l’étiquette et le nombre de symboles', 'La probabilité du dommage et sa gravité', 'Le nombre de personnes et leur ancienneté'], answer: 2, explanation: 'Un événement peu fréquent peut avoir des conséquences très graves. Un dommage léger peut être fréquent. Les deux dimensions sont utiles pour établir les priorités.', hints: ['La gravité est l’un des deux critères. Par quel renseignement remplacer le nom pour tenir compte de la fréquence possible du dommage ?', 'Le graphisme d’une étiquette ne renseigne pas sur les conditions d’exposition dans la situation étudiée.', '', 'Les personnes concernées comptent dans l’analyse. Les deux axes de la grille permettent de coter un dommage précis.'], studyPart: 1, questionType: 'notions' },
+      { question: 'Quel danger signale le pictogramme « flamme au-dessus d’un cercle » ?', choices: ['Comburant', 'Inflammable', 'Explosif', 'Toxicité aiguë grave'], answer: 0, explanation: 'Le pictogramme SGH03 signale le caractère comburant. La flamme sans cercle correspond à un pictogramme distinct, SGH02.', hints: ['', 'Le cercle sous la flamme change le sens du symbole. Compare les dessins des deux pictogrammes.', 'Le pictogramme d’explosion montre des fragments projetés. Repère ici le cercle sous la flamme.', 'La toxicité aiguë grave est signalée par une tête de mort et deux tibias croisés.'], studyPart: 2, questionType: 'notions' },
+      { question: 'Sur l’étiquette d’un produit chimique, comment nomme-t-on le mot « Attention » ?', choices: ['Une mention de danger', 'Un conseil de prudence', 'Un pictogramme', 'Une mention d’avertissement'], answer: 3, explanation: '« Attention » et « Danger » sont les deux mentions d’avertissement. Elles se distinguent des phrases qui décrivent le danger ou donnent un conseil de prudence.', hints: ['Une mention de danger décrit la nature du danger sous forme d’une phrase.', 'Un conseil de prudence donne une consigne de prévention ou de conduite à tenir.', 'Un pictogramme est un symbole graphique. Ici, on demande le nom de la catégorie du mot écrit.', ''], studyPart: 2, questionType: 'notions' },
+      { question: 'Dans quelle rubrique d’une fiche de données de sécurité (FDS) trouve-t-on les contrôles de l’exposition et les équipements de protection individuelle ?', choices: ['Rubrique 2', 'Rubrique 4', 'Rubrique 8', 'Rubrique 13'], answer: 2, explanation: 'La rubrique 8 précise notamment les protections adaptées au produit. En classe, l’enseignante confirme celles qui sont requises pour la séance.', hints: ['La rubrique 2 identifie les dangers du produit. Le détail des protections se trouve dans une autre rubrique.', 'La rubrique 4 concerne les premiers secours. La question porte sur la prévention de l’exposition.', '', 'La rubrique 13 concerne l’élimination. Repère la rubrique consacrée à l’exposition pendant l’activité.'], studyPart: 2, questionType: 'demarche' },
+      { question: 'Deux tâches concernent le même danger. Pourquoi leur niveau de risque peut-il être différent ?', choices: ['Le pictogramme détermine à lui seul la probabilité d’accident.', 'Le numéro de salle détermine la gravité du dommage.', 'Les circonstances et les possibilités d’exposition peuvent différer.', 'La classe de danger décrit un dommage déjà observé.'], answer: 2, explanation: 'Le danger est une caractéristique de la source. Pour estimer le risque associé à une tâche donnée, il faut aussi étudier les situations d’exposition.', hints: ['L’étiquette et la situation réelle ne répondent pas à la même question. À danger identique, la probabilité d’exposition peut varier.', 'Le lieu seul ne donne ni les circonstances ni le dommage possible. Une même salle accueille plusieurs activités.', '', 'Un classement de danger ne décrit pas les conséquences effectivement observées chez une personne.'], studyPart: 4, questionType: 'demarche' },
+      { question: 'Dans une analyse des risques, qu’indique l’expression « voie d’exposition » ?', choices: ['La manière dont une personne peut entrer en contact avec un danger', 'L’événement imprévu qui s’est produit', 'La lésion que l’on constate après l’événement', 'Le matériel de protection mis à disposition'], answer: 0, explanation: 'Les voies sont des catégories de contact, par exemple cutané ou oculaire. On les distingue des événements et des dommages qui peuvent en résulter.', hints: ['', 'Un événement désigne ce qui se produit. Le terme demandé décrit le chemin suivi jusqu’à l’organisme.', 'Une lésion observée correspond à un dommage. Une voie décrit le contact qui pourrait le précéder.', 'Un dispositif sert à protéger. Une voie d’exposition sert à décrire une possibilité de contact.'], studyPart: 3, questionType: 'notions' },
+      { question: 'Quelle phrase caractérise une protection collective ?', choices: ['Chaque personne doit enfiler son exemplaire.', 'Elle protège uniquement la personne qui la porte.', 'Elle se choisit uniquement selon la taille de chacun.', 'Elle réduit l’exposition pour plusieurs personnes à la fois.'], answer: 3, explanation: 'La protection collective agit sur la situation de travail. Un équipement individuel est porté par une personne. La distinction concerne la manière de protéger.', hints: ['Un équipement que chacun doit enfiler relève de la protection individuelle.', 'Le mot « uniquement » limite ici la protection à une seule personne.', 'La taille de chaque utilisateur concerne plutôt l’ajustement d’un équipement individuel.', ''], studyPart: 5, questionType: 'notions' },
+      { question: 'Pour étudier les indications relatives à l’élimination d’un produit chimique, quelle information complète la consigne de tri de l’établissement ?', choices: ['La désignation commerciale seule', 'La rubrique 13 de la fiche de données de sécurité', 'La seule mention « Attention »', 'Le numéro de lot du produit'], answer: 1, explanation: 'La rubrique 13 de la FDS concerne les considérations relatives à l’élimination. La filière à utiliser en classe est celle indiquée par l’enseignante.', hints: ['La désignation commerciale identifie le produit. Les indications pour les déchets relèvent d’un autre type d’information.', '', 'La mention d’avertissement attire l’attention sur le danger. Elle ne contient pas les indications détaillées sur les déchets.', 'Le numéro de lot est un repère de traçabilité. La question demande la source des consignes applicables.'], studyPart: 6, questionType: 'demarche' },
+      { question: 'Dans un exercice de lecture des alertes, quel message permet le mieux de localiser l’accident et d’en comprendre la nature ?', choices: ['« Il faut venir en salle 12. »', '« De la soude est en cause. »', '« Bâtiment A, salle 12, projection de soude, un élève touché à l’œil. »', '« Le cours de biotechnologies a été interrompu. »'], answer: 2, explanation: 'Le message précise le lieu, l’événement, le produit connu et le nombre de personnes touchées. En cas d’accident, alerte immédiatement l’adulte responsable et suis les consignes de secours de l’établissement.', hints: ['Ce message localise la salle. Les secours ont aussi besoin de savoir ce qui est arrivé et combien de personnes sont concernées.', 'Ce message cite un produit, mais ne permet pas de trouver les personnes à aider.', '', 'Le nom du cours ne permet ni de localiser l’accident ni d’en préciser la nature.'], studyPart: 6, questionType: 'demarche' },
     ],
     exercises: [
       {
@@ -843,7 +872,7 @@ const lesson = {
       {
         title: 'Analyse d’une étiquette',
         statement: 'Une étiquette porte le pictogramme corrosion, la mention « Danger » et la phrase H314 « Provoque de graves brûlures de la peau et de graves lésions des yeux ». a) Nomme chacun de ces trois éléments. b) Indique deux EPI indispensables et la conduite à tenir en cas de projection sur la peau.',
-        answer: ['a) Pictogramme de danger SGH05 (corrosif) ; mention d’avertissement « Danger » ; mention de danger H314.', 'b) Lunettes de protection et gants adaptés (avec la blouse fermée). En cas de projection : retirer les vêtements souillés et rincer abondamment à l’eau pendant au moins 15 minutes, puis alerter.'],
+        answer: ['a) Pictogramme de danger SGH05 (corrosif) ; mention d’avertissement « Danger » ; mention de danger H314.', 'b) Lunettes de protection et gants adaptés (avec la blouse fermée). Faire alerter immédiatement. Rincer aussitôt la peau à grande eau pendant au moins 15 minutes en retirant les vêtements souillés. Suivre les consignes des secours et de la fiche de données de sécurité.'],
       },
       {
         title: 'Analyse a posteriori d’un incident',
@@ -867,6 +896,9 @@ const lesson = {
       'Je connais les premiers gestes en cas de projection, de coupure ou de culture renversée.',
     ],
     sources: [
+      { title: 'INRS · Mesures d’urgence face au risque chimique', url: 'https://www.inrs.fr/risques/chimiques/mesures-urgence' },
+      { title: 'INRS · Les 16 rubriques de la fiche de données de sécurité (PDF)', url: 'https://www.inrs.fr/dam/inrs/CataloguePapier/ED/TI-ED-6483.pdf' },
+      { title: 'INRS · L’étiquetage des produits chimiques (PDF)', url: 'https://www.inrs.fr/dam/inrs/CataloguePapier/ED/TI-ED-6207.pdf' },
       { title: 'Programmes et ressources en série STL — Éduscol', url: 'https://eduscol.education.gouv.fr/5859/programmes-et-ressources-en-serie-stl' },
       { title: 'Prévenir les risques biologiques : ce qu’il faut retenir — INRS', url: 'https://www.inrs.fr/risques/biologiques/ce-qu-il-faut-retenir.html' },
       { title: 'Baobab, base d’observation des agents biologiques — INRS', url: 'https://www.inrs.fr/publications/bdd/baobab.html' },

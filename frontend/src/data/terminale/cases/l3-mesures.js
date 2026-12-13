@@ -1,0 +1,71 @@
+export default {
+  inquiry: {
+    part: 3,
+    paragraphs: [
+      'Le classement en **type A** et **type B** indique comment on évalue une composante de l’incertitude. Une évaluation de type A repose sur une analyse statistique d’observations réalisées dans des conditions définies. Une évaluation de type B mobilise d’autres informations, par exemple un certificat d’étalonnage ou les caractéristiques annoncées pour un instrument.',
+      'Un même résultat peut faire intervenir les deux types. Avant de combiner les composantes, il faut vérifier qu’elles sont exprimées comme des incertitudes-types, rapportées à la même grandeur et dans la même unité. Leur éventuelle dépendance importe aussi. Répéter une lecture ne fait pas disparaître l’incertitude commune liée à une même référence.',
+    ],
+    example: ['Un certificat à décrypter', 'Le certificat indique une incertitude élargie U = 0,10 mm avec un facteur d’élargissement k = 2. L’incertitude-type correspondante est u = U/k = 0,05 mm. La valeur de k doit être lue dans le document.'],
+    references: [
+      { title: 'Évaluation de type A · Vocabulaire international de métrologie', url: 'https://jcgm.bipm.org/vim/fr/2.28.html' },
+      { title: 'Évaluation de type B · Vocabulaire international de métrologie', url: 'https://jcgm.bipm.org/vim/fr/2.29.html' },
+    ],
+    title: 'Quelle part de l’incertitude peut-on réduire ?',
+    context: 'Une longueur est estimée à partir de lectures répétées. Dans cet exercice, on retient deux composantes indépendantes qui agissent directement sur la longueur. La règle fournie est u = √(u₁² + u₂²).',
+    caption: 'Dossier de la longueur mesurée',
+    head: ['Origine', 'Valeur annoncée'],
+    rows: [
+      ['Étude statistique des répétitions', 'Incertitude-type de la moyenne de 0,03 mm'],
+      ['Certificat de la référence', 'Incertitude élargie de 0,08 mm avec k = 2'],
+    ],
+    questions: [
+      ['Identifie le type d’évaluation de chaque composante.', 'Le classement porte sur la manière d’obtenir l’information.', 'L’étude statistique des répétitions fournit ici une évaluation de type A. L’information tirée du certificat donne une évaluation de type B dans ce bilan.'],
+      ['Calcule les deux incertitudes-types à utiliser, puis l’incertitude-type composée.', 'Divise uniquement la valeur élargie par son facteur k.', 'La première est déjà une incertitude-type de 0,03 mm. La seconde vaut 0,08/2 = 0,04 mm. On obtient √(0,03² + 0,04²) = 0,05 mm.'],
+      ['Une équipe espère atteindre 0,02 mm en multipliant seulement les répétitions. Discute cette proposition.', 'Imagine que la première composante devienne négligeable.', 'Même si la première composante tend vers zéro, la seconde reste égale à 0,04 mm. Avec le modèle indiqué, les seules répétitions ne permettent pas d’atteindre 0,02 mm.'],
+    ],
+  },
+  sources: [{ title: 'Mesure et incertitudes au lycée · Éduscol', url: 'https://eduscol.education.gouv.fr/sites/default/files/document/ra21lyceegt21tphychimesure-incertitudes-lyceepdf-70446.pdf' }],
+  critique: {
+    part: 2,
+    title: 'Une conclusion qui dépend de la règle annoncée',
+    context: 'Le cahier des charges d’une pièce en verre donne une plage de 19,80 à 20,20 mm, bornes incluses. Une fiche indique 20,16 mm avec une incertitude élargie de 0,08 mm. Pour cet exercice, la conformité est établie seulement si l’intervalle de mesure est entièrement inclus dans la plage.',
+    claim: 'La pièce est conforme. Sa longueur mesurée de 20,16 mm est inférieure à la limite supérieure de 20,20 mm.',
+    prompt: 'Quelle comparaison manque et comment conclure sans aller trop loin ?',
+    analysis: [
+      '**Construis l’intervalle demandé.** On soustrait puis on ajoute 0,08 mm à la valeur de 20,16 mm. Les bornes sont donc 20,08 mm et 20,24 mm. La valeur centrale est bien dans la plage, comme l’indique la réponse.',
+      '**Applique la règle du dossier.** La borne supérieure de l’intervalle dépasse 20,20 mm de 0,04 mm. Une partie de l’intervalle reste néanmoins dans la plage. La règle fournie indique seulement quand on peut établir la conformité. Elle ne permet pas de déclarer ici que la pièce est hors tolérance.',
+    ],
+    rewrite: 'La conformité ne peut pas être établie selon la règle donnée. L’intervalle de 20,08 à 20,24 mm recouvre la limite supérieure fixée à 20,20 mm.',
+  },
+  skill: 'Comparer deux résultats en tenant compte des incertitudes et d’une règle explicite.',
+  parts: [
+    ['Ce que la répétition apprend',
+      'Deux groupes mesurent la longueur d’une même lame de verre. Les valeurs d’un groupe se ressemblent beaucoup. Cela renseigne sur la fidélité dans les conditions considérées. Si le début de la règle est décalé, les valeurs peuvent pourtant être toutes décalées dans le même sens. La comparaison avec une référence apporte une autre information.',
+      'Un écart-type décrit la dispersion d’une série. Pour des observations indépendantes de même distribution, la contribution statistique à l’**incertitude-type** de la moyenne s’estime en divisant l’écart-type expérimental par la racine carrée de l’effectif.',
+      { type: 'example', title: 'Neuf lectures indépendantes', text: 'Pour un écart-type expérimental de 0,12 mm et neuf lectures, cette contribution vaut 0,12 / √9 = 0,04 mm. Il faut encore considérer les autres sources d’incertitude mentionnées dans le dossier.' }],
+    ['Comparer des résultats avec un critère fourni',
+      'Deux estimations indépendantes sont données avec leurs incertitudes-types u₁ et u₂. Pour comparer leur écart, l’exercice utilise le rapport **z = |x₁ − x₂| / √(u₁² + u₂²)**. Valeurs et incertitudes sont d’abord exprimées dans une unité commune. Le rapport obtenu est sans unité.',
+      'Dans les exemples ci-dessous, la règle retenue déclare les résultats compatibles pour z inférieur ou égal à 2. C’est la convention de ces exercices. Vérifie le seuil et le traitement de l’égalité dans chaque sujet.',
+      { type: 'warning', title: 'Quelle incertitude est donnée ?', text: 'Une incertitude élargie U peut être fournie avec un facteur d’élargissement k. Si le document indique U = k × u, on retrouve l’incertitude-type par u = U/k avant d’appliquer la relation précédente.' },
+      'Deux résultats compatibles peuvent rester trop imprécis pour l’usage envisagé. La compatibilité de deux valeurs et le respect d’une tolérance de fabrication répondent à deux questions différentes.'],
+  ],
+  activity: {
+    title: 'Les deux lectures de longueur sont-elles compatibles ?',
+    context: 'Les résultats A et B sont indépendants. La règle retenue ici est z = |A − B| / √(uA² + uB²). On parle de compatibilité pour z ≤ 2. Les données du tableau sont des incertitudes-types.',
+    caption: 'Longueur de la même lame selon deux rapports',
+    head: ['Rapport', 'Valeur (mm)', 'Incertitude-type (mm)'], rows: [['A', '75,12', '0,04'], ['B', '75,03', '0,03']],
+    questions: [
+      ['Calcule l’écart absolu entre les deux longueurs.', 'Prends la valeur positive de la différence.', 'L’écart absolu est |75,12 − 75,03| = 0,09 mm.'],
+      ['Calcule le dénominateur, puis applique la règle.', 'Additionne les carrés des incertitudes avant de prendre la racine.', '√(0,04² + 0,03²) = √0,0025 = 0,05 mm. Le rapport vaut 0,09/0,05 = 1,8. Les deux résultats sont compatibles selon la règle donnée.'],
+      ['Peut-on en conclure que la longueur vraie vaut exactement 75,12 mm ?', 'La comparaison a-t-elle désigné une valeur exacte ?', 'La compatibilité apprécie l’écart entre deux estimations avec leurs incertitudes. Elle ne désigne aucune des deux comme valeur exacte.'],
+    ],
+  },
+  vocabulary: [
+    ['Incertitude-type', 'Incertitude exprimée sous la forme d’un écart-type.'],
+    ['Facteur d’élargissement', 'Nombre par lequel on multiplie une incertitude-type composée pour obtenir une incertitude élargie.'],
+    ['Écart absolu', 'Valeur positive ou nulle de la différence prise en valeur absolue.'],
+  ],
+  mistake: ['Répéter une lecture supprime tout décalage systématique.', 'Les répétitions renseignent sur la dispersion. Un même décalage peut affecter toutes les lectures.'],
+  takeaway: 'Précise le type d’incertitude, mets les grandeurs dans la même unité et cite la règle utilisée pour conclure.',
+  exercise: ['Un résultat à la limite', 'Une différence absolue de 0,10 mm est rapportée à une incertitude-type de la différence de 0,05 mm. Le sujet impose z < 2. Quelle conclusion écrire ?', 'z = 0,10/0,05 = 2. Le seuil strict du sujet exclut l’égalité. On ne conclut donc pas à la compatibilité avec cette règle.'],
+};

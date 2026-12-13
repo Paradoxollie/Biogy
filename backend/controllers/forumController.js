@@ -7,6 +7,10 @@ const { addPublicForumAvatars } = require('../utils/forumAvatars');
 const { prepareForumTopics, rememberOpening, findTopicsByVisibleActivity } = require('../utils/forumTopicSummary');
 const { readDiscussionThreads } = require('../utils/forumThreads');
 const { isAdminRole } = require('../utils/roles');
+const catalog = require('../learning/catalog.json');
+
+const isLesson = (id) => typeof id === 'string' && Object.hasOwn(catalog, 'course:' + id);
+const isCategory = (key) => Topic.schema.path('category').enumValues.includes(key);
 
 const parseTags = (tags) => {
   if (!tags) {
@@ -28,10 +32,16 @@ const parseTags = (tags) => {
 // @access  Private
 const createTopic = async (req, res) => {
   try {
-    const { title, content, category, tags } = req.body;
+    const { title, content, category, tags, lesson } = req.body;
 
-    if (!title || !title.trim() || !content || !content.trim()) {
+    if (typeof title !== 'string' || !title.trim() || typeof content !== 'string' || !content.trim()) {
       return res.status(400).json({ message: 'Le titre et le contenu sont requis' });
+    }
+    if ((lesson && !isLesson(lesson)) || (category && !isCategory(category))) {
+      return res.status(400).json({ message: 'Vérifie le chapitre et la rubrique du forum.' });
+    }
+    if (title.trim().length > 100 || content.trim().length > 5000) {
+      return res.status(400).json({ message: 'Le titre est limité à 100 caractères et le message à 5 000.' });
     }
 
     const topic = new Topic({
@@ -39,6 +49,7 @@ const createTopic = async (req, res) => {
       content: content.trim(),
       user: req.user._id,
       category: category || 'general',
+      lesson: lesson || undefined,
       tags: parseTags(tags),
     });
 
@@ -66,8 +77,9 @@ const createTopic = async (req, res) => {
 // @access  Public
 const getTopics = async (req, res) => {
   try {
-    const page = Math.max(1, parseInt(req.query.page, 10) || 1);
+    const page = Math.min(100000, Math.max(1, parseInt(req.query.page, 10) || 1));
     const limit = Math.max(1, Math.min(50, parseInt(req.query.limit, 10) || 10));
+    if (req.user) res.set('Cache-Control', 'private, no-store');
     if (respondWithDatabaseFallback(res, { topics: [], pagination: { page, limit, total: 0, pages: 0 }, unavailable: true, message: DATABASE_UNAVAILABLE_MESSAGE })) return;
     const skip = (page - 1) * limit;
     const category = req.query.category;
@@ -75,7 +87,13 @@ const getTopics = async (req, res) => {
 
     const query = {};
 
+    if (req.user) query.user = req.user._id;
+    if (req.query.lesson) {
+      if (!isLesson(req.query.lesson)) return res.status(400).json({ message: 'Chapitre introuvable.' });
+      query.lesson = req.query.lesson;
+    }
     if (category && category !== 'all') {
+      if (!isCategory(category)) return res.status(400).json({ message: 'Rubrique introuvable.' });
       query.category = category;
     }
 
@@ -83,9 +101,7 @@ const getTopics = async (req, res) => {
       query.title = { $regex: String(search).slice(0, 120).replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), $options: 'i' };
     }
 
-    const topics = await findTopicsByVisibleActivity(query, skip, limit);
-
-    const total = await Topic.countDocuments(query);
+    const { topics, total } = await findTopicsByVisibleActivity(query, skip, limit, req.query.unanswered === '1');
 
     return res.status(200).json({
       topics: await prepareForumTopics(topics),

@@ -1,51 +1,42 @@
+import { chapterLabels } from './studyTopics';
 import { getCourseLevels } from './stlCurriculum';
-import { loadAllLessons } from './lessonRegistry';
+import { parseSearch, searchScore, suggestSearch } from './searchMatch';
+import { lessonVocabulary, linkSections, normalizeSearch, unpackVocabulary } from './searchText.mjs';
 
-export const normalizeSearch = (text) => String(text || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLocaleLowerCase('fr').replace(/[’']/g, ' ');
-
-const technicalFields = new Set(['id', 'src', 'url', 'type', 'kind', 'version']);
-function searchableText(content) {
-  const text = [];
-  function collect(value) {
-    if (typeof value === 'string') text.push(value);
-    else if (value && typeof value === 'object') {
-      for (const [key, child] of Object.entries(value)) {
-        if (!technicalFields.has(key)) collect(child);
-      }
-    }
-  }
-  collect(content);
-  return text.join(' ');
-}
+export { normalizeSearch };
 
 export const courseIndex = getCourseLevels().flatMap((level) => level.sections.flatMap((section) => section.chapters.flatMap((chapter) => {
   const base = `/apprendre/${level.id}/${chapter.id}`;
   const items = [{ ...chapter, path: base }, ...(chapter.lessons || []).map((lesson) => ({ ...lesson, path: `${base}/${lesson.id}` }))];
   return items.map((item) => {
     const singleLesson = !chapter.content && chapter.lessons?.length === 1;
-    const alias = singleLesson && item.path !== base ? [chapter.code, chapter.title, chapter.summary] : [];
+    const moduleCode = chapter.id.startsWith('module-') ? normalizeSearch(chapter.code) : '';
+    const alias = item.path !== base ? [chapter.code, chapter.title, ...(singleLesson ? [chapter.summary] : [])] : [];
     const heading = normalizeSearch(item.title);
-    const description = normalizeSearch([item.code, item.title, item.summary, ...(item.skills || []), ...alias].join(' '));
+    const description = normalizeSearch([item.code, item.title, item.summary, ...(item.content ? chapterLabels[item.code] || [] : []), ...(item.skills || []), ...alias].join(' '));
     return {
-      ...item, levelId: level.id, levelTitle: level.title, sectionTitle: section.title,
+      ...item, levelId: level.id, levelTitle: level.title, sectionId: section.id, sectionTitle: section.title,
       available: Boolean(item.content || item.lessons?.some((lesson) => lesson.content)),
       singleLessonAlias: Boolean(singleLesson && item.path === base),
-      heading, description,
-      search: [description, normalizeSearch(section.title), item.content?.lazy ? '' : normalizeSearch(searchableText(item.content))].join(' '),
+      heading, description, moduleCode,
+      search: [description, normalizeSearch(section.title), item.content?.lazy ? '' : lessonVocabulary(item.content)].join(' '),
     };
   });
 })));
 
-// Les leçons au format 2 sont chargées à la demande : la première recherche
-// télécharge leur texte pour chercher aussi à l'intérieur des cours.
+// Un seul petit module, chargé à la première recherche. Une panne n’empêche
+// ni la consultation du catalogue, ni un nouvel essai.
 let fullText = null;
 export function loadFullTextIndex() {
   if (!fullText) {
-    fullText = loadAllLessons().then((lessons) => {
-      courseIndex.forEach((item) => {
-        const lesson = item.content?.lazy ? lessons[item.content.id] : null;
-        if (lesson) item.search = [item.description, normalizeSearch(item.sectionTitle), normalizeSearch(searchableText(lesson))].join(' ');
-      });
+    fullText = import('virtual:biogy-lesson-words').then(({ default: packed }) => {
+      const words = unpackVocabulary(packed);
+      for (const item of courseIndex) {
+        if (item.content?.lazy) {
+          item.sections = linkSections(packed.sections[item.content.id], words[item.content.id]);
+          item.search = [item.description, normalizeSearch(item.sectionTitle), words[item.content.id]].join(' ');
+        }
+      }
       return true;
     }).catch(() => { fullText = null; return false; });
   }
@@ -53,20 +44,16 @@ export function loadFullTextIndex() {
 }
 
 export function searchCourses(query, { level = '', available = false, bookmarks } = {}) {
-  const phrase = normalizeSearch(query).trim();
-  const words = phrase.split(/\s+/).filter(Boolean);
-  const matches = courseIndex.filter((item) => (!level || item.levelId === level)
+  const search = parseSearch(query);
+  const candidates = courseIndex.filter((item) => (!level || item.levelId === level)
     && (!available || item.available)
     && (!item.singleLessonAlias || bookmarks?.includes(item.path))
-    && (!bookmarks || bookmarks.includes(item.path))
-    && words.every((word) => item.search.includes(word)));
-  if (!words.length) return matches;
-  function priority(item) {
-    if (item.heading === phrase || normalizeSearch(item.code) === phrase) return 4;
-    if (item.heading.includes(phrase)) return 3;
-    if (words.every((word) => item.heading.includes(word))) return 2;
-    if (words.every((word) => item.description.includes(word))) return 1;
-    return 0;
-  }
-  return matches.sort((a, b) => priority(b) - priority(a));
+    && (!bookmarks || bookmarks.includes(item.path)));
+  if (!search.phrase) return candidates;
+  return candidates.map(item => ({ item, score: searchScore(item, search) }))
+    .filter(result => result.score >= 0)
+    .sort((a, b) => b.score - a.score)
+    .map(result => result.item);
 }
+
+export const suggestCourse = (query, level) => suggestSearch(courseIndex, query, level);

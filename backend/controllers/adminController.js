@@ -1,5 +1,7 @@
-const crypto = require('node:crypto');
+const { makeAccessCode } = require('../utils/accessCode');
 const Post = require('../models/Post');
+const Profile = require('../models/Profile');
+const LabSubmission = require('../models/LabSubmission');
 const { deleteFromCloudinary } = require('../config/cloudinary');
 const User = require('../models/User');
 
@@ -39,105 +41,45 @@ const getAllPosts = async (req, res) => {
   }
 };
 
-/**
- * @desc    Approve a pending post
- * @route   PUT /api/admin/posts/:id/approve
- * @access  Private/Admin
- */
-const approvePost = async (req, res) => {
-  try {
-    const post = await Post.findById(req.params.id);
-    
-    if (!post) {
-      return res.status(404).json({ message: 'Post non trouvé' });
-    }
-    
-    if (post.status === 'approved') {
-      return res.status(400).json({ message: 'Ce post est déjà approuvé' });
-    }
-    
-    post.status = 'approved';
-    post.moderatedAt = Date.now();
-    post.moderatedBy = req.user._id;
-    
-    const updatedPost = await post.save();
-    
-    res.json({
-      message: 'Post approuvé avec succès',
-      post: updatedPost
-    });
-  } catch (error) {
-    console.error('Error in approvePost:', error);
-    res.status(500).json({ message: 'Erreur serveur lors de l\'approbation du post' });
-  }
-};
-
-/**
- * @desc    Reject a pending post
- * @route   PUT /api/admin/posts/:id/reject
- * @access  Private/Admin
- */
-const rejectPost = async (req, res) => {
-  try {
-    const post = await Post.findById(req.params.id);
-    
-    if (!post) {
-      return res.status(404).json({ message: 'Post non trouvé' });
-    }
-    
-    if (post.status === 'rejected') {
-      return res.status(400).json({ message: 'Ce post est déjà rejeté' });
-    }
-    
-    // Update post status
-    post.status = 'rejected';
-    post.moderatedAt = Date.now();
-    post.moderatedBy = req.user._id;
-    
-    const updatedPost = await post.save();
-    
-    res.json({
-      message: 'Post rejeté avec succès',
-      post: updatedPost
-    });
-  } catch (error) {
-    console.error('Error in rejectPost:', error);
-    res.status(500).json({ message: 'Erreur serveur lors du rejet du post' });
-  }
-};
-
-/**
- * @desc    Delete a post (admin function)
- * @route   DELETE /api/admin/posts/:id
- * @access  Private/Admin
- */
-const deletePostAdmin = async (req, res) => {
-  try {
-    const post = await Post.findById(req.params.id);
-    
-    if (!post) {
-      return res.status(404).json({ message: 'Post non trouvé' });
-    }
-    
-    // Delete the file from Cloudinary
+// Une seule décision par envoi, y compris si deux onglets affichent la file.
+function reviewProject(status) {
+  return async (req, res, next) => {
     try {
-      if (post.cloudinaryPublicId) {
-        await deleteFromCloudinary(post.cloudinaryPublicId);
+      if (!/^[0-9a-f]{24}$/i.test(req.params.id)) return res.status(400).json({ message: 'Identifiant de projet invalide.' });
+      const feedback = req.body?.feedback ?? '';
+      if (typeof feedback !== 'string' || feedback.trim().length > 500) {
+        return res.status(400).json({ message: 'Limite le retour à 500 caractères.' });
       }
-    } catch (cloudinaryError) {
-      console.error('Erreur lors de la suppression sur Cloudinary:', cloudinaryError);
-      // Continue with DB deletion even if Cloudinary deletion fails
+      const post = await Post.findOneAndUpdate(
+        { _id: req.params.id, status: 'pending' },
+        { $set: { status, feedback: feedback.trim(), moderatedAt: new Date(), moderatedBy: req.user._id } },
+        { returnDocument: 'after' },
+      );
+      if (!post) return res.status(409).json({ message: 'Ce projet a déjà été traité. Actualise la liste.' });
+      res.json({ message: status === 'approved' ? 'Projet publié.' : 'Projet refusé.', post });
+    } catch (error) { next(error); }
+  };
+}
+const approvePost = reviewProject('approved');
+const rejectPost = reviewProject('rejected');
+
+const deletePostAdmin = async (req, res, next) => {
+  try {
+    if (!/^[0-9a-f]{24}$/i.test(req.params.id)) return res.status(400).json({ message: 'Identifiant de projet invalide.' });
+    const filter = { _id: req.params.id };
+    if (req.query.pending === '1') filter.status = 'pending';
+    const post = await Post.findOneAndDelete(filter);
+    if (!post) return res.status(409).json({ message: 'Le projet a déjà été traité ou supprimé. Actualise la liste.' });
+    if (post.cloudinaryPublicId) {
+      try {
+        await deleteFromCloudinary(post.cloudinaryPublicId, post.fileType);
+      } catch {
+        console.error('Nettoyage du média à reprendre pour le projet', post.id, post.cloudinaryPublicId);
+        return res.json({ message: 'Projet retiré de Biogy. La suppression du fichier hébergé reste à vérifier.', cleanupPending: true });
+      }
     }
-    
-    // Delete the post from the database
-    await Post.deleteOne({ _id: req.params.id });
-    
-    res.json({ message: 'Post supprimé avec succès' });
-    
-  } catch (error) {
-    console.error('Error in deletePostAdmin:', error);
-    res.status(500).json({ message: 'Erreur serveur lors de la suppression du post' });
-  }
+    res.json({ message: 'Projet supprimé.' });
+  } catch (error) { next(error); }
 };
 
 /**
@@ -164,12 +106,18 @@ const updateUserRole = async (req, res) => {
       return res.status(404).json({ message: 'Utilisateur non trouvé' });
     }
     
-    user.role = role;
-    await user.save();
+    if (user.id === req.user.id && role !== user.role) {
+      return res.status(400).json({ message: 'Tu ne peux pas retirer ton propre accès enseignant.' });
+    }
+    if (user.role !== role) {
+      user.role = role;
+      user.$inc('tokenVersion', 1);
+      await user.save();
+    }
     
     res.status(200).json({
       success: true,
-      message: `L'utilisateur ${user.username} a été promu au rôle de ${role}`,
+      message: `Les droits de ${user.username} ont été mis à jour.`,
       user: {
         _id: user._id,
         username: user.username,
@@ -227,8 +175,8 @@ const findUserByUsername = async (req, res) => {
 const getAllUsers = async (req, res) => {
   try {
     const users = await User.find({})
-      .select('-password')
-      .sort({ username: 1 });
+      .select('username role createdAt mustChangePassword studyGroup')
+      .sort({ username: 1 }).lean();
     
     res.json(users);
   } catch (error) {
@@ -262,9 +210,13 @@ const deleteUser = async (req, res) => {
       return res.status(400).json({ message: 'Vous ne pouvez pas supprimer votre propre compte' });
     }
     
+    // Supprimer les données personnelles avec le compte. Les fils du forum et
+    // les projets collectifs restent lisibles indépendamment de leur auteur.
+    await LabSubmission.deleteMany({ user: userId });
+    await Profile.deleteOne({ user: userId });
+    await Profile.updateMany({ $or: [{ following: userId }, { followers: userId }] },
+      { $pull: { following: userId, followers: userId } });
     await User.deleteOne({ _id: userId });
-    
-    // Could add additional cleanup here - delete user's posts, comments, etc.
     
     res.json({ 
       message: `L'utilisateur ${user.username} a été supprimé avec succès`,
@@ -287,21 +239,19 @@ const deleteUser = async (req, res) => {
  */
 const updateUsername = async (req, res) => {
   try {
-    const username = typeof req.body.username === 'string' ? req.body.username.trim() : '';
+    const username = typeof req.body?.username === 'string' ? req.body.username.trim().normalize('NFC') : '';
     const userId = req.params.id;
     
     if (!username || username.trim() === '') {
       return res.status(400).json({ message: 'Nom d\'utilisateur requis' });
     }
     
-    // Check if username already exists
-    const existingUser = await User.findOne({ username, _id: { $ne: userId } });
+    if (!/^[0-9a-fA-F]{24}$/.test(userId)) {
+      return res.status(400).json({ message: 'ID utilisateur invalide' });
+    }
+    const existingUser = await User.exists({ username, _id: { $ne: userId } }).collation(User.pseudoCollation);
     if (existingUser) {
       return res.status(400).json({ message: 'Ce nom d\'utilisateur est déjà pris' });
-    }
-    
-    if (!userId.match(/^[0-9a-fA-F]{24}$/)) {
-      return res.status(400).json({ message: 'ID utilisateur invalide' });
     }
     
     const user = await User.findById(userId);
@@ -325,6 +275,8 @@ const updateUsername = async (req, res) => {
     });
     
   } catch (error) {
+    if (error.code === 11000) return res.status(409).json({ message: 'Ce pseudo existe déjà.' });
+    if (error.name === 'ValidationError') return res.status(400).json({ message: 'Choisis un pseudo valide de 3 à 60 caractères.' });
     console.error('Error in updateUsername:', error);
     res.status(500).json({
       message: 'Erreur lors de la mise à jour du nom d\'utilisateur',
@@ -336,16 +288,22 @@ const updateUsername = async (req, res) => {
 const resetUserPassword = async (req, res) => {
   if (!/^[0-9a-fA-F]{24}$/.test(req.params.id)) return res.status(400).json({ message: 'Identifiant invalide.' });
   try {
-    const user = await User.findById(req.params.id).select('+tokenVersion');
+    const user = await User.findById(req.params.id).select('+password +tokenVersion');
     if (!user) return res.status(404).json({ message: 'Utilisateur introuvable.' });
-    const temporaryPassword = crypto.randomBytes(12).toString('base64url');
+    if (user.id === req.user.id) return res.status(400).json({ message: 'Modifie ton mot de passe depuis ton profil.' });
+    const temporaryPassword = makeAccessCode();
+    user.$where = { password: user.password };
     user.password = temporaryPassword;
     user.mustChangePassword = true;
+    user.usesAccessCode = true;
     user.tokenVersion = (user.tokenVersion || 0) + 1;
     await user.save();
     res.set('Cache-Control', 'no-store');
     return res.json({ temporaryPassword, user: { _id: user._id, username: user.username, role: user.role, mustChangePassword: true } });
-  } catch (error) { return res.status(500).json({ message: 'Impossible de réinitialiser ce mot de passe.' }); }
+  } catch (error) {
+    if (error.name === 'DocumentNotFoundError') return res.status(409).json({ message: 'Cet accès vient d’être modifié. Actualise la liste.' });
+    return res.status(500).json({ message: 'Impossible de réinitialiser cet accès.' });
+  }
 };
 
 module.exports = {
@@ -360,4 +318,4 @@ module.exports = {
   getAllUsers,
   deleteUser,
   updateUsername
-}; 
+};

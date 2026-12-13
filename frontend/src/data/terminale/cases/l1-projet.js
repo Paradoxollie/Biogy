@@ -1,0 +1,75 @@
+export default {
+  figure: {
+    part: 3, model: 'poster',
+    title: "Une affiche efficace se lit-elle plus vite ?",
+    instruction: "Chaque affiche explique une même notion à un groupe de 20 lecteurs. Pour être retenue, elle doit permettre assez de réponses justes en un temps limité. Essaie plusieurs règles.",
+  },
+  inquiry: {
+    part: 2,
+    paragraphs: [
+      'Le **carnet de bord** permet de retrouver la question de départ, la répartition des rôles et les décisions qui ont modifié le projet. Une note datée gagne à préciser le problème rencontré, les options discutées, le choix retenu et sa conséquence. Un lien vers la version concernée du document permet à un autre membre du groupe de reprendre le travail.',
+      'Un **jalon** est un moment où l’équipe examine un résultat intermédiaire et décide de la suite. Certaines tâches dépendent d’un résultat précédent. D’autres peuvent avancer en parallèle. Pour défendre un bilan, sépare la réponse scientifique apportée de l’évaluation de la façon dont le groupe a travaillé.',
+    ],
+    example: ['Une décision à documenter', 'Une affiche devait comparer deux saisons. Le registre d’hiver manque. Le groupe limite la conclusion à la répartition observée au printemps et inscrit la raison du changement. L’absence de registre devient une limite explicite du projet.'],
+    references: [
+      { title: 'La démarche de projet en STL · Éduscol', url: 'https://eduscol.education.gouv.fr/sites/default/files/document/ra19lyceetbiotechstl1ressourceprojet1213726pdf-82728.pdf#page=1' },
+    ],
+    title: 'Un projet de carte des arbres du lycée prend du retard',
+    context: 'L’équipe veut publier une carte avant le conseil de la vie lycéenne. La carte et la légende sont relues ensemble en fin de projet. Deux binômes peuvent travailler en parallèle, chacun sur une seule tâche à la fois. Une tâche commence au plus tôt le lendemain de la fin de celles dont elle dépend.',
+    caption: 'Tâches prévues en jours de travail',
+    head: ['Tâche', 'Durée', 'À terminer avant de commencer'],
+    rows: [
+      ['A · Vérifier les relevés', '2 jours', 'Aucune tâche'],
+      ['B · Préparer la légende', '2 jours', 'Aucune tâche'],
+      ['C · Reporter les données sur le plan', '3 jours', 'A'],
+      ['D · Relire la carte et sa légende', '1 jour', 'B et C'],
+    ],
+    questions: [
+      ['Propose une organisation qui permet de terminer au soir du sixième jour.', 'Quelles tâches peuvent commencer le premier jour ?', 'A et B se font en parallèle les jours 1 et 2. C occupe les jours 3 à 5. La relecture D se tient le jour 6, après B et C.'],
+      ['Les relevés ne sont validés qu’au soir du troisième jour. Quel est le premier jour possible pour la relecture ?', 'Décale seulement les tâches qui dépendent de A.', 'C commence le jour 4 et occupe les jours 4, 5 et 6. La relecture est possible le jour 7 si la légende est prête.'],
+      ['Rédige une note de carnet qui justifie ce décalage et précise ce que l’équipe vérifiera avant de publier.', 'Fais apparaître une date, un fait, une décision et un critère de validation.', '« Jour 3. Les relevés viennent d’être validés. Nous reportons la relecture au jour 7 pour garder les trois jours de cartographie. Avant publication, nous vérifierons que chaque point de la carte correspond à un relevé et à une catégorie de la légende. »'],
+    ],
+  },
+  critique: {
+    part: 4,
+    title: 'Une recommandation trop rapide',
+    context: 'Le lycée compare deux propositions d’affiches pour son exposition. Le mardi, 44 des 80 visiteurs interrogés disent avoir compris le message de l’affiche A. Le samedi, pendant les portes ouvertes, 65 des 100 visiteurs disent avoir compris celui de l’affiche B. L’équipe doit rédiger un conseil pour le proviseur.',
+    claim: 'B est la meilleure affiche. Grâce à sa couleur, 21 personnes de plus ont compris le message.',
+    prompt: 'Quelle comparaison garder dans la présentation orale et quelle explication faut-il nuancer ?',
+    analysis: [
+      '**Rends les résultats comparables.** Les groupes ont des tailles différentes. Les proportions observées valent 44/80 = 55 % et 65/100 = 65 %. L’écart est de 10 points de pourcentage. Le questionnaire porte sur la compréhension déclarée.',
+      '**Repère les explications concurrentes.** Le public des portes ouvertes peut être différent du public du mardi. Même le lien entre le choix de l’affiche et la compréhension reste donc incertain. Isoler l’effet de sa couleur va encore au-delà des données.',
+    ],
+    rewrite: 'La compréhension déclarée est plus élevée de 10 points pour B dans cette enquête. B mérite d’être étudiée auprès d’un public comparable à celui de A avant de décider du choix définitif.',
+  },
+  skill: 'Défendre une conclusion de projet en s’appuyant sur une comparaison équitable.',
+  parts: [
+    ['Rendre une question observable',
+      'Une classe prépare pour les portes ouvertes deux versions d’une affiche sur la cellule. À « Laquelle est la meilleure ? », les visiteurs peuvent répondre en pensant à la couleur, à la lisibilité ou à l’exactitude. Le groupe choisit une question précise. Quelle proportion de visiteurs retrouve le noyau sur la figure en moins de trente secondes ?',
+      'Le critère fixe ce qui compte comme une réussite. L’indicateur résume les observations. La **règle de décision** précise ce qu’on fera des résultats. Ces éléments sont annoncés avant la lecture des réponses pour éviter de retenir après coup ce qui arrange le groupe.',
+      { type: 'example', title: 'Quel est le public visé ?', text: 'Des élèves de Terminale et des collégiens n’ont pas la même familiarité avec les schémas cellulaires. Si un groupe voit seulement A et l’autre seulement B, l’effet du public se mêle à celui de l’affiche.' }],
+    ['Donner du poids à un argument oral',
+      'Un bon argument relie une affirmation, un résultat chiffré et une raison qui les relie. À l’oral, commence par nommer le document. Donne les effectifs et les proportions, puis précise ce qui justifie ta conclusion et ce qui reste incertain.',
+      'Un même visiteur qui lit deux fois la même affiche ne fournit pas deux avis indépendants. La seconde lecture peut bénéficier de la première. Il faut distinguer le nombre de visiteurs du nombre de réponses recueillies.',
+      { type: 'note', title: 'Répondre au jury', text: 'Si on te demande ce qui changerait ton avis, cite un résultat qui fragiliserait ta conclusion. Tu montres ainsi que ta décision dépend des données et que tu connais les limites du projet.' }],
+  ],
+  activity: {
+    title: 'Quelle affiche présenter aux portes ouvertes ?',
+    context: 'Chaque visiteur a vu une seule affiche. Les groupes ont été formés selon l’heure d’arrivée. La classe décide de retenir B seulement si son taux de réussite dépasse celui de A d’au moins 10 points. On ne connaît pas la classe des visiteurs.',
+    caption: 'Repérage correct du noyau en moins de trente secondes',
+    head: ['Affiche', 'Visiteurs', 'Réussites'], rows: [['A', '40', '26'], ['B', '20', '16']],
+    questions: [
+      ['Quelle affiche compte le plus de réussites ? Et laquelle a le meilleur taux ?', 'Le total de visiteurs est différent pour les deux affiches.', 'A totalise 26 réussites, davantage que B. Son taux vaut 26/40 = 65 %. B atteint 16/20 = 80 %. Le meilleur taux est donc celui de B.'],
+      ['Applique la règle annoncée. Quelle décision présenter ?', 'Exprime la différence en points de pourcentage.', '80 − 65 = 15 points. L’écart atteint le minimum de 10 points. Selon la règle du projet, la classe retient B.'],
+      ['Quelle objection une autre classe pourrait-elle formuler ?', 'Une différence entre les publics pourrait-elle jouer ?', 'Les groupes dépendent de l’heure de passage. Si les visiteurs de B connaissaient déjà mieux le schéma, cela pourrait expliquer une partie de l’écart. Le résultat vaut pour ces groupes.'],
+    ],
+  },
+  vocabulary: [
+    ['Indicateur', 'Grandeur retenue pour décrire un aspect précis du projet.'],
+    ['Règle de décision', 'Condition prévue pour relier les résultats à un choix.'],
+    ['Observation indépendante', 'Observation dont le résultat ne dépend pas du résultat d’une autre observation du groupe.'],
+  ],
+  mistake: ['La version qui cumule le plus de réussites est forcément la plus claire.', 'Si les groupes diffèrent en taille, compare les taux et discute aussi leur composition.'],
+  takeaway: 'À l’oral, donne le résultat avec sa base de calcul, applique le critère annoncé puis formule une limite précise.',
+  exercise: ['Reformuler une conclusion', 'Un binôme annonce « Tout le monde comprend notre schéma ». Dix-huit des 24 visiteurs ont identifié la structure demandée. Propose une phrase défendable.', '« Parmi nos 24 visiteurs, 18 ont identifié la structure demandée, soit 75 %. Ce résultat porte sur une tâche précise et sur ce public. »'],
+};

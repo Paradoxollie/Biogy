@@ -1,0 +1,71 @@
+export default {
+  inquiry: {
+    part: 3,
+    paragraphs: [
+      'Dans un tableur, une référence **relative** telle que B2 indique une position qui se décale lors de la recopie. Une référence **absolue** telle que $B$2 désigne toujours la même cellule lorsqu’on recopie la formule. Avec une référence mixte, le signe $ fixe seulement la coordonnée qui le suit. Ainsi, dans B$2, la ligne 2 reste fixe.',
+      'Avant d’interpréter un graphique issu du fichier, repère dans chaque formule les informations propres à une ligne et celles qui sont communes à toutes les lignes. Contrôle un cas à la main, puis examine une formule éloignée de la première. Une formule exacte sur la première ligne peut se décaler de façon incorrecte en dessous.',
+    ],
+    example: ['Un rapport à une valeur commune', 'Dans =C2/$F$1, la cellule C2 contient une valeur qui change à chaque ligne. La cellule F1 contient une référence unique. Après recopie d’une ligne vers le bas, la formule devient =C3/$F$1.'],
+    references: [
+      { title: 'Références relatives, absolues et mixtes · Support Microsoft', url: 'https://support.microsoft.com/fr-fr/excel/switch-between-relative-absolute-and-mixed-references' },
+    ],
+    title: 'Pourquoi la première ligne du bilan est-elle juste ?',
+    context: 'Quarante élèves ont chacun choisi une réponse parmi trois. La cellule E1 contient 40. Les cellules E2 et E3 sont vides. Les valeurs de B2 à B4 indiquent les effectifs de trois réponses exclusives. La colonne C doit afficher une proportion formatée en pourcentage.',
+    caption: 'Feuille après recopie vers le bas',
+    head: ['Ligne', 'Réponse', 'Effectif en B', 'Formule en C'],
+    rows: [
+      ['2', 'A', '10', '=B2/E1'],
+      ['3', 'B', '18', '=B3/E2'],
+      ['4', 'C', '12', '=B4/E3'],
+    ],
+    questions: [
+      ['Vérifie l’effectif total et la proportion affichée pour la première réponse.', 'Compare la somme des effectifs à E1.', '10 + 18 + 12 = 40. La première formule donne 10/40 = 0,25, affiché sous la forme 25 %.'],
+      ['Explique le problème de recopie et propose une formule unique à écrire en C2 avant de la recopier.', 'Quelle cellule doit rester identique pour les trois modalités ?', 'Le dénominateur s’est décalé vers des cellules vides. La formule =B2/$E$1 conserve le total de 40 lors de la recopie et laisse varier la ligne de la colonne B.'],
+      ['Donne les trois résultats attendus et un contrôle qui aurait été impossible si plusieurs réponses avaient été autorisées.', 'Chaque personne a-t-elle été comptée une seule fois ?', 'Les parts sont de 25 %, 45 % et 30 %. Leur somme doit valoir 100 % puisque chacun a choisi exactement une réponse. Avec des choix multiples, une somme supérieure à 100 % pourrait être cohérente.'],
+    ],
+  },
+  sources: [{ title: 'Anonymisation et pseudonymisation des données · CNIL', url: 'https://www.cnil.fr/fr/technologies/lanonymisation-de-donnees-personnelles' }],
+  critique: {
+    part: 1,
+    title: 'Quand le tableur remplace une absence par un zéro',
+    context: 'Un relevé contient quatre cases de température exprimée en degrés Celsius. On y lit 18, 19, une case vide puis 20. Le carnet de bord précise que la troisième observation a été annulée. Après une conversion du fichier, le graphique présente une chute à 0 °C.',
+    claim: 'La température est descendue à zéro. La moyenne sur les quatre horaires vaut 14,25 °C.',
+    prompt: 'Comment vérifier ce creux et quel chiffre peut-on communiquer sans inventer de mesure ?',
+    analysis: [
+      '**Retourne à la source.** Le carnet signale une observation manquante. Le zéro s’est introduit pendant le passage d’un format à un autre. Une valeur mesurée à 0 °C aurait eu un sens physique et compterait dans la moyenne.',
+      '**Rends le calcul vérifiable.** La somme des valeurs disponibles vaut 57 °C. La moyenne des trois observations vaut 57/3 = 19 °C. La moyenne sur les quatre horaires prévus reste inconnue. Sur la figure, une interruption de la courbe au troisième horaire rend cette lacune visible.',
+    ],
+    rewrite: 'La moyenne des trois températures disponibles est 19 °C. Aucune valeur n’est connue pour le troisième horaire. La chute observée sur la première figure provient de la conversion du fichier.',
+  },
+  skill: 'Produire un bilan chiffré vérifiable en limitant les informations personnelles diffusées.',
+  parts: [
+    ['Retrouver le calcul derrière un graphique',
+      'Un diagramme annonce que 75 % des réponses sont exactes. Pour le vérifier, il faut retrouver les questions prises en compte, le nombre de réponses, le traitement des absences et la date d’extraction. Un titre qui mentionne la population et la période évite bien des malentendus.',
+      'Dans un tableur, chaque ligne peut représenter une tentative ou un élève. Selon ce choix, une personne qui recommence dix fois peut peser autant que dix autres. Pour étudier les progrès, la première tentative, la dernière et la meilleure répondent à trois questions différentes.',
+      { type: 'example', title: 'Quel total choisir ?', text: 'Deux groupes obtiennent 8 réponses justes sur 10 et 9 sur 30. La moyenne de leurs taux vaut 55 %. Le taux pour toutes les réponses réunies vaut 17/40, soit 42,5 %. Le premier calcul donne le même poids à chaque groupe. Le second correspond à une **moyenne pondérée** des taux. En donnant à chaque groupe le poids de son nombre de réponses, on donne la même importance à chaque réponse.' },
+      { type: 'explore', model: 'gaps', title: 'Le point que le tableur a inventé', instruction: 'Une série de températures contient un relevé absent au rang 3. Compare les deux traitements proposés. Comment expliquer à un lecteur la différence entre les moyennes ?' }],
+    ['Partager le résultat utile',
+      'Un pseudonyme peut suffire à reconnaître une personne qui le réutilise ailleurs. Un petit groupe, un horaire précis et une remarque libre peuvent aussi permettre de retrouver quelqu’un. Remplacer un nom par un code tout en gardant la correspondance à part relève de la **pseudonymisation**. On peut encore relier les données à une personne.',
+      'La question posée doit guider la diffusion. Pour présenter les difficultés d’une classe entière, un bilan groupé par notion est généralement plus utile qu’une liste de scores individuels. Vérifie aussi qu’une catégorie affichée ne désigne pas une seule personne reconnaissable.',
+      { type: 'note', title: 'Pour un exposé', text: 'Un jeu de données inventé et clairement signalé peut suffire à expliquer un calcul. Garde sa légende, la formule employée et la définition de chaque ligne pour que le public puisse le refaire.' }],
+  ],
+  activity: {
+    title: 'Quel chiffre publier sur le panneau de classe ?',
+    context: 'La classe veut afficher la part de réponses exactes parmi toutes les réponses données au premier essai. Les élèves absents n’ont fourni aucune réponse. Les deux groupes ont répondu à des séries de longueurs différentes.',
+    caption: 'Bilan regroupé des premiers essais',
+    head: ['Groupe', 'Réponses justes', 'Réponses données'], rows: [['Groupe 1', '48', '60'], ['Groupe 2', '12', '20']],
+    questions: [
+      ['Calcule le taux de chaque groupe puis la moyenne simple des deux taux.', 'Divise les deux nombres de chaque ligne puis donne le même poids à chaque groupe.', 'Le groupe 1 atteint 48/60 = 80 %. Le groupe 2 atteint 12/20 = 60 %. Leur moyenne simple vaut 70 %.'],
+      ['Quelle valeur répond à la question du panneau ?', 'La question concerne toutes les réponses réunies.', 'Il y a 48 + 12 = 60 bonnes réponses sur 60 + 20 = 80 réponses. Le taux à publier est 75 %. Chaque réponse compte une fois.'],
+      ['Propose un titre et indique ce qui peut rester hors de l’affiche.', 'Pense à l’unité de calcul, à la tentative retenue et au public.', '« Premiers essais de la classe, 60 réponses justes sur 80, soit 75 % ». Les pseudonymes, les horaires individuels et les détails des tentatives personnelles sont inutiles ici.'],
+    ],
+  },
+  vocabulary: [
+    ['Pseudonymisation', 'Remplacement d’informations identifiantes qui permet encore un rapprochement avec une personne au moyen d’informations supplémentaires.'],
+    ['Moyenne pondérée', 'Moyenne dans laquelle chaque valeur reçoit un poids défini, par exemple un effectif.'],
+    ['Agrégation', 'Regroupement de plusieurs observations en une information de synthèse.'],
+  ],
+  mistake: ['La moyenne des taux par groupe est toujours le taux de l’ensemble.', 'Pour le taux global par réponse, rapporte le total des bonnes réponses au total des réponses.'],
+  takeaway: 'Précise ce que représente une ligne et qui doit lire le bilan. Partage seulement les informations nécessaires à la question.',
+  exercise: ['Éviter une confusion', 'Un fichier contient 60 lignes, une par tentative. Dix élèves ont fait deux tentatives chacun et les autres une seule. Combien d’élèves ont participé ?', 'Les dix premiers représentent 20 lignes. Les 40 autres lignes correspondent à 40 élèves. La classe compte donc 50 participants.'],
+};

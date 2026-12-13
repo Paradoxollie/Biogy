@@ -1,0 +1,78 @@
+export default {
+  figure: {
+    part: 4, model: 'orchard',
+    title: "Un arbre de plus, une variété de plus ?",
+    instruction: "Une collection associe des arbres de quatre variétés. Fais apparaître les arbres un par un, de gauche à droite puis de haut en bas. À quels moments le nombre de variétés représentées change-t-il ?",
+  },
+  inquiry: {
+    part: 4,
+    paragraphs: [
+      'Pour préserver des ressources végétales, on distingue la conservation **in situ**, dans le milieu où vivent les populations, et la conservation **ex situ**, hors de ce milieu. Des plantes sauvages apparentées à des espèces cultivées peuvent par exemple être suivies dans leur habitat et représentées dans des collections botaniques.',
+      'Ces deux approches documentent des aspects différents de la diversité. Dans son milieu, une population continue à interagir avec d’autres espèces et à évoluer au fil des générations. Une collection rend accessibles des ressources identifiées à une date donnée. Sa valeur dépend de ce qui est représenté et de la qualité des informations sur les origines.',
+    ],
+    example: ['Lire une fiche de collection', 'Deux lots peuvent porter des numéros d’inventaire différents tout en provenant de la même population. À l’inverse, une seule fiche peut décrire un lot issu de plusieurs individus. Le nombre de fiches ne donne directement ni le nombre de génotypes ni le nombre de populations d’origine.'],
+    references: [
+      { title: 'Documentation des espèces sauvages apparentées aux plantes cultivées · FAO', url: 'https://www.fao.org/plant-treaty/areas-of-work/global-information-system/cwr-descriptors/fr' },
+      { title: 'Biodiversité pour l’alimentation et l’agriculture · FAO', url: 'https://www.fao.org/cgrfa/topics/biodiversity/faqs-bfa/fr' },
+    ],
+    title: 'Que représente le jardin conservatoire ?',
+    context: 'Le jardin conserve une plante sauvage présente dans trois vallées. Les registres ci-dessous portent sur les individus destinés à une exposition. Le suivi des populations sauvages se poursuit par ailleurs dans leurs vallées.',
+    caption: 'Extrait du registre de la collection',
+    head: ['Lot', 'Vallée d’origine', 'Nombre de plants', 'Mention du registre'],
+    rows: [
+      ['J1', 'Nord', '12', 'Une lignée clonale'],
+      ['J2', 'Nord', '8', 'Même lignée que J1'],
+      ['J3', 'Est', '4', 'Origines individuelles inconnues'],
+      ['J4', 'Sud', '6', 'Origines individuelles inconnues'],
+    ],
+    questions: [
+      ['Distingue les deux modes de conservation évoqués dans le dossier.', 'Où les populations sont-elles suivies et où les plants sont-ils présentés ?', 'Le suivi des populations dans les vallées relève de la conservation in situ. Les plants regroupés au jardin hors de leur milieu d’origine relèvent de la conservation ex situ.'],
+      ['Quelle part des plants exposés provient de la vallée du Nord ? Combien de lignées documentées représentent-ils ?', 'Regroupe les deux premières lignes avant de comparer au total.', 'Les 20 plants sur 30 de la vallée du Nord représentent deux tiers de l’effectif. Ils correspondent à une seule lignée documentée.'],
+      ['Peut-on affirmer que le Nord est la vallée la plus diverse ? Formule une phrase pour les visiteurs.', 'Les proportions de la collection sont-elles celles des populations sauvages ?', '« La majorité des plants exposés vient du Nord, où une seule lignée est représentée. » Les registres ne permettent ni de compter tous les génotypes ni de classer la diversité des trois populations sauvages.'],
+    ],
+  },
+  sources: [{ title: 'Ressources phytogénétiques · FAO', url: 'https://www.fao.org/cgrfa/topics/plant-genetic-resources/fr' }],
+  critique: {
+    part: 3,
+    title: 'Les feuilles permettent-elles de compter les génotypes ?',
+    context: 'Un jardin botanique conserve deux arbres issus de la même lignée clonale. Les gardes du jardin ont mesuré des feuilles exposées au soleil sur le premier arbre et des feuilles situées à l’ombre sur le second. Les largeurs moyennes annoncées sont respectivement de 34 et de 47 mm.',
+    claim: 'Les largeurs sont différentes. Ces deux arbres ont nécessairement des patrimoines génétiques différents.',
+    prompt: 'Quelle autre explication est compatible avec les observations ?',
+    analysis: [
+      'La largeur d’une feuille est un **caractère du phénotype**. Son développement dépend de l’information génétique et des conditions du milieu. Un même génotype peut être associé à plusieurs valeurs d’un caractère selon le contexte. C’est la plasticité phénotypique.',
+      'La différence observée atteint 47 − 34 = 13 mm. Elle compare aussi deux expositions et deux arbres. On ne peut donc pas isoler l’effet de l’exposition ou l’attribuer avec certitude à une différence génétique. Les moyennes seules ne montrent pas non plus la dispersion des largeurs.',
+    ],
+    rewrite: 'Les feuilles mesurées à l’ombre sont en moyenne plus larges de 13 mm dans ce relevé. Cet écart de phénotype est compatible avec une même origine clonale.',
+  },
+  skill: 'Évaluer la diversité représentée dans une collection de végétaux.',
+  parts: [
+    ['Un patrimoine génétique, plusieurs formes',
+      'Les cellules d’une feuille et d’une racine d’une même plante possèdent généralement la même information génétique nucléaire. Leur activité diffère parce qu’elles n’expriment pas les mêmes ensembles de gènes. La spécialisation se traduit dans leur organisation et dans leur fonction.',
+      'À l’échelle de la plante, le **phénotype** dépend du patrimoine génétique et du milieu. Deux arbres d’une même lignée clonale peuvent avoir des hauteurs différentes. Une différence de taille ne suffit donc pas à établir une différence génétique.',
+      { type: 'example', title: 'Une observation à commenter', text: 'Deux pommiers de la même lignée donnent des fruits de tailles différentes. La charge en fruits et les conditions du milieu figurent parmi les explications possibles. Une photographie seule ne permet pas de départager ces hypothèses.' }],
+    ['Conserver une lignée ou documenter une diversité',
+      'Dans un verger patrimonial, plusieurs arbres peuvent représenter une seule lignée. Leur nombre renseigne sur l’effectif conservé. Pour parler de diversité, on examine aussi le nombre de lignées et la manière dont les arbres se répartissent entre elles.',
+      'Un nom local peut changer d’un village à l’autre. Inversement, des arbres différents peuvent être réunis sous un même nom d’usage. Les collections associent donc une notice d’origine et un identifiant à chaque entrée.',
+      'La conservation dans les paysages agricoles et la conservation dans des collections spécialisées répondent à des objectifs complémentaires. La première maintient les plantes dans un contexte où elles interagissent avec leur milieu. La seconde permet de garder et de documenter des ressources identifiées.',
+      { type: 'note', title: 'La limite du tableau', text: 'Même avec un inventaire complet des lignées, la quantité de différences génétiques entre deux lignées reste à documenter.' }],
+  ],
+  activity: {
+    title: 'Deux vergers de vingt pommiers',
+    context: 'Le parc régional recense les pommiers de deux vergers conservatoires. Les lettres désignent quatre lignées clonales distinctes dans ce modèle. Les chiffres sont des nombres d’arbres.',
+    caption: 'Répartition des pommiers par lignée',
+    head: ['Verger', 'A', 'B', 'C', 'D'], rows: [['Colline', '17', '1', '1', '1'], ['Rivière', '5', '5', '5', '5']],
+    questions: [
+      ['Compare les effectifs totaux et le nombre de lignées.', 'Additionne les nombres puis compte les colonnes non nulles.', 'Chaque verger compte 20 arbres et les quatre lignées sont présentes dans chacun. Ces deux seuls indicateurs sont identiques.'],
+      ['Quelle part des arbres représente la lignée A dans chaque verger ?', 'Rapporte l’effectif de A aux vingt arbres du verger.', 'La lignée A représente 17/20 = 85 % à Colline et 5/20 = 25 % à Rivière. Les effectifs sont beaucoup plus équilibrés à Rivière.'],
+      ['À Colline, que changerait la disparition de l’unique arbre D pour le bilan régional ?', 'Distingue le verger et l’ensemble des deux vergers.', 'Colline ne garderait que trois lignées. Les cinq arbres D de Rivière maintiendraient la représentation des quatre lignées à l’échelle régionale dans ce modèle.'],
+    ],
+  },
+  vocabulary: [
+    ['Phénotype', 'Ensemble des caractères observables d’un individu, à une échelle donnée.'],
+    ['Érosion génétique', 'Appauvrissement de la diversité génétique, par exemple lors de la disparition de certaines variantes.'],
+    ['Conservation ex situ', 'Conservation de ressources biologiques en dehors de leur milieu d’origine.'],
+  ],
+  mistake: ['Doubler le nombre d’arbres double la diversité génétique.', 'De nouveaux arbres peuvent appartenir à des lignées déjà représentées.'],
+  takeaway: 'Distingue le nombre d’individus, la variété des lignées et leur répartition dans la collection.',
+  exercise: ['Écrire une réserve', 'Un catalogue affiche 30 noms locaux de pommiers. Peut-on garantir 30 lignées distinctes ?', 'Des noms différents peuvent désigner une même lignée et un même nom peut regrouper des arbres différents. Le nombre de noms est une information documentaire à confronter aux notices.'],
+};

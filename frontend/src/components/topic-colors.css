@@ -1,0 +1,14 @@
+/* Deux encres par thème, sur papier clair et sur papier sombre.
+   Les intitulés et les pictogrammes restent indépendants de la couleur. */
+[data-topic="lagoon"]  { --topic-day: 6 95 86;    --topic-night: 120 225 196; }
+[data-topic="cobalt"]  { --topic-day: 34 79 156;  --topic-night: 154 196 255; }
+[data-topic="orchard"] { --topic-day: 66 101 26;  --topic-night: 189 220 132; }
+[data-topic="berry"]   { --topic-day: 151 45 85;  --topic-night: 252 164 195; }
+[data-topic="iris"]    { --topic-day: 102 59 147; --topic-night: 212 174 255; }
+[data-topic="umber"]   { --topic-day: 129 75 4;   --topic-night: 246 202 133; }
+[data-topic="marine"]  { --topic-day: 3 98 133;   --topic-night: 113 210 244; }
+[data-topic="indigo"]  { --topic-day: 66 66 153;  --topic-night: 182 181 255; }
+[data-topic="rust"]    { --topic-day: 157 60 25;  --topic-night: 255 173 132; }
+
+[data-topic] { --topic: var(--topic-day); }
+.dark [data-topic] { --topic: var(--topic-night); }

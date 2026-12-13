@@ -42,43 +42,25 @@ const updateProfile = async (req, res) => {
     } = req.body;
 
     const nextInterests = parseInterests(interests);
-    const nextAvatarUrl = avatarUrl || avatar?.url;
+    const nextAvatarUrl = avatarUrl ?? avatar?.url;
+    if (nextAvatarUrl !== undefined && (typeof nextAvatarUrl !== 'string' || nextAvatarUrl.length > 4096 ||
+        (nextAvatarUrl && !/^\/avatars\/[a-z-]+\.svg$/.test(nextAvatarUrl) && !/^https:\/\//.test(nextAvatarUrl)))) {
+      return res.status(400).json({ message: 'Choisis une image de profil valide.' });
+    }
 
-    let profile = await Profile.findOne({ user: req.user._id });
-
-    if (!profile) {
-      profile = new Profile({
-        user: req.user._id,
-        displayName: displayName || '',
-        bio: bio || '',
-        specialization: specialization || '',
-        institution: institution || '',
-        level: level || 'autre',
-        interests: nextInterests || [],
-        socialLinks: socialLinks || {},
-        settings: settings || {},
-      });
-    } else {
-      if (displayName !== undefined) profile.displayName = displayName;
-      if (bio !== undefined) profile.bio = bio;
-      if (specialization !== undefined) profile.specialization = specialization;
-      if (institution !== undefined) profile.institution = institution;
-      if (level !== undefined) profile.level = level;
-      if (nextInterests !== undefined) profile.interests = nextInterests;
-
-      if (socialLinks) {
-        profile.socialLinks = {
-          ...profile.socialLinks,
-          ...socialLinks,
-        };
-      }
-
-      if (settings) {
-        profile.settings = {
-          ...profile.settings,
-          ...settings,
-        };
-      }
+    if (typeof bio === 'string' && bio.length > 500) {
+      return res.status(400).json({ message: 'Limite ta présentation à 500 caractères.' });
+    }
+    const profile = await Profile.createDefaultProfile(req.user._id);
+    for (const [field, value] of Object.entries({ displayName, bio, specialization, institution, level })) {
+      if (value !== undefined) profile[field] = value;
+    }
+    if (nextInterests !== undefined) profile.interests = nextInterests;
+    for (const field of ['website', 'linkedin', 'twitter', 'github', 'researchGate']) {
+      if (typeof socialLinks?.[field] === 'string') profile.socialLinks[field] = socialLinks[field].trim();
+    }
+    for (const field of ['privateProfile', 'showEmail', 'emailNotifications']) {
+      if (typeof settings?.[field] === 'boolean') profile.settings[field] = settings[field];
     }
 
     if (nextAvatarUrl !== undefined) {
@@ -92,8 +74,9 @@ const updateProfile = async (req, res) => {
 
     return res.status(200).json(updatedProfile);
   } catch (error) {
-    console.error('Error in updateProfile:', error);
-    return res.status(500).json({ message: error.message || 'Erreur lors de la mise a jour du profil' });
+    if (error.name === 'ValidationError') return res.status(400).json({ message: 'Vérifie les informations du profil.' });
+    console.error('Error in updateProfile:', error.name);
+    return res.status(500).json({ message: 'La mise à jour du profil a échoué.' });
   }
 };
 
@@ -122,6 +105,7 @@ const uploadAvatar = async (req, res) => {
     if (!profile) {
       profile = new Profile({
         user: req.user._id,
+        settings: { privateProfile: true },
         avatar: {
           url: uploadResult.secure_url,
           cloudinaryPublicId: uploadResult.public_id,
@@ -181,15 +165,15 @@ const getProfileByUserId = async (req, res) => {
     const profile = await Profile.findOne({ user: req.params.userId })
       .populate('user', 'username role');
 
-    if (!profile) {
-      return res.status(404).json({ message: 'Profil non trouve' });
+    if (!profile?.user) {
+      return res.status(404).json({ message: 'Profil introuvable' });
     }
 
     if (
       profile.settings.privateProfile &&
       (!req.user || (req.user._id.toString() !== profile.user._id.toString() && !isAdminRole(req.user.role)))
     ) {
-      return res.status(403).json({ message: 'Ce profil est prive' });
+      return res.status(403).json({ message: 'Ce profil est privé' });
     }
 
     return res.status(200).json(profile);
@@ -211,7 +195,7 @@ const followUser = async (req, res) => {
     const userToFollow = await User.findById(req.params.userId);
 
     if (!userToFollow) {
-      return res.status(404).json({ message: 'Utilisateur non trouve' });
+      return res.status(404).json({ message: 'Utilisateur introuvable' });
     }
 
     let myProfile = await Profile.findOne({ user: req.user._id });
@@ -228,6 +212,9 @@ const followUser = async (req, res) => {
       (id) => id.toString() === req.params.userId,
     );
 
+    if (!isFollowing && targetProfile.settings.privateProfile) {
+      return res.status(403).json({ message: 'Ce profil est privé.' });
+    }
     if (isFollowing) {
       myProfile.following = myProfile.following.filter(
         (id) => id.toString() !== req.params.userId,
@@ -264,7 +251,7 @@ const getFollowing = async (req, res) => {
       .populate('following', 'username');
 
     if (!profile) {
-      return res.status(404).json({ message: 'Profil non trouve' });
+      return res.status(404).json({ message: 'Profil introuvable' });
     }
 
     return res.status(200).json(profile.following);
@@ -283,7 +270,7 @@ const getFollowers = async (req, res) => {
       .populate('followers', 'username');
 
     if (!profile) {
-      return res.status(404).json({ message: 'Profil non trouve' });
+      return res.status(404).json({ message: 'Profil introuvable' });
     }
 
     return res.status(200).json(profile.followers);

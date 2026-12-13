@@ -1,20 +1,25 @@
 import { img } from '../media';
 import bioreacteur from '../../../assets/courses/premiere/c1-decouverte-biotechnologies/bioreacteur.webp';
+import bioreacteur720 from '../../../assets/courses/premiere/c1-decouverte-biotechnologies/bioreacteur-720.webp';
 import histoire from '../../../assets/courses/premiere/c1-decouverte-biotechnologies/histoire.webp';
+import histoire720 from '../../../assets/courses/premiere/c1-decouverte-biotechnologies/histoire-720.webp';
 import insuline from '../../../assets/courses/premiere/c1-decouverte-biotechnologies/insuline.webp';
+import insuline720 from '../../../assets/courses/premiere/c1-decouverte-biotechnologies/insuline-720.webp';
 import poissonZebre from '../../../assets/courses/premiere/c1-decouverte-biotechnologies/poisson-zebre.webp';
+import poissonZebre720 from '../../../assets/courses/premiere/c1-decouverte-biotechnologies/poisson-zebre-720.webp';
 import biotechDomains from '../../../assets/courses/premiere/c1/biotech-domains.webp';
+import biotechDomains720 from '../../../assets/courses/premiere/c1/biotech-domains-720.webp';
 import globulesRouges from '../../../assets/courses/premiere/c1/globules-rouges.png';
 import hcbLogo from '../../../assets/courses/premiere/c1/hcb-logo.png';
 import futurolSchema from '../../../assets/courses/premiere/c1/futurol-schema.jpg';
 import videoQr from '../../../assets/courses/premiere/c1/video-qr.png';
 
 const IMG = {
-  bioreacteur: img(bioreacteur, 'Bioréacteur de laboratoire en verre contenant une culture de levures beige et mousseuse, entouré de deux erlenmeyers de culture bouchés au coton et d’une boîte de Petri de colonies ; une main gantée ajuste un tuyau.', 'photo', 1536, 1024),
-  histoire: img(histoire, 'Planche au crayon de six objets alignés : pain et amphore, microscope à une lentille de Leeuwenhoek, ballon à col de cygne de Pasteur, boîte de Petri avec une moisissure, double hélice d’ADN, bioréacteur industriel en acier.', 'pencil', 1400, 933),
-  insuline: img(insuline, 'Schéma de la production d’insuline par génie génétique : cellule humaine et gène de l’insuline, plasmide, bactérie génétiquement modifiée, fermenteur, insuline purifiée.', 'schema', 1400, 933),
-  zebre: img(poissonZebre, 'Planche au crayon d’un poisson zèbre adulte rayé et d’une larve transparente dont on voit l’œil, le cœur, la réserve vitelline et les muscles.', 'pencil', 1400, 933),
-  domaines: img(biotechDomains, 'Schéma des cinq domaines des biotechnologies autour de la définition : rouges (santé), jaunes (environnement), vertes (agriculture et alimentation), blanches (industrie), bleues (milieu marin).', 'schema', 2500, 1487),
+  bioreacteur: img(bioreacteur, 'Bioréacteur de laboratoire en verre contenant une culture de levures beige et mousseuse, entouré de deux erlenmeyers de culture bouchés au coton et d’une boîte de Petri de colonies ; une main gantée ajuste un tuyau.', 'photo', 1536, 1024, bioreacteur720),
+  histoire: img(histoire, 'Planche au crayon de six objets alignés : pain et amphore, microscope à une lentille de Leeuwenhoek, ballon à col de cygne de Pasteur, boîte de Petri avec une moisissure, double hélice d’ADN, bioréacteur industriel en acier.', 'pencil', 1400, 933, histoire720),
+  insuline: img(insuline, 'Schéma de la production d’insuline par génie génétique : cellule humaine et gène de l’insuline, plasmide, bactérie génétiquement modifiée, fermenteur, insuline purifiée.', 'schema', 1400, 933, insuline720),
+  zebre: img(poissonZebre, 'Planche au crayon d’un poisson zèbre adulte rayé et d’une larve transparente dont on voit l’œil, le cœur, la réserve vitelline et les muscles.', 'pencil', 1400, 933, poissonZebre720),
+  domaines: img(biotechDomains, 'Schéma des cinq domaines des biotechnologies autour de la définition : rouges (santé), jaunes (environnement), vertes (agriculture et alimentation), blanches (industrie), bleues (milieu marin).', 'schema', 2500, 1487, biotechDomains720),
   globules: img(globulesRouges, 'Schéma de la fabrication de globules rouges in vitro : prélèvement de cellules souches dans l’os, culture en boîte de Petri avec facteurs de croissance, injection à la souris, puis essai chez un donneur bénévole.', 'schema', 1355, 738),
   hcb: img(hcbLogo, 'Logo du Haut Conseil des biotechnologies.', 'schema', 526, 266),
   futurol: img(futurolSchema, 'Schéma du procédé Futurol : paille prétraitée, hydrolyse enzymatique par des cellulases produites par un champignon, sucres, fermentation par des levures, distillation, éthanol utilisé comme carburant.', 'schema', 751, 489),
@@ -230,6 +235,18 @@ const lesson = {
           { type: 'example', title: 'une dérive condamnée', text: 'En 2018, un chercheur chinois annonce la naissance de jumelles dont il a modifié l’ADN à l’état d’embryon avec l’outil CRISPR-Cas9. La communauté scientifique internationale condamne cette expérience : risques inconnus pour les enfants, modifications transmissibles à leur descendance, absence de besoin médical réel. Le chercheur est condamné à trois ans de prison.' },
           { type: 'note', title: 'La règle des 3R', text: 'L’utilisation d’animaux pour la recherche est encadrée en Europe (directive 2010/63/UE) par la règle des **3R** : **Remplacer** les animaux quand c’est possible (cultures de cellules, modèles informatiques), **Réduire** leur nombre, **Raffiner** les méthodes pour limiter leur souffrance.' },
           {
+            type: 'critique',
+            title: 'Une enquête peut-elle décider à notre place ?',
+            context: 'Pour un projet de biotechnologie, 21 des 30 élèves interrogés approuvent la commercialisation d’un produit. Le dossier ne décrit ni ses effets ni sa fabrication.',
+            claim: 'On a prouvé que le produit est bon pour l’environnement, puisque 70 % sont pour.',
+            prompt: 'Qu’a réellement mesuré la classe et quelle question reste ouverte ?',
+            analysis: [
+              'Le calcul est juste. La grandeur mesurée est une **proportion d’avis favorables** dans un groupe précis. Même un sondage beaucoup plus large ne mesurerait pas l’impact écologique du produit.',
+              'Il faut séparer la question de l’acceptation, celle des effets observables et celle du choix collectif. Une comparaison des impacts aurait besoin d’indicateurs et d’un produit de référence.',
+            ],
+            rewrite: 'Dans notre classe, 21 élèves sur 30 se disent favorables au produit. Cette enquête renseigne sur leur opinion. L’effet sur l’environnement reste à évaluer.',
+          },
+          {
             type: 'retenir',
             items: [
               'Une application biotechnologique s’évalue selon son **utilité**, ses **risques** et ses **conséquences** sanitaires, environnementales, économiques et éthiques.',
@@ -326,10 +343,12 @@ const lesson = {
           },
           {
             text: 'Explique en quoi les biotechnologies permettent de répondre à ces questions.',
+            hint: 'Pour chacun des deux besoins, nomme la ressource vivante employée puis le service qu’elle rend.',
             answer: 'Les biotechnologies utilisent des organismes vivants, des cellules ou leurs molécules comme des « outils » ou des « usines » : on les cultive dans des conditions maîtrisées pour qu’ils fabriquent la substance utile ou réalisent la transformation voulue, en grande quantité.',
           },
           {
             text: 'Cite trois exemples de substances ou de produits obtenus grâce aux biotechnologies.',
+            hint: 'Varie les domaines. Cherche un exemple dans un réfrigérateur, un autre dans une pharmacie et un dernier dans une buanderie.',
             answer: 'Exemples possibles : l’insuline, des vaccins, des antibiotiques (pénicilline), des enzymes pour les lessives, du bioéthanol, des aliments fermentés (pain, yaourt, fromage, bière).',
           },
           {
@@ -342,6 +361,7 @@ const lesson = {
           },
           {
             text: 'Cite plusieurs produits obtenus depuis longtemps grâce aux biotechnologies.',
+            hint: 'Ouvre mentalement un livre de recettes ancien. Quels aliments ont une texture ou un goût qui a changé au cours de leur fabrication ?',
             answer: 'Le pain, le vin, la bière, le fromage, le yaourt, le vinaigre, la choucroute : tous sont obtenus par fermentation.',
           },
         ],
@@ -378,6 +398,7 @@ const lesson = {
           },
           {
             text: 'À l’aide des réponses précédentes, propose ta propre définition des biotechnologies.',
+            hint: 'Ta définition doit relier trois éléments, une ressource d’origine biologique, une transformation et un usage.',
             answer: 'Les biotechnologies sont l’ensemble des techniques qui utilisent des êtres vivants, des cellules, des molécules du vivant ou les propriétés du vivant pour produire des biens ou des services utiles à l’être humain (santé, alimentation, industrie, environnement).',
           },
         ],
@@ -428,6 +449,7 @@ const lesson = {
         questions: [
           {
             text: 'Associe chaque discipline du document 3 à sa définition, puis explique en une phrase pourquoi les biotechnologies mobilisent plusieurs sciences à la fois.',
+            hint: 'Repère les racines des noms des disciplines. Le globule rouge peut être décrit à plusieurs échelles, de la molécule à l’organisme.',
             answer: [
               'A-3 (biologie : science des êtres vivants) ; B-5 (génétique : hérédité) ; C-1 (microbiologie : micro-organismes) ; D-6 (biochimie : molécules du vivant) ; E-4 (biologie moléculaire : ADN, ARN) ; F-2 (bio-informatique : données biologiques).',
               'Une application biotechnologique demande à la fois de connaître l’organisme utilisé, ses gènes, ses molécules, de le cultiver et de traiter les données : aucune discipline ne suffit seule.',
@@ -440,6 +462,7 @@ const lesson = {
           },
           {
             text: 'Cite les avantages majeurs de l’utilisation de globules rouges fabriqués in vitro.',
+            hint: 'Quels obstacles un service de transfusion peut-il rencontrer pour réunir suffisamment de dons compatibles ?',
             answer: 'Des réserves de sang plus importantes, moins dépendantes des dons ; une réduction possible des complications et des infections transmises par les transfusions classiques ; à terme, du sang disponible pour des patients aux groupes sanguins rares.',
           },
           {
@@ -449,6 +472,7 @@ const lesson = {
           },
           {
             text: 'À l’aide du cours, corrige le document 5 en reliant chaque couleur à son domaine, puis donne au moins un exemple d’application pour chacune. Dans quel domaine places-tu les globules rouges in vitro ?',
+            hint: 'Classe les applications selon leur finalité. Produire pour soigner et produire pour se nourrir correspondent à deux usages différents.',
             answer: [
               'Rouge : santé (insuline, vaccins, globules rouges in vitro). Bleue : milieu marin (molécules d’organismes marins, aquaculture). Verte : agriculture et agroalimentaire (biopesticides, yaourt, pain). Jaune : environnement (épuration des eaux, dépollution des sols). Blanche : industrie (bioéthanol, enzymes de lessive).',
               'Les globules rouges in vitro appartiennent aux biotechnologies **rouges**, car ils répondent à un besoin de santé.',
@@ -497,6 +521,7 @@ const lesson = {
           },
           {
             text: 'Pourquoi la France a-t-elle confié l’évaluation des biotechnologies à des instances associant des scientifiques et des représentants de la société ?',
+            hint: 'Distingue ce qu’une expertise permet de mesurer et les choix collectifs qui restent à discuter.',
             answer: 'Les biotechnologies posent à la fois des questions scientifiques (risques pour la santé et l’environnement, qu’il faut évaluer avec rigueur) et des questions de société (choix économiques, valeurs éthiques) qui ne relèvent pas seulement des scientifiques. Associer les deux permet aux pouvoirs publics de décider de façon éclairée, en tenant compte des connaissances et des attentes de la population.',
           },
           {
@@ -555,6 +580,7 @@ const lesson = {
           },
           {
             text: 'Identifie, pour chaque entreprise, l’organisme utilisé ou la propriété du vivant mobilisée, ainsi que le bénéfice pour l’être humain.',
+            hint: 'Pour chaque entreprise, complète la phrase « Elle tire parti de … afin de … ».',
             answer: [
               'DEINOVE : bactéries déinocoques ; propriété : capacité à produire des molécules actives contre d’autres micro-organismes ; bénéfice : de nouveaux médicaments contre les infections résistantes.',
               'WatchFrog : têtards de xénope et larves de poisson transgéniques ; propriété : fluorescence qui révèle une perturbation hormonale ; bénéfice : détecter rapidement et à moindre coût la pollution de l’eau.',
@@ -563,10 +589,12 @@ const lesson = {
           },
           {
             text: 'Déduis le domaine des biotechnologies et la couleur associée pour chaque document. Justifie.',
+            hint: 'Pars du bénéficiaire et de l’usage final plutôt que du nom de l’entreprise.',
             answer: 'DEINOVE : biotechnologie **rouge** (santé), car le but est de produire des médicaments. WatchFrog : biotechnologie **jaune** (environnement), car le but est de surveiller la pollution de l’eau. Futurol : biotechnologie **blanche** (industrie), car il s’agit d’un procédé industriel de production d’énergie et de matières premières.',
           },
           {
             text: 'Futurol produit du bioéthanol de « deuxième génération ». En t’aidant du document 10, explique l’intérêt de cette deuxième génération par rapport à un bioéthanol fabriqué à partir de betterave ou de blé.',
+            hint: 'Compare la partie du végétal valorisée dans les deux cas et les autres usages possibles de cette matière.',
             answer: 'Le bioéthanol de première génération est fabriqué à partir de plantes alimentaires (sucre de betterave, amidon de blé ou de maïs) : il entre en concurrence avec l’alimentation pour les terres agricoles. Celui de deuxième génération valorise des résidus non alimentaires (paille, bois), ce qui évite cette concurrence et valorise des déchets agricoles et forestiers.',
           },
         ],
@@ -620,15 +648,15 @@ const lesson = {
       { wrong: 'Conclure une expérience sans témoin.', right: 'Sans témoin, on ne peut pas affirmer que l’effet observé est dû au facteur étudié.' },
     ],
     quiz: [
-      { question: 'Quelle proposition définit le mieux les biotechnologies ?', choices: ['L’étude des maladies humaines', 'L’utilisation du vivant ou de ses propriétés pour produire des biens ou des services utiles', 'La fabrication de médicaments par synthèse chimique', 'La modification génétique des plantes uniquement'], answer: 1, explanation: 'Les biotechnologies utilisent des organismes, des cellules, des molécules du vivant ou leurs propriétés, dans tous les domaines.' },
-      { question: 'Laquelle de ces fabrications est une biotechnologie traditionnelle ?', choices: ['La production d’insuline par des bactéries', 'Le séquençage d’un génome', 'La fabrication du pain grâce aux levures', 'L’outil CRISPR-Cas9'], answer: 2, explanation: 'La fermentation de la pâte à pain par les levures est pratiquée depuis des millénaires.' },
-      { question: 'Louis Pasteur a montré que :', choices: ['Les fermentations sont dues à des micro-organismes vivants', 'L’ADN a une structure en double hélice', 'La pénicilline tue les bactéries', 'Les caractères héréditaires sont portés par les gènes'], answer: 0, explanation: 'Entre 1857 et 1860, Pasteur montre que chaque fermentation est réalisée par un micro-organisme précis.' },
-      { question: 'En 1953, Watson et Crick proposent :', choices: ['Le premier vaccin', 'Le mot « biotechnologie »', 'Le premier OGM', 'La structure en double hélice de l’ADN'], answer: 3, explanation: 'La compréhension de la structure de l’ADN a ouvert la voie au génie génétique.' },
-      { question: 'La couleur jaune correspond aux biotechnologies :', choices: ['De la santé', 'De l’environnement', 'De l’industrie', 'Du milieu marin'], answer: 1, explanation: 'En STL, jaune = protection de l’environnement (épuration, dépollution, détection des pollutions).' },
-      { question: 'La production de bioéthanol à partir de paille relève des biotechnologies :', choices: ['Blanches', 'Rouges', 'Bleues', 'Jaunes'], answer: 0, explanation: 'C’est un procédé industriel de production d’énergie et de matières premières : biotechnologie blanche.' },
-      { question: 'La discipline qui utilise l’informatique pour analyser des séquences d’ADN est :', choices: ['La microbiologie', 'La biochimie', 'La bio-informatique', 'La génétique'], answer: 2, explanation: 'La bio-informatique traite, stocke et compare les données biologiques.' },
-      { question: 'Dans une expérience, le témoin sert à :', choices: ['Répéter l’expérience', 'Servir de référence pour conclure que l’effet est dû au facteur étudié', 'Augmenter la quantité de produit', 'Remplacer l’hypothèse'], answer: 1, explanation: 'Le témoin est réalisé dans les mêmes conditions, sans le facteur testé : la comparaison permet de conclure.' },
-      { question: 'Quelle affirmation est un point de vue argumenté ?', choices: ['« Les OGM, c’est forcément dangereux. »', '« J’ai entendu dire que ce vaccin ne marche pas. »', '« La nature, il ne faut pas y toucher. »', '« Ce maïs réduit l’usage d’insecticides mais peut favoriser des insectes résistants : il faut surveiller les cultures. »'], answer: 3, explanation: 'Elle s’appuie sur des faits vérifiables et nuance sa conclusion.' },
+      { question: 'Quelle proposition définit le mieux les biotechnologies ?', choices: ['Décrire le vivant et classer les espèces selon leurs caractères', 'Mettre à profit le vivant pour produire des biens ou des services', 'Étudier les effets des médicaments sur le corps humain', 'Observer les changements des espèces au cours du temps'], answer: 1, explanation: 'Le mot technologie indique ici une finalité concrète. Une propriété du vivant sert à obtenir un produit ou à rendre un service.', hints: ['Classer les espèces relève de la systématique. Quel usage concret fait-on ici du vivant ?', '', 'Tu as reconnu une question de pharmacologie. Les applications possibles dépassent le domaine de la santé.', 'L’évolution explique les changements du vivant au fil des générations. Cherche ici le but de son utilisation.'], studyPart: 1, questionType: 'notions' },
+      { question: 'Quel exemple de biotechnologie traditionnelle précède le développement de la biologie moléculaire ?', choices: ['La production d’insuline par des bactéries', 'Le séquençage d’un génome', 'La fabrication du pain grâce aux levures', 'L’outil CRISPR-Cas9'], answer: 2, explanation: 'La fermentation de la pâte à pain par les levures est pratiquée depuis des millénaires.', hints: ['Cet exemple mobilise le génie génétique, beaucoup plus récent que les premiers pains.', 'Lire la séquence d’un génome repose sur des technologies modernes.', '', 'Cet outil de modification de l’ADN appartient aux biotechnologies modernes.'], studyPart: 2, questionType: 'notions' },
+      { question: 'Quel résultat les travaux de Pasteur au XIXᵉ siècle ont-ils permis d’établir ?', choices: ['Des micro-organismes interviennent dans les fermentations.', 'L’ADN a une structure en double hélice.', 'La pénicilline inhibe certaines bactéries.', 'Les caractères héréditaires sont portés par les gènes.'], answer: 0, explanation: 'Les travaux de Pasteur sur les fermentations ont établi le rôle d’organismes vivants dans ces transformations.', hints: ['', 'Le modèle de la double hélice date du XXᵉ siècle, après les travaux de Pasteur.', 'Tu penses aux observations de Fleming sur la pénicilline.', 'La transmission des caractères relève des travaux fondateurs de la génétique.'], studyPart: 2, questionType: 'notions' },
+      { question: 'Quelle proposition Watson et Crick publient-ils en 1953 ?', choices: ['Le premier vaccin', 'Le mot « biotechnologie »', 'Le premier OGM', 'La structure en double hélice de l’ADN'], answer: 3, explanation: 'Le modèle de l’ADN à deux brins enroulés en hélice s’appuie notamment sur les travaux de Rosalind Franklin et de ses collègues.', hints: ['La vaccination est déjà pratiquée au XIXᵉ siècle.', 'Il s’agit ici d’un modèle moléculaire. La création du terme est antérieure à 1953.', 'La modification génétique d’organismes viendra plus tard. Il était d’abord question de comprendre la structure d’une molécule.', ''], studyPart: 2, questionType: 'notions' },
+      { question: 'Dans le code couleur retenu pour ces cours de STL, à quel domaine correspond le jaune ?', choices: ['La santé', 'L’environnement', 'L’industrie', 'Le milieu marin'], answer: 1, explanation: 'Dans la convention de ce cours, le jaune renvoie à la protection de l’environnement. D’autres documents emploient des codes différents. Vérifie leur légende.', hints: ['Dans la légende du cours, les applications de santé sont en rouge.', '', 'Le blanc est associé aux procédés industriels dans cette classification.', 'Le bleu fait référence aux ressources marines.'], studyPart: 4, questionType: 'notions' },
+      { question: 'On classe les biotechnologies selon le but principal de l’application. Quelle couleur du cours correspond à la production industrielle de bioéthanol à partir de paille ?', choices: ['Le blanc', 'Le rouge', 'Le bleu', 'Le jaune'], answer: 0, explanation: 'Ici, la finalité principale est la production industrielle de carburant. C’est une application des biotechnologies blanches.', hints: ['', 'Le rouge désigne une application de santé. Quel est ici le produit recherché ?', 'La paille est une ressource terrestre. Le bleu renvoie au milieu marin.', 'La valorisation de déchets peut présenter un intérêt environnemental. Le classement demandé porte sur la production de carburant.'], studyPart: 4, questionType: 'notions' },
+      { question: 'Quel nom désigne précisément le traitement informatique de données biologiques, comme la comparaison de séquences d’ADN ?', choices: ['La microbiologie', 'La biochimie', 'La bio-informatique', 'La génétique'], answer: 2, explanation: 'La bio-informatique traite, stocke et compare les données biologiques.', hints: ['La microbiologie étudie les micro-organismes. Les séquences considérées pourraient aussi venir de plantes.', 'La biochimie s’intéresse aux molécules du vivant et à leurs transformations. Repère ici le rôle de l’informatique.', '', 'La génétique étudie notamment la transmission des caractères. La question porte sur le traitement informatique des données.'], studyPart: 3, questionType: 'notions' },
+      { question: 'À quoi sert un témoin dans une comparaison expérimentale ?', choices: ['Écarter à lui seul toute fluctuation aléatoire', 'Fournir une référence pour interpréter un écart', 'Remplacer la mesure de la grandeur étudiée', 'Confirmer nécessairement l’hypothèse de départ'], answer: 1, explanation: 'La comparaison aide à isoler l’effet du facteur étudié. Si la différence attendue n’apparaît pas, il faut aussi envisager que l’hypothèse soit fausse.', hints: ['Un témoin peut lui aussi fluctuer. Son rôle tient à la comparaison qu’il permet.', '', 'Sans valeur pour la situation étudiée, à quoi comparerais-tu le témoin ?', 'Une comparaison peut aussi conduire à rejeter l’hypothèse.'], studyPart: 6, questionType: 'demarche' },
+      { question: 'Une étude fictive sur des emballages annonce 20 % de déchets en moins, sans donnée sur leur fabrication. Quelle conclusion distingue le résultat de ce qui reste à vérifier ?', choices: ['« On connaît donc déjà l’effet de cette solution sur tout son cycle de vie. »', '« Cette valeur suffit à prédire les déchets évités dans toutes les villes. »', '« Sans connaître la fabrication, on doit écarter toutes les mesures de déchets. »', '« La quantité de déchets baisse dans l’étude. Le bilan de fabrication reste à établir. »'], answer: 3, explanation: 'Le pourcentage concerne les déchets suivis. Pour juger de l’ensemble du cycle de vie, il faudrait aussi des informations sur la fabrication.', hints: ['Le cycle de vie inclut notamment la fabrication, dont l’étude ne donne aucun résultat.', 'Rien ne dit que les conditions de l’étude sont réunies dans toutes les villes.', 'Une information manquante sur la fabrication limite la conclusion. La mesure des déchets reste exploitable.', ''], studyPart: 5, questionType: 'donnees' },
     ],
     exercises: [
       {

@@ -1,0 +1,14 @@
+.invite-dialog {
+  width: min(94vw, 37rem);
+  max-width: 100%; max-height: 92dvh; margin: auto;
+  border-radius: 1rem; padding: 0; overflow-wrap: anywhere;
+  color: rgb(var(--ink-900)); background: rgb(var(--card)); overscroll-behavior: contain;
+}
+/* Sur le vidéoprojecteur, garder tous les pseudos et résultats hors de vue. */
+.invite-dialog::backdrop { background: rgb(var(--paper)); }
+.invite-dialog button:disabled { opacity: .65; }
+.invitation-card { margin-top: 1rem; text-align: center; padding-top: 1rem; border-top: 1px solid rgb(var(--paper-300)); }
+.invitation-code { color: rgb(var(--biogy-800)); font-weight: 600; font-family: var(--font-mono, monospace); font-size: clamp(1.6rem, 7.5vw, 2.95rem); letter-spacing: .04em; line-height: 1.25; }
+.invitation-qr { display: block; width: min(15rem, 60vw); height: auto; margin: .8rem auto 0; }
+.invitation-card input { flex-basis: 12rem; }
+.invitation-card input + button { flex-grow: 1; }

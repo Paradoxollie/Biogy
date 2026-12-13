@@ -1,12 +1,18 @@
 const Parser = require('rss-parser');
-const parser = new Parser({ customFields: { item: [['content:encoded', 'contentEncoded']] } });
-const parseFeed = async (url) => {
+const parser = new Parser({ customFields: { item: [['content:encoded', 'contentEncoded'], ['media:content', 'media'], ['media:thumbnail', 'thumbnail']] } });
+const feedCache = new Map();
+const parseFeed = async (url, refresh = false) => {
+  const cached = feedCache.get(url);
+  if (!refresh && cached && cached.until > Date.now()) return cached.feed;
   const response = await fetch(url, {
     signal: AbortSignal.timeout(3500),
     headers: { 'User-Agent': 'Biogy/1.0 (+https://biogy.netlify.app)', Accept: 'application/rss+xml, application/atom+xml, application/xml, text/xml' },
   });
   if (!response.ok) throw new Error(`RSS HTTP ${response.status}`);
-  return parser.parseString(await response.text());
+  const { items } = await parser.parseString(await response.text());
+  const feed = { items: items.slice(0, 20) };
+  feedCache.set(url, { feed, until: Date.now() + 300000 });
+  return feed;
 };
 
 // Mots-clés généraux de biotechnologie pour filtrer les articles
@@ -98,7 +104,7 @@ const SOURCES_BIOTECH = [
 
 const COLORS = Object.keys(FALLBACK_ARTICLES);
 const safeUrl = (value) => {
-  try { const url = new URL(value); return ['http:', 'https:'].includes(url.protocol) ? url.href : null; }
+  try { const url = new URL(value); return !url.username && !url.password && ['http:', 'https:'].includes(url.protocol) ? url.href : null; }
   catch { return null; }
 };
 const publicationDate = (item) => {
@@ -127,17 +133,48 @@ const isBiotech = (article) => {
     return false;
   });
 };
+// Un même flux peut couvrir plusieurs rubriques. En cas d’ambiguïté,
+// conserver la rubrique de la source plutôt que deviner le sujet du titre.
+const themes = [
+  ['red', /\b(covid|leucemie|cancers?|sante|vaccins?|vaccination|medicaments?|medecine|maladies?|patients?|alzheimer|diabete|hopitaux|hopital|syndrome)\b/],
+  ['blue', /\b(oceans?|marines?|marins?|plancton|abysses|coraux|recifs?|aquacultures?|peche)\b/],
+  ['green', /\b(agricultures?|agricoles?|agriculteurs?|elevages?|agronomie|agroecologie|semences?|cultures? vegetales?)\b/],
+  ['white', /\b(industriels?|industrielles?|usines?|biocarburants?|biomateriaux|bioproduction|chaufferies?)\b/],
+  ['yellow', /\b(climat|biodiversite|environnement|polluants?|pollution|rechauffement|depollution|recyclage|dechets?)\b/],
+];
+const classify = (title, category) => {
+  const text = normalizedWords(title).join(' ');
+  const matches = themes.filter(([, expression]) => expression.test(text));
+  return matches.length === 1 ? matches[0][0] : category;
+};
+const mediaUrl = item => {
+  const markup = String(item.contentEncoded || item.description || item.content || '');
+  const candidates = [
+    !item.enclosure?.type || String(item.enclosure.type).startsWith('image/') ? item.enclosure?.url : null,
+    item.media?.$?.medium !== 'video' && item.media?.$?.url,
+    item.thumbnail?.$?.url,
+    markup.match(/<img\b[^>]*?\ssrc=["']([^"']+)["']/i)?.[1]?.replaceAll('&amp;', '&'),
+  ];
+  return candidates.map(safeUrl).find(url => url?.startsWith('https:') && !/\.(?:mp3|mp4|mov|webm|pdf)(?:\?|$)/i.test(url)) || null;
+};
 const normalizeArticle = (item, source) => ({
   title: String(item.title || '').trim(),
   link: safeUrl(item.link),
   pubDate: publicationDate(item),
   description: describe(item),
-  imageUrl: safeUrl(item.enclosure?.url || String(item.contentEncoded || item.description || item.content || '').match(/<img[^>]+src=["']([^"']+)["']/i)?.[1]),
+  imageUrl: mediaUrl(item),
   source: source.source,
-  biotechColor: source.color,
+  biotechColor: classify(item.title, source.color),
   langue: source.langue,
   fallback: false,
 });
+
+const relevantForClass = article => {
+  if (!isBiotech(article)) return false;
+  if (article.source !== 'Biotech Finances') return true;
+  const summary = normalizedWords(article.title + ' ' + article.description).join(' ');
+  return Boolean(article.description) && !/essentiel de la semaine|levees? de fonds|mega levees?|investissements? financiers?/.test(summary);
+};
 
 // Bound every feed independently: one stalled source must not discard the others.
 const fetchWithin = async (parseFeed, url, timeoutMs) => {
@@ -171,15 +208,16 @@ const createHandler = ({ parseFeed: fetchFeed = parseFeed, feedTimeoutMs = 4000,
   const max = Number.isFinite(requestedMax) ? Math.max(1, Math.min(requestedMax, 30)) : 20;
   const biotechOnly = params.biotechOnly !== 'false';
   const colors = color === 'all' ? COLORS : [color];
-  const sources = colors.flatMap(key => SOURCES_BIOTECH.filter(source => source.color === key)
-    .sort((a, b) => a.priorité - b.priorité).slice(0, color === 'all' ? 3 : 6));
+  const sources = COLORS.flatMap(key => SOURCES_BIOTECH.filter(source => source.color === key)
+    .sort((a, b) => a.priorité - b.priorité).slice(0, key === color ? 6 : 3));
   const results = await Promise.all(sources.map(async source => ({
-    source, ...await fetchWithin(fetchFeed, source.url, feedTimeoutMs),
+    source, ...await fetchWithin(url => fetchFeed(url, params.refresh === 'true'), source.url, feedTimeoutMs),
   })));
   const seen = new Set();
   const articles = results.flatMap(({ source, items }) => items.slice(0, 20)
     .map(item => normalizeArticle(item, source))
-    .filter(article => article.title && article.link && (!biotechOnly || isBiotech(article)))
+    .filter(article => article.title && article.link && colors.includes(article.biotechColor) &&
+      (!biotechOnly || relevantForClass(article)))
     .slice(0, 5))
     .filter(article => { if (seen.has(article.link)) return false; seen.add(article.link); return true; });
 

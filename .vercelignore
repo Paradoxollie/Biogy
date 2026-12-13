@@ -1,5 +1,8 @@
-# Ignore backend files
-backend/
+# Le site importe seulement les règles et barèmes communs aux exercices.
+backend/*
+!backend/learning/
+!backend/learning/**
+output/
 
 # Ignore Netlify files
 netlify/

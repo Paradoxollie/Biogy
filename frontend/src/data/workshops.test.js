@@ -42,3 +42,21 @@ describe('laboratory workshops', () => {
     expect(isCorrectWorkshopAnswer(point, '4|24')).toBe(true);
   });
 });
+
+it('reconstitue le bilan sur un autre appareil et écarte les essais locaux périmés', async () => {
+  const { workshopAttempt } = await import('./workshopAttempt');
+  const course = workshops.find(item => item.id === 'barre-echelle');
+  const id = 'remote-workshop';
+  const restore = (saved, state) => workshopAttempt(course, saved, state, () => 'new');
+  const partial = { id, entries: [{ value: '9999', status: 'reviewed' }] };
+  const last = { history: [{ id }], missed: [0] };
+  expect(restore(null, { pending: { id, count: 1, answers: [null] } })).toMatchObject({ index: 1, id });
+  const second = restore(partial, last);
+  expect(second.index).toBe(course.questions.length);
+  expect(second.entries[0]).toEqual(partial.entries[0]);
+  expect(second.entries[1].status).toBe('correct');
+  expect(restore(null, last).entries[0]).toEqual({ value: '', status: 'reviewed' });
+  expect(restore({ ...partial, id: 'old' }, last).entries[0].value).toBe('');
+  expect(restore({ id: 'new', after: id }, last)).toMatchObject({ id: 'new', index: 0 });
+  expect(restore(null, undefined)).toMatchObject({ id: 'new', index: 0 });
+});

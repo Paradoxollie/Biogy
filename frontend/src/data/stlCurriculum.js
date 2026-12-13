@@ -277,6 +277,13 @@ const COURSE_LEVELS = [
                 summary:
                   'Vocabulaire de la volumétrie, réaction support du dosage, équivalence et calcul de concentration.',
               },
+              {
+                id: 'c8b-spectrophotometrie',
+                code: 'C8b',
+                title: 'Spectrophotométrie et absorbance',
+                summary:
+                  'Transmission de la lumière, loi de Beer-Lambert, spectre, courbe d’étalonnage et interpolation.',
+              },
             ],
           },
         ],
@@ -584,23 +591,20 @@ const LEGACY_SELECTIONS = {
   },
 };
 
-export const resolveCourseSelection = (levelId, chapterId, lessonId) => {
-  const alias = LEGACY_SELECTIONS[levelId]?.[chapterId];
-
-  if (!alias) {
-    return {
-      levelId,
-      chapterId,
-      lessonId: lessonId || null,
-      redirected: false,
-    };
-  }
+export const resolveCourseSelection = (levelId, chapterId, lessonId, { search = '', hash = '' } = {}) => {
+  const aliases = Object.hasOwn(LEGACY_SELECTIONS, levelId) ? LEGACY_SELECTIONS[levelId] : {};
+  const alias = Object.hasOwn(aliases, chapterId) ? aliases[chapterId] : null;
+  const chapter = alias?.chapterId || chapterId;
+  // Avant C8b, un lien vers un onglet ou un passage du module 8 ouvrait la volumétrie.
+  const volume = levelId === 'premiere' && chapter === 'module-8-concentration' && !lessonId
+    && (hash || new URLSearchParams(search).has('onglet'));
+  const lesson = alias?.lessonId || lessonId || (volume ? 'c8-dosage-volumetrique' : null);
 
   return {
     levelId,
-    chapterId: alias.chapterId,
-    lessonId: alias.lessonId || lessonId || null,
-    redirected: alias.chapterId !== chapterId || Boolean(alias.lessonId && alias.lessonId !== lessonId),
+    chapterId: chapter,
+    lessonId: lesson,
+    redirected: chapter !== chapterId || lesson !== (lessonId || null),
   };
 };
 

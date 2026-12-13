@@ -1,0 +1,70 @@
+export default {
+  inquiry: {
+    part: 4,
+    paragraphs: [
+      'La **fraction massique** d’un constituant est sa masse divisée par la masse totale du mélange. Si les deux masses sont dans la même unité, le quotient est sans dimension. On peut le donner en pourcentage. Une teneur de 4 % en masse signifie 4 g du constituant pour 100 g du mélange.',
+      'Une **concentration en masse** se rapporte au volume du mélange. Pour relier les deux écritures, il faut la masse volumique du mélange. La concentration en masse est égale à la fraction massique multipliée par la masse volumique, avec des unités cohérentes. Le pourcentage doit d’abord être écrit sous forme décimale.',
+    ],
+    example: ['Une ligne du tableau nutritionnel', 'Un dessert affiche 6 g de sucres pour 100 g. Sa fraction massique en sucres est de 0,06. Un pot de 125 g en contient 7,5 g. Il manque le volume ou la masse volumique pour annoncer la masse de sucres dans 100 mL.'],
+    references: [
+      { title: 'Fraction massique · IUPAC (en anglais)', url: 'https://goldbook.iupac.org/terms/view/M03722' },
+      { title: 'Préfixes des unités · BIPM', url: 'https://www.bipm.org/fr/measurement-units/si-prefixes/' },
+    ],
+    title: 'Deux briques de jus, deux façons d’afficher les sucres',
+    context: 'Une infographie doit présenter les deux boissons pour une portion de 200 mL. Les teneurs indiquées sont arrondies. On traite les données comme exactes pour la comparaison demandée.',
+    caption: 'Extraits des étiquettes',
+    head: ['Jus', 'Teneur en sucres', 'Masse de 100 mL de boisson'],
+    rows: [
+      ['A', '8,0 g pour 100 g', '105 g'],
+      ['B', '8,2 g pour 100 mL', 'Non indiquée'],
+    ],
+    questions: [
+      ['Explique pourquoi classer les boissons en comparant directement 8,0 et 8,2 serait prématuré.', 'Relève les deux grandeurs auxquelles sont rapportées les masses de sucres.', 'Pour A, la teneur est rapportée à une masse de boisson. Pour B, elle est rapportée à un volume. La même portion ne correspond pas nécessairement à 100 g et à 100 mL.'],
+      ['Calcule la masse de sucres annoncée dans 200 mL de chaque jus.', 'Pour A, calcule d’abord la masse de 200 mL de boisson.', 'Pour A, 200 mL ont une masse de 210 g, soit 0,080 × 210 = 16,8 g de sucres. Pour B, 2 × 8,2 = 16,4 g de sucres.'],
+      ['Peut-on aussi donner les deux fractions massiques ? Précise la donnée qui manque éventuellement.', 'Pour 100 mL de B, connaît-on la masse totale de la boisson ?', 'Pour A, la fraction massique vaut 0,080, soit 8,0 %. Pour B, il manque la masse de 100 mL de boisson ou la masse volumique pour conclure.'],
+    ],
+  },
+  critique: {
+    part: 3,
+    title: 'L’affichage a-t-il amélioré la mesure ?',
+    context: 'Une archive de mesures donne la capacité d’un petit contenant en verre. L’enregistrement original indique 2,50 mL. À l’importation, une colonne intitulée « volume en µL » affiche 2 500. Un logiciel propose de l’afficher avec deux décimales.',
+    claim: 'La valeur 2 500,00 µL est plus précise que le résultat de départ puisque deux décimales ont été ajoutées.',
+    prompt: 'Quelles informations faut-il préserver lors du changement d’unité ?',
+    analysis: [
+      '**Retrouve la grandeur.** Le millilitre vaut un millième de litre et le microlitre un millionième de litre. Un volume exprimé en microlitres comporte donc une valeur numérique mille fois plus grande que le même volume exprimé en millilitres.',
+      'Les décimales ajoutées changent la présentation du fichier. Elles n’apportent aucune information sur la mesure initiale. La notation scientifique **2,50 × 10^3^ µL** conserve explicitement les trois chiffres significatifs d’origine. L’incertitude éventuelle se lit sur la notice de mesure.',
+    ],
+    rewrite: 'Les écritures 2,50 mL et 2,50 × 10^3^ µL désignent la même capacité. Le changement d’unité conserve la précision de la mesure.',
+  },
+  skill: 'Contrôler l’unité et l’ordre de grandeur d’une concentration dans un document.',
+  parts: [
+    ['Reconstruire le sens d’une unité',
+      'Deux bouteilles d’eau portent la même teneur en calcium. La grande contient pourtant plus de calcium au total. La **concentration en masse** indique la masse d’un constituant rapportée au volume du mélange. Elle permet de comparer des produits présentés dans des formats différents.',
+      'Dans l’écriture mg·L⁻¹, le signe négatif dans l’exposant signifie « par litre ». Multiplier cette valeur par un volume en litres donne une masse en milligrammes. Ce contrôle par les unités permet de retrouver une relation oubliée.',
+      { type: 'table', head: ['Valeur lue', 'Autre écriture', 'Justification'], rows: [['1 g/L', '1 000 mg/L', 'Seule la masse change d’unité'], ['1 mg/mL', '1 000 mg/L', 'Un litre contient 1 000 mL'], ['1 mg/L', '1 µg/mL', 'Les deux nombres sont multipliés par 1 000']] },
+      'La concentration en quantité de matière, souvent exprimée en mol/L, répond à une autre question. Pour passer de la masse à la quantité de matière, il faut connaître la **masse molaire** du constituant identifié.'],
+    ['Relire une étiquette avec un regard critique',
+      'Un tableau indique 18 mg pour 100 mL. Un second annonce 150 mg/L. Pour comparer ces valeurs, exprime les deux pour le même volume. Dix portions de 100 mL représentent 1 L. La première teneur équivaut donc à 180 mg/L.',
+      'Un résultat numérique s’accompagne d’un contexte. Le nom de la substance, l’unité, le produit et la portion de référence font partie du résultat. Une mention « 18 mg » isolée laisse ouverte la question de la portion.',
+      { type: 'warning', title: 'Une virgule à surveiller', text: '0,018 g et 18 mg désignent la même masse. Un changement d’unité peut expliquer un écart apparent d’un facteur mille entre deux documents.' }],
+  ],
+  activity: {
+    title: 'Trois étiquettes pour un comparatif',
+    context: 'La rédaction du journal du lycée compare des teneurs en calcium. Les fabricants n’ont pas retenu les mêmes volumes de référence. Les chiffres ci-dessous décrivent des produits imaginaires.',
+    caption: 'Valeurs annoncées et volumes des emballages',
+    head: ['Produit', 'Teneur annoncée', 'Volume de la bouteille'], rows: [['A', '12 mg pour 100 mL', '500 mL'], ['B', '100 mg/L', '1,5 L'], ['C', '0,15 g/L', '250 mL']],
+    questions: [
+      ['Exprime chaque teneur en mg/L.', 'Dix fois 100 mL font un litre. Un gramme vaut mille milligrammes.', 'A contient 120 mg/L, B 100 mg/L et C 150 mg/L. C présente la teneur la plus élevée.'],
+      ['Quelle bouteille contient la plus grande masse de calcium ?', 'Multiplie chaque concentration en mg/L par le volume en L correspondant.', 'A contient 120 × 0,5 = 60 mg. B contient 100 × 1,5 = 150 mg. C contient 150 × 0,25 = 37,5 mg. La bouteille B en contient le plus.'],
+      ['Rédige une phrase qui évite l’ambiguïté de « C contient le plus de calcium ».', 'Précise si tu compares un même volume ou les bouteilles entières.', 'Pour un même volume, C apporte la plus grande masse de calcium. Si on compare les emballages entiers, la bouteille B contient le plus de calcium.'],
+    ],
+  },
+  vocabulary: [
+    ['Concentration en masse', 'Masse d’un constituant divisée par le volume du mélange.'],
+    ['Masse molaire', 'Masse par quantité de matière, souvent exprimée en g/mol.'],
+    ['Ordre de grandeur', 'Estimation de l’échelle d’une valeur, souvent exprimée par une puissance de dix.'],
+  ],
+  mistake: ['La plus forte concentration garantit la plus grande masse totale.', 'La masse totale dépend aussi du volume considéré.'],
+  takeaway: 'Avant de comparer deux teneurs, repère la substance, la grandeur, l’unité et le volume de référence.',
+  exercise: ['Vérifier deux étiquettes', 'Un même produit mentionne 0,32 g/L et 80 mg pour une portion de 250 mL. Ces indications sont-elles compatibles ?', '0,32 g/L correspond à 320 mg/L. Une portion d’un quart de litre contient 320/4 = 80 mg. Les deux indications sont cohérentes.'],
+};

@@ -1,0 +1,75 @@
+export default {
+  figure: {
+    part: 3, model: 'mass',
+    title: "Six grammes, deux pourcentages",
+    instruction: "Chaque portion contient ici 6 g de fibres et 14 g d’autres solides. Seule la masse d’eau varie d’un exemple à l’autre. Quelle part les fibres représentent-elles du produit entier et de la matière sèche ?",
+  },
+  inquiry: {
+    part: 1,
+    paragraphs: [
+      'La couleur d’une feuille résulte de la lumière qu’elle renvoie ou transmet à nos yeux. Plusieurs pigments peuvent y contribuer. Les chlorophylles absorbent fortement dans certaines régions du bleu et du rouge. Des caroténoïdes absorbent eux aussi dans une partie du bleu. Une feuille verte peut donc contenir des pigments dont la couleur est masquée.',
+      'Un **spectre d’absorption** met en relation la longueur d’onde et l’absorbance. Pour décrire sa forme, on repère les zones d’absorption forte et faible. Deux pigments peuvent partager une zone d’absorption et se distinguer dans une autre. Le spectre d’un mélange peut réunir plusieurs contributions à la même longueur d’onde.',
+    ],
+    example: ['Que conserve un dessin simplifié ?', 'Si le vert d’une feuille est rendu par un seul aplat dans un manuel, on peut décrire sa couleur dominante. On ne peut en déduire ni le nombre de pigments présents ni leurs proportions. Une courbe donne des indices supplémentaires, à interpréter avec ses axes et sa légende.'],
+    references: [
+      { title: 'Spectres des chlorophylles et des caroténoïdes · Planet-Vie, ENS', url: 'https://planet-vie.ens.fr/media/2371' },
+    ],
+    title: 'Le vert cache-t-il d’autres couleurs ?',
+    context: 'Une médiatrice prépare une visite sur les pigments des feuilles. Son tableau résume deux courbes de référence et celle d’un mélange. Les appréciations sont qualitatives et portent sur trois zones du visible.',
+    caption: 'Profils d’absorption simplifiés',
+    head: ['Légende', 'Bleu', 'Vert', 'Rouge'],
+    rows: [
+      ['Pigment P', 'Forte', 'Faible', 'Forte'],
+      ['Pigment Q', 'Forte', 'Faible', 'Très faible'],
+      ['Mélange', 'Forte', 'Faible', 'Forte'],
+    ],
+    questions: [
+      ['Dans quelle zone la différence entre P et Q est-elle la plus nette ?', 'Compare les deux premières lignes colonne par colonne.', 'Dans le rouge, P absorbe fortement et Q très peu. Les deux absorbent fortement dans le bleu.'],
+      ['Un élève attribue toute l’absorption dans le bleu à P. Pourquoi cette attribution reste-t-elle incertaine ?', 'Quelle autre ligne indique une absorption forte dans le bleu ?', 'P et Q absorbent tous deux dans le bleu. Le tableau est compatible avec une contribution des deux pigments et ne sépare pas leurs parts.'],
+      ['Réécris le commentaire « Les trois valeurs correspondent à P, le mélange est donc pur ».', 'Une petite contribution de Q modifierait-elle forcément les catégories du tableau ?', 'Le profil observé ressemble à celui de P dans les trois zones. Les classes « forte » et « faible » sont trop larges pour exclure d’autres contributions ou conclure à la pureté.'],
+    ],
+  },
+  critique: {
+    part: 4,
+    title: 'Le bilan d’une collecte de papier',
+    context: 'Une association reçoit 80 kg de papier et de carton, dont 24 kg de papier blanc. Elle confie à un prestataire un lot de 20 kg contenant 18 kg de papier blanc. Toutes les masses sont données pour le même jour. Le dossier indique que tout le reste est resté dans le local.',
+    claim: 'Le lot transmis contient 90 % de papier blanc. L’association a donc transmis 90 % de son papier blanc.',
+    prompt: 'Que représente le dénominateur dans chacun des deux calculs ?',
+    analysis: [
+      '**Composition du lot.** Le lot transmis contient 18 kg de papier blanc parmi 20 kg de matériaux, soit 18/20 = 90 %. Cette proportion décrit le contenu du lot transmis.',
+      '**Part du papier blanc transmis.** Pour savoir ce qu’est devenu le papier blanc du départ, rapporte ses 18 kg transmis à ses 24 kg initiaux. La fraction vaut 18/24 = 75 %. Un contrôle indépendant donne 24 − 18 = 6 kg restés dans le local, soit un quart du stock initial.',
+    ],
+    rewrite: 'Le papier blanc représente 90 % du lot remis au prestataire. Ce lot emporte 75 % du papier blanc initialement collecté. Les deux taux décrivent des ensembles différents.',
+  },
+  skill: 'Comparer la composition et la quantité récupérée en établissant un bilan de matière.',
+  parts: [
+    ['Quelle masse figure au dénominateur ?',
+      'Un rapport de recyclage indique la quantité totale de matière et la masse de fibres de coton qu’elle contient. Deux questions se posent. Quelle part du produit final est du coton ? Quelle part du coton initial a été conservée ? Les deux calculs utilisent la même masse au numérateur.',
+      { type: 'table', head: ['Indicateur', 'Numérateur', 'Dénominateur'], rows: [['Fraction massique finale', 'Coton dans le produit', 'Produit entier'], ['Part du coton récupérée', 'Coton dans le produit', 'Coton initial']] },
+      'Considérons 20 kg de textiles contenant 8 kg de coton. Le produit final pèse 5 kg et contient 4 kg de coton. La **fraction massique** de coton passe de 40 % à 80 %. La moitié seulement du coton initial se retrouve dans ce produit.',
+      { type: 'note', title: 'Une précision de vocabulaire', text: 'Ici, on raisonne sur des masses. Dans un document qui suit une activité, le rapport des activités et le rapport des masses ne sont interchangeables que si une relation entre eux est établie.' }],
+    ['Vérifier la cohérence du bilan',
+      'Le bilan dépend des limites choisies. Où commence le suivi ? Quelles sorties sont décrites ? Si une seule des sorties est documentée, la différence de masse entre l’entrée et cette sortie représente la matière qui reste à expliquer.',
+      'Dans notre exemple, 4 kg de coton de départ manquent au produit décrit. Ils peuvent se trouver dans d’autres lots ou dans un stock. Le calcul seul ne permet pas de dire qu’ils ont été détruits.',
+      'On peut comparer deux bilans à condition de vérifier la matière suivie, la définition du produit et la **base de calcul**. Par exemple, une masse de tissu humide et une masse de matière sèche ne décrivent pas la même grandeur.'],
+  ],
+  activity: {
+    title: 'Que reste-t-il du coton de départ ?',
+    context: 'La même quantité de textiles est étudiée dans deux bilans indépendants A et B. Chacun part de 100 kg de matière dont 40 kg de coton. Toutes les valeurs sont des masses sèches. Seul le produit principal est décrit.',
+    caption: 'Composition du produit principal dans chaque bilan',
+    head: ['Bilan', 'Masse totale du produit', 'Dont coton'], rows: [['A', '40 kg', '28 kg'], ['B', '30 kg', '27 kg']],
+    questions: [
+      ['Quelle fraction du produit principal représente le coton dans chaque bilan ?', 'Dans chaque ligne, rapporte la masse de coton à la masse du produit.', 'A contient 28/40 = 70 % de coton. B contient 27/30 = 90 % de coton. Le produit B est le plus riche en coton.'],
+      ['Retrouve-t-on également plus de coton dans B ?', 'Cette fois, compare les masses à la même quantité de départ.', 'A contient 28 kg sur les 40 kg initiaux, soit 70 %. B contient 27 kg sur 40, soit 67,5 %. Le produit A conserve 1 kg de coton de plus.'],
+      ['Un article parle de 13 kg de coton jetés dans B. Que peut-on vérifier ?', 'Le document décrit-il toutes les sorties ?', 'Il manque 40 − 27 = 13 kg de coton dans le produit principal. Leur destination reste inconnue, donc le mot « jetés » va au-delà du document.'],
+    ],
+  },
+  vocabulary: [
+    ['Base de calcul', 'Grandeur de référence à laquelle on rapporte une quantité pour calculer une proportion.'],
+    ['Fraction massique', 'Rapport de la masse d’un constituant à la masse totale du mélange.'],
+    ['Bilan de matière', 'Comparaison des quantités qui entrent, sortent ou restent dans un système défini.'],
+  ],
+  mistake: ['Un produit à 90 % conserve forcément 90 % du constituant de départ.', 'La composition se rapporte au produit final. La récupération se rapporte à la quantité initiale du constituant.'],
+  takeaway: 'Pour expliquer un pourcentage, précise toujours de quelle matière et de quel total il s’agit.',
+  exercise: ['Deux pourcentages', 'Sur 60 kg de coton de départ, 36 kg figurent dans un lot de 45 kg. Donne la part de coton dans le lot et la part du coton de départ qui s’y retrouve.', 'Le lot contient 36/45 = 80 % de coton. Il regroupe 36/60 = 60 % du coton initial.'],
+};

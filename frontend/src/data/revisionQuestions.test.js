@@ -16,6 +16,12 @@ describe('séries de révision', () => {
         } else {
           expect(Number.isFinite(item.expected)).toBe(true);
           expect(item.unit).toBeTruthy();
+          expect(Object.keys(item.errors).length).toBeGreaterThan(0);
+          for (const [value, hint] of Object.entries(item.errors)) {
+            expect(readDecimal(value)).not.toBeNull();
+            expect(Number(value)).not.toBe(item.expected);
+            expect(hint.trim()).toBeTruthy();
+          }
         }
       }
     });

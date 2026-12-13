@@ -1,6 +1,8 @@
+import { extendLesson } from '../extendLesson';
+import unit from '../cases/l3-mesures.js';
 import chart from '../../../assets/courses/terminale/controle-balances.webp';
 
-export default {
+export default extendLesson({
   version: 2,
   id: "l3-mesures",
   duration: "35 à 45 min",
@@ -45,12 +47,13 @@ export default {
           {
             type: "example",
             title: "Exprimer le résultat",
-            text: "Dans un dossier où l’incertitude élargie fournie est U = 0,04 g, une estimation de 5,126 g s’écrit (5,13 ± 0,04) g après arrondi au même rang décimal. Les informations disponibles sur le facteur d’élargissement accompagnent le compte rendu.",
+            text: "Dans un dossier où l’**incertitude élargie** fournie est U = 0,04 g, une estimation de 5,126 g s’écrit (5,13 ± 0,04) g après arrondi au même rang décimal. Les informations disponibles sur le **facteur d’élargissement** accompagnent le compte rendu.",
           },
           {
             type: "p",
             text: "Un intervalle de spécification décrit ce qui est accepté pour un produit. Une incertitude décrit la qualité de connaissance associée au résultat mesuré. Comparer les deux demande une règle de décision explicitée.",
           },
+          { type: 'explore', model: 'interval', title: 'Appliquer une règle de décision', instruction: 'La longueur acceptée va de 19,80 à 20,20 mm, bornes incluses. Ici, tout l’intervalle de mesure doit être inclus dans cette plage. Essaie de conserver la même valeur mesurée en faisant varier l’incertitude élargie.' },
         ],
       },
     ],
@@ -128,22 +131,60 @@ export default {
     ],
     quiz: [
       {
-        question: "Que révèle une très faible étendue ?",
+        question: "Des lectures répétées de la même grandeur ont une très faible étendue. Qu’indique directement ce constat ?",
         choices: ["Une faible dispersion observée", "Une référence forcément exacte", "Une absence certaine de biais"],
-        answer: 0,
+        answer: 0, studyPart: 1, questionType: 'donnees',
+        hints: ["", "Des mesures très groupées ne renseignent pas sur la qualité de la référence.", "Toutes les lectures peuvent subir le même décalage."],
         explanation: "L’étendue compare les mesures entre elles, sans utiliser la référence.",
       },
       {
-        question: "Avec U = 0,03 g, quelle écriture convient pour une estimation de 1,267 g ?",
+        question: "Une estimation vaut 1,267 g avec U = 0,03 g. Quelle écriture aligne le dernier chiffre du résultat sur celui de l’incertitude ?",
         choices: ["(1,26700 ± 0,03) g", "(1,27 ± 0,03) g", "(1 ± 0,03) g"],
-        answer: 1,
+        answer: 1, studyPart: 2, questionType: 'calculs',
+        hints: ["Les décimales au-delà du centième suggèrent une finesse que l’incertitude donnée ne justifie pas.", "", "Cet arrondi à l’unité perd des chiffres utiles pour comparer le résultat à son incertitude."],
         explanation: "On arrondit l’estimation au même rang décimal que l’incertitude annoncée.",
       },
       {
         question: "Une moyenne est voisine de la référence. Que faut-il encore regarder pour juger la fidélité ?",
-        choices: ["Le nom de l’échantillon", "La date de rentrée", "La dispersion des répétitions"],
-        answer: 2,
+        choices: ["Le seul écart entre moyenne et référence", "Le seul nombre de décimales du résultat", "La dispersion des répétitions"],
+        answer: 2, studyPart: 1, questionType: 'demarche',
+        hints: ["Cet écart renseigne sur la position de la moyenne. Il ne dit pas si les valeurs se ressemblent.", "L’affichage du résultat peut changer alors que les valeurs de la série restent les mêmes.", ""],
         explanation: "La moyenne peut masquer des valeurs individuelles très dispersées.",
+      },
+      {
+        question: "Quatre lectures indépendantes de même distribution donnent s = 0,16 mm. Que vaut s/√n ?",
+        choices: ["0,04 mm", "0,08 mm", "0,32 mm"],
+        answer: 1, studyPart: 3, questionType: 'calculs',
+        hints: ["Tu as divisé par quatre. La formule utilise la racine carrée de quatre.", "", "Tu as multiplié par la racine de l’effectif au lieu de diviser."],
+        explanation: "La racine carrée de quatre vaut deux. On obtient 0,16/2 = 0,08 mm.",
+      },
+      {
+        question: "Une fiche annonce U = 0,12 g et U = 2u. Quelle incertitude-type en déduire ?",
+        choices: ["0,06 g", "0,12 g", "0,24 g"],
+        answer: 0, studyPart: 3, questionType: 'calculs',
+        hints: ["", "Tu as repris l’incertitude élargie U. Il faut retrouver la valeur avant élargissement.", "L’incertitude de départ a déjà été multipliée par deux pour obtenir U."],
+        explanation: "On divise l’incertitude élargie par le facteur annoncé. 0,12/2 vaut 0,06.",
+      },
+      {
+        question: "Deux lectures indépendantes ont pour incertitudes-types 3 et 4 mm. Que vaut √(3² + 4²) en mm ?",
+        choices: ["7", "25", "5"],
+        answer: 2, studyPart: 4, questionType: 'calculs',
+        hints: ["Les valeurs sont mises au carré avant leur addition.", "25 correspond à la somme des carrés. Il reste à prendre la racine carrée.", ""],
+        explanation: "Les carrés donnent 9 et 16. Leur somme vaut 25 et sa racine carrée vaut 5.",
+      },
+      {
+        question: "Un écart absolu de 0,12 g est divisé par 0,05 g. Quelle est la valeur du rapport ?",
+        choices: ["2,4 g", "2,4 sans unité", "0,6 sans unité"],
+        answer: 1, studyPart: 4, questionType: 'calculs',
+        hints: ["Écris les unités au numérateur et au dénominateur, puis simplifie-les.", "", "0,12 est supérieur à 0,05. Le rapport doit dépasser 1."],
+        explanation: "Les grammes se simplifient au quotient. 0,12/0,05 donne 2,4.",
+      },
+      {
+        question: "Un sujet retient la compatibilité pour z ≤ 2. Que conclure pour z = 2 exactement ?",
+        choices: ["Le critère est satisfait", "Le critère est dépassé", "Le rapport doit être nul pour conclure"],
+        answer: 0, studyPart: 4, questionType: 'donnees',
+        hints: ["", "Le symbole ≤ inclut explicitement l’égalité.", "Le critère accepte plusieurs valeurs de z. Un écart exactement nul est un cas particulier."],
+        explanation: "Le signe ≤ inclut l’égalité. Le critère serait différent si le sujet imposait z strictement inférieur à 2.",
       },
     ],
     selfCheck: [
@@ -158,4 +199,4 @@ export default {
       },
     ],
   },
-};
+}, unit);

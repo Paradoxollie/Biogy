@@ -1,13 +1,15 @@
 const { respondWithDatabaseFallback } = require('../utils/database');
 const Post = require('../models/Post');
-const User = require('../models/User');
 const { uploadToCloudinary, deleteFromCloudinary } = require('../config/cloudinary');
 
 // @desc    Créer un nouveau post (upload fichier + sauvegarde DB)
 // @route   POST /api/posts
 // @access  Private (utilisateurs connectés)
 const createPost = async (req, res, next) => {
-  const { caption } = req.body;
+  const { caption = '' } = req.body || {};
+  if (typeof caption !== 'string' || caption.trim().length > 500) {
+    return res.status(400).json({ message: 'La légende ne doit pas dépasser 500 caractères.' });
+  }
   const file = req.file; // Fichier uploadé par Multer
 
   if (!file) {
@@ -61,6 +63,16 @@ const createPost = async (req, res, next) => {
   }
 };
 
+// Le retour est réservé à l’auteur, y compris pour un projet publié.
+const ownProjects = async (req, res, next) => {
+  try {
+    const projects = await Post.find({ user: req.user._id })
+      .select('caption fileType status createdAt moderatedAt +feedback')
+      .sort({ createdAt: -1 }).lean();
+    res.set('Cache-Control', 'private, no-store').json(projects);
+  } catch (error) { next(error); }
+};
+
 // @desc    Récupérer tous les posts approuvés
 // @route   GET /api/posts
 // @access  Public
@@ -70,6 +82,7 @@ const getApprovedPosts = async (req, res, next) => {
     // Récupérer les posts avec statut 'approved', triés par date de création décroissante
     // et peupler les informations de l'utilisateur (username seulement)
     const posts = await Post.find({ status: 'approved' })
+      .select('user fileUrl fileType caption createdAt comments likes')
       .sort({ createdAt: -1 })
       .populate('user', 'username') // Récupérer seulement le username de l'auteur
       .populate({
@@ -89,7 +102,7 @@ const getApprovedPosts = async (req, res, next) => {
 // @access  Private
 const likePost = async (req, res) => {
   try {
-    const post = await Post.findById(req.params.id);
+    const post = await Post.findOne({ _id: req.params.id, status: 'approved' });
     
     if (!post) {
       return res.status(404).json({ message: 'Post non trouvé' });
@@ -127,13 +140,14 @@ const likePost = async (req, res) => {
 // @access  Private
 const commentPost = async (req, res) => {
   try {
-    const { text } = req.body;
+    const { text } = req.body || {};
     
-    if (!text || text.trim() === '') {
+    if (typeof text !== 'string' || text.trim() === '') {
       return res.status(400).json({ message: 'Le texte du commentaire est requis' });
     }
     
-    const post = await Post.findById(req.params.id);
+    if (text.trim().length > 500) return res.status(400).json({ message: 'Limite ton commentaire à 500 caractères.' });
+    const post = await Post.findOne({ _id: req.params.id, status: 'approved' });
     
     if (!post) {
       return res.status(404).json({ message: 'Post non trouvé' });
@@ -147,16 +161,13 @@ const commentPost = async (req, res) => {
     post.comments.push(comment);
     await post.save();
     
-    // Récupérer le post mis à jour avec le commentaire peuplé
-    const updatedPost = await Post.findById(req.params.id)
-      .populate('comments.user', 'username');
-    
-    // Récupérer uniquement le dernier commentaire ajouté
-    const newComment = updatedPost.comments[updatedPost.comments.length - 1];
-    
+    // Renvoyer le commentaire ajouté par cette requête même lorsque plusieurs
+    // élèves répondent en même temps.
+    const newComment = post.comments.at(-1).toObject();
+    newComment.user = { _id: req.user._id, username: req.user.username };
     res.status(201).json({
       comment: newComment,
-      commentsCount: updatedPost.comments.length
+      commentsCount: post.comments.length
     });
     
   } catch (error) {
@@ -184,7 +195,7 @@ const deletePost = async (req, res, next) => {
 
         // 1. Supprimer le fichier de Cloudinary
         try {
-            await deleteFromCloudinary(post.cloudinaryPublicId);
+            await deleteFromCloudinary(post.cloudinaryPublicId, post.fileType);
         } catch (cloudinaryError) {
             console.error('Erreur lors de la suppression sur Cloudinary:', cloudinaryError);
             // On continue quand même pour supprimer de la DB, mais on log l'erreur
@@ -258,4 +269,4 @@ const deleteComment = async (req, res) => {
   }
 };
 
-module.exports = { createPost, getApprovedPosts, likePost, commentPost, deletePost, deleteComment }; 
+module.exports = { ownProjects, createPost, getApprovedPosts, likePost, commentPost, deletePost, deleteComment };

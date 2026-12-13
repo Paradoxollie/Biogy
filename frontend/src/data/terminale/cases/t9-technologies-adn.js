@@ -1,0 +1,70 @@
+export default {
+  inquiry: {
+    part: 3,
+    paragraphs: [
+      'Une donnée génétique a plusieurs niveaux de lecture. Un document peut décrire une variation en un point de l’ADN, indiquer sa fréquence dans un groupe et rapporter une association statistique avec un caractère. Chacun de ces résultats répond à une question distincte. Un **caractère multifactoriel** dépend de plusieurs facteurs génétiques et du milieu.',
+      'Dans une étude sur des personnes, l’information génétique peut renseigner aussi sur des apparentés. Un code remplaçant le nom facilite la séparation des fichiers. Il peut néanmoins rester possible de faire le lien avec une personne, notamment si les notices contiennent sa parenté et des renseignements rares. Le lecteur doit se demander quelles données sont nécessaires à la question traitée.',
+    ],
+    example: ['Une association à interpréter', 'Si un caractère est plus fréquent dans un groupe, certains membres de ce groupe peuvent ne pas le présenter. Pour commenter le résultat, donne les proportions observées dans les groupes étudiés et distingue le constat statistique d’une prédiction individuelle.'],
+    references: [
+      { title: 'Tests génétiques · Inserm', url: 'https://www.inserm.fr/dossier/tests-genetiques/' },
+      { title: 'Données génétiques et vie privée · CNIL', url: 'https://cnil.fr/fr/tests-genetiques-sur-internet-la-cnil-appelle-la-vigilance' },
+    ],
+    title: 'Un marqueur prédit-il à lui seul un caractère ?',
+    context: 'Une exposition sur la diversité des plantes présente des données fictives concernant la couleur d’une fleur. Les deux groupes viennent en majorité de régions différentes. Le dossier ne renseigne ni les autres variations génétiques ni le milieu de chaque plante.',
+    caption: 'Couleur de 120 plantes dans un inventaire',
+    head: ['Groupe', 'Fleurs violettes', 'Autre couleur'],
+    rows: [
+      ['Variation V présente', '36', '24'],
+      ['Variation V absente', '12', '48'],
+    ],
+    questions: [
+      ['Donne la fréquence des fleurs violettes dans chaque groupe.', 'Dans chaque ligne, additionne les deux effectifs pour trouver le dénominateur.', 'Avec V, on observe 36/60 = 60 % de fleurs violettes. Sans V, on en observe 12/60 = 20 %.'],
+      ['Réponds aux deux questions suivantes. V est-elle indispensable ? Sa présence suffit-elle ?', 'Cherche d’abord des fleurs violettes sans V, puis des plantes avec V dont la fleur a une autre couleur.', 'Douze plantes sans V ont des fleurs violettes. V n’est donc pas indispensable ici. Vingt-quatre plantes avec V ont une autre couleur. La présence de V ne suffit pas.'],
+      ['Remplace le titre « La variation qui détermine la couleur » par un titre fidèle et ajoute une limite.', 'La provenance des plantes est-elle la même dans les deux groupes ?', '« Dans cet inventaire, les fleurs violettes sont trois fois plus fréquentes dans le groupe avec V. » Les régions diffèrent entre les groupes. L’inventaire ne permet pas d’isoler l’effet propre de V.'],
+    ],
+  },
+  sources: [{ title: 'Les collections de l’herbier du Natural History Museum (en anglais)', url: 'https://www.nhm.ac.uk/our-science/services/collections/botany/general-herbarium.html' }],
+  critique: {
+    part: 4,
+    title: 'Deux notices font-elles deux preuves ?',
+    context: 'Le catalogue d’un herbier indique qu’une donnée sur l’ADN d’un arbre est rattachée au spécimen H42. Un portail européen présente le même résultat sous un titre traduit. La référence d’origine H42, le nom du déposant et le numéro de version sont identiques. Le portail indique qu’il reprend la notice de l’herbier.',
+    claim: 'Deux équipes ont obtenu exactement le même résultat sur deux arbres différents. Le résultat est donc confirmé pour l’espèce.',
+    prompt: 'Combien de spécimens et combien d’observations indépendantes le dossier permet-il de compter ?',
+    analysis: [
+      '**Relis les identifiants.** Deux adresses web peuvent donner accès à un même enregistrement. Ici, la mention de reprise, le numéro de version et la référence du spécimen permettent de rattacher les deux notices à une seule source.',
+      '**Délimite la portée de l’information.** Le dossier décrit le spécimen H42. Il ne documente pas la variabilité au sein de l’espèce. Dans une synthèse, citer la notice d’origine et sa version permet à une autre personne de retrouver le résultat sans compter la traduction comme une seconde preuve.',
+    ],
+    rewrite: 'Les deux pages diffusent la même observation sur un seul spécimen. Elles ne constituent pas deux observations indépendantes et ne suffisent pas à généraliser le résultat à toute l’espèce.',
+  },
+  skill: 'Délimiter ce qu’une archive d’ADN permet d’affirmer sur la diversité végétale.',
+  parts: [
+    ['Distinguer le spécimen, sa notice et les données associées',
+      'Une planche d’herbier porte un végétal séché et une étiquette. Lieu, date, identité proposée et numéro d’inventaire rattachent le **spécimen** à une observation. Une notice numérique peut aussi renvoyer à des informations sur son ADN. Elle apporte alors un point de vue supplémentaire sur le même objet.',
+      'Un numéro de spécimen désigne un objet de collection. Un **identifiant** de document désigne une ressource. Plusieurs photographies ou plusieurs documents génétiques peuvent renvoyer à une seule plante. Compter les fichiers comme des individus peut donc gonfler l’effectif.',
+      { type: 'example', title: 'Un même objet, plusieurs versions', text: 'Une notice de 1995 et sa révision de 2024 gardent le numéro du spécimen. Une correction de nom peut modifier le bilan par espèce sans qu’une nouvelle plante soit entrée dans la collection.' }],
+    ['Passer d’une archive à une affirmation',
+      'Un document portant sur une région de l’ADN ne décrit qu’une partie du patrimoine génétique. Deux plantes peuvent partager l’information consultée et différer ailleurs. Conclure qu’elles sont identiques en tous points dépasserait le document.',
+      'Une notice datée et localisée peut étayer la présence d’une plante dans une région à une époque donnée. Pour parler de fréquence, il faudrait aussi connaître l’**effort de collecte**. Un herbier constitué pour illustrer des plantes rares peut accorder peu de place aux plus communes.',
+      'Les données publiées dépendent enfin des choix de numérisation. Si seules les planches récentes possèdent une notice génétique, une hausse du nombre de ces notices peut raconter l’histoire des archives autant que celle du milieu.'],
+  ],
+  activity: {
+    title: 'Une forêt plus diverse ou des archives plus riches ?',
+    context: 'Le musée a réuni les notices de deux périodes pour un même massif. Dans ce catalogue, un spécimen correspond à une plante distincte. Un spécimen peut avoir plusieurs documents sur son ADN. Aucun relevé de l’effort de collecte ne subsiste.',
+    caption: 'État du catalogue à la date de consultation',
+    head: ['Période', 'Spécimens', 'Avec donnée ADN', 'Documents ADN'], rows: [['1950–1959', '120', '12', '30'], ['2000–2009', '180', '90', '135']],
+    questions: [
+      ['Quelle part des spécimens possède au moins une donnée sur son ADN à chaque période ?', 'La troisième colonne compte des spécimens, la quatrième des documents.', 'On obtient 12/120 = 10 %, puis 90/180 = 50 %. La couverture de l’archive est cinq fois plus forte pour la seconde période.'],
+      ['Pourquoi compter 135 plantes avec données génétiques pour la seconde période serait-il inexact ?', 'Cherche combien de documents un spécimen peut posséder.', 'Les 135 documents concernent 90 plantes. Un spécimen peut être décrit par plusieurs documents.'],
+      ['Peut-on déduire une hausse du nombre d’espèces dans la forêt ?', 'Que compte chaque colonne ? Que sait-on de la collecte ?', 'Aucune colonne ne compte les espèces. La couverture des archives varie et l’effort de collecte est inconnu. Le tableau décrit une documentation plus abondante pour la seconde période.'],
+    ],
+  },
+  vocabulary: [
+    ['Spécimen', 'Objet ou individu conservé et documenté dans une collection.'],
+    ['Identifiant', 'Code qui désigne sans ambiguïté une ressource dans un système donné.'],
+    ['Effort de collecte', 'Importance des observations réalisées, décrite par exemple par la durée ou le nombre de visites.'],
+  ],
+  mistake: ['Chaque document ADN représente une plante différente.', 'Plusieurs documents peuvent partager le même numéro de spécimen.'],
+  takeaway: 'Une donnée génétique a un objet, une portée et une histoire documentaire. Vérifie les trois avant de généraliser.',
+  exercise: ['Repérer les doublons', 'Cinq notices renvoient aux spécimens H7, H2, H7, H9 et H2. Combien de spécimens distincts sont documentés et combien d’espèces cela représente-t-il ?', 'Il y a trois identifiants distincts, H7, H2 et H9. Le nombre d’espèces dépend des identités attribuées aux spécimens. Il peut être inférieur à trois.'],
+};

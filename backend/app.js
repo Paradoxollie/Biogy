@@ -11,6 +11,7 @@ const DEFAULT_ALLOWED_ORIGINS = [
   'http://127.0.0.1:3000',
   'http://localhost:3000',
   'https://biogy.netlify.app',
+  'https://biogy.vercel.app',
 ];
 
 const parseAllowedOrigins = () => {
@@ -57,8 +58,15 @@ app.options('*', cors(corsOptions));
 app.use(express.json({ limit: '1mb' }));
 app.use(express.urlencoded({ extended: true }));
 
+app.use(['/api/auth', '/api/progress', '/api/admin', '/api/lab', '/api/social/profile'], (_, res, next) => {
+  res.set('Cache-Control', 'private, no-store');
+  next();
+});
+
 app.get('/api/health', (_, res) => {
-  res.json({
+  const sha = process.env.RENDER_GIT_COMMIT;
+  res.set('Cache-Control', 'no-store').json({
+    ...(/^[a-f0-9]{40}$/i.test(sha) && { revision: sha }),
     status: 'ok',
     service: 'biogy-backend',
     database: isDatabaseReady() ? 'connected' : 'connecting',

@@ -51,3 +51,22 @@ test('login fails fast with a 503 when the database is unavailable', async () =>
   assert.equal(response.headers['x-biogy-database-unavailable'], '1');
   assert.equal(response.body.code, 'DATABASE_UNAVAILABLE');
 });
+
+test('both public origins can query the deployed revision, other origins stay blocked', async () => {
+  const previous = process.env.RENDER_GIT_COMMIT;
+  try {
+    process.env.RENDER_GIT_COMMIT = 'c'.repeat(40);
+    for (const origin of ['https://biogy.vercel.app', 'https://biogy.netlify.app']) {
+      const result = await request(app).get('/api/health').set('Origin', origin).expect(200);
+      assert.equal(result.headers['access-control-allow-origin'], origin);
+      assert.equal(result.body.revision, process.env.RENDER_GIT_COMMIT);
+      assert.equal(result.headers['cache-control'], 'no-store');
+    }
+    process.env.RENDER_GIT_COMMIT = 'irrelevant';
+    assert.equal((await request(app).get('/api/health').expect(200)).body.revision, undefined);
+    await request(app).get('/api/health').set('Origin', 'https://unrelated.example').expect(403);
+  } finally {
+    if (previous == null) delete process.env.RENDER_GIT_COMMIT;
+    else process.env.RENDER_GIT_COMMIT = previous;
+  }
+});

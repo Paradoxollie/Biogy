@@ -22,6 +22,10 @@ jobs:
       - run: npm run build --prefix frontend
       - run: npm ci --prefix backend
       - run: npm test --prefix backend
+      - run: npx playwright install --only-shell --with-deps chromium
+        working-directory: frontend
+      - run: npm run test:browser --prefix frontend
+        timeout-minutes: 5
       - run: npm audit --omit=dev --audit-level=high --prefix frontend
       - run: npm audit --omit=dev --audit-level=high --prefix backend
       - run: npm ci --prefix netlify/functions

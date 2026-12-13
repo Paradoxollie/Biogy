@@ -22,6 +22,8 @@ router.route('/topics')
   .post(protect, createTopic)  // Créer un sujet (authentifié)
   .get(getTopics);             // Récupérer tous les sujets (public)
 
+router.get('/topics/mine', protect, getTopics);
+
 router.route('/topics/:id')
   .get(getTopicById)           // Récupérer un sujet par ID (public)
   .put(protect, updateTopic)   // Mettre à jour un sujet (authentifié)

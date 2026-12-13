@@ -1,138 +1,56 @@
 import React, { useState } from 'react';
-import { Link } from 'react-router-dom';
-import { AnimatePresence, motion } from 'framer-motion';
-import { ArrowRight, ArrowUpRight, Check, CheckCircle2, RotateCcw, X, XCircle } from 'lucide-react';
+import { Link, useLocation } from 'react-router-dom';
+import { ArrowRight, ArrowUpRight, Check, CheckCircle2, XCircle } from 'lucide-react';
 import RichText, { Paragraphs } from './RichText';
 import { readStorage, studentStorageKey, writeStorage } from '../../utils/storage';
+import { useProgress } from '../../context/ProgressContext';
 import { useAuth } from '../../context/AuthContext';
-import { EASE } from '../ui/motion';
 
 export function SectionTitle({ id, eyebrow, title }) {
   return (
     <header id={id} className="scroll-mt-28">
       {eyebrow ? <p className="font-mono text-[11px] uppercase tracking-[0.18em] text-biogy-700">{eyebrow}</p> : null}
-      <h3 className="mt-2 font-display text-[1.9rem] font-[450] leading-tight tracking-tight text-ink-900">{title}</h3>
+      <h2 className="mt-2 font-display text-[1.9rem] font-[450] leading-tight tracking-tight text-ink-900">{title}</h2>
     </header>
   );
 }
 
 /* ---------------------------------------------------------------- Quiz --- */
-function Quiz({ items, storageKey }) {
-  const [answers, setAnswers] = useState({});
-  const [round, setRound] = useState(0);
-  const answered = Object.keys(answers).length;
-  const score = items.reduce((total, item, index) => total + (answers[index] === item.answer ? 1 : 0), 0);
-  const done = answered === items.length;
-
-  const choose = (index, choice) => {
-    if (answers[index] !== undefined) return;
-    const next = { ...answers, [index]: choice };
-    setAnswers(next);
-    if (Object.keys(next).length === items.length) {
-      const total = items.reduce((sum, item, i) => sum + (next[i] === item.answer ? 1 : 0), 0);
-      const best = readStorage(storageKey, 0);
-      if (total > best) writeStorage(storageKey, total);
-    }
-  };
-
-  return (
-    <div key={round}>
-      <ol className="space-y-5">
-        {items.map((item, index) => {
-          const picked = answers[index];
-          const isAnswered = picked !== undefined;
-          return (
-            <li key={index} className="rounded-frame border border-ink-900/10 bg-white p-5 sm:p-6">
-              <p className="flex gap-3 text-[16.5px] leading-7 text-ink-900">
-                <span className="shrink-0 font-mono text-[13px] text-ink-500">{String(index + 1).padStart(2, '0')}</span>
-                <span><RichText text={item.question} /></span>
-              </p>
-              <div className="mt-4 grid gap-2 sm:grid-cols-2">
-                {item.choices.map((choice, choiceIndex) => {
-                  const isRight = choiceIndex === item.answer;
-                  const isPicked = choiceIndex === picked;
-                  let style = 'border-ink-900/15 bg-paper-50 hover:border-ink-900/50 text-ink-800';
-                  if (isAnswered && isRight) style = 'border-biogy-600 bg-biogy-50 text-biogy-900';
-                  else if (isAnswered && isPicked) style = 'border-[#a3263a] bg-[#a3263a]/10 text-ink-900';
-                  else if (isAnswered) style = 'border-ink-900/10 bg-paper-50 text-ink-500';
-                  return (
-                    <button
-                      key={choiceIndex}
-                      type="button"
-                      disabled={isAnswered}
-                      onClick={() => choose(index, choiceIndex)}
-                      className={`lesson-print-choice flex min-h-12 items-center gap-3 rounded-frame border px-4 py-2.5 text-left text-[15px] leading-6 transition-colors duration-200 disabled:cursor-default ${style}`}
-                    >
-                      <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full border border-current font-mono text-[11px]">
-                        {isAnswered && isRight ? <Check size={13} /> : isAnswered && isPicked ? <X size={13} /> : String.fromCharCode(65 + choiceIndex)}
-                      </span>
-                      <span><RichText text={choice} /></span>
-                    </button>
-                  );
-                })}
-              </div>
-              <AnimatePresence>
-                {isAnswered && item.explanation ? (
-                  <motion.p
-                    initial={{ opacity: 0, y: -4 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    transition={{ duration: 0.35, ease: EASE }}
-                    className="mt-4 flex gap-2 text-[14.5px] leading-6 text-ink-700"
-                  >
-                    {picked === item.answer
-                      ? <CheckCircle2 size={18} className="mt-0.5 shrink-0 text-biogy-600" />
-                      : <XCircle size={18} className="mt-0.5 shrink-0 text-[#a3263a]" />}
-                    <span role="status"><strong>{picked === item.answer ? 'Bonne réponse. ' : 'À corriger. '}</strong><RichText text={item.explanation} /></span>
-                  </motion.p>
-                ) : null}
-              </AnimatePresence>
-            </li>
-          );
-        })}
-      </ol>
-      <div className="mt-5 flex flex-wrap items-center justify-between gap-3 rounded-frame bg-ink-900 px-5 py-4 text-paper" role="status">
-        <p className="font-display text-xl">
-          {done ? <>Score : {score} / {items.length}{score === items.length ? ' — parfait !' : score >= items.length / 2 ? ' — bien joué, revois les erreurs.' : ' — relis le cours puis recommence.'}</> : <>{answered} / {items.length} questions répondues</>}
-        </p>
-        {answered > 0 && (
-          <button type="button" onClick={() => { setAnswers({}); setRound((value) => value + 1); }} className="btn-light min-h-9 py-1.5">
-            <RotateCcw size={14} /> Recommencer
-          </button>
-        )}
-      </div>
-    </div>
-  );
-}
-
-/* ----------------------------------------------------------- Exercices --- */
 function Exercise({ exercise, number }) {
   const [open, setOpen] = useState(false);
   return (
-    <li className="rounded-frame border border-ink-900/10 bg-white p-5 sm:p-6">
+    <li id={'exercice-' + number} tabIndex={-1} className="scroll-mt-44 rounded-frame border border-ink-900/10 bg-white p-5 sm:p-6">
       <p className="font-mono text-[11px] uppercase tracking-[0.16em] text-ink-500">Exercice {number}{exercise.title ? ` · ${exercise.title}` : ''}</p>
       <Paragraphs text={exercise.statement} className="mt-3 text-[16px] leading-7 text-ink-900" />
+      <div className="print-key"><Paragraphs text={exercise.answer} /></div>
       <button type="button" onClick={() => setOpen((value) => !value)} aria-expanded={open} className="no-print mt-4 inline-flex min-h-9 items-center gap-1.5 rounded-pill border border-ink-900/15 px-3 text-[13px] font-medium text-ink-700 hover:border-biogy-600">
         <CheckCircle2 size={14} /> {open ? 'Masquer la correction' : 'Voir la correction'}
       </button>
-      <AnimatePresence initial={false}>
-        {open && (
-          <motion.div initial={{ opacity: 0, height: 0 }} animate={{ opacity: 1, height: 'auto' }} exit={{ opacity: 0, height: 0 }} transition={{ duration: 0.35, ease: EASE }} className="overflow-hidden">
-            <div className="mt-3 rounded-frame border-l-[3px] border-biogy-600 bg-biogy-50/70 px-4 py-3 text-[15px] leading-7 text-ink-800">
-              <Paragraphs text={exercise.answer} className="[&+p]:mt-2" />
-            </div>
-          </motion.div>
-        )}
-      </AnimatePresence>
+      {open && (
+        <div className="lesson-disclosure no-print">
+          <div className="mt-3 rounded-frame border-l-[3px] border-biogy-600 bg-biogy-50/70 px-4 py-3 text-[15px] leading-7 text-ink-800">
+            <Paragraphs text={exercise.answer} className="[&+p]:mt-2" />
+          </div>
+        </div>
+      )}
     </li>
   );
 }
 
 /* ------------------------------------------------------- Autoévaluation --- */
-function SelfCheck({ items, storageKey }) {
-  const [checked, setChecked] = useState(() => readStorage(storageKey, []));
+function SelfCheck({ items, storageKey, lessonId }) {
+  const { records, track, ready } = useProgress();
+  const key = 'self:' + lessonId.split('/').at(-1);
+  const local = readStorage(storageKey, []);
+  const checked = records[key]?.marked ?? (Array.isArray(local) ? local : []);
   const toggle = (index) => {
     const next = checked.includes(index) ? checked.filter((value) => value !== index) : [...checked, index];
-    setChecked(next);
+    // Les anciennes coches restent visibles. Au premier changement explicite
+    // de l'élève, reprendre aussi celles du même compte sur cette machine.
+    if (!records[key]) for (const value of checked) {
+      if (Number.isInteger(value) && value >= 0 && value < items.length) track({ key, index: value, checked: true });
+    }
+    track({ key, index, checked: !checked.includes(index) });
     writeStorage(storageKey, next);
   };
   return (
@@ -142,7 +60,7 @@ function SelfCheck({ items, storageKey }) {
           const on = checked.includes(index);
           return (
             <li key={index}>
-              <button type="button" role="checkbox" aria-checked={on} onClick={() => toggle(index)} className={`flex w-full items-start gap-3 rounded-frame border px-4 py-3 text-left text-[15.5px] leading-6 transition-colors ${on ? 'border-biogy-600 bg-biogy-50 text-ink-900' : 'border-ink-900/10 bg-white text-ink-800 hover:border-ink-900/30'}`}>
+              <button type="button" role="checkbox" disabled={!ready} aria-checked={on} onClick={() => toggle(index)} className={`flex w-full items-start gap-3 rounded-frame border px-4 py-3 text-left text-[15.5px] leading-6 transition-colors ${on ? 'border-biogy-600 bg-biogy-50 text-ink-900' : 'border-ink-900/10 bg-white text-ink-800 hover:border-ink-900/30'}`}>
                 <span className={`mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-[4px] border transition-colors ${on ? 'border-biogy-700 bg-biogy-700 text-paper-50' : 'border-ink-900/30'}`}>
                   {on ? <Check size={13} strokeWidth={3} /> : null}
                 </span>
@@ -152,8 +70,8 @@ function SelfCheck({ items, storageKey }) {
           );
         })}
       </ul>
-      <p className="mt-3 text-sm text-ink-600" role="status">
-        {checked.length === items.length ? 'Tout est validé : tu peux passer aux cartes de révision pour consolider.' : `${checked.length} / ${items.length} compétences validées — gardé sur cet appareil.`}
+      <p className="no-print mt-3 text-sm text-ink-600" role="status">
+        {checked.length === items.length ? 'Tu as coché tous les objectifs. Vérifie-les avec le quiz du cours.' : `${checked.length} / ${items.length} objectifs cochés. Cette autoévaluation ne modifie pas ton score.`}
       </p>
     </div>
   );
@@ -166,7 +84,6 @@ export function reviewSections(review) {
     review.method && { id: 'methode', title: 'Méthode' },
     review.vocabulary?.length && { id: 'vocabulaire', title: 'Vocabulaire' },
     review.mistakes?.length && { id: 'erreurs', title: 'Erreurs fréquentes' },
-    review.quiz?.length && { id: 'qcm', title: 'QCM' },
     review.exercises?.length && { id: 'exercices', title: 'Exercices' },
     review.selfCheck?.length && { id: 'autoevaluation', title: 'Je vérifie' },
     review.sources?.length && { id: 'sources', title: 'Sources' },
@@ -174,8 +91,8 @@ export function reviewSections(review) {
 }
 
 export default function Review({ review, lessonId }) {
+  const { hash } = useLocation();
   const { userInfo } = useAuth();
-  const quizKey = studentStorageKey(userInfo, `biogy:quiz:${lessonId}`);
   const selfCheckKey = studentStorageKey(userInfo, `biogy:autoeval:${lessonId}`);
   return (
     <div className="space-y-16">
@@ -211,8 +128,8 @@ export default function Review({ review, lessonId }) {
         <section>
           <SectionTitle id="vocabulaire" eyebrow="Mots-clés" title="Vocabulaire" />
           <dl className="mt-6 grid gap-px overflow-hidden rounded-frame border border-ink-900/10 bg-ink-900/10 sm:grid-cols-2">
-            {review.vocabulary.map((word) => (
-              <div key={word.term} className="bg-white p-5">
+            {review.vocabulary.map((word, i) => (
+              <div id={`mot-${i + 1}`} data-jump={hash === '#mot-' + (i + 1) || undefined} tabIndex={-1} key={word.term} className="lesson-term bg-white p-5">
                 <dt className="font-display text-lg font-medium text-ink-900">{word.term}</dt>
                 <dd className="mt-1 text-[15px] leading-6 text-ink-700"><RichText text={word.definition} /></dd>
               </div>
@@ -239,14 +156,6 @@ export default function Review({ review, lessonId }) {
         </section>
       ) : null}
 
-      {review.quiz?.length ? (
-        <section>
-          <SectionTitle id="qcm" eyebrow="Je m’entraîne" title="QCM autocorrigé" />
-          <p className="mt-3 text-[15px] text-ink-600">Clique sur une réponse : la correction s’affiche aussitôt.</p>
-          <div className="mt-6"><Quiz key={quizKey} items={review.quiz} storageKey={quizKey} /></div>
-        </section>
-      ) : null}
-
       {review.exercises?.length ? (
         <section>
           <SectionTitle id="exercices" eyebrow="Je m’entraîne" title="Exercices corrigés" />
@@ -259,7 +168,7 @@ export default function Review({ review, lessonId }) {
       {review.selfCheck?.length ? (
         <section>
           <SectionTitle id="autoevaluation" eyebrow="Autoévaluation" title="Je vérifie que je sais…" />
-          <div className="mt-6"><SelfCheck key={selfCheckKey} items={review.selfCheck} storageKey={selfCheckKey} /></div>
+          <div className="mt-6"><SelfCheck lessonId={lessonId} key={selfCheckKey} items={review.selfCheck} storageKey={selfCheckKey} /></div>
         </section>
       ) : null}
 

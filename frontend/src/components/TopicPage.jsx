@@ -4,7 +4,8 @@ import { ArrowLeft, ArrowRight, CornerDownRight, LockKeyhole, Paperclip, Pin, Se
 import { useAuth } from '../context/AuthContext';
 import { apiRequest } from '../services/request';
 import ForumAvatar, { forumAuthorHue } from './ForumAvatar';
-import { forumCategories, forumDate, loginToForum } from './ForumPage';
+import { forumDate, loginToForum } from './ForumPage';
+import { ForumCategory, ChapterLink } from './ForumChapters';
 
 const PAGE_SIZE = 20;
 const entities = { amp: '&', lt: '<', gt: '>', quot: '"', '#39': "'" };
@@ -323,10 +324,14 @@ function ReplyForm({ target, clearTarget, request, topicId, posted, fieldRef }) 
     }
     setBusy(true);
     setError(null);
-    const data = new FormData();
-    data.append('content', text.trim());
-    if (target) data.append('parentDiscussionId', target._id);
-    files.forEach((f) => data.append('images', f));
+    let data = { content: text.trim(), parentDiscussionId: target?._id };
+    if (files.length) {
+      const upload = new FormData();
+      upload.append('content', data.content);
+      if (target) upload.append('parentDiscussionId', target._id);
+      files.forEach((f) => upload.append('images', f));
+      data = upload;
+    }
     try {
       const created = await request('/forum/topics/' + topicId + '/discussions', 'POST', data);
       if (!created._id)
@@ -344,6 +349,7 @@ function ReplyForm({ target, clearTarget, request, topicId, posted, fieldRef }) 
     <form id="repondre" onSubmit={send} className="card mt-5 p-5 sm:p-7">
       <fieldset disabled={busy}>
         <legend className="font-display text-2xl">Ta réponse</legend>
+        <p className="mt-1 text-sm leading-6 text-ink-600">Ta réponse et tes images seront publiques sous ton pseudo. Garde pour toi ton code, ton nom et ceux de tes camarades.</p>
         {target && (
           <div className="my-3 flex flex-wrap items-center gap-3 border-l-2 border-biogy-600 pl-3 text-sm">
             <ForumAvatar user={target.user} size={32} />
@@ -580,7 +586,8 @@ function Thread({ id, user }) {
         <>
           <header className="mt-3 border-b border-surface-line pb-5">
             <div className="flex flex-wrap items-center gap-3 text-sm">
-              <span className="tag">{forumCategories[topic.category] || 'Autre'}</span>
+              <ForumCategory category={topic.category} />
+              <ChapterLink id={topic.lesson} />
               {topic.isSticky && (
                 <span className="inline-flex items-center gap-1">
                   <Pin size={14} /> Épinglé

@@ -1,8 +1,6 @@
 // Banque d'images du site : photographies de laboratoire et planches au crayon.
 // Chaque photo existe en deux largeurs (srcSet) au format WebP.
 
-import heroSm from '../assets/visuals/photo-hero-sm.webp';
-import heroLg from '../assets/visuals/photo-hero-lg.webp';
 import premiereSm from '../assets/visuals/photo-premiere-sm.webp';
 import premiereLg from '../assets/visuals/photo-premiere-lg.webp';
 import terminaleSm from '../assets/visuals/photo-terminale-sm.webp';
@@ -18,12 +16,12 @@ import projetsLg from '../assets/visuals/photo-projets-lg.webp';
 import forumSm from '../assets/visuals/photo-forum-sm.webp';
 import forumLg from '../assets/visuals/photo-forum-lg.webp';
 
-import pencilPipette from '../assets/visuals/pencil-pipette.webp';
-import pencilMicroscope from '../assets/visuals/pencil-microscope.webp';
-import pencilMicrobes from '../assets/visuals/pencil-microbes.webp';
-import pencilVerrerie from '../assets/visuals/pencil-verrerie.webp';
-import pencilPetri from '../assets/visuals/pencil-petri.webp';
-import pencilCellule from '../assets/visuals/pencil-cellule.webp';
+import pencilPipette from '../assets/visuals/thumb-pipette.webp';
+import pencilMicroscope from '../assets/visuals/thumb-microscope.webp';
+import pencilMicrobes from '../assets/visuals/thumb-microbes.webp';
+import pencilVerrerie from '../assets/visuals/thumb-verrerie.webp';
+import pencilPetri from '../assets/visuals/thumb-petri.webp';
+import pencilCellule from '../assets/visuals/thumb-cellule.webp';
 
 const LANDSCAPE = { width: 1536, height: 1024, smWidth: 768 };
 const PORTRAIT = { width: 1024, height: 1536, smWidth: 640 };
@@ -39,9 +37,6 @@ const photo = (sm, lg, format, alt, caption, position) => ({
 });
 
 export const PHOTOS = {
-  hero: photo(heroSm, heroLg, PORTRAIT,
-    'Microscope binoculaire près d’une fenêtre, ses objectifs au-dessus d’une lame posée sur la platine.',
-    'Paillasse de microscopie · Illustration d’ambiance générée', 'center 33%'),
   premiere: photo(premiereSm, premiereLg, LANDSCAPE,
     'Boîtes de Petri présentant des colonies bactériennes isolées par la méthode des quadrants, anse d’ensemencement à côté.',
     'Isolement en quadrants : colonies crème, jaunes et orangées'),

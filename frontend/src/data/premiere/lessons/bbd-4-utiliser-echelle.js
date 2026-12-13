@@ -1,10 +1,11 @@
 import { img } from '../media';
 import photoRegle from '../../../assets/courses/premiere/bbd-4-utiliser-echelle/photo-regle.webp';
+import photoRegle720 from '../../../assets/courses/premiere/bbd-4-utiliser-echelle/photo-regle-720.webp';
 import cellules from '../../../assets/courses/premiere/bbd-4-utiliser-echelle/cellules-a-mesurer.svg';
 import organite from '../../../assets/courses/premiere/bbd-4-utiliser-echelle/organite-a-mesurer.svg';
 
 const IMG = {
-  photoRegle: img(photoRegle, 'Illustration de mise en situation : une élève mesure une image imprimée avec une règle.', 'photo', 1536, 1024),
+  photoRegle: img(photoRegle, 'Illustration de mise en situation : une élève mesure une image imprimée avec une règle.', 'photo', 1536, 1024, photoRegle720),
   cellules: img(cellules, 'Schéma à l’échelle. Une hématie à gauche et un polynucléaire à droite sont représentés par leur contour externe ; une barre représente 10 µm. Les longueurs chiffrées figurent dans le tableau associé.', 'schema', 1540, 590),
   organite: img(organite, 'Schéma à l’échelle. Un organite ovale entouré de deux membranes possède des replis internes. Un point fléché représente un ribosome voisin. Barre : 0,5 µm. Les longueurs figurent dans le tableau associé.', 'schema', 1540, 780),
 };
@@ -144,7 +145,7 @@ const lesson = {
           {
             type: 'table',
             caption: 'Dimensions du schéma des cellules pour une impression de 15,4 cm de large, hors marges',
-            head: ['', 'Barre d’échelle', 'Hématie'],
+            head: ['Longueur', 'Barre d’échelle', 'Hématie'],
             rows: [
               ['Longueur sur l’image', '1,80 cm', '1,26 cm'],
               ['Longueur représentée', '10 µm', '1,26 × 10 ÷ 1,80 = 7 µm'],
@@ -183,6 +184,19 @@ const lesson = {
             ],
           },
           { type: 'warning', title: 'Erreurs classiques', text: ['Diviser des centimètres par des micromètres sans convertir.', 'Utiliser le grossissement du microscope (×1 000) comme agrandissement de la photo imprimée.', 'Donner un résultat avec six décimales : une mesure à la règle n’est précise qu’au millimètre près.'] },
+          { type: 'scale' },
+          {
+            type: 'critique',
+            title: 'Un affichage qui change, une taille réelle qui reste',
+            context: 'Une barre de 15 mm sur un document représente 25 µm. Un détail mesure 45 mm sur ce même document. Une photocopie réduit toutes les longueurs de moitié.',
+            claim: 'Le détail réel mesurait 75 µm. Sur la copie il ne mesure plus que 37,5 µm en réalité.',
+            prompt: 'Comment la réduction affecte-t-elle le rapport des deux longueurs mesurées ?',
+            analysis: [
+              'Sur l’original, la longueur du détail représente 45 / 15 = 3 fois la barre. Sur la copie, les deux mesures deviennent 22,5 et 7,5 mm. Leur quotient vaut encore 3.',
+              'La barre et le détail doivent être mesurés sur le même support. L’inscription 25 µm donne la longueur réelle représentée par la barre.',
+            ],
+            rewrite: 'Le détail observé mesure environ 3 × 25 = 75 µm. On retrouve cette taille réelle sur les deux versions. La réduction modifie seulement la taille de l’image imprimée.',
+          },
           {
             type: 'retenir',
             items: [
@@ -282,10 +296,10 @@ const lesson = {
         ],
         questions: [
           { text: 'Calcule le diamètre de l’hématie représentée.', hint: 'Compare le diamètre à la longueur de la barre sur le même document.', answer: 'Diamètre représenté = (1,26 ÷ 1,80) × 10 = 7 µm.' },
-          { text: 'Écris ce diamètre en mètre, puis donne son ordre de grandeur.', answer: '7 µm = 7 × 10^-6^ m. Avec la convention de cette leçon, l’ordre de grandeur est 10^-5^ m.' },
-          { text: 'Calcule le diamètre du polynucléaire et compare-le à celui de l’hématie.', answer: 'Diamètre = (2,70 ÷ 1,80) × 10 = 15 µm. Son diamètre vaut environ 2,1 fois celui de l’hématie (15 ÷ 7 ≈ 2,14).' },
+          { text: 'Écris ce diamètre en mètre, puis donne son ordre de grandeur.', hint: 'Remplace le préfixe par une puissance de dix et écris le résultat avec un nombre compris entre 1 et 10 comme coefficient.', answer: '7 µm = 7 × 10^-6^ m. Avec la convention de cette leçon, l’ordre de grandeur est 10^-5^ m.' },
+          { text: 'Calcule le diamètre du polynucléaire et compare-le à celui de l’hématie.', hint: 'Les deux cellules sont sur la même image. Peut-on comparer leurs diamètres sans refaire deux calculs d’agrandissement ?', answer: 'Diamètre = (2,70 ÷ 1,80) × 10 = 15 µm. Son diamètre vaut environ 2,1 fois celui de l’hématie (15 ÷ 7 ≈ 2,14).' },
           { text: 'Calcule l’agrandissement de l’image imprimée.', hint: 'Convertis 1,8 cm en µm.', answer: '1,8 cm = 18 000 µm. A = 18 000 ÷ 10 = ×1 800.' },
-          { text: 'Que devient l’agrandissement si on imprime le même modèle deux fois plus large ? Que représente alors la barre ?', answer: 'Les longueurs imprimées doublent. L’agrandissement passe de ×1 800 à ×3 600 et la barre mesure 3,60 cm. Elle représente toujours 10 µm car elle a été agrandie dans la même proportion que les cellules.' },
+          { text: 'Que devient l’agrandissement si on imprime le même modèle deux fois plus large ? Que représente alors la barre ?', hint: 'La barre et le reste du dessin sont agrandis ensemble. La longueur réelle représentée a-t-elle changé ?', answer: 'Les longueurs imprimées doublent. L’agrandissement passe de ×1 800 à ×3 600 et la barre mesure 3,60 cm. Elle représente toujours 10 µm car elle a été agrandie dans la même proportion que les cellules.' },
         ],
       },
       {
@@ -304,11 +318,11 @@ const lesson = {
           },
         ],
         questions: [
-          { text: 'Quelle technique choisirais-tu pour distinguer les détails internes et un ribosome d’environ 22 nm dans une coupe ? Justifie avec les unités.', answer: 'Un microscope électronique à transmission convient pour examiner une coupe fine. 22 nm = 0,022 µm, soit environ neuf fois moins que 0,2 µm, la limite de résolution usuelle du microscope optique classique. La barre de 0,5 µm sert seulement de référence pour mesurer.' },
-          { text: 'Identifie l’organite central à l’aide de sa structure.', answer: 'C’est une mitochondrie : organite allongé, entouré d’une double membrane, dont la membrane interne forme des replis transversaux, les crêtes.' },
-          { text: 'Calcule la longueur et la largeur réelles de cet organite.', answer: 'Longueur = (11,5 ÷ 2,3) × 0,5 = 2,5 µm. Largeur = (4,4 ÷ 2,3) × 0,5 ≈ 0,96 µm, soit environ 1 µm. Ces valeurs correspondent bien à une mitochondrie (environ 1 µm de large, de 1 à 10 µm de long).' },
+          { text: 'Quelle technique choisirais-tu pour distinguer les détails internes et un ribosome d’environ 22 nm dans une coupe ? Justifie avec les unités.', hint: 'Convertis la résolution des instruments en nanomètres et vérifie lequel donne une vue de l’intérieur de la coupe.', answer: 'Un microscope électronique à transmission convient pour examiner une coupe fine. 22 nm = 0,022 µm, soit environ neuf fois moins que 0,2 µm, la limite de résolution usuelle du microscope optique classique. La barre de 0,5 µm sert seulement de référence pour mesurer.' },
+          { text: 'Identifie l’organite central à l’aide de sa structure.', hint: 'Regarde le nombre de membranes qui l’entourent et la géométrie des replis internes.', answer: 'C’est une mitochondrie : organite allongé, entouré d’une double membrane, dont la membrane interne forme des replis transversaux, les crêtes.' },
+          { text: 'Calcule la longueur et la largeur réelles de cet organite.', hint: 'Compare séparément le grand et le petit axe de l’organite à la même barre de référence.', answer: 'Longueur = (11,5 ÷ 2,3) × 0,5 = 2,5 µm. Largeur = (4,4 ÷ 2,3) × 0,5 ≈ 0,96 µm, soit environ 1 µm. Ces valeurs correspondent bien à une mitochondrie (environ 1 µm de large, de 1 à 10 µm de long).' },
           { text: 'Estime le diamètre d’un ribosome, en µm puis en nm.', hint: '1 mm = 0,1 cm ; 1 µm = 1 000 nm.', answer: 'Diamètre = (0,1 ÷ 2,3) × 0,5 ≈ 0,022 µm = 22 nm. C’est cohérent avec la taille d’un ribosome (20 à 30 nm), une estimation car la mesure d’un grain de 1 mm est imprécise.' },
-          { text: 'Calcule l’agrandissement du schéma imprimé et compare-le à celui du premier document (×1 800).', answer: '2,3 cm = 23 000 µm ; A = 23 000 ÷ 0,5 = ×46 000. Sur des impressions de même largeur, ce document est environ 26 fois plus agrandi que le premier (46 000 ÷ 1 800 ≈ 25,6).' },
+          { text: 'Calcule l’agrandissement du schéma imprimé et compare-le à celui du premier document (×1 800).', hint: 'Divise une longueur imprimée par la longueur réelle correspondante après conversion dans la même unité.', answer: '2,3 cm = 23 000 µm ; A = 23 000 ÷ 0,5 = ×46 000. Sur des impressions de même largeur, ce document est environ 26 fois plus agrandi que le premier (46 000 ÷ 1 800 ≈ 25,6).' },
         ],
       },
       {
@@ -342,10 +356,10 @@ const lesson = {
           },
         ],
         questions: [
-          { text: 'Associe à chaque description le microscope utilisé (optique, électronique à transmission ou électronique à balayage). Justifie.', answer: 'A et D : microscope optique, car la lumière traverse le tissu. B : MEB, car le faisceau balaie la surface. C : MET, car les électrons traversent la coupe ultrafine et révèlent les détails d’une membrane de quelques nanomètres.' },
-          { text: 'Range les quatre champs du plus large au plus étroit. Pourquoi fallait-il préciser la fraction de largeur occupée par chaque barre ?', answer: 'Chaque largeur vaut dix fois sa barre : A, 2 000 µm ; D, 200 µm ; B, 10 µm ; C, 200 nm, soit 0,2 µm. L’ordre est A, D, B, C. Sans connaître la fraction de largeur de chaque barre, leurs valeurs seules ne permettraient pas de classer les champs.' },
-          { text: 'Convertis chaque barre d’échelle en mètre, avec une puissance de 10.', answer: 'A : 200 µm = 2 × 10^-4^ m ; B : 1 µm = 10^-6^ m ; C : 20 nm = 2 × 10^-8^ m ; D : 20 µm = 2 × 10^-5^ m.' },
-          { text: 'Dans la préparation D, un élève dit avoir distingué les contours de ribosomes de 25 nm au microscope optique classique. Est-ce possible ?', answer: '25 nm = 0,025 µm. Cette dimension est environ huit fois inférieure à la résolution usuelle de 0,2 µm ; le microscope optique classique ne sépare donc pas les bords de chaque ribosome.' },
+          { text: 'Associe à chaque description le microscope utilisé (optique, électronique à transmission ou électronique à balayage). Justifie.', hint: 'Cherche les indices d’une vue de surface, d’une coupe fine ou d’une observation en lumière visible.', answer: 'A et D : microscope optique, car la lumière traverse le tissu. B : MEB, car le faisceau balaie la surface. C : MET, car les électrons traversent la coupe ultrafine et révèlent les détails d’une membrane de quelques nanomètres.' },
+          { text: 'Range les quatre champs du plus large au plus étroit. Pourquoi fallait-il préciser la fraction de largeur occupée par chaque barre ?', hint: 'Si une barre représente le quart du champ, combien de fois sa valeur entre-t-elle dans toute la largeur ?', answer: 'Chaque largeur vaut dix fois sa barre : A, 2 000 µm ; D, 200 µm ; B, 10 µm ; C, 200 nm, soit 0,2 µm. L’ordre est A, D, B, C. Sans connaître la fraction de largeur de chaque barre, leurs valeurs seules ne permettraient pas de classer les champs.' },
+          { text: 'Convertis chaque barre d’échelle en mètre, avec une puissance de 10.', hint: 'Prépare deux égalités de conversion, l’une pour le micromètre et l’autre pour le nanomètre.', answer: 'A : 200 µm = 2 × 10^-4^ m ; B : 1 µm = 10^-6^ m ; C : 20 nm = 2 × 10^-8^ m ; D : 20 µm = 2 × 10^-5^ m.' },
+          { text: 'Dans la préparation D, un élève dit avoir distingué les contours de ribosomes de 25 nm au microscope optique classique. Est-ce possible ?', hint: 'Quelle séparation minimale deux points doivent-ils avoir pour être distingués avec cet instrument ?', answer: '25 nm = 0,025 µm. Cette dimension est environ huit fois inférieure à la résolution usuelle de 0,2 µm ; le microscope optique classique ne sépare donc pas les bords de chaque ribosome.' },
           { text: 'Sur la figure du fossile, combien de fois la longueur représentée par la barre A dépasse-t-elle celle de la barre B ? Explique ce que le changement de technique permet aux chercheurs d’étudier.', hint: 'Commence par exprimer 50 µm et 200 nm dans la même unité.', answer: '50 µm valent 50 000 nm. Le rapport est 50 000 ÷ 200 = 250. La première vue situe le contour de la cellule. Le MET révèle des membranes internes très fines, interprétées comme des thylakoïdes par les chercheurs. Ce rapport compare les valeurs des barres ; comparer les agrandissements demanderait aussi de mesurer les barres affichées.' },
         ],
       },
@@ -358,10 +372,10 @@ const lesson = {
           { label: 'Document 6', title: 'Données', text: ['Hauteur réelle de la cellule : 24 µm.', 'Hauteur de la cellule sur le dessin : 9,6 cm.'] },
         ],
         questions: [
-          { text: 'Calcule l’agrandissement de son dessin.', answer: '9,6 cm = 96 000 µm ; A = 96 000 ÷ 24 = ×4 000.' },
-          { text: 'Quelle longueur doit mesurer, sur le dessin, une barre d’échelle représentant 10 µm ?', answer: '10 µm × 4 000 = 40 000 µm = 4,0 cm.' },
-          { text: 'Le noyau mesure 2,4 cm sur le dessin. Quelle est sa taille réelle ? Est-ce cohérent ?', answer: '2,4 cm = 24 000 µm ; 24 000 ÷ 4 000 = 6 µm. C’est cohérent avec la taille d’un noyau (5 à 10 µm environ).' },
-          { text: 'Pourquoi la barre d’échelle est-elle préférable à l’indication « ×4 000 » si le dessin est photocopié en format réduit ?', answer: 'En réduisant le dessin, la barre est réduite dans la même proportion et représente toujours 10 µm ; l’indication « ×4 000 », elle, devient fausse.' },
+          { text: 'Calcule l’agrandissement de son dessin.', hint: 'Le rapport demandé doit être sans unité. Vérifie la conversion entre les dimensions du dessin et celles de l’objet.', answer: '9,6 cm = 96 000 µm ; A = 96 000 ÷ 24 = ×4 000.' },
+          { text: 'Quelle longueur doit mesurer, sur le dessin, une barre d’échelle représentant 10 µm ?', hint: 'Utilise l’agrandissement trouvé pour passer d’une longueur réelle à sa représentation sur la feuille.', answer: '10 µm × 4 000 = 40 000 µm = 4,0 cm.' },
+          { text: 'Le noyau mesure 2,4 cm sur le dessin. Quelle est sa taille réelle ? Est-ce cohérent ?', hint: 'Le noyau doit pouvoir tenir dans la cellule. Après le calcul, compare les deux dimensions dans la même unité.', answer: '2,4 cm = 24 000 µm ; 24 000 ÷ 4 000 = 6 µm. C’est cohérent avec la taille d’un noyau (5 à 10 µm environ).' },
+          { text: 'Pourquoi la barre d’échelle est-elle préférable à l’indication « ×4 000 » si le dessin est photocopié en format réduit ?', hint: 'Qu’est-ce qui est automatiquement réduit dans les mêmes proportions que le dessin ? L’inscription numérique évolue-t-elle aussi ?', answer: 'En réduisant le dessin, la barre est réduite dans la même proportion et représente toujours 10 µm ; l’indication « ×4 000 », elle, devient fausse.' },
         ],
       },
     ],
@@ -409,14 +423,14 @@ const lesson = {
       { wrong: 'Penser qu’un fort grossissement permet de voir des ribosomes au microscope optique.', right: 'La limite de résolution (0,2 µm) empêche de séparer des détails plus petits, quel que soit le grossissement.' },
     ],
     quiz: [
-      { question: '0,5 µm correspond à :', choices: ['5 nm', '50 nm', '500 nm', '5 000 nm'], answer: 2, explanation: '1 µm = 1 000 nm, donc 0,5 µm = 500 nm.' },
-      { question: 'L’ordre de grandeur d’une hématie de 7 µm est :', choices: ['10^-4^ m', '10^-5^ m', '10^-6^ m', '10^-7^ m'], answer: 1, explanation: '7 µm = 7 × 10^-6^ m ; 7 ≥ 5, donc l’ordre de grandeur est 10^-5^ m.' },
-      { question: 'L’agrandissement d’une image est :', choices: ['Le produit oculaire × objectif', 'Le rapport taille sur l’image ÷ taille réelle', 'La longueur de la barre d’échelle', 'La limite de résolution'], answer: 1, explanation: 'L’agrandissement caractérise l’image : taille sur l’image ÷ taille réelle.' },
-      { question: 'Sur un cliché, la barre « 10 µm » mesure 2 cm et une cellule 5 cm. La cellule mesure :', choices: ['2,5 µm', '4 µm', '25 µm', '100 µm'], answer: 2, explanation: '(5 ÷ 2) × 10 = 25 µm.' },
-      { question: 'Une barre d’échelle de 2 cm représente 0,5 µm. L’agrandissement est :', choices: ['×4', '×400', '×4 000', '×40 000'], answer: 3, explanation: '2 cm = 20 000 µm ; 20 000 ÷ 0,5 = ×40 000.' },
-      { question: 'Dans de bonnes conditions, la limite de résolution d’un microscope optique classique est de l’ordre de :', choices: ['0,2 mm', '0,2 µm', '0,2 nm', '2 nm'], answer: 1, explanation: 'Elle vaut environ 0,2 µm, soit 200 nm, selon l’objectif et les conditions d’éclairage.' },
-      { question: 'Quelle observation justifie le choix d’un MET, parmi les techniques étudiées ?', choices: ['Une cellule en noir et blanc', 'Une barre valant 0,5 µm', 'Les deux bords d’une membrane de 8 nm sur une coupe ultrafine', 'Une hématie de 7 µm'], answer: 2, explanation: 'Les contours d’une membrane de 8 nm sont très en dessous de la résolution optique classique. La faible épaisseur de la coupe permet sa traversée par les électrons.' },
-      { question: 'Pourquoi préfère-t-on une barre d’échelle à l’indication « ×G » ?', choices: ['Elle est plus jolie', 'Elle reste juste si l’image est agrandie ou réduite', 'Elle donne le grossissement du microscope', 'Elle évite de mesurer'], answer: 1, explanation: 'La barre est redimensionnée avec l’image ; l’agrandissement indiqué ne l’est pas.' },
+      { question: '0,5 µm correspond à :', choices: ['5 nm', '50 nm', '500 nm', '5 000 nm'], answer: 2, explanation: 'Le nanomètre est mille fois plus petit que le micromètre. Un demi-micromètre vaut donc la moitié de 1 000 nm, soit 500 nm.', hints: ['5 nm correspondent à 0,005 µm. Tu as multiplié par 10 au lieu de 1 000.', '50 nm représentent un vingtième de micromètre. On en demande la moitié.', '', '5 000 nm valent 5 µm. Vérifie la position de la virgule.'], studyPart: 1, questionType: 'calculs' },
+      { question: 'L’ordre de grandeur d’une hématie de 7 µm est :', choices: ['10^-4^ m', '10^-5^ m', '10^-6^ m', '10^-7^ m'], answer: 1, explanation: '7 µm = 7 × 10^-6^ m. Avec la convention d’arrondi du cours, 7 est supérieur à 5. On retient donc la puissance de dix suivante, 10^-5^ m.', hints: ['Cette puissance correspond à 100 µm, bien au-dessus des 7 µm indiqués.', '', 'Tu as reconnu le préfixe micro. Il faut encore tenir compte du coefficient 7 pour arrondir.', 'Cette puissance représente un dixième de micromètre, plus petit que l’unité de départ.'], studyPart: 1, questionType: 'calculs' },
+      { question: 'Deux copies de la même photographie ont des tailles différentes. Comment calculer l’agrandissement propre à chaque tirage ?', choices: ['Grossissement de l’oculaire × celui de l’objectif', 'Taille sur le tirage ÷ taille réelle', 'Taille réelle ÷ taille sur le tirage', 'Longueur de la barre × taille de l’objet'], answer: 1, explanation: 'Exprime les deux longueurs dans la même unité puis divise la taille sur le tirage par la taille réelle. Le rapport est sans unité.', hints: ['Les mêmes objectif et oculaire peuvent donner deux tirages de tailles différentes.', '', 'Ce quotient diminue lorsque le tirage augmente. C’est l’inverse du rapport cherché.', 'Un produit de deux longueurs donne une surface. Un agrandissement est un rapport sans unité.'], studyPart: 2, questionType: 'demarche' },
+      { question: 'Sur un cliché, la barre « 10 µm » mesure 2 cm et une cellule mesure 5 cm. Quelle est la longueur réelle de la cellule ?', choices: ['2,5 µm', '4 µm', '25 µm', '100 µm'], answer: 2, explanation: 'La cellule mesure sur le cliché 2,5 fois la longueur de la barre. Sa taille réelle est donc 2,5 × 10 = 25 µm.', hints: ['2,5 indique combien de fois la barre tient dans la cellule. Combien vaut chaque barre ?', 'La cellule est plus longue que la barre sur la photo. Sa taille réelle doit donc dépasser 10 µm.', '', '100 µm représenteraient dix longueurs de barre. Compare directement 5 cm à 2 cm.'], studyPart: 3, questionType: 'calculs' },
+      { question: 'Une barre d’échelle de 2 cm représente 0,5 µm. L’agrandissement est :', choices: ['×4', '×400', '×4 000', '×40 000'], answer: 3, explanation: 'Exprime d’abord les deux longueurs en micromètres. Sur l’image, 2 cm valent 20 000 µm. Le rapport 20 000 ÷ 0,5 donne un agrandissement de 40 000.', hints: ['Il manque la conversion des centimètres en micromètres.', '1 cm correspond à 10 000 µm.', 'Vérifie la différence entre le millimètre et le centimètre.', ''], studyPart: 2, questionType: 'calculs' },
+      { question: 'Dans de bonnes conditions, la limite de résolution d’un microscope optique classique est de l’ordre de :', choices: ['0,2 mm', '0,2 µm', '0,2 nm', '2 nm'], answer: 1, explanation: 'Elle vaut environ 0,2 µm, soit 200 nm, selon l’objectif et les conditions d’éclairage.', hints: ['0,2 mm valent 200 µm. À cette limite, on ne pourrait même pas distinguer une hématie de 7 µm.', '', 'Tu as gardé la valeur 0,2 en changeant d’unité. Un micromètre contient mille nanomètres.', 'Deux nanomètres sont cent fois plus petits que 200 nm. Vérifie la conversion de 0,2 µm.'], studyPart: 4, questionType: 'notions' },
+      { question: 'Quel détail exige une résolution supérieure à celle d’un microscope optique classique et justifie ici le recours à un microscope électronique en transmission (MET) ?', choices: ['Une cellule en noir et blanc', 'Une barre valant 0,5 µm', 'Les deux bords d’une membrane de 8 nm sur une coupe ultrafine', 'Une hématie de 7 µm'], answer: 2, explanation: 'Les contours d’une membrane de 8 nm sont très en dessous de la résolution optique classique. La faible épaisseur de la coupe permet sa traversée par les électrons.', hints: ['Une image optique peut aussi être reproduite en niveaux de gris.', 'La longueur choisie pour la barre ne dit pas quels détails ont été distingués.', '', 'Le diamètre de cette cellule dépasse largement la limite de résolution de l’optique classique.'], studyPart: 4, questionType: 'demarche' },
+      { question: 'Pourquoi préfère-t-on une barre d’échelle à l’indication « ×G » ?', choices: ['Elle donne directement la taille de chaque détail.', 'Elle change de taille dans la même proportion que l’image.', 'Elle indique toujours le grossissement de l’objectif.', 'Elle permet de distinguer des détails supplémentaires.'], answer: 1, explanation: 'Si le tirage double de taille, la cellule et la barre doublent ensemble. Leur rapport reste constant. Une mention fixe du type « ×400 » ne suit pas ce changement.', hints: ['Elle indique une longueur de référence. Pour chaque détail, il faut encore calculer un rapport.', '', 'On peut ajouter une barre après avoir changé la taille de l’image, quel que soit l’objectif de départ.', 'Une barre sert à mesurer ce qui est visible. Elle ne modifie pas la résolution de l’image.'], studyPart: 2, questionType: 'demarche' },
     ],
     exercises: [
       {

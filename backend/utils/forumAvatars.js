@@ -4,9 +4,10 @@ const BATCH_SIZE = 200;
 
 const publicAvatarUrl = (value) => {
   if (typeof value !== 'string' || value.length > 2048) return undefined;
+  if (/^\/avatars\/[a-z-]+\.svg$/.test(value)) return value;
   try {
     const url = new URL(value);
-    if (!['https:', 'http:'].includes(url.protocol) || url.username || url.password) return undefined;
+    if (url.protocol !== 'https:' || url.username || url.password) return undefined;
     return url.href;
   } catch {
     return undefined;
@@ -32,11 +33,15 @@ const addPublicForumAvatars = async (rows) => {
   rows.forEach(collect);
   const ids = [...users.keys()];
   for (let offset = 0; offset < ids.length; offset += BATCH_SIZE) {
+    // Une image facultative ne doit pas faire échouer une réponse déjà enregistrée.
     const profiles = await Profile.find({
       user: { $in: ids.slice(offset, offset + BATCH_SIZE) },
       'settings.privateProfile': { $ne: true },
       'avatar.url': { $type: 'string', $ne: '' },
-    }).select('user avatar.url -_id').lean();
+    }).select('user avatar.url -_id').lean().catch(error => {
+      console.warn('Forum profile images unavailable:', error.name);
+      return [];
+    });
 
     for (const profile of profiles) {
       const avatarUrl = publicAvatarUrl(profile.avatar?.url);

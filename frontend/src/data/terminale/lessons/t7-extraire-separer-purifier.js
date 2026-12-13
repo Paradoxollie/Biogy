@@ -1,4 +1,6 @@
-export default {
+import { extendLesson } from '../extendLesson';
+import unit from '../cases/t7-extraire-separer-purifier.js';
+export default extendLesson({
   version: 2,
   id: "t7-extraire-separer-purifier",
   duration: "35 à 45 min",
@@ -128,26 +130,60 @@ export default {
     ],
     quiz: [
       {
-        question: "Que mesure le rendement d’activité ?",
-        choices: ["La masse totale de protéines", "La part de l’activité initiale retrouvée", "La taille de l’enzyme"],
-        answer: 1,
-        explanation: "On divise l’activité récupérée par l’activité initiale et on exprime le rapport en pourcentage.",
+        question: "Dans la fiche d’un tissu, que représente la fraction massique de coton ?",
+        choices: ["La masse de coton exprimée en grammes", "Le rapport de la masse de coton à la masse du tissu", "Le rapport de la masse du tissu à la masse de coton"],
+        answer: 1, studyPart: 3, questionType: 'notions',
+        hints: ["Une masse seule donne une quantité absolue, sans référence au total.", "", "Diviser par la masse recherchée placerait les deux termes du rapport dans l’ordre inverse."],
+        explanation: "Une fraction massique compare une partie à l’ensemble. Le quotient de deux masses exprimées dans la même unité est sans dimension.",
       },
       {
-        question: "Un facteur de purification de 5 correspond à…",
-        choices: [
-          "Une activité spécifique multipliée par cinq",
-          "Une perte de 5 %",
-          "Une quantité de protéines multipliée par cinq",
-        ],
-        answer: 0,
-        explanation: "Ce facteur compare deux activités spécifiques exprimées dans les mêmes unités.",
+        question: "La proportion massique de laine est cinq fois plus grande dans le lot B que dans le lot A. Que permet d’affirmer ce facteur ?",
+        choices: ["Le rapport des fractions massiques B/A vaut 5", "La masse totale a diminué de 5 %", "La masse totale du lot B vaut cinq fois celle du lot A"],
+        answer: 0, studyPart: 3, questionType: 'donnees',
+        hints: ["", "Une baisse de la masse d’un lot et un changement de sa composition sont deux informations différentes.", "Un facteur appliqué à une proportion ne permet pas de déduire la masse totale du lot."],
+        explanation: "Le facteur compare les deux parts de laine. Il manque la masse de chaque lot pour comparer les masses de laine ou les masses totales.",
       },
       {
-        question: "Quelle propriété intervient en chromatographie d’exclusion ?",
-        choices: ["Le nom de l’enzyme", "La couleur du tube", "La taille des molécules"],
-        answer: 2,
-        explanation: "La taille détermine en partie l’accès aux pores du support.",
+        question: "Sur le schéma à l’échelle de deux molécules sphériques, leurs diamètres sont respectivement de 2 et 4 mm. Quelle propriété de la seconde est directement déduite du schéma ?",
+        choices: ["Sa charge électrique est doublée", "Son affinité pour un partenaire est doublée", "Son diamètre est deux fois plus grand"],
+        answer: 2, studyPart: 1, questionType: 'donnees',
+        hints: ["Une charge électrique indique une propriété différente des dimensions d’un objet.", "La reconnaissance d’un partenaire particulier renseigne sur une interaction moléculaire.", ""],
+        explanation: "Le rapport des diamètres vaut 4/2 = 2 à la même échelle. Le dessin ne donne aucune information sur la charge ou une affinité.",
+      },
+      {
+        question: "Un mélange de 80 g contient 20 g du constituant étudié. Quelle est sa fraction massique ?",
+        choices: ["4 %", "20 %", "25 %"],
+        answer: 2, studyPart: 3, questionType: 'calculs',
+        hints: ["Le nombre 4 indique combien de fois les 20 g tiennent dans 80 g.", "20 est la masse en grammes de ce constituant dans 80 g de mélange.", ""],
+        explanation: "La masse du constituant est le quart de la masse totale. 20/80 = 0,25.",
+      },
+      {
+        question: "On retrouve 24 kg d’une matière sur les 30 kg présents au départ. Quelle part retrouve-t-on ?",
+        choices: ["80 %", "20 %", "125 %"],
+        answer: 0, studyPart: 3, questionType: 'calculs',
+        hints: ["", "Ce pourcentage correspond à la part manquante.", "Tu as rapporté la quantité de départ à la quantité retrouvée."],
+        explanation: "24/30 vaut 0,80. Les 20 % restants correspondent à la part absente du lot considéré.",
+      },
+      {
+        question: "Une fraction massique passe de 20 % à 60 %. Par quel facteur est-elle multipliée ?",
+        choices: ["2", "3", "4"],
+        answer: 1, studyPart: 3, questionType: 'calculs',
+        hints: ["La hausse représente deux fois la valeur de départ, à laquelle elle s’ajoute.", "", "L’écart de 40 points est une différence. Pour un facteur, calcule le rapport."],
+        explanation: "On calcule 60/20 = 3. La différence de 40 points exprime un autre type de variation.",
+      },
+      {
+        question: "Un bilan décrit seulement le produit principal. Que signifie une masse absente de ce produit ?",
+        choices: ["Elle a nécessairement été détruite", "Elle a nécessairement été mise en stock", "Sa destination reste à documenter"],
+        answer: 2, studyPart: 4, questionType: 'donnees',
+        hints: ["Un bilan limité à un produit ne couvre pas nécessairement toutes les destinations.", "Le stockage est une possibilité parmi d’autres. Aucune ligne du bilan ne l’établit ici.", ""],
+        explanation: "D’autres sorties ou un stock peuvent expliquer une partie du bilan. Le produit seul ne dit pas où va le reste.",
+      },
+      {
+        question: "Deux lots ont la même fraction massique en coton. Le premier pèse le double du second. Que dire du coton du premier ?",
+        choices: ["Sa masse est deux fois plus grande", "Sa masse est identique", "Sa masse est deux fois plus faible"],
+        answer: 0, studyPart: 3, questionType: 'calculs',
+        hints: ["", "Une même proportion ne garantit pas la même quantité.", "La masse de coton varie dans le même sens que la masse totale du lot pour une part fixe."],
+        explanation: "On multiplie la même fraction par une masse totale double. La masse de coton double aussi.",
       },
     ],
     selfCheck: [
@@ -162,4 +198,4 @@ export default {
       },
     ],
   },
-};
+}, unit);

@@ -1,4 +1,6 @@
-export default {
+import { extendLesson } from '../extendLesson';
+import unit from '../cases/t3-identification.js';
+export default extendLesson({
   version: 2,
   id: "t3-identification",
   duration: "35 à 45 min, travail guidé compris",
@@ -162,31 +164,67 @@ export default {
     ],
     quiz: [
       {
-        question: "Dans une matrice, « ? » signifie…",
-        choices: [
-          "Caractère nécessairement absent",
-          "Donnée inconnue ou illisible",
-          "Profil rejeté"
-        ],
-        answer: 1,
-        explanation: "Une donnée manquante ne permet d’écarter aucune hypothèse à elle seule."
+        question: "Dans la légende d’un catalogue d’images, « + » signifie présent, « − » absent et « ? » indéterminé. Comment interpréter un « ? » dans une case ?",
+        choices: ["Le détail recherché est absent", "Le renseignement manque ou reste incertain", "La description entière est rejetée"],
+        answer: 1, studyPart: 4, questionType: 'donnees',
+        hints: ["Une absence est une information connue. Le symbole signale ici le manque d’information.", "", "Une ligne peut contenir des renseignements utiles même si une case reste incertaine."],
+        explanation: "Une donnée indéterminée ne permet de conclure ni à la présence ni à l’absence du détail. Les autres informations de la fiche restent exploitables.",
       },
       {
-        question: "Un profil correspond à deux références. La conclusion rigoureuse est…",
-        choices: [
-          "Garder les deux hypothèses",
-          "Choisir la première par ordre alphabétique",
-          "Faire la moyenne des deux noms"
-        ],
-        answer: 0,
-        explanation: "Un caractère discriminant supplémentaire est nécessaire."
-      }
+        question: "Une description d’objet correspond à deux dessins du catalogue et aucun autre indice ne les départage. Quelle conclusion respecte les éléments disponibles ?",
+        choices: ["Conserver les deux possibilités", "Retenir seulement le dessin le plus fréquent", "Écarter les deux dessins comme incompatibles"],
+        answer: 0, studyPart: 4, questionType: 'donnees',
+        hints: ["", "La fréquence seule ne tranche pas entre deux dessins compatibles avec la description.", "Un résultat ambigu et une incompatibilité sont deux situations différentes."],
+        explanation: "Le document permet de retenir deux correspondances possibles. Pour trancher il faudrait une information qui les distingue.",
+      },
+      {
+        question: "Un objet vu sous deux angles présente deux profils. Quelle hypothèse est à considérer ?",
+        choices: ["Les deux profils imposent l’existence de deux objets", "L’orientation a modifié le contour visible", "Une des deux descriptions est nécessairement fausse"],
+        answer: 1, studyPart: 4, questionType: 'donnees',
+        hints: ["Un objet unique peut donner plusieurs silhouettes.", "", "Deux angles différents peuvent donner deux descriptions exactes d’un même objet."],
+        explanation: "Une vue de côté et une vue de face peuvent donner deux contours très différents du même objet.",
+      },
+      {
+        question: "Un dessin ne figure dans aucune page consultée. Quelle formulation respecte cette limite ?",
+        choices: ["Il est absent des pages consultées", "Il est absent de toutes les collections", "Il constitue une découverte nouvelle"],
+        answer: 0, studyPart: 4, questionType: 'donnees',
+        hints: ["", "Les pages consultées ne couvrent pas forcément les autres collections.", "Une découverte nouvelle demanderait de confronter cette observation à d’autres sources."],
+        explanation: "Une recherche infructueuse est limitée au périmètre effectivement parcouru.",
+      },
+      {
+        question: "Sur 60 images, un logiciel donne une légende pour 45 et laisse les autres sans réponse. Quelle est sa couverture, c’est-à-dire la part des images pour lesquelles il se prononce ?",
+        choices: ["15 %", "45 %", "75 %"],
+        answer: 2, studyPart: 5, questionType: 'calculs',
+        hints: ["15 est le nombre d’images laissées sans réponse.", "45 désigne le nombre de fichiers traités sur les 60 soumis.", ""],
+        explanation: "On rapporte le nombre de réponses aux images reçues. 45/60 donne 0,75.",
+      },
+      {
+        question: "Sur 40 légendes proposées pour une collection d’images, 6 sont fausses et toutes les autres sont justes. Quelle est la proportion de légendes justes ?",
+        choices: ["15 %", "85 %", "94 %"],
+        answer: 1, studyPart: 5, questionType: 'calculs',
+        hints: ["6 sur 40 donne la proportion de légendes fausses.", "", "On retire six légendes à l’effectif total de 40 avant de calculer le pourcentage."],
+        explanation: "34 réponses correctes sur 40 donnent 0,85. Les 15 % restants correspondent aux erreurs.",
+      },
+      {
+        question: "Un rapport annonce exactement 100 % de réponses justes parmi les propositions faites par un logiciel. Quelle information manque pour juger sa couverture ?",
+        choices: ["Le nombre de cas laissés sans réponse", "Le nombre d’erreurs parmi ces propositions", "Le pourcentage de bonnes réponses parmi ces propositions"],
+        answer: 0, studyPart: 5, questionType: 'donnees',
+        hints: ["", "Si le taux annoncé est exact, il indique déjà que toutes les propositions ont été validées.", "Ce pourcentage est précisément la valeur de 100 % déjà annoncée."],
+        explanation: "Une seule proposition juste et de nombreuses abstentions peuvent donner un tel pourcentage.",
+      },
+      {
+        question: "Comment repérer si un score global masque des erreurs sur les dessins rares ?",
+        choices: ["Arrondir davantage le score", "Enlever les dessins rares du bilan", "Examiner les résultats par catégorie"],
+        answer: 2, studyPart: 5, questionType: 'demarche',
+        hints: ["L’arrondi fait perdre de l’information.", "Exclure les dessins rares rendrait leurs erreurs invisibles.", ""],
+        explanation: "Une catégorie peu représentée peut avoir peu de poids dans le score global malgré de nombreuses erreurs en proportion.",
+      },
     ],
     sources: [
       {
         title: "Programme de Terminale STL · T3",
-        url: "https://cache.media.education.gouv.fr/file/SPE8_MENJ_25_7_2019/16/5/spe260_annexe2_1159165.pdf#page=24"
+        url: "https://eduscol.education.gouv.fr/sites/default/files/document/spe260annexe21159165pdf-82701.pdf#page=24"
       }
     ]
   }
-};
+}, unit);

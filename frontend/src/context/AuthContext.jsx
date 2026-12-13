@@ -1,6 +1,7 @@
 import React, { createContext, useCallback, useContext, useEffect, useRef, useState } from 'react';
 import { apiRequest } from '../services/request';
 import { readStorage, writeStorage } from '../utils/storage';
+import { resetKey } from '../utils/sharedDevice';
 
 const AuthContext = createContext();
 const STORAGE_KEY = 'userInfo';
@@ -32,7 +33,9 @@ export function AuthProvider({ children }) {
     let cancelled = false;
     const checkRevision = revision.current;
     const session = storedSession();
-    const isCurrent = () => !cancelled && revision.current === checkRevision;
+    const marker = resetKey(session);
+    const stamp = readStorage(marker);
+    const isCurrent = () => !cancelled && revision.current === checkRevision && stamp === readStorage(marker);
     if (!session) {
       setLoadingAuth(false);
       return undefined;
@@ -51,7 +54,19 @@ export function AuthProvider({ children }) {
   }, [logout]);
 
   useEffect(() => {
+    const marker = resetKey(userInfo);
+    const stamp = readStorage(marker);
+    const reset = () => window.location.replace(userInfo ? '/login' : '/progression');
+    const onReturn = event => {
+      if (!event.persisted) return;
+      if (stamp !== readStorage(marker)) reset();
+      else if (storedSession()?.token !== userInfo?.token) window.location.reload();
+    };
     const sync = (event) => {
+      if (event.key === marker && stamp !== readStorage(marker)) {
+        reset();
+        return;
+      }
       if (event.key === STORAGE_KEY || event.key === null) {
         revision.current += 1;
         setUserInfo(storedSession());
@@ -59,8 +74,12 @@ export function AuthProvider({ children }) {
       }
     };
     window.addEventListener('storage', sync);
-    return () => window.removeEventListener('storage', sync);
-  }, []);
+    window.addEventListener('pageshow', onReturn);
+    return () => {
+      window.removeEventListener('storage', sync);
+      window.removeEventListener('pageshow', onReturn);
+    };
+  }, [userInfo]);
 
   return <AuthContext.Provider value={{ userInfo, loadingAuth, login, logout }}>{children}</AuthContext.Provider>;
 }

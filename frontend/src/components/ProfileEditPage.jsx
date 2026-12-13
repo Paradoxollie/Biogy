@@ -1,537 +1,124 @@
-import React, { useState, useEffect } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import React, { useCallback, useEffect, useState } from 'react';
+import { Link, Navigate, useNavigate } from 'react-router-dom';
+import { ArrowLeft, LockKeyhole, Save } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
-import { BROWSER_API_URL } from '../config';
+import { readStorage, writeStorage } from '../utils/storage';
+import { apiRequest } from '../services/request';
 import AvatarSelector from './AvatarSelector';
 
-function ProfileEditPage() {
-  const { userInfo, logout, loadingAuth } = useAuth();
+const networks = [['website', 'Site web'], ['linkedin', 'LinkedIn'], ['twitter', 'X / Twitter'], ['github', 'GitHub'], ['researchGate', 'ResearchGate']];
+const levels = [['autre', 'Non précisé ou autre'], ['lycee', 'Lycée'], ['bts', 'BTS'], ['dut', 'BUT / DUT'], ['licence', 'Licence'], ['master', 'Master'], ['doctorat', 'Doctorat'], ['professionnel', 'Professionnel']];
+
+function ProfileForm({ account, logout }) {
   const navigate = useNavigate();
+  const [form, set] = useState(null);
+  const [error, setError] = useState('');
+  const [busy, setBusy] = useState(false);
+  const [revision, retry] = useState(0);
+  const update = patch => set(previous => ({ ...previous, ...patch }));
+  const change = key => event => update({ [key]: event.target.value });
+  const sessionEnded = useCallback(() => {
+    logout();
+    navigate('/login', { state: { from: '/profile/edit', sessionExpired: true }, replace: true });
+  }, [logout, navigate]);
 
-  const [loading, setLoading] = useState(true);
-  const [submitting, setSubmitting] = useState(false);
-  const [error, setError] = useState(null);
-  const [success, setSuccess] = useState(null);
-
-  // État du formulaire
-  const [formData, setFormData] = useState({
-    displayName: '',
-    bio: '',
-    specialization: '',
-    institution: '',
-    level: 'autre',
-    interests: '',
-    avatar: {
-      url: '',
-      type: 'preset'
-    },
-    socialLinks: {
-      website: '',
-      linkedin: '',
-      twitter: '',
-      github: '',
-      researchGate: ''
-    },
-    settings: {
-      emailNotifications: true,
-      privateProfile: false,
-      showEmail: false
-    }
-  });
-
-
-
-  // Charger les données du profil
   useEffect(() => {
-    const fetchProfile = async () => {
-      if (loadingAuth) {
-        return;
-      }
-
-      if (!userInfo) {
-        navigate('/login', { state: { from: '/profile/edit', sessionExpired: true } });
-        return;
-      }
-
-      try {
-        setLoading(true);
-
-        const response = await fetch(`${BROWSER_API_URL}/social/profile`, {
-          headers: {
-            Authorization: `Bearer ${userInfo.token}`
-          }
-        });
-
-        if (!response.ok) {
-          if (response.status === 401) {
-            logout();
-            navigate('/login', { state: { from: '/profile/edit', sessionExpired: true } });
-            return;
-          }
-          throw new Error('Erreur lors de la récupération du profil');
-        }
-
-        const data = await response.json();
-
-        // Mettre à jour le formulaire avec les données du profil
-        setFormData({
-          displayName: data.displayName || '',
-          bio: data.bio || '',
-          specialization: data.specialization || '',
-          institution: data.institution || '',
-          level: data.level || 'autre',
-          interests: data.interests ? data.interests.join(', ') : '',
-          avatar: {
-            url: data.avatar?.url || '',
-            type: data.avatar?.type || 'preset'
-          },
-          socialLinks: {
-            website: data.socialLinks?.website || '',
-            linkedin: data.socialLinks?.linkedin || '',
-            twitter: data.socialLinks?.twitter || '',
-            github: data.socialLinks?.github || '',
-            researchGate: data.socialLinks?.researchGate || ''
-          },
-          settings: {
-            emailNotifications: data.settings?.emailNotifications ?? true,
-            privateProfile: data.settings?.privateProfile ?? false,
-            showEmail: data.settings?.showEmail ?? false
-          }
-        });
-      } catch (error) {
-        console.error('Error fetching profile:', error);
-        setError(error.message);
-      } finally {
-        setLoading(false);
-      }
-    };
-
-    fetchProfile();
-  }, [userInfo, navigate, loadingAuth, logout]);
-
-  // Gérer les changements dans le formulaire
-  const handleChange = (e) => {
-    const { name, value, type, checked } = e.target;
-
-    if (name.startsWith('socialLinks.')) {
-      const socialLinkKey = name.split('.')[1];
-      setFormData(prev => ({
-        ...prev,
-        socialLinks: {
-          ...prev.socialLinks,
-          [socialLinkKey]: value
-        }
-      }));
-    } else if (name.startsWith('settings.')) {
-      const settingKey = name.split('.')[1];
-      setFormData(prev => ({
-        ...prev,
-        settings: {
-          ...prev.settings,
-          [settingKey]: type === 'checkbox' ? checked : value
-        }
-      }));
-    } else {
-      setFormData(prev => ({
-        ...prev,
-        [name]: value
-      }));
-    }
-  };
-
-  // Gérer le changement d'avatar
-  const handleAvatarChange = (avatarUrl) => {
-    // Mettre à jour l'état du formulaire
-    setFormData(prev => ({
-      ...prev,
-      avatar: {
-        url: avatarUrl
-      }
-    }));
-
-    // Stocker l'avatar dans le localStorage pour une persistance temporaire
-    if (userInfo && userInfo._id) {
-      try {
-        const storedAvatars = JSON.parse(localStorage.getItem('userAvatars') || '{}');
-        storedAvatars[userInfo._id] = avatarUrl;
-        localStorage.setItem('userAvatars', JSON.stringify(storedAvatars));
-
-      } catch (e) {
-        console.error('Erreur lors du stockage local de l\'avatar:', e);
-      }
-    }
-  };
-
-  // Soumettre le formulaire
-  const handleSubmit = async (e) => {
-    e.preventDefault();
-
-    if (!userInfo) {
-      navigate('/login', { state: { from: '/profile/edit' } });
-      return;
-    }
-
-    try {
-      setSubmitting(true);
-      setError(null);
-      setSuccess(null);
-
-      // Préparer les données à envoyer - version avec avatar
-      const dataToSend = {
-        displayName: formData.displayName,
-        bio: formData.bio,
-        specialization: formData.specialization,
-        institution: formData.institution,
-        level: formData.level,
-        // Traiter les intérêts comme une chaîne de caractères pour le serveur
-        interests: formData.interests,
-        socialLinks: formData.socialLinks,
-        settings: formData.settings
-      };
-
-      // Ne pas inclure l'avatar dans la mise à jour du profil
-      // car il est géré séparément par le composant AvatarUploader
-
-      // Log pour déboguer
-
-
-
-      // Requête simplifiée pour restaurer la fonctionnalité de base
-      const response = await fetch(`${BROWSER_API_URL}/social/profile`, {
-        method: 'PUT',
-        headers: {
-          'Content-Type': 'application/json',
-          Authorization: `Bearer ${userInfo.token}`
-        },
-        body: JSON.stringify(dataToSend)
+    let active = true;
+    setError('');
+    apiRequest('/social/profile', { headers: { Authorization: 'Bearer ' + account.token }, cache: 'no-store' }).then(data => {
+      if (!active) return;
+      const previousAvatar = readStorage('userAvatars')?.[account._id];
+      set({
+        displayName: data.displayName || '', bio: data.bio || '', institution: data.institution || '',
+        level: data.level || 'autre', specialization: data.specialization || '', interests: (data.interests || []).join(', '),
+        avatarUrl: data.avatar?.url || previousAvatar || '', socialLinks: data.socialLinks || {},
+        settings: { privateProfile: data.settings?.privateProfile ?? true },
       });
+    }).catch(err => {
+      if (!active) return;
+      if (err.status === 401) sessionEnded();
+      else setError(err.message);
+    });
+    return () => { active = false; };
+  }, [account._id, account.token, revision, sessionEnded]);
 
-      if (!response.ok) {
-        const errorText = await response.text();
-        console.error('Erreur de réponse:', {
-          status: response.status,
-          statusText: response.statusText,
-          responseText: errorText
-        });
-
-        throw new Error('Erreur lors de la mise à jour du profil');
+  async function save(event) {
+    event.preventDefault();
+    if (busy) return;
+    setBusy(true);
+    setError('');
+    try {
+      await apiRequest('/social/profile', {
+        method: 'PUT', headers: { Authorization: 'Bearer ' + account.token, 'Content-Type': 'application/json' },
+        body: JSON.stringify(form),
+      });
+      const local = readStorage('userAvatars');
+      if (local?.[account._id]) {
+        delete local[account._id];
+        writeStorage('userAvatars', local);
       }
-
-      const responseData = await response.json();
-
-
-
-      // Vérifier si l'avatar a été correctement enregistré
-      if (!responseData.avatar || !responseData.avatar.url) {
-        console.warn('L\'avatar n\'a pas été correctement enregistré dans la réponse du serveur');
-      }
-
-      setSuccess('Profil mis à jour avec succès');
-
-      // Rediriger vers la page de profil après 2 secondes
-      setTimeout(() => {
-        navigate('/profile');
-      }, 2000);
-    } catch (error) {
-      console.error('Error updating profile:', error);
-      setError(error.message);
-    } finally {
-      setSubmitting(false);
-    }
-  };
-
-  if (loading) {
-    return (
-      <div className="container mx-auto px-4 py-8 text-center">
-        <div className="inline-block animate-spin rounded-full h-8 w-8 border-t-2 border-b-2 border-lab-purple"></div>
-        <p className="mt-2 text-gray-600">Chargement du profil...</p>
-      </div>
-    );
+      navigate('/profile', { replace: true, state: { updated: true } });
+    } catch (err) {
+      if (err.status === 401) sessionEnded();
+      else setError(err.message);
+    } finally { setBusy(false); }
   }
 
-  return (
-    <div className="container mx-auto px-4 py-8">
-      <div className="bg-white rounded-lg shadow-md p-6 sketch-container">
-        <h1 className="text-2xl font-bold text-gray-800 mb-6">Modifier mon profil</h1>
-
-        {error && (
-          <div className="bg-red-50 p-4 rounded-lg mb-6">
-            <p className="text-red-600">{error}</p>
-          </div>
-        )}
-
-        {success && (
-          <div className="bg-green-50 p-4 rounded-lg mb-6">
-            <p className="text-green-600">{success}</p>
-          </div>
-        )}
-
-        <form onSubmit={handleSubmit}>
-          {/* Informations de base */}
-          <div className="mb-6">
-            <h2 className="text-lg font-semibold text-gray-700 mb-4">Informations de base</h2>
-
-            {/* Sélection d'avatar */}
-            <AvatarSelector
-              onAvatarSelect={handleAvatarChange}
-              currentAvatarUrl={formData.avatar?.url || ''}
-            />
-
-            <div className="mb-4">
-              <label htmlFor="displayName" className="block text-gray-700 mb-1">Nom d'affichage</label>
-              <input
-                type="text"
-                id="displayName"
-                name="displayName"
-                value={formData.displayName}
-                onChange={handleChange}
-                className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-lab-purple"
-              />
-            </div>
-
-            <div className="mb-4">
-              <label htmlFor="bio" className="block text-gray-700 mb-1">Bio</label>
-              <textarea
-                id="bio"
-                name="bio"
-                value={formData.bio}
-                onChange={handleChange}
-                rows="4"
-                className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-lab-purple"
-                maxLength="500"
-              ></textarea>
-              <p className="text-sm text-gray-500 mt-1">{formData.bio.length}/500 caractères</p>
-            </div>
-          </div>
-
-          {/* Informations académiques */}
-          <div className="mb-6">
-            <h2 className="text-lg font-semibold text-gray-700 mb-4">Informations académiques</h2>
-
-            <div className="mb-4">
-              <label htmlFor="specialization" className="block text-gray-700 mb-1">Spécialisation</label>
-              <input
-                type="text"
-                id="specialization"
-                name="specialization"
-                value={formData.specialization}
-                onChange={handleChange}
-                className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-lab-purple"
-              />
-            </div>
-
-            <div className="mb-4">
-              <label htmlFor="institution" className="block text-gray-700 mb-1">Institution</label>
-              <input
-                type="text"
-                id="institution"
-                name="institution"
-                value={formData.institution}
-                onChange={handleChange}
-                className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-lab-purple"
-              />
-            </div>
-
-            <div className="mb-4">
-              <label htmlFor="level" className="block text-gray-700 mb-1">Niveau</label>
-              <select
-                id="level"
-                name="level"
-                value={formData.level}
-                onChange={handleChange}
-                className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-lab-purple"
-              >
-                <option value="lycee">Lycée</option>
-                <option value="bts">BTS</option>
-                <option value="dut">DUT / BUT</option>
-                <option value="licence">Licence</option>
-                <option value="master">Master</option>
-                <option value="doctorat">Doctorat</option>
-                <option value="professionnel">Professionnel</option>
-                <option value="autre">Autre</option>
-              </select>
-            </div>
-
-            <div className="mb-4">
-              <label htmlFor="interests" className="block text-gray-700 mb-1">Centres d'intérêt</label>
-              <input
-                type="text"
-                id="interests"
-                name="interests"
-                value={formData.interests}
-                onChange={handleChange}
-                className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-lab-purple"
-                placeholder="Séparés par des virgules"
-              />
-              <p className="text-sm text-gray-500 mt-1">Ex: Biologie moléculaire, Génétique, Microbiologie</p>
-            </div>
-          </div>
-
-          {/* Liens sociaux */}
-          <div className="mb-6">
-            <h2 className="text-lg font-semibold text-gray-700 mb-4">Liens sociaux</h2>
-
-            <div className="mb-4">
-              <label htmlFor="socialLinks.website" className="block text-gray-700 mb-1">Site web</label>
-              <input
-                type="url"
-                id="socialLinks.website"
-                name="socialLinks.website"
-                value={formData.socialLinks.website}
-                onChange={handleChange}
-                className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-lab-purple"
-                placeholder="https://monsite.com"
-              />
-            </div>
-
-            <div className="mb-4">
-              <label htmlFor="socialLinks.linkedin" className="block text-gray-700 mb-1">LinkedIn</label>
-              <input
-                type="url"
-                id="socialLinks.linkedin"
-                name="socialLinks.linkedin"
-                value={formData.socialLinks.linkedin}
-                onChange={handleChange}
-                className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-lab-purple"
-                placeholder="https://linkedin.com/in/username"
-              />
-            </div>
-
-            <div className="mb-4">
-              <label htmlFor="socialLinks.twitter" className="block text-gray-700 mb-1">Twitter</label>
-              <input
-                type="url"
-                id="socialLinks.twitter"
-                name="socialLinks.twitter"
-                value={formData.socialLinks.twitter}
-                onChange={handleChange}
-                className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-lab-purple"
-                placeholder="https://twitter.com/username"
-              />
-            </div>
-
-            <div className="mb-4">
-              <label htmlFor="socialLinks.github" className="block text-gray-700 mb-1">GitHub</label>
-              <input
-                type="url"
-                id="socialLinks.github"
-                name="socialLinks.github"
-                value={formData.socialLinks.github}
-                onChange={handleChange}
-                className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-lab-purple"
-                placeholder="https://github.com/username"
-              />
-            </div>
-
-            <div className="mb-4">
-              <label htmlFor="socialLinks.researchGate" className="block text-gray-700 mb-1">ResearchGate</label>
-              <input
-                type="url"
-                id="socialLinks.researchGate"
-                name="socialLinks.researchGate"
-                value={formData.socialLinks.researchGate}
-                onChange={handleChange}
-                className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-lab-purple"
-                placeholder="https://researchgate.net/profile/username"
-              />
-            </div>
-          </div>
-
-          {/* Paramètres */}
-          <div className="mb-6">
-            <h2 className="text-lg font-semibold text-gray-700 mb-4">Paramètres</h2>
-
-            <div className="mb-4">
-              <div className="flex items-center">
-                <input
-                  type="checkbox"
-                  id="settings.emailNotifications"
-                  name="settings.emailNotifications"
-                  checked={formData.settings.emailNotifications}
-                  onChange={handleChange}
-                  className="h-4 w-4 text-biogy-700 focus:ring-lab-purple border-gray-300 rounded"
-                />
-                <label htmlFor="settings.emailNotifications" className="ml-2 block text-gray-700">
-                  Recevoir des notifications par email
-                </label>
-              </div>
-            </div>
-
-            <div className="mb-4">
-              <div className="flex items-center">
-                <input
-                  type="checkbox"
-                  id="settings.privateProfile"
-                  name="settings.privateProfile"
-                  checked={formData.settings.privateProfile}
-                  onChange={handleChange}
-                  className="h-4 w-4 text-biogy-700 focus:ring-lab-purple border-gray-300 rounded"
-                />
-                <label htmlFor="settings.privateProfile" className="ml-2 block text-gray-700">
-                  Profil privé (visible uniquement par les utilisateurs connectés)
-                </label>
-              </div>
-            </div>
-
-            <div className="mb-4">
-              <div className="flex items-center">
-                <input
-                  type="checkbox"
-                  id="settings.showEmail"
-                  name="settings.showEmail"
-                  checked={formData.settings.showEmail}
-                  onChange={handleChange}
-                  className="h-4 w-4 text-biogy-700 focus:ring-lab-purple border-gray-300 rounded"
-                />
-                <label htmlFor="settings.showEmail" className="ml-2 block text-gray-700">
-                  Afficher mon email sur mon profil
-                </label>
-              </div>
-            </div>
-          </div>
-
-          {/* Boutons */}
-          <div className="flex justify-end space-x-4">
-            <Link
-              to="/profile"
-              className="px-4 py-2 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 transition-all duration-300"
-            >
-              Annuler
-            </Link>
-            <button
-              type="submit"
-              disabled={submitting}
-              className="px-4 py-2 bg-biogy-600 text-white rounded-lg hover:bg-biogy-500 transition-all duration-300 disabled:opacity-50"
-            >
-              {submitting ? 'Enregistrement...' : 'Enregistrer'}
-            </button>
-          </div>
-        </form>
+  return <section className="page max-w-4xl py-7 sm:py-12">
+    <Link className="study-tool" to="/profile"><ArrowLeft size={16} />Mon profil</Link>
+    <h1 className="mt-4 font-display text-display-md">Modifier mon profil</h1>
+    <p className="mt-3 max-w-2xl leading-7 text-ink-700">Toutes ces informations sont facultatives. Utilise un pseudo et évite les noms de famille, les coordonnées et les horaires de cours.</p>
+    {!form && (error ? <div role="alert" className="notice mt-4">{error} <button type="button" className="underline" onClick={() => retry(n => n + 1)}>Réessayer</button></div>
+      : <p className="mt-5" role="status">Ouverture du profil…</p>)}
+    {form && <form onSubmit={save} className="mt-6 space-y-6">
+      <label className="flex cursor-pointer items-start gap-3 rounded-card bg-biogy-50 p-4 leading-6">
+        <input type="checkbox" className="mt-1 h-5 w-5 shrink-0 accent-biogy-700"
+          checked={form.settings.privateProfile} onChange={event => update({ settings: { privateProfile: event.target.checked } })} />
+        <span><span className="flex items-center gap-2 font-semibold"><LockKeyhole size={16} />Profil privé</span>
+          <span className="mt-1 block text-sm leading-6 text-ink-700">Avec cette option, seuls toi et l’administration du site pouvez lire ce profil. Ton pseudo reste visible avec tes publications. Tes résultats restent privés dans les deux cas.</span>
+        </span>
+      </label>
+      <AvatarSelector currentAvatarUrl={form.avatarUrl} onAvatarSelect={avatarUrl => update({ avatarUrl })} />
+      <div className="grid gap-5 sm:grid-cols-2">
+        <label className="text-sm font-semibold">Nom affiché sur ton profil
+          <input className="input mt-2 font-normal" value={form.displayName} onChange={change('displayName')} placeholder={account.username} maxLength={70} />
+        </label>
+        <label className="text-sm font-semibold">Niveau
+          <select className="input mt-2 font-normal" value={form.level} onChange={change('level')}>
+            {levels.map(([value, name]) => <option value={value} key={value}>{name}</option>)}
+          </select>
+        </label>
       </div>
-
-      {/* Styles spécifiques pour l'effet crayon/schéma */}
-      <style jsx="true">{`
-        .sketch-container {
-          position: relative;
-          box-shadow: 2px 2px 5px rgba(0,0,0,0.1);
-        }
-
-        .sketch-container:before {
-          content: "";
-          position: absolute;
-          top: 0;
-          left: 0;
-          right: 0;
-          bottom: 0;
-          border: 2px solid #333;
-          border-radius: 0.5rem;
-          opacity: 0.08;
-          pointer-events: none;
-          transform: translate(2px, 2px);
-        }
-      `}</style>
-    </div>
-  );
+      <label className="block text-sm font-semibold">Présentation
+        <textarea value={form.bio} rows={4} maxLength={500} onChange={change('bio')} className="input mt-2 block h-auto w-full py-3 font-normal" />
+        <span className="mt-1 block text-right text-xs font-normal text-ink-600">{form.bio.length}/500 caractères</span>
+      </label>
+      <details className="rounded-card border border-surface-line bg-white px-5">
+        <summary className="cursor-pointer py-4 font-semibold">Centres d’intérêt, études et liens</summary>
+        <div className="grid gap-4 pb-5 sm:grid-cols-2">
+          {[['interests', 'Centres d’intérêt, séparés par des virgules'], ['specialization', 'Spécialité'], ['institution', 'Établissement']].map(([key,title]) =>
+            <label key={key} className="text-sm font-semibold">{title}
+              <input value={form[key]} onChange={change(key)} className="input mt-2 font-normal" />
+            </label>)}
+          {networks.map(([key,title]) =>
+            <label key={key} className="text-sm font-semibold">{title}
+              <input type="url" pattern="https?://.+" value={form.socialLinks[key] || ''} placeholder="https://"
+                className="input mt-2 font-normal" onChange={event => update({ socialLinks: { ...form.socialLinks, [key]: event.target.value } })} />
+            </label>)}
+        </div>
+      </details>
+      {error && <p role="alert" className="notice">{error}</p>}
+      <div className="flex flex-wrap gap-3">
+        <button type="submit" className="btn-primary" disabled={busy}><Save size={16} />{busy ? 'Enregistrement…' : 'Enregistrer mon profil'}</button>
+        <Link className="btn-secondary" to="/profile">Annuler</Link>
+      </div>
+    </form>}
+  </section>;
 }
 
-export default ProfileEditPage;
+export default function ProfileEditPage() {
+  const { userInfo, loadingAuth, logout } = useAuth();
+  if (loadingAuth) return <p className="page py-7" role="status">Chargement…</p>;
+  if (!userInfo) return <Navigate to="/login?redirect=%2Fprofile%2Fedit" replace />;
+  return <ProfileForm key={userInfo._id} account={userInfo} logout={logout} />;
+}

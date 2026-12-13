@@ -1,0 +1,73 @@
+.revisions { padding-block: clamp(1.25rem, 3vw, 2.8rem) 3rem; }
+.revision-heading { display: flex; align-items: center; gap: 1.25rem; padding-bottom: 1.55rem; margin-bottom: 1.8rem; border-bottom: 1px solid rgb(var(--paper-300)); }
+.revision-heading h1 { line-height: 1.15; }
+.revision-heading em { color: rgb(var(--biogy-700)); }
+.revision-heading div p { margin-top: .35rem; color: rgb(var(--ink-700)); }
+.revision-heading img { mix-blend-mode: multiply; }
+.dark .revision-heading img { mix-blend-mode: screen; filter: invert(1); }
+.revision-heading label { margin-left: auto; }
+.revision-heading select { min-width: 11rem; font-size: .95rem; font-weight: 600; }
+.revision-layout { display: grid; align-items: start; gap: 1rem 2rem; grid-template-columns: minmax(0, 17.5rem) minmax(0, 1fr); grid-template-rows: auto 1fr; }
+.revision-content { grid-area: 1 / 2 / span 2 / auto; }
+.revision-modes { display: grid; gap: .4rem; }
+.revision-modes button { display: flex; align-items: flex-start; gap: .75rem; border: 1px solid transparent; text-align: left; min-height: 2.8rem; border-radius: .65rem; padding: 1rem; font-weight: 600; color: rgb(var(--ink-800)); }
+.revision-modes svg { margin-top: 2px; color: rgb(var(--biogy-800)); flex: none; }
+.revision-modes small { display: block; font-size: .875rem; line-height: 1.4; font-weight: 400; color: rgb(var(--ink-700)); margin-top: .3rem; }
+.revision-modes button:hover { border-color: rgb(var(--biogy-500)); }
+.revision-modes [aria-pressed=true] { border-color: rgb(var(--biogy-600)); background: rgb(var(--biogy-50)); color: rgb(var(--biogy-900)); }
+.revision-links { border-top: 1px solid rgb(var(--paper-300)); padding-top: .7rem; }
+.revision-links a { display: flex; gap: .7rem; align-items: center; justify-content: space-between; min-height: 2.75rem; padding: .5rem .85rem; font-size: .9rem; font-weight: 600; color: rgb(var(--biogy-800)); }
+.revision-links a:hover { text-decoration: underline; text-underline-offset: .25em; }
+.card-progress { display: flex; justify-content: space-between; flex-wrap: wrap; align-items: center; gap: .45rem .7rem; margin: 1rem 0 1.35rem; font-variant-numeric: tabular-nums; font-size: .875rem; }
+.card-progress p { font-weight: 500; }
+.card-progress span { color: rgb(var(--ink-600)); }
+.card-progress > div { width: 100%; background: rgb(var(--ink-100)); height: .4rem; display: flex; overflow: hidden; border-radius: 2rem; }
+.card-progress i { background: rgb(var(--biogy-600)); transition: width .25s ease; }
+.card-progress i + i { background: rgb(var(--accent-500)); }
+.flashcard { border: 1px solid rgb(var(--paper-300)); background: rgb(var(--card)); color: rgb(var(--ink-900)); padding: clamp(1rem, 3vw, 2.3rem); border-radius: .9rem; box-shadow: 0 5px 0 -2px rgb(var(--paper-50)), 0 6px 0 -2px rgb(var(--ink-300)),0 10px 0 -4px rgb(var(--paper-50)), 0 11px 0 -4px rgb(var(--ink-300)); overflow-wrap: anywhere; min-height: 13rem; }
+.flashcard-head, .flashcard-nav { display: flex; gap: .6rem; align-items: center; justify-content: space-between; }
+.flashcard-head { flex-wrap: wrap; font-size: .875rem; font-weight: 500; color: rgb(var(--ink-700)); }
+.flashcard-question { font-size: clamp(1.55rem, 3.4vw, 2.35rem); line-height: 1.23; text-wrap: balance; margin-block: 1rem; letter-spacing: -.015em; }
+.flashcard-answer { padding: .9rem 1.1rem; background: rgb(var(--biogy-50)); border-radius: .6rem; }
+.flashcard-nav { margin-top: 1.35rem; padding-top: 1rem; border-top: 1px solid rgb(var(--paper-300)); }
+.flashcard-nav a { font-size: .875rem; min-height: 2.7rem; font-weight: 500; color: rgb(var(--biogy-800)); text-decoration: underline; text-underline-offset: .24rem; display: flex; gap: .5rem; align-items: center; }
+.flashcard-nav button { width: 2.75rem; padding: 0; min-height: 2.75rem; flex-shrink: 0; }
+.deck-tools { display: flex; flex-wrap: wrap; gap: .15rem 1rem; margin: 1.35rem 0 0; align-items: center; }
+.deck-tools button { min-height: 2.75rem; text-align: left; }
+@media(prefers-reduced-motion:no-preference) {
+  .flashcard article { animation: turn-page .22s ease-out; }
+  .flashcard-answer { animation: open-answer .22s ease-out; }
+  @keyframes turn-page { from { opacity: .6; transform: perspective(35rem) rotateY(-2deg) translateX(.35rem); } }
+  @keyframes open-answer { from { opacity: .25; transform: translateY(-.45rem); } }
+}
+@media(max-width:1023px) {
+  .revision-layout { grid-template-columns: minmax(0,1fr); grid-template-rows: auto; }
+  .revision-content { grid-area: auto; }
+  .revision-modes { grid-template-columns: repeat(3,minmax(0,1fr)); gap: .15rem; border: 1px solid rgb(var(--paper-300)); padding: .25rem; border-radius: .75rem; background: rgb(var(--card)); }
+  .revision-modes button { gap: .35rem; justify-content: center; align-items: center; border-radius: .5rem; padding: .35rem .15rem; font-size: .92rem; }
+  .revision-modes [aria-pressed=true], .revision-modes [aria-pressed=true] svg { background: rgb(var(--ink-900)); color: rgb(var(--paper-50)); border-color: transparent; }
+  .revision-modes svg { margin: 0; }
+  .revision-links { display: flex; flex-wrap: wrap; gap: .25rem 1.1rem; }
+  .revision-links a { padding-inline: 0; }
+  .revision-heading { margin-bottom: .95rem; padding: 0; border: 0; }
+  .revision-heading :is(img, div p) { display: none; }
+}
+@media(max-width:600px) {
+  .revision-heading { gap: .5rem; }
+  .revision-heading h1 { font-size: clamp(1.65rem,6.6vw,2.4rem); }
+  .revision-heading em { display: none; }
+  .revision-heading select { padding-inline: .5rem; min-width: 0; font-size: .9rem; min-height: 2.75rem; }
+  .revision-modes button { font-size: .875rem; }
+  .flashcard-head .eyebrow { font-size: .66rem; }
+  .flashcard-head .eyebrow::before { display:none; }
+  .card-progress { font-size: .82rem; margin-block: .9rem 1rem; }
+  .flashcard-nav a svg, .revision-modes svg { display: none; }
+}
+@media print {
+  .revisions { padding-block: 0; }
+  .revision-heading { display: block; margin-bottom: 6mm; padding-bottom: 4mm; }
+  .revision-heading h1 { font-size: 20pt; }
+  .revision-heading :is(img,div p) { display: none; }
+  .revision-layout { display: block; }
+  .revision-cards :is(button,select,.deck-tools,.flashcard-nav) { display: none; }
+}

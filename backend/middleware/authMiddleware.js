@@ -30,32 +30,40 @@ const findUserFromRequest = async (req) => {
   return user;
 };
 
-const protect = async (req, res, next) => {
+// Les deux seules routes accessibles par un code temporaire sont la reprise
+// de session et le choix d'un mot de passe. Les autres utilisent protect.
+const authenticateSession = async (req, res, next) => {
   if (!ensureDatabaseAvailable(res)) return;
   try {
     const user = await findUserFromRequest(req);
 
     if (!user) {
       return res.status(401).json({
-        message: 'Non autorise, pas de token valide fourni',
+        message: 'Ta session a expiré. Reconnecte-toi.',
       });
     }
 
     req.user = user;
     return next();
   } catch (error) {
-    console.error('Token verification failed:', error);
     return res.status(401).json({
-      message: 'Non autorise, token invalide',
+      message: 'La session n’est plus valide. Reconnecte-toi.',
     });
   }
 };
+
+const protect = (req, res, next) => authenticateSession(req, res, () => {
+  if (req.user.mustChangePassword) {
+    return res.status(403).json({ message: 'Choisis d’abord ton nouveau mot de passe.' });
+  }
+  return next();
+});
 
 const optionalAuth = async (req, res, next) => {
   try {
     const user = await findUserFromRequest(req);
 
-    if (user) {
+    if (user && !user.mustChangePassword) {
       req.user = user;
     }
   } catch (error) {
@@ -76,6 +84,7 @@ const admin = (req, res, next) => {
 };
 
 module.exports = {
+  authenticateSession,
   protect,
   optionalAuth,
   admin,

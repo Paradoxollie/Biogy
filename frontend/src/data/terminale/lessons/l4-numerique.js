@@ -1,12 +1,14 @@
+import { extendLesson } from '../extendLesson';
+import unit from '../cases/l4-numerique.js';
 import chart from '../../../assets/courses/terminale/absorbance-temps.webp';
 
-export default {
+export default extendLesson({
   version: 2,
   id: "l4-numerique",
   duration: "35 à 45 min",
   hook: {
     question: "Un tableur espace quatre mesures de la même distance. Où sont passées les six minutes qui séparent les deux dernières ?",
-    text: "L’acquisition d’une couleur a produit un fichier horodaté. Deux groupes tracent des graphiques différents avec les mêmes nombres. Les axes et la gestion d’une valeur manquante changent ce que le lecteur croit voir.",
+    text: "L’acquisition d’une couleur a produit un fichier horodaté. Deux groupes tracent des graphiques différents avec les mêmes nombres. Les axes et la gestion d’une **valeur manquante** changent ce que le lecteur croit voir.",
   },
   objectives: [
     "Organiser des données brutes avec unités et métadonnées.",
@@ -24,7 +26,7 @@ export default {
         blocks: [
           {
             type: "p",
-            text: "Conserve le fichier d’acquisition initial et traite une copie. Utilise une colonne par variable et une ligne par observation. L’identifiant d’échantillon, l’unité, le nom de la grandeur, la date et la signification des cellules vides rendent les valeurs interprétables.",
+            text: "Conserve le fichier d’acquisition initial et traite une copie. Utilise une colonne par variable et une ligne par observation. L’identifiant d’échantillon, l’unité, le nom de la grandeur, la date et la signification des cellules vides rendent les valeurs interprétables. Chacune de ces indications peut servir de **métadonnée** pour décrire le relevé.",
           },
           {
             type: "p",
@@ -141,22 +143,60 @@ export default {
     ],
     quiz: [
       {
-        question: "Que faire d’une absence d’enregistrement ?",
+        question: "Dans une série, une mesure prévue manque. Comment la consigner dans le fichier brut ?",
         choices: ["La remplacer par 0", "La coder explicitement comme manquante", "Supprimer toute la série"],
-        answer: 1,
+        answer: 1, studyPart: 1, questionType: 'demarche',
+        hints: ["Zéro pourrait correspondre à une véritable observation.", "", "Les autres observations restent utilisables si la lacune est documentée."],
         explanation: "Un zéro est une mesure. Une observation manquante exige un traitement distinct.",
       },
       {
-        question: "Quel type de graphique respecte des temps irréguliers ?",
+        question: "Quel graphique représente les résultats successifs en conservant la durée réelle entre des relevés irréguliers ?",
         choices: ["Un diagramme circulaire", "Des catégories espacées également", "Un nuage de points XY avec axe numérique"],
-        answer: 2,
+        answer: 2, studyPart: 1, questionType: 'demarche',
+        hints: ["Un secteur de disque représente une part d’un ensemble.", "Cet espacement donnerait la même largeur à des durées différentes.", ""],
         explanation: "Le nuage de points place chaque observation à son abscisse réelle.",
       },
       {
-        question: "Quelle information facilite le contrôle d’une citation de base ?",
-        choices: ["L’identifiant, la version et le nom de la base", "La couleur du site", "Le prénom du lecteur"],
-        answer: 0,
+        question: "Que faut-il indiquer pour retrouver précisément une notice de base de données citée dans un dossier ?",
+        choices: ["L’identifiant, la version et le nom de la base", "Le thème de la recherche et la langue choisie", "Le rang du résultat et le moteur de recherche"],
+        answer: 0, studyPart: 2, questionType: 'demarche',
+        hints: ["", "Une recherche par thème et par langue peut renvoyer de nombreuses notices.", "Le classement du moteur peut changer au fil du temps."],
         explanation: "Ces éléments permettent à un autre lecteur de retrouver la notice utilisée.",
+      },
+      {
+        question: "Un bilan compte 9 réponses justes sur 10 dans un groupe et 9 sur 20 dans l’autre. Quelle est la proportion de réponses justes pour les deux groupes réunis ?",
+        choices: ["67,5 %", "60 %", "90 %"],
+        answer: 1, studyPart: 3, questionType: 'calculs',
+        hints: ["67,5 % donne un poids identique aux deux classes, alors qu’elles ne comptent pas le même nombre de réponses.", "", "90 % correspond uniquement au premier groupe."],
+        explanation: "On totalise 18 bonnes réponses sur 30. La moyenne simple des deux taux donnerait 67,5 % en donnant le même poids aux deux classes.",
+      },
+      {
+        question: "Un élève passe de 4/8 à 7/8 puis à 6/8. Quelle valeur décrit sa dernière tentative ?",
+        choices: ["6/8", "7/8", "4/8"],
+        answer: 0, studyPart: 3, questionType: 'donnees',
+        hints: ["", "7/8 est le meilleur score, obtenu à la deuxième tentative.", "4/8 correspond au premier essai."],
+        explanation: "La dernière tentative est la plus récente. Le meilleur score et le premier score donnent d’autres repères.",
+      },
+      {
+        question: "Un fichier compte une ligne par tentative. Quel nombre faut-il pour connaître les participants ?",
+        choices: ["La somme des scores", "Le nombre de lignes", "Le nombre d’identifiants individuels distincts, si chacun en a un seul"],
+        answer: 2, studyPart: 3, questionType: 'demarche',
+        hints: ["Une somme de points mélange les personnes et leurs tentatives.", "Une même personne peut apparaître sur plusieurs lignes.", ""],
+        explanation: "Plusieurs tentatives peuvent appartenir à la même personne. Un identifiant stable permet ici de la compter une fois.",
+      },
+      {
+        question: "Un tableau remplace les noms par des pseudonymes connus de la classe. Quelle réserve s’impose ?",
+        choices: ["Personne ne peut reconnaître un camarade", "Un rapprochement avec les élèves reste possible", "Le tableau ne peut plus servir à compter les tentatives"],
+        answer: 1, studyPart: 4, questionType: 'demarche',
+        hints: ["Si le groupe connaît les pseudonymes, il peut reconnaître certaines personnes.", "", "Le changement d’étiquette préserve les lignes et permet encore de regrouper les essais par identifiant."],
+        explanation: "Un pseudonyme connu peut être relié à une personne. La diffusion du tableau demande donc toujours de la prudence.",
+      },
+      {
+        question: "Quel affichage convient le mieux pour discuter des notions à revoir avec toute la classe ?",
+        choices: ["Des résultats groupés par notion pour des groupes suffisamment grands", "Une liste triée des scores et pseudonymes", "Le journal horodaté des réponses individuelles"],
+        answer: 0, studyPart: 4, questionType: 'demarche',
+        hints: ["", "Les élèves peuvent reconnaître les autres à leur pseudo. Le classement détourne aussi l’attention des notions.", "Le détail des horaires individuels est superflu pour choisir les points à retravailler ensemble."],
+        explanation: "La question porte sur les notions. Un bilan collectif bien regroupé permet d’en discuter en limitant l’exposition des élèves.",
       },
     ],
     selfCheck: [
@@ -171,4 +211,4 @@ export default {
       },
     ],
   },
-};
+}, unit);

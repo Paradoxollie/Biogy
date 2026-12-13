@@ -3,414 +3,105 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<link rel="icon" href='data:image/svg+xml,%3Csvg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"%3E%3Crect width="64" height="64" rx="16" fill="%231b2e4a"/%3E%3Cpath d="M20 16c6 6 12 9 18 9s12-3 18-9M20 28c6 6 12 9 18 9s12-3 18-9M20 40c6 6 12 8 18 8s12-2 18-8" fill="none" stroke="%231f7a8c" stroke-linecap="round" stroke-width="4"/%3E%3Cpath d="M20 22c6-6 12-9 18-9s12 3 18 9M20 34c6-6 12-9 18-9s12 3 18 9M20 46c6-6 12-8 18-8s12 2 18 8" fill="none" stroke="%235b3e8c" stroke-linecap="round" stroke-width="4"/%3E%3C/svg%3E' type="image/svg+xml">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <title>AT5 - Métrologie des pipettes | STL Biotechnologies</title>
-<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=IBM+Plex+Sans:wght@300;400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="./lab-session.css">
 <style>
 :root {
-  --bg: #F5F3EF;
+  --bg: #f8f8f3;
   --surface: #FFFFFF;
-  --navy: #1B2E4A;
-  --teal: #176777;
-  --teal-light: #E8F4F7;
+  --navy: #112e2b;
+  --teal: #0c6255;
+  --teal-light: #e7f5ef;
   --amber: #94540C;
   --amber-light: #FEF3DC;
   --green: #2A6B4A;
   --green-light: #E6F4EE;
-  --purple: #5B3E8C;
-  --purple-light: #F0EBF9;
+  --purple: #125e55;
+  --purple-light: #edf7f3;
   --red: #B33020;
   --red-light: #FDEAEA;
-  --text: #1E1E1E;
-  --muted: #555E6D;
-  --border: #DDD8D0;
+  --text: #142e2b;
+  --muted: #52635f;
+  --border: #d3ded7;
   --prof-bg: #FFFBEA;
   --prof-border: #E8921E;
   --radius: 10px;
-  --shadow: 0 2px 12px rgba(27,46,74,0.08);
+  --shadow: 0 1px 3px rgba(17,46,43,.035);
 }
 
 * { box-sizing: border-box; margin: 0; padding: 0; }
 
 html { scroll-behavior: smooth; }
 
+/* Feuille autonome, lisible aussi dans la copie téléchargée. */
 body {
-  font-family: 'IBM Plex Sans', sans-serif;
-  background: linear-gradient(180deg, #f5f3ef 0%, #f8fbff 20%, #f5f3ef 100%);
-  color: var(--text);
-  font-size: 15px;
-  line-height: 1.7;
-}
-
-/* ===== HEADER ===== */
-.site-header {
-  position: relative;
+  font: 15px/1.7 "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+  background: var(--bg);
   color: var(--text);
 }
-.site-nav-shell {
-  position: sticky;
-  top: 0;
-  z-index: 130;
-  border-bottom: 1px solid rgba(27, 46, 74, 0.08);
-  background: rgba(255, 255, 255, 0.9);
-  box-shadow: 0 12px 32px rgba(27, 46, 74, 0.08);
-  backdrop-filter: blur(14px);
+[hidden] { display: none !important; }
+:focus-visible { outline: 3px solid var(--teal); outline-offset: 3px; }
+.skip-link { position: absolute; top: -10rem; left: 1rem; z-index: 999; padding: 10px; background: white; color: var(--teal); }
+.skip-link:focus { top: 1rem; }
+.site-nav-shell { background: white; border-bottom: 1px solid var(--border); }
+.site-nav { max-width: 1248px; margin: auto; padding: 12px 24px; display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+.site-brand, .site-nav-links, .site-nav-actions { display: flex; align-items: center; gap: 16px; }
+.site-brand { gap: 8px; font: bold 32px/1 Georgia, serif; letter-spacing: -1.6px; color: var(--navy); text-decoration: none; }
+.site-nav-links { gap: clamp(10px, 1.65vw, 26px); }
+.site-nav-shell :is(a:not(.site-brand),button) { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; font: 550 14px/1.4 "Inter", system-ui, sans-serif; text-decoration: none; border: 0; background: none; cursor: pointer; color: var(--navy); }
+.site-nav-shell :is(a,button):hover, .site-nav-shell .is-active { color: var(--teal); text-decoration: underline; text-underline-offset: 5px; }
+.site-nav-actions { gap: 12px; }
+.site-nav-shell a.site-auth-button, .site-nav-shell button.site-mobile-toggle { padding: 8px 14px; border: 1px solid var(--border); border-radius: 10px; }
+.site-nav-shell button.site-mobile-toggle, .site-mobile-menu { display: none; }
+.site-mobile-menu { max-height: 78dvh; overflow-y: auto; overscroll-behavior: contain; }
+.site-mobile-links, .site-mobile-auth { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2px; padding: 8px; border-top: 1px solid var(--border); }
+.site-mobile-menu .is-active { background: var(--teal-light); border-radius: 8px; }
+@media (max-width: 1060px) {
+  .site-nav { padding-inline: 16px; }
+  .site-nav-links, .site-nav-actions { display: none; }
+  .site-nav-shell button.site-mobile-toggle { display: inline-flex; }
+  .site-mobile-menu.is-open { display: block; }
 }
-.site-nav {
-  max-width: 1180px;
-  margin: 0 auto;
-  padding: 12px 24px;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 18px;
-}
-.site-brand-wrap {
-  display: inline-flex;
-  align-items: center;
-  gap: 14px;
-  min-width: 0;
-}
-.site-brand {
-  display: inline-flex;
-  align-items: center;
-  gap: 12px;
-  color: var(--navy);
-  text-decoration: none;
-  flex-shrink: 0;
-}
-.site-brand-mark {
-  width: 38px;
-  height: 38px;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  border-radius: 50%;
-  background: linear-gradient(135deg, rgba(59, 130, 246, 0.14), rgba(91, 62, 140, 0.12) 60%, rgba(31, 122, 140, 0.14));
-  border: 1px solid rgba(59, 130, 246, 0.14);
-  box-shadow: inset 0 1px 0 rgba(255,255,255,0.9);
-}
-.site-brand-copy {
-  display: flex;
-  flex-direction: column;
-  gap: 1px;
-  min-width: 0;
-}
-.site-brand-title {
-  font-size: 20px;
-  font-weight: 700;
-  letter-spacing: 0.01em;
-  line-height: 1;
-  background: linear-gradient(90deg, #3b82f6 0%, #8b5cf6 48%, #14b8a6 100%);
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
-}
-.site-brand-subtitle {
-  font-size: 13px;
-  color: #6b7280;
-  white-space: nowrap;
-}
-.site-nav-links {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: clamp(10px, 1.5vw, 24px);
-  flex: 1;
-}
-.site-nav-link {
-  position: relative;
-  color: #5f6b7b;
-  text-decoration: none;
-  font-size: 14px;
-  font-weight: 500;
-  white-space: nowrap;
-  transition: color 0.2s ease;
-}
-.site-nav-link::after {
-  content: '';
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: -10px;
-  height: 2px;
-  border-radius: 999px;
-  transform: scaleX(0);
-  transform-origin: left center;
-  transition: transform 0.2s ease;
-}
-.site-nav-link--learn::after { background: #3b82f6; }
-.site-nav-link--lab::after,
-.site-nav-link--projects::after,
-.site-nav-link--news::after { background: #14b8a6; }
-.site-nav-link[href="/actualites"]::after { background: #14b8a6; }
-.site-nav-link--forum::after { background: #8b5cf6; }
-.site-nav-link:hover,
-.site-nav-link.is-active {
-  color: var(--navy);
-}
-.site-nav-link:hover::after,
-.site-nav-link.is-active::after {
-  transform: scaleX(1);
-}
-.site-nav-actions {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  flex-shrink: 0;
-}
-.site-auth-link,
-.site-profile-link {
-  color: #4b5563;
-  text-decoration: none;
-  font-size: 14px;
-  font-weight: 500;
-}
-.site-profile-link:hover,
-.site-auth-link:hover {
-  color: var(--navy);
-}
-.site-auth-button {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  padding: 8px 14px;
-  border-radius: 999px;
-  background: linear-gradient(135deg, #3B82F6, #5B3E8C 65%, #176777);
-  color: white;
-  text-decoration: none;
-  font-size: 13px;
-  font-weight: 600;
-  box-shadow: 0 10px 20px rgba(10, 25, 50, 0.18);
-}
-.site-admin-button,
-.site-logout-button {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  padding: 8px 14px;
-  border-radius: 10px;
-  border: none;
-  text-decoration: none;
-  font-size: 13px;
-  font-weight: 600;
-  cursor: pointer;
-  font-family: 'IBM Plex Sans', sans-serif;
-  transition: transform 0.18s ease, box-shadow 0.18s ease, background 0.18s ease;
-}
-.site-admin-button {
-  background: #4f46e5;
-  color: white;
-}
-.site-logout-button {
-  background: #b91c1c;
-  color: white;
-}
-.site-admin-button:hover,
-.site-logout-button:hover,
-.site-auth-button:hover {
-  transform: translateY(-1px);
-  box-shadow: 0 10px 20px rgba(27, 46, 74, 0.14);
-}
-.site-mobile-toggle {
-  display: none;
-  width: 42px;
-  height: 42px;
-  border-radius: 12px;
-  border: 1px solid rgba(27, 46, 74, 0.1);
-  background: white;
-  color: var(--navy);
-  align-items: center;
-  justify-content: center;
-  cursor: pointer;
-  box-shadow: 0 8px 18px rgba(27, 46, 74, 0.08);
-}
-.site-mobile-menu {
-  display: none;
-  max-width: 1180px;
-  margin: 0 auto;
-  padding: 0 16px 16px;
-}
-.site-mobile-menu.is-open {
-  display: block;
-}
-.site-mobile-panel {
-  background: rgba(255, 255, 255, 0.98);
-  border: 1px solid rgba(27, 46, 74, 0.08);
-  border-radius: 18px;
-  box-shadow: 0 18px 36px rgba(27, 46, 74, 0.12);
-  padding: 14px;
-}
-.site-mobile-links,
-.site-mobile-auth {
-  display: grid;
-  gap: 8px;
-}
-.site-mobile-auth {
-  margin-top: 14px;
-  padding-top: 14px;
-  border-top: 1px solid rgba(27, 46, 74, 0.08);
-}
-.site-mobile-link,
-.site-mobile-button {
-  display: block;
-  width: 100%;
-  padding: 10px 12px;
-  border-radius: 12px;
-  color: #4b5563;
-  text-decoration: none;
-  font-size: 14px;
-  font-weight: 500;
-}
-.site-mobile-link.is-active {
-  color: #176777;
-  background: rgba(20, 184, 166, 0.08);
-}
-.site-mobile-link--admin {
-  background: #4f46e5;
-  color: white;
-}
-.site-mobile-link--register {
-  background: linear-gradient(135deg, #3B82F6, #5B3E8C 65%, #176777);
-  color: white;
-}
-.site-mobile-button {
-  border: none;
-  background: #b91c1c;
-  color: white;
-  text-align: left;
-  font-family: 'IBM Plex Sans', sans-serif;
-  cursor: pointer;
-}
-.header-inner {
-  max-width: 1000px;
-  margin: 18px auto 0;
-  padding: 22px 24px 24px;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 16px;
-  background: linear-gradient(135deg, #1b2e4a 0%, #223a5c 55%, #176777 115%);
-  color: white;
-  border-radius: 0 0 24px 24px;
-  box-shadow: 0 18px 36px rgba(27, 46, 74, 0.15);
-}
-.header-left { flex: 1; }
-.header-badge {
-  font-size: 10px;
-  font-weight: 600;
-  letter-spacing: 2px;
-  text-transform: uppercase;
-  color: #94C5D0;
-  margin-bottom: 2px;
-}
-.header-title {
-  font-family: 'Playfair Display', serif;
-  font-size: 18px;
-  color: white;
-}
-.header-subtitle {
-  font-size: 12px;
-  color: #94C5D0;
-  margin-top: 1px;
-}
-
-/* Toggle button */
-.toggle-prof {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  background: transparent;
-  border: 2px solid rgba(255,255,255,0.25);
-  border-radius: 50px;
-  padding: 8px 18px;
-  cursor: pointer;
-  color: white;
-  font-family: 'IBM Plex Sans', sans-serif;
-  font-size: 13px;
-  font-weight: 500;
-  transition: all 0.3s ease;
-  white-space: nowrap;
-}
-.toggle-prof:hover { background: rgba(255,255,255,0.1); border-color: rgba(255,255,255,0.5); }
-.toggle-prof.active { background: var(--amber); border-color: var(--amber); color: white; }
-.toggle-icon { font-size: 16px; }
-
-/* Mode badge */
-.mode-banner {
-  background: var(--amber);
-  color: white;
-  text-align: center;
-  padding: 6px;
-  font-size: 13px;
-  font-weight: 600;
-  letter-spacing: 1px;
-  display: none;
-}
+.header-inner, .container, .sheet-index { width: min(940px,100% - 48px); margin-inline: auto; }
+.header-inner { padding: 32px 0 24px; display: flex; align-items: center; flex-wrap: wrap; gap: 14px; }
+.header-left { flex: 1 1 420px; }
+.header-badge, .intro-meta { font-size: 12px; font-weight: 650; color: var(--teal); }
+.header-title { margin: 8px 0 4px; font: 500 clamp(29px, 4vw, 42px)/1.13 Georgia, serif; letter-spacing: -.025em; color: var(--navy); }
+.header-subtitle { color: var(--muted); font-size: 15px; }
+.toggle-prof { border: 1px solid var(--border); color: var(--navy); background: white; font: 600 14px/1.5 system-ui; padding: 10px 14px; min-height: 44px; cursor: pointer; border-radius: 10px; }
+.toggle-prof.active { border-color: var(--amber); color: var(--amber); background: var(--amber-light); }
+.mode-banner { background: var(--amber); color: white; text-align: center; padding: 8px; display: none; }
 .mode-banner.visible { display: block; }
-
-/* ===== LAYOUT ===== */
-.container {
-  max-width: 900px;
-  margin: 0 auto;
-  padding: 32px 24px 80px;
+.sheet-index { display: flex; align-items: center; flex-wrap: wrap; gap: 0 20px; margin-top: 14px; }
+.sheet-index a, .back-to-copy { display: inline-flex; align-items: center; min-height: 44px; font-size: 14px; font-weight: 600; color: var(--teal); text-underline-offset: 4px; }
+.sheet-index a:not(:hover) { text-decoration: none; }
+.sheet-index span { font-size: 14px; color: var(--muted); }
+.container { padding: 18px 0 42px; }
+.intro-card { border-radius: var(--radius); padding: clamp(20px, 4vw, 32px); margin-bottom: 32px; background: var(--teal-light); }
+.intro-title { font: 500 clamp(22px, 3vw, 28px)/1.25 Georgia, serif; color: var(--navy); margin: 6px 0 14px; }
+.intro-context { font-size: 15px; line-height: 1.8; }
+.context-highlight { border-left: 3px solid var(--teal); padding-left: 16px; margin-top: 16px; }
+.section-header, .annexe-block, #ma-copie, .q-header { scroll-margin-top: 18px; }
+@media (max-width: 640px) {
+  .header-inner, .container, .sheet-index { width: calc(100% - 32px); }
+  .header-inner { padding: 20px 0 16px; }
+  .header-subtitle { font-size: 14px; }
+  .sheet-index { gap: 0 15px; margin-top: 8px; }
+  .sheet-index span { display: none; }
+  .intro-context { font-size: 14px; }
+  input, select, textarea { font-size: 16px !important; }
 }
-
-/* ===== INTRO CARD ===== */
-.intro-card {
-  background: var(--navy);
-  color: white;
-  border-radius: var(--radius);
-  padding: 32px;
-  margin-bottom: 28px;
-  position: relative;
-  overflow: hidden;
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after { transition: none !important; animation: none !important; }
 }
-.intro-card::before {
-  content: '';
-  position: absolute;
-  top: -40px; right: -40px;
-  width: 200px; height: 200px;
-  border-radius: 50%;
-  background: rgba(255,255,255,0.04);
-}
-.intro-card::after {
-  content: '';
-  position: absolute;
-  bottom: -60px; left: 30%;
-  width: 300px; height: 300px;
-  border-radius: 50%;
-  background: rgba(255,255,255,0.03);
-}
-.intro-meta {
-  font-size: 11px;
-  letter-spacing: 2px;
-  text-transform: uppercase;
-  color: #94C5D0;
-  margin-bottom: 8px;
-}
-.intro-title {
-  font-family: 'Playfair Display', serif;
-  font-size: 26px;
-  margin-bottom: 16px;
-  position: relative;
-  z-index: 1;
-}
-.intro-context {
-  color: rgba(255,255,255,0.82);
-  font-size: 14px;
-  line-height: 1.8;
-  position: relative;
-  z-index: 1;
-}
-.context-highlight {
-  background: rgba(255,255,255,0.12);
-  border-left: 3px solid #94C5D0;
-  padding: 12px 16px;
-  border-radius: 0 6px 6px 0;
-  margin-top: 16px;
-  font-style: italic;
+@media print {
+  .site-nav-shell, .sheet-index, .progress-bar, .back-to-copy, .toggle-prof, .skip-link, [data-biogy-runtime] { display: none !important; }
+  .container, .header-inner { width: 100%; }
+  .section-header, .card-header, h1, h2 { break-after: avoid; }
+  tr, .q-header { break-inside: avoid; }
+  .card { box-shadow: none !important; }
 }
 
 /* ===== OBJECTIFS ===== */
@@ -460,14 +151,14 @@ body {
   font-weight: 700;
   font-size: 15px;
   flex-shrink: 0;
-  font-family: 'IBM Plex Mono', monospace;
+  font-family: ui-monospace, Consolas, monospace;
 }
 .sn-teal { background: var(--teal); color: white; }
 .sn-green { background: var(--green); color: white; }
 .sn-purple { background: var(--purple); color: white; }
 
 .section-title {
-  font-family: 'Playfair Display', serif;
+  font-family: Georgia, serif;
   font-size: 20px;
   color: var(--navy);
 }
@@ -494,7 +185,7 @@ body {
   border-bottom: 1px solid var(--border);
 }
 .card-tag {
-  font-family: 'IBM Plex Mono', monospace;
+  font-family: ui-monospace, Consolas, monospace;
   font-size: 12px;
   font-weight: 500;
   padding: 3px 10px;
@@ -532,7 +223,7 @@ body {
 .manip-icon { font-size: 22px; flex-shrink: 0; }
 .manip-content { flex: 1; }
 .manip-label {
-  font-family: 'IBM Plex Mono', monospace;
+  font-family: ui-monospace, Consolas, monospace;
   font-size: 11px;
   font-weight: 600;
   color: var(--teal);
@@ -552,7 +243,7 @@ body {
 }
 .q-header { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; }
 .q-num {
-  font-family: 'IBM Plex Mono', monospace;
+  font-family: ui-monospace, Consolas, monospace;
   font-size: 13px;
   font-weight: 700;
   color: var(--purple);
@@ -613,7 +304,7 @@ body {
 }
 .prof-block::before {
   content: '👨‍🏫 CORRECTION';
-  font-family: 'IBM Plex Mono', monospace;
+  font-family: ui-monospace, Consolas, monospace;
   font-size: 10px;
   font-weight: 700;
   color: var(--amber);
@@ -629,7 +320,7 @@ body {
   background: white;
   border-radius: 6px;
   padding: 12px 16px;
-  font-family: 'IBM Plex Mono', monospace;
+  font-family: ui-monospace, Consolas, monospace;
   font-size: 13px;
   margin: 8px 0;
   border: 1px solid #F0D090;
@@ -681,7 +372,7 @@ tr:nth-child(even) td { background: #FAFAF8; }
   border-radius: 4px;
   padding: 6px 10px;
   width: 100%;
-  font-family: 'IBM Plex Mono', monospace;
+  font-family: ui-monospace, Consolas, monospace;
   font-size: 13px;
   color: var(--navy);
 }
@@ -689,7 +380,7 @@ tr:nth-child(even) td { background: #FAFAF8; }
 .check-choice {
   min-width: 126px;
   text-align: center;
-  font-family: 'IBM Plex Sans', sans-serif;
+  font-family: "Inter", system-ui, sans-serif;
   font-size: 14px;
   font-weight: 600;
 }
@@ -759,7 +450,7 @@ tr:nth-child(even) td { background: #FAFAF8; }
   font-weight: 700;
   flex-shrink: 0;
   margin-top: 1px;
-  font-family: 'IBM Plex Mono', monospace;
+  font-family: ui-monospace, Consolas, monospace;
 }
 
 /* ===== PIPETTE SVG CONTAINER ===== */
@@ -783,7 +474,7 @@ tr:nth-child(even) td { background: #FAFAF8; }
   font-size: 13px;
 }
 .part-num {
-  font-family: 'IBM Plex Mono', monospace;
+  font-family: ui-monospace, Consolas, monospace;
   font-weight: 700;
   color: var(--teal);
   font-size: 12px;
@@ -845,7 +536,7 @@ tr:nth-child(even) td { background: #FAFAF8; }
   border: 1px solid var(--border);
   border-radius: 4px;
   padding: 6px 10px;
-  font-family: 'IBM Plex Mono', monospace;
+  font-family: ui-monospace, Consolas, monospace;
   font-size: 14px;
   width: 140px;
   color: var(--navy);
@@ -861,7 +552,7 @@ tr:nth-child(even) td { background: #FAFAF8; }
   font-size: 13px;
   font-weight: 500;
   cursor: pointer;
-  font-family: 'IBM Plex Sans', sans-serif;
+  font-family: "Inter", system-ui, sans-serif;
   transition: background 0.2s;
 }
 .calc-btn:hover { background: #1A6678; }
@@ -871,7 +562,7 @@ tr:nth-child(even) td { background: #FAFAF8; }
   border-radius: 6px;
   padding: 10px 14px;
   margin-top: 8px;
-  font-family: 'IBM Plex Mono', monospace;
+  font-family: ui-monospace, Consolas, monospace;
   font-size: 15px;
   color: var(--teal);
   font-weight: 600;
@@ -882,7 +573,7 @@ tr:nth-child(even) td { background: #FAFAF8; }
   background: white;
   border-radius: 6px;
   padding: 10px 14px;
-  font-family: 'IBM Plex Mono', monospace;
+  font-family: ui-monospace, Consolas, monospace;
   font-size: 13px;
   color: var(--navy);
   margin: 8px 0;
@@ -931,7 +622,7 @@ tr:nth-child(even) td { background: #FAFAF8; }
   padding: 7px 16px;
   font-size: 13px;
   cursor: pointer;
-  font-family: 'IBM Plex Sans', sans-serif;
+  font-family: "Inter", system-ui, sans-serif;
   transition: all 0.2s;
 }
 .target-btn:hover { border-color: var(--teal); color: var(--teal); }
@@ -948,7 +639,7 @@ tr:nth-child(even) td { background: #FAFAF8; }
   border: 1px solid var(--border);
   border-radius: 4px;
   padding: 5px 8px;
-  font-family: 'IBM Plex Mono', monospace;
+  font-family: ui-monospace, Consolas, monospace;
   font-size: 13px;
 }
 
@@ -1018,7 +709,7 @@ textarea.student-answer {
   border: 1.5px dashed var(--border);
   border-radius: 6px;
   padding: 10px;
-  font-family: 'IBM Plex Sans', sans-serif;
+  font-family: "Inter", system-ui, sans-serif;
   font-size: 14px;
   min-height: 80px;
   resize: vertical;
@@ -1055,7 +746,7 @@ textarea.student-answer::placeholder { color: var(--muted); font-style: italic; 
   border: 1px solid var(--border);
   border-radius: 4px;
   padding: 6px 10px;
-  font-family: 'IBM Plex Mono', monospace;
+  font-family: ui-monospace, Consolas, monospace;
   font-size: 14px;
   width: 140px;
   background: white;
@@ -1067,7 +758,7 @@ textarea.student-answer::placeholder { color: var(--muted); font-style: italic; 
   font-size: 14px;
   font-weight: 600;
   display: none;
-  font-family: 'IBM Plex Mono', monospace;
+  font-family: ui-monospace, Consolas, monospace;
 }
 .conf-result.conforme { background: var(--green-light); color: var(--green); border: 1px solid #90D0A8; }
 .conf-result.non-conforme { background: var(--red-light); color: var(--red); border: 1px solid #F0B0A8; }
@@ -1090,7 +781,7 @@ textarea.student-answer::placeholder { color: var(--muted); font-style: italic; 
   display: flex;
   align-items: center;
   gap: 12px;
-  font-family: 'IBM Plex Sans', sans-serif;
+  font-family: "Inter", system-ui, sans-serif;
   font-size: 14px;
   font-weight: 600;
   color: var(--navy);
@@ -1109,7 +800,7 @@ textarea.student-answer::placeholder { color: var(--muted); font-style: italic; 
   justify-content: center;
   font-size: 13px;
   font-weight: 700;
-  font-family: 'IBM Plex Mono', monospace;
+  font-family: ui-monospace, Consolas, monospace;
   flex-shrink: 0;
 }
 .annexe-chevron { margin-left: auto; transition: transform 0.3s; font-size: 12px; color: var(--muted); }
@@ -1205,7 +896,7 @@ ul.check-list li::before {
 /* ===== FOOTER ===== */
 .site-footer {
   background: var(--navy);
-  color: rgba(255,255,255,0.6);
+  color: rgba(255,255,255,0.88);
   text-align: center;
   padding: 20px;
   font-size: 12px;
@@ -1224,38 +915,13 @@ ul.check-list li::before {
 }
 
 /* ===== RESPONSIVE ===== */
-@media (max-width: 900px) {
-  .site-nav {
-    padding: 12px 16px;
-  }
-  .site-nav-links {
-    display: none;
-  }
-  .site-nav-actions {
-    display: none;
-  }
-  .site-mobile-toggle {
-    display: inline-flex;
-  }
-  .header-inner {
-    margin: 12px 16px 0;
-    padding: 20px 18px;
-  }
-}
-
 @media (max-width: 600px) {
-  .container { padding: 20px 16px 60px; }
-  .header-inner { flex-wrap: wrap; gap: 10px; }
-  .site-brand-subtitle { display: none; }
   .jf-grid { grid-template-columns: repeat(2, 1fr); }
   .objectifs-grid { grid-template-columns: 1fr; }
   .calc-row { flex-direction: column; align-items: flex-start; }
   .toggle-prof {
     width: 100%;
     justify-content: center;
-  }
-  .header-title {
-    font-size: 17px;
   }
   .site-mobile-menu {
     padding: 0 12px 12px;
@@ -1268,40 +934,32 @@ ul.check-list li::before {
 </head>
 <body data-activity-id="at5-metrologie-pipettes" data-activity-title="AT5 - Métrologie des pipettes">
 
-<div class="progress-bar" id="progressBar"></div>
+<a class="skip-link" href="#feuille">Aller au travail</a>
+<div class="progress-bar" aria-hidden="true" id="progressBar"></div>
 
 <!-- HEADER -->
 <header class="site-header">
   <div class="site-nav-shell">
     <div class="site-nav">
       <a class="site-brand" href="/">
-        <span class="site-brand-mark" aria-hidden="true">
-          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-            <path d="M12 2V22" stroke="white" stroke-width="0.7" stroke-dasharray="1 2" stroke-opacity="0.55" />
-            <path d="M6 2.5C8 4 10 5 12 5C14 5 16 4 18 2.5M6 6.5C8 8 10 9 12 9C14 9 16 8 18 6.5M6 10.5C8 12 10 13 12 13C14 13 16 12 18 10.5M6 14.5C8 16 10 17 12 17C14 17 16 16 18 14.5M6 18.5C8 20 10 21 12 21C14 21 16 20 18 18.5" stroke="#7DD3FC" stroke-width="1.4" stroke-linecap="round" />
-            <path d="M6 4.5C8 3 10 2 12 2C14 2 16 3 18 4.5M6 8.5C8 7 10 6 12 6C14 6 16 7 18 8.5M6 12.5C8 11 10 10 12 10C14 10 16 11 18 12.5M6 16.5C8 15 10 14 12 14C14 14 16 15 18 16.5M6 20.5C8 19 10 18 12 18C14 18 16 19 18 20.5" stroke="#C4B5FD" stroke-width="1.4" stroke-linecap="round" />
-          </svg>
-        </span>
-        <span class="site-brand-copy">
-          <span class="site-brand-title">Biogy</span>
-          <span class="site-brand-subtitle">STL · Biotechnologies</span>
-        </span>
+        <img width="35" height="35" src="/favicon.svg" alt="" />Biogy
       </a>
 
       <nav class="site-nav-links" aria-label="Navigation Biogy">
-        <a class="site-nav-link site-nav-link--learn" href="/apprendre">Cours</a>
-        <a class="site-nav-link site-nav-link--lab is-active" aria-current="location" href="/laboratoire">Laboratoire</a>
-        <a class="site-nav-link site-nav-link--learn" href="/revisions">Révisions</a>
-        <a class="site-nav-link site-nav-link--forum" href="/forum">Forum</a>
-        <a class="site-nav-link site-nav-link--projects" href="/projets">Projets</a>
-        <a class="site-nav-link site-nav-link--news" href="/actualites">Actualités</a>
+        <a class="site-nav-link" href="/apprendre">Cours</a>
+        <a class="site-nav-link" href="/quiz">Quiz</a>
+        <a class="site-nav-link is-active" aria-current="location" href="/laboratoire">Laboratoire</a>
+        <a class="site-nav-link" href="/revisions">Révisions</a>
+        <a class="site-nav-link" href="/forum">Forum</a>
+        <a class="site-nav-link" href="/projets">Projets</a>
+        <a class="site-nav-link" href="/actualites">Actualités</a>
       </nav>
 
       <div class="site-nav-actions" id="biogyHeaderAuthDesktop">
         <a class="site-auth-link" href="/login">Se connecter</a>
         <a class="site-auth-button" href="/register">S'inscrire</a>
       </div>
-      <button class="site-mobile-toggle" id="biogyNavToggle" type="button" aria-expanded="false" aria-controls="biogyNavMobileMenu" aria-label="Menu principal" onclick="toggleBiogyLabMenu(event)">
+      <button class="site-mobile-toggle" id="biogyNavToggle" type="button" aria-expanded="false" aria-controls="biogyNavMobileMenu" aria-label="Menu principal">
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
           <path d="M4 6H20M4 12H20M4 18H20" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
         </svg>
@@ -1310,12 +968,13 @@ ul.check-list li::before {
     <div class="site-mobile-menu" id="biogyNavMobileMenu" hidden>
       <div class="site-mobile-panel">
         <nav class="site-mobile-links" aria-label="Navigation Biogy mobile">
-          <a class="site-mobile-link" href="/apprendre">Cours</a>
-          <a class="site-mobile-link is-active" aria-current="location" href="/laboratoire">Laboratoire</a>
-          <a class="site-mobile-link" href="/revisions">Révisions</a>
-          <a class="site-mobile-link" href="/forum">Forum</a>
-          <a class="site-mobile-link" href="/projets">Projets</a>
-          <a class="site-mobile-link" href="/actualites">Actualités</a>
+        <a class="site-mobile-link" href="/apprendre">Cours</a>
+        <a class="site-mobile-link" href="/quiz">Quiz</a>
+        <a class="site-mobile-link is-active" aria-current="location" href="/laboratoire">Laboratoire</a>
+        <a class="site-mobile-link" href="/revisions">Révisions</a>
+        <a class="site-mobile-link" href="/forum">Forum</a>
+        <a class="site-mobile-link" href="/projets">Projets</a>
+        <a class="site-mobile-link" href="/actualites">Actualités</a>
         </nav>
         <div class="site-mobile-auth" id="biogyHeaderAuthMobile">
           <a class="site-mobile-link" href="/login">Se connecter</a>
@@ -1326,27 +985,30 @@ ul.check-list li::before {
   </div>
   <div class="header-inner">
     <div class="header-left">
-      <div class="header-badge">STL Biotechnologies &bull; Métrologie</div>
-      <div class="header-title">AT5 &mdash; Qualité métrologique des pipettes</div>
+      <div class="header-badge">Première STL · TP à rendre · AT5</div>
+      <h1 class="header-title">Qualité métrologique des pipettes</h1>
       <div class="header-subtitle">Vérification et validation d'une pipette à piston P1000</div>
     </div>
-    <button class="toggle-prof" onclick="toggleProf()" id="profBtn">
-      <span class="toggle-icon">🔒</span>
-      <span id="profBtnText">Mode Professeur</span>
+    <button class="toggle-prof" onclick="toggleProf()" id="profBtn" aria-pressed="false" hidden>
+      <span id="profBtnText">Mode professeur</span>
     </button>
   </div>
 </header>
 
-<div class="mode-banner" id="modeBanner">
-  ⚠️ MODE PROFESSEUR ACTIVÉ — Les corrections et notes pédagogiques sont visibles
+<div class="mode-banner" id="modeBanner" role="status">
+  Mode professeur activé · Les corrections et les notes pédagogiques sont visibles.
 </div>
 
+<main id="feuille" tabindex="-1">
+<nav class="sheet-index" aria-label="Dans cette feuille">
+  <span>Dans le TP</span><a href="#objectifs">Objectifs</a><a href="#questions">Questions</a><a href="#bilan">Bilan</a><a href="#annexes">Annexes</a>
+</nav>
 <div class="container">
 
 <!-- ===== INTRO ===== -->
 <div class="intro-card">
-  <div class="intro-meta">Activité Technologique N°5</div>
-  <div class="intro-title">Démarche de qualité métrologique d'un matériel</div>
+  <div class="intro-meta">Situation de départ</div>
+  <h2 class="intro-title">Démarche de qualité métrologique d'un matériel</h2>
   <div class="intro-context">
     <p>Nombreuses sont les étapes de mesure dans un laboratoire, allant de la simple pesée à des analyses menées par des instruments plus ou moins complexes et sophistiqués. Cependant, ces mesures sont-elles toujours « justes » ? Obtiendrait-on deux fois le même résultat en effectuant la mesure deux fois de manière identique ?</p>
     <div class="context-highlight">
@@ -1356,10 +1018,10 @@ ul.check-list li::before {
 </div>
 
 <!-- OBJECTIFS -->
-<div class="section-header">
+<div class="section-header" id="objectifs">
   <div class="section-number sn-teal">🎯</div>
   <div>
-    <div class="section-title">Objectifs de l'activité</div>
+    <h2 class="section-title">Objectifs de l'activité</h2>
     <div class="section-subtitle">Compétences visées — Programme STL Biotechnologies</div>
   </div>
 </div>
@@ -1386,10 +1048,10 @@ ul.check-list li::before {
 <div data-teacher-slot="teacher-1"></div>
 
 <!-- ===== PARTIE 1 : CONTRÔLE DE L'ÉTAT ===== -->
-<div class="section-header">
+<div class="section-header" id="questions">
   <div class="section-number sn-teal">1</div>
   <div>
-    <div class="section-title">Contrôle de l'état d'une pipette à piston</div>
+    <h2 class="section-title">Contrôle de l'état d'une pipette à piston</h2>
     <div class="section-subtitle">Vérification visuelle et test de fuite</div>
   </div>
 </div>
@@ -1507,10 +1169,10 @@ ul.check-list li::before {
 </div>
 
 <!-- ===== PARTIE 2 : UTILISATION ET MÉTROLOGIE ===== -->
-<div class="section-header">
+<div class="section-header" id="mesures">
   <div class="section-number sn-purple">2</div>
   <div>
-    <div class="section-title">Utilisation et vérification métrologique</div>
+    <h2 class="section-title">Utilisation et vérification métrologique</h2>
     <div class="section-subtitle">Vérification du volume délivré par gravimétrie</div>
   </div>
 </div>
@@ -1892,10 +1554,10 @@ ul.check-list li::before {
 </div>
 
 <!-- ===== SOURCES D'ERREURS ===== -->
-<div class="section-header">
+<div class="section-header" id="erreurs">
   <div class="section-number sn-purple" style="background:var(--amber); width:auto; border-radius:8px; padding:4px 12px; font-size:13px;">📋</div>
   <div>
-    <div class="section-title">Sources d'erreurs et types d'erreurs</div>
+    <h2 class="section-title">Sources d'erreurs et types d'erreurs</h2>
     <div class="section-subtitle">Analyse métrologique</div>
   </div>
 </div>
@@ -2003,10 +1665,10 @@ ul.check-list li::before {
 </div>
 
 <!-- ===== PARTIE 3 : BILAN ===== -->
-<div class="section-header">
+<div class="section-header" id="bilan">
   <div class="section-number sn-green">3</div>
   <div>
-    <div class="section-title">Bilan — Justesse et fidélité</div>
+    <h2 class="section-title">Bilan — Justesse et fidélité</h2>
     <div class="section-subtitle">Évaluation des performances métrologiques</div>
   </div>
 </div>
@@ -2197,17 +1859,17 @@ ul.check-list li::before {
 </div>
 
 <!-- ===== ANNEXES ===== -->
-<div class="section-header" style="margin-top:40px;">
+<div class="section-header" id="annexes" style="margin-top:40px;">
   <div class="section-number" style="background:var(--green); color:white;">📎</div>
   <div>
-    <div class="section-title">Annexes</div>
+    <h2 class="section-title">Annexes</h2>
     <div class="section-subtitle">Protocoles de référence</div>
   </div>
 </div>
 
 <!-- ANNEXE 1 -->
 <div class="annexe-block" id="annexe1-block">
-  <button class="annexe-toggle" id="annexe1-toggle" onclick="toggleAnnexe(this, 'annexe1')">
+  <button class="annexe-toggle" id="annexe1-toggle" aria-controls="annexe1" aria-expanded="false" onclick="toggleAnnexe(this, 'annexe1')">
     <div class="annexe-toggle-icon">A1</div>
     <span>Annexe 1 — Contrôle de l'état d'une pipette à piston</span>
     <div class="annexe-chevron">▼</div>
@@ -2238,7 +1900,7 @@ ul.check-list li::before {
 
 <!-- ANNEXE 2 -->
 <div class="annexe-block" id="annexe2-block">
-  <button class="annexe-toggle" id="annexe2-toggle" onclick="toggleAnnexe(this, 'annexe2')">
+  <button class="annexe-toggle" id="annexe2-toggle" aria-controls="annexe2" aria-expanded="false" onclick="toggleAnnexe(this, 'annexe2')">
     <div class="annexe-toggle-icon">A2</div>
     <span>Annexe 2 — Utilisation d'une pipette à piston</span>
     <div class="annexe-chevron">▼</div>
@@ -2252,7 +1914,7 @@ ul.check-list li::before {
         <!-- Corps de la pipette -->
         <rect x="75" y="20" width="70" height="180" rx="12" fill="#2A7A8A" stroke="#1B5060" stroke-width="2"/>
         <!-- Bouton poussoir -->
-        <ellipse cx="110" cy="14" rx="16" ry="10" fill="#1B2E4A" stroke="#0A1520" stroke-width="1.5"/>
+        <ellipse cx="110" cy="14" rx="16" ry="10" fill="#112e2b" stroke="#0A1520" stroke-width="1.5"/>
         <ellipse cx="110" cy="12" rx="14" ry="8" fill="#2A4060"/>
         <!-- Fenêtre d'affichage -->
         <rect x="85" y="55" width="50" height="30" rx="4" fill="#E8F4E8" stroke="#2A5A3A" stroke-width="1.5"/>
@@ -2271,13 +1933,13 @@ ul.check-list li::before {
         <!-- Molette de réglage -->
         <rect x="140" y="100" width="18" height="30" rx="9" fill="#C97B1A" stroke="#A06010" stroke-width="1.5"/>
         <!-- Annotations numérotées -->
-        <circle cx="28" cy="14" r="9" fill="#1B2E4A"/>
+        <circle cx="28" cy="14" r="9" fill="#112e2b"/>
         <text x="28" y="18" text-anchor="middle" font-family="monospace" font-size="8" fill="white" font-weight="bold">1</text>
-        <line x1="37" y1="14" x2="73" y2="14" stroke="#1B2E4A" stroke-width="1" stroke-dasharray="3,2"/>
+        <line x1="37" y1="14" x2="73" y2="14" stroke="#112e2b" stroke-width="1" stroke-dasharray="3,2"/>
 
-        <circle cx="28" cy="71" r="9" fill="#1B2E4A"/>
+        <circle cx="28" cy="71" r="9" fill="#112e2b"/>
         <text x="28" y="75" text-anchor="middle" font-family="monospace" font-size="8" fill="white" font-weight="bold">2</text>
-        <line x1="37" y1="71" x2="83" y2="71" stroke="#1B2E4A" stroke-width="1" stroke-dasharray="3,2"/>
+        <line x1="37" y1="71" x2="83" y2="71" stroke="#112e2b" stroke-width="1" stroke-dasharray="3,2"/>
 
         <circle cx="192" cy="115" r="9" fill="#C97B1A"/>
         <text x="192" y="119" text-anchor="middle" font-family="monospace" font-size="8" fill="white" font-weight="bold">3</text>
@@ -2302,7 +1964,7 @@ ul.check-list li::before {
 
     <strong style="color:var(--navy); display:block; margin: 16px 0 10px;">2. Choix de la pipette et réglage du volume</strong>
     <p style="font-size:13px; margin-bottom:10px;">Pour que le volume prélevé soit le plus exact possible, choisir la pipette adaptée. Elle permet de prélever entre son volume maximal et 1/10 de celui-ci :</p>
-    <table class="pipette-table">
+    <table class="pipette-table" tabindex="0">
       <thead>
         <tr><th>Pipette</th><th>Plage de volumes</th><th>Précision</th></tr>
       </thead>
@@ -2333,7 +1995,7 @@ ul.check-list li::before {
         </div>
       </div>
       <div>
-        <div style="background:#F0EBF9; border-radius:8px; padding:14px; margin-bottom:10px;">
+        <div style="background:#edf7f3; border-radius:8px; padding:14px; margin-bottom:10px;">
           <strong style="color:var(--purple); font-size:13px; display:block; margin-bottom:8px;">DISTRIBUTION DE LA SOLUTION</strong>
           <ol style="font-size:13px; padding-left:18px; line-height:1.9;" start="5">
             <li>Poser l'extrémité du cône sur <strong>la paroi inclinée</strong> du récipient receveur.</li>
@@ -2348,7 +2010,9 @@ ul.check-list li::before {
   </div>
 </div>
 
+<a class="back-to-copy" href="#ma-copie">Revenir à ma copie pour l’envoyer ↑</a>
 </div><!-- /container -->
+</main>
 
 <footer class="site-footer">
   AT5 — Métrologie des pipettes &bull; STL Biotechnologies &bull; Ressource pédagogique
@@ -2360,15 +2024,14 @@ function toggleProf() {
   const body = document.body;
   const btn = document.getElementById('profBtn');
   const text = document.getElementById('profBtnText');
-  const icon = btn.querySelector('.toggle-icon');
   const banner = document.getElementById('modeBanner');
 
   body.classList.toggle('prof-mode');
   const isProf = body.classList.contains('prof-mode');
 
   btn.classList.toggle('active', isProf);
-  text.textContent = isProf ? 'Mode Élève' : 'Mode Professeur';
-  icon.textContent = isProf ? '🔓' : '🔒';
+  text.textContent = isProf ? 'Mode élève' : 'Mode professeur';
+  btn.setAttribute('aria-pressed', String(isProf));
   banner.classList.toggle('visible', isProf);
 }
 
@@ -2561,6 +2224,7 @@ function toggleAnnexe(btn, id) {
   const isOpen = content.classList.contains('open');
   content.classList.toggle('open');
   btn.classList.toggle('open');
+  btn.setAttribute('aria-expanded', String(!isOpen));
 }
 
 function openAnnexeLink(event, id) {
@@ -2579,19 +2243,10 @@ function openAnnexeLink(event, id) {
   if (!content.classList.contains('open')) {
     content.classList.add('open');
     toggle.classList.add('open');
+    toggle.setAttribute('aria-expanded', 'true');
   }
 
-  const header = document.querySelector('.site-header');
-  const toolbar = document.querySelector('.biogy-session-toolbar');
-  const offset = (header ? header.getBoundingClientRect().height : 0)
-    + (toolbar && window.innerWidth > 640 ? toolbar.getBoundingClientRect().height : 0)
-    + 16;
-  const targetTop = block.getBoundingClientRect().top + window.scrollY - offset;
-
-  window.scrollTo({
-    top: Math.max(0, targetTop),
-    behavior: 'smooth',
-  });
+  block.scrollIntoView({ block: 'start' });
 }
 </script>
 <script src="./lab-session.js" defer></script>

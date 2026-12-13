@@ -11,14 +11,6 @@ const getBrowserApiUrl = () => {
     return import.meta.env.REACT_APP_BROWSER_API_URL;
   }
 
-  if (typeof window !== 'undefined') {
-    const hostname = window.location.hostname;
-
-    if (hostname === 'localhost' || hostname === '127.0.0.1') {
-      return 'http://localhost:5000/api';
-    }
-  }
-
   return '/api';
 };
 

@@ -73,6 +73,36 @@ test('multidisciplinary news survives missing categories', async () => {
   assert.equal(data.articles[0].source, 'CNRS Le Journal');
 });
 
+test('a topic found in another feed is reachable from both the front page and its subject', async () => {
+  const handler = createHandler({ parseFeed: async url => ({ items: url.includes('enerzine') ?
+    [article({ title: 'Une découverte génétique sur le diabète' })] : [] }) });
+  const front = (await invoke(handler)).data;
+  const red = (await invoke(handler, { color: 'red' })).data;
+  const white = (await invoke(handler, { color: 'white' })).data;
+  assert.equal(front.articles[0].biotechColor, 'red');
+  assert.equal(red.articles[0].link, front.articles[0].link);
+  assert.ok(white.articles.every(row => row.fallback));
+});
+
+test('captions never use podcast enclosures and a failed item cannot masquerade as an image', async () => {
+  const handler = createHandler({ parseFeed: async () => ({ items: [
+    article({ enclosure: { url: 'https://exemple.fr/audio.mp3', type: 'audio/mpeg' },
+      thumbnail: { $: { url: 'https://exemple.fr/thumb.jpg' } } }),
+    article({ link: 'https://exemple.fr/page', enclosure: { url: 'https://exemple.fr/movie.mp4' } }),
+    article({ link: 'https://exemple.fr@domaine.fr/other' }),
+  ] }) });
+  const rows = (await invoke(handler)).data.articles.filter(row => !row.fallback);
+  assert.deepEqual(rows.map(row => row.imageUrl), ['https://exemple.fr/thumb.jpg', null]);
+});
+
+test('market roundups stay in the broader selection', async () => {
+  const handler = createHandler({ parseFeed: async url => ({ items: url.includes('biotech-finances') ? [
+    article({ title: 'Biotech, l’essentiel de la semaine', description: 'Des levées de fonds' }),
+  ] : [] }) });
+  assert.ok((await invoke(handler)).data.articles.every(row => row.fallback));
+  assert.equal((await invoke(handler, { biotechOnly: 'false' })).data.articles[0].source, 'Biotech Finances');
+});
+
 test('invalid categories and methods never fetch external feeds', async () => {
   const handler = createHandler({ parseFeed: () => { assert.fail('unexpected fetch'); } });
   for (const color of ['constructor', '__proto__', 'unknown']) assert.equal((await handler(event({ color }))).statusCode, 400);

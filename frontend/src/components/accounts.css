@@ -1,0 +1,52 @@
+.account-dialog {
+  width: min(94vw, 29rem);
+  max-width: 94vw;
+  max-height: 94dvh;
+  border-radius: .85rem;
+  margin: auto;
+  padding: 0;
+  background: rgb(var(--card));
+  color: rgb(var(--ink-900));
+  font-size: .94rem;
+  line-height: 1.65;
+  overscroll-behavior: contain;
+}
+.account-dialog > div { padding: clamp(1.1rem, 3vw, 1.75rem); }
+.account-dialog::backdrop { background: #051d21a6; }
+.account-dismiss {
+  width: 44px;
+  height: 44px;
+  flex: none;
+  border-radius: .55rem;
+  display: grid;
+  place-items: center;
+}
+.account-dialog .account-dismiss:hover { background: rgb(var(--paper-200)); }
+.account-remove { min-height: 44px; padding: .6rem 1rem; border-radius: .55rem; font-size: .9rem; font-weight: 600; background: #992d38; color: white; }
+.account-remove:disabled { background: rgb(var(--paper-200)); color: rgb(var(--ink-600)); }
+.account-filters { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr) minmax(0, 1fr); gap: 1rem; align-items: end; }
+.account-filters label, .account-filters select { min-width: 0; }
+.account-filters select { text-overflow: ellipsis; }
+.account-filters input[type=search] { padding-left: 2.45rem; }
+.account-list { border-block: 1px solid rgb(var(--paper-300)); }
+.account-list > li + li { border-top: 1px solid rgb(var(--paper-300)); }
+.account-line { display: grid; align-items: center; grid-template-columns: minmax(0, 1fr) auto; gap: .75rem; padding: .9rem 0; overflow-wrap: anywhere; }
+.account-actions { display: flex; flex-wrap: wrap; align-items: center; gap: .25rem .95rem; }
+.account-list .study-tool, .account-list .btn-secondary { min-height: 42px; }
+.account-actions .study-tool { font-size: .9rem; color: rgb(var(--biogy-800)); }
+.account-other { display: flex; gap: .25rem 1.5rem; flex-wrap: wrap; background: rgb(var(--paper-200)); padding: .45rem 1rem; margin-bottom: .85rem; border-radius: .6rem; }
+.account-other button { min-height: 44px; text-align: left; font-size: .88rem; font-weight: 550; text-underline-offset: .25rem; }
+.account-other button:hover { text-decoration: underline; }
+@media (max-width: 760px) {
+  .account-filters { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .75rem; }
+  .account-filters label:first-child { grid-column: 1 / -1; }
+  .account-line { grid-template-columns: minmax(0, 1fr); gap: .4rem; }
+  .account-actions { justify-content: space-between; gap: .25rem .45rem; }
+  .account-actions .btn-secondary { padding-inline: .75rem; }
+  .account-list .study-tool { font-size: .84rem; padding-inline: 0; }
+}
+@media (max-width: 500px) { .account-filters { grid-template-columns: minmax(0, 1fr); } }
+@media (prefers-reduced-motion: no-preference) {
+  .account-dialog[open] { animation: account-open .18s ease-out; }
+  @keyframes account-open { from { transform: translateY(6px); } }
+}

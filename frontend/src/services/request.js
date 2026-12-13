@@ -9,7 +9,7 @@ export async function apiRequest(path, options = {}) {
     const data = await response.json().catch(() => null);
     if (!response.ok || !data) {
       const error = new Error(response.status >= 500 || !data
-        ? 'Le service est momentanément indisponible. Tes cours restent accessibles ; réessaie dans un instant.'
+        ? 'Le service est momentanément indisponible. Tes cours restent accessibles. Réessaie dans un instant.'
         : data.message || 'La demande n’a pas abouti. Réessaie.');
       error.status = response.status;
       throw error;

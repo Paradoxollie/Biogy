@@ -90,12 +90,12 @@ module.exports = {
         'display-md': ['clamp(1.85rem, 2.8vw, 2.5rem)', { lineHeight: '1.12', letterSpacing: '-0.018em', fontWeight: '450' }],
       },
       borderRadius: {
-        card: '6px',
-        frame: '4px',
+        card: '13px',
+        frame: '11px',
         pill: '999px',
       },
       boxShadow: {
-        soft: '0 1px 0 rgb(var(--shadow) / 0.05), 0 1px 3px rgb(var(--shadow) / 0.07)',
+        soft: '0 2px 6px rgb(var(--shadow) / 0.035)',
         elevated: '0 1px 0 rgb(var(--shadow) / 0.05), 0 18px 40px -18px rgb(var(--shadow) / 0.28)',
         lift: '0 30px 60px -30px rgb(var(--shadow) / 0.42)',
         focus: '0 0 0 3px rgb(var(--biogy-500) / 0.3)',

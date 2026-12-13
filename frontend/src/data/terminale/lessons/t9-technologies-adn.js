@@ -1,4 +1,6 @@
-export default {
+import { extendLesson } from '../extendLesson';
+import unit from '../cases/t9-technologies-adn.js';
+export default extendLesson({
   version: 2,
   id: "t9-technologies-adn",
   duration: "35 à 45 min",
@@ -136,26 +138,60 @@ export default {
     ],
     quiz: [
       {
-        question: "Que représente l’indication « 180 pb » ?",
-        choices: ["Une quantité de matière", "Une longueur de fragment", "La masse du fruit"],
-        answer: 1,
+        question: "Dans la notice d’un fragment d’ADN, que représente l’indication « 180 pb » ?",
+        choices: ["Une quantité de matière", "Une longueur de fragment", "Une masse moléculaire"],
+        answer: 1, studyPart: 1, questionType: 'notions',
+        hints: ["Une quantité de matière s’exprime en moles.", "", "La masse moléculaire et la longueur décrivent deux propriétés différentes. Repère les lettres pb."],
         explanation: "La paire de bases est une unité de longueur des fragments d’ADN double brin.",
       },
       {
         question: "Quel document renseigne directement sur l’ordre des nucléotides ?",
-        choices: ["Le nom du tube", "Une seule bande sur un gel", "Un résultat de séquençage"],
-        answer: 2,
+        choices: ["Une longueur en paires de bases", "Une seule bande sur un gel", "Un résultat de séquençage"],
+        answer: 2, studyPart: 1, questionType: 'demarche',
+        hints: ["Une longueur décrit la taille de l’information. Deux messages de même longueur peuvent être différents.", "Un repère de position ne fournit pas la succession des bases.", ""],
         explanation: "Le séquençage fournit une succession de nucléotides. La migration sur un gel renseigne principalement sur la taille dans ce contexte.",
       },
       {
-        question: "Deux marqueurs de fruits sont détectés. Peut-on annoncer 50 % de chacun ?",
-        choices: [
-          "Non, les résultats binaires ne quantifient pas les ingrédients",
-          "Oui, puisqu’il y a deux marqueurs",
-          "Oui, si le blanc est négatif",
-        ],
-        answer: 0,
-        explanation: "Les signaux binaires indiquent la détection des marqueurs. Ils ne mesurent pas la fraction massique des fruits.",
+        question: "Deux notices d’archives concordantes signalent des traces de pomme et de poire dans un dessert. Elles ne donnent aucune quantité. Peut-on déduire qu’il contient 50 % de chaque fruit ?",
+        choices: ["Non, les mentions de présence ne donnent pas les proportions", "Oui, car deux fruits sont signalés", "Oui, car les deux notices concordent"],
+        answer: 0, studyPart: 4, questionType: 'donnees',
+        hints: ["", "Deux informations de présence ne signifient pas que les deux quantités sont égales.", "Retrouver deux fois la même mention renforce la concordance des notices sans en changer la nature qualitative."],
+        explanation: "Les notices n’indiquent ni la masse des deux fruits ni celle d’autres ingrédients éventuels. De nombreuses compositions restent possibles.",
+      },
+      {
+        question: "Quel renseignement relie plusieurs documents à une même planche d’herbier ?",
+        choices: ["Le format des images", "Le numéro d’inventaire du spécimen", "Le nombre de pages des notices"],
+        answer: 1, studyPart: 3, questionType: 'demarche',
+        hints: ["Deux fichiers de même format peuvent décrire des objets différents.", "", "Deux notices de même longueur peuvent se rapporter à des planches différentes."],
+        explanation: "Un identifiant de spécimen reste la référence commune, même si les fichiers ont des formats différents.",
+      },
+      {
+        question: "Deux plantes ont exactement la même séquence publiée pour une région de leur ADN. Que peut-on affirmer directement ?",
+        choices: ["Tout leur génome est identique", "Elles ont grandi au même endroit", "Elles concordent sur la région documentée"],
+        answer: 2, studyPart: 4, questionType: 'donnees',
+        hints: ["La région publiée peut représenter une petite fraction de chaque génome.", "Pour comparer les lieux, il faut disposer de données géographiques.", ""],
+        explanation: "Les régions qui ne figurent pas dans le document peuvent différer. La conclusion porte sur la partie décrite.",
+      },
+      {
+        question: "Sur 240 spécimens, 60 ont une donnée génétique associée. Quelle part de la collection est documentée sur ce point ?",
+        choices: ["25 %", "40 %", "60 %"],
+        answer: 0, studyPart: 3, questionType: 'calculs',
+        hints: ["", "240/60 donne quatre, le nombre de groupes de 60 contenus dans 240.", "60 désigne les spécimens documentés parmi les 240 de la collection."],
+        explanation: "La base est l’ensemble des 240 spécimens. 60/240 donne un quart.",
+      },
+      {
+        question: "Deux versions successives d’une notice gardent le même numéro de spécimen. Combien d’objets de collection désignent-elles ?",
+        choices: ["Deux", "Un", "Autant que de corrections"],
+        answer: 1, studyPart: 3, questionType: 'donnees',
+        hints: ["Une nouvelle version met à jour la description d’un objet déjà référencé.", "", "Un même enregistrement peut faire l’objet de plusieurs corrections."],
+        explanation: "Réviser une notice crée une nouvelle version documentaire. L’objet de collection reste le même.",
+      },
+      {
+        question: "Le nombre de notices génétiques double après la numérisation d’un herbier. Quelle évolution est directement documentée ?",
+        choices: ["Un doublement des espèces dans la région", "Un doublement du nombre de plantes dans la région", "Une hausse du nombre de notices disponibles"],
+        answer: 2, studyPart: 4, questionType: 'donnees',
+        hints: ["Une même espèce peut figurer dans de nombreuses notices.", "La numérisation modifie la quantité de renseignements accessibles sur des plantes déjà inventoriées.", ""],
+        explanation: "Une collection déjà existante peut devenir mieux documentée sans changement dans les populations du milieu.",
       },
     ],
     selfCheck: [
@@ -170,4 +206,4 @@ export default {
       },
     ],
   },
-};
+}, unit);

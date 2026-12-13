@@ -2,6 +2,8 @@
 import assert from 'node:assert/strict';
 
 const sites = process.argv.slice(2);
+const expected = process.env.BIOGY_EXPECTED_REVISION;
+if (expected) assert.match(expected, /^[a-f0-9]{40}$/i, 'Expected a full Git revision');
 if (!sites.length) sites.push('https://biogy.netlify.app', 'https://biogy.vercel.app', 'https://imaginative-empanada-2acc34.netlify.app');
 let failures = 0;
 const request = async (base, path, status = 200) => {
@@ -15,16 +17,30 @@ const json = async (base, path, status = 200) => {
   return response.json();
 };
 const checks = [
-  ['MongoDB connected', async base => assert.equal((await json(base, '/api/health')).database, 'connected')],
+  ['MongoDB connected and API version', async base => {
+    const health = await json(base, '/api/health');
+    assert.equal(health.database, 'connected');
+    if (expected) assert.equal(health.revision, expected, 'Unexpected API revision ' + (health.revision || 'absent'));
+    return health.revision;
+  }],
   ['SPA and JavaScript assets', async base => {
     const html = await (await request(base, '/apprendre')).text();
     assert.match(html, /id="root"/);
+    const revision = html.match(/name=["']biogy-revision["']\s+content=["']([a-f0-9]{40})/i)?.[1];
+    if (expected) assert.equal(revision, expected, 'Unexpected browser revision ' + (revision || 'absent'));
     const asset = html.match(/<script[^>]+src="([^"]+)"/)?.[1];
     assert.ok(asset, 'Missing JavaScript entry point');
     assert.match((await request(base, asset)).headers.get('content-type') || '', /javascript/);
+    return revision;
   }],
   ['Forum database query', async base => assert.ok(Array.isArray((await json(base, '/api/forum/topics?limit=1')).topics))],
   ['Published projects', async base => assert.ok(Array.isArray(await json(base, '/api/posts')))],
+  ['Private project feedback protected', async base => { await json(base, '/api/posts/mine', 401); }],
+  ['Personal forum filter protected', async base => { await json(base, '/api/forum/topics/mine', 401); }],
+  ['Personal progress protected', async base => { await json(base, '/api/progress/me', 401); }],
+  ['Class summary protected', async base => { await json(base, '/api/progress/class', 401); }],
+  ['Invitations protected', async base => { await json(base, '/api/progress/invitations', 401); }],
+  ['Group assignments protected', async base => { await json(base, '/api/progress/task', 401); }],
   ['Private copies protected', async base => { await json(base, '/api/lab/submissions/mine', 401); }],
   ['Teacher corrections protected', async base => { await json(base, '/api/lab/activities/at5-metrologie-pipettes/corrections', 401); }],
   ['Scientific feed is JSON', async base => {
@@ -39,7 +55,10 @@ const checks = [
 
 for (const base of sites) {
   console.log(`\n${base}`);
-  const results = await Promise.allSettled(checks.map(async ([name, check]) => { await check(base); return name; }));
+  const results = await Promise.allSettled(checks.map(async ([name, check]) => {
+    const revision = await check(base);
+    return revision ? name + ' · ' + revision : name;
+  }));
   results.forEach((result, i) => {
     if (result.status === 'fulfilled') console.log(`  PASS ${result.value}`);
     else { failures++; console.error(`  FAIL ${checks[i][0]}: ${result.reason.message}`); }

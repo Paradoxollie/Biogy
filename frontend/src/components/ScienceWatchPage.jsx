@@ -1,102 +1,140 @@
-import React, { useCallback, useEffect, useRef, useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
-import { ArrowRight, ArrowUpRight, BookOpen, Factory, HeartPulse, Layers, Leaf, Newspaper, RefreshCw, Search, Sprout, Waves } from 'lucide-react';
+import { ArrowRight, ArrowUpRight, Bookmark, BookmarkCheck, BookOpen, Factory, HeartPulse, Layers,
+  Leaf, Newspaper, RefreshCw, Search, SlidersHorizontal, Sprout, Waves, X } from 'lucide-react';
 import resources from '../data/scienceWatchResources.json';
-import { PHOTOS } from '../data/visuals';
+import { excerpt, newsEdition, selectArticles } from '../data/newsEdition';
+import { plates } from '../data/microscopy';
+import useNewsFeed from '../hooks/useNewsFeed';
+import useReadingList from '../hooks/useReadingList';
 import ScienceReadingSheet from './ScienceReadingSheet';
+import './topic-colors.css';
+import './science-watch.css';
 
 const topics = {
-  red: { label: 'Santé', Icon: HeartPulse },
-  green: { label: 'Agriculture', Icon: Sprout },
-  white: { label: 'Industrie', Icon: Factory },
-  yellow: { label: 'Environnement', Icon: Leaf },
-  blue: { label: 'Océan', Icon: Waves },
-  multi: { label: 'Sciences et société', Icon: Layers },
+  red: { label: 'Santé', Icon: HeartPulse, color: 'berry', plate: 1 },
+  green: { label: 'Agriculture', Icon: Sprout, color: 'orchard', plate: 2 },
+  white: { label: 'Industrie', Icon: Factory, color: 'iris', plate: 1 },
+  yellow: { label: 'Environnement', Icon: Leaf, color: 'umber', plate: 2 },
+  blue: { label: 'Océan', Icon: Waves, color: 'marine', plate: 0 },
+  multi: { label: 'Sciences et société', Icon: Layers, color: 'rust', plate: 0 },
 };
 const dateFormat = new Intl.DateTimeFormat('fr-FR', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Europe/Paris' });
 const timeFormat = new Intl.DateTimeFormat('fr-FR', { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit', timeZone: 'Europe/Paris' });
-const normalize = text => String(text).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
 const validDate = value => Boolean(value) && Number.isFinite(Date.parse(value));
 const countLabel = (n, singular, plural) => n + ' ' + (n > 1 ? plural : singular);
 
-function ArticleCard({ article, isResource, first }) {
-  const { Icon, label } = topics[article.biotechColor] || topics.multi;
-  const [failedImage, setFailedImage] = useState(false);
-  const date = !isResource && validDate(article.pubDate) ? dateFormat.format(new Date(article.pubDate)) : null;
-  const image = !isResource && !failedImage && article.imageUrl;
-  return (
-    <article className={'min-w-0 border-b border-ink-900/15 py-5 sm:py-6' + (first ? ' pt-2 sm:pt-3' : '')}>
-      <div className={image ? 'grid grid-cols-[minmax(0,1fr)_5rem] items-start gap-3 sm:grid-cols-[minmax(0,1fr)_9rem] sm:gap-6' : ''}>
-        <div className="min-w-0">
-          <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[13px] leading-5 text-ink-600">
-            <span className="inline-flex items-center gap-1.5 font-semibold text-biogy-800"><Icon size={15} aria-hidden="true" />{label}</span>
-            <span>{article.source}</span>
-            {!isResource && (date ? <time dateTime={article.pubDate}>{date}</time> : <span>Date non communiquée</span>)}
-          </div>
-          <h3 className="mt-2 font-display text-[clamp(1.35rem,2.1vw,1.9rem)] leading-tight tracking-tight text-ink-900">
-            <a href={article.link} target="_blank" rel="noopener noreferrer" className="hover:underline">
-              {article.title}<ArrowUpRight size={17} className="ml-1 inline align-baseline text-biogy-700" aria-hidden="true" />
-              <span className="sr-only"> (source originale, nouvel onglet)</span>
-            </a>
-          </h3>
-        </div>
-        {image && <img src={article.imageUrl} alt="" className="aspect-[4/3] w-full rounded-frame object-cover" loading="lazy" decoding="async" referrerPolicy="no-referrer" onError={() => setFailedImage(true)} />}
-      </div>
-      {article.description && <p className="mt-2 max-w-prose text-sm leading-6 text-ink-700 sm:text-[15px]">{article.description}</p>}
-      <ScienceReadingSheet article={article} publicationDate={date} />
-    </article>
-  );
+function NewsImage({ article, lead, domain }) {
+  const [unavailable, setUnavailable] = useState(false);
+  if (!unavailable && article.imageUrl) return <figure>
+    <img alt="" src={article.imageUrl} fetchpriority={lead ? 'high' : 'auto'} loading={lead ? 'eager' : 'lazy'}
+      decoding="async" referrerPolicy="no-referrer" onError={() => setUnavailable(true)}
+      onLoad={event => { if (event.currentTarget.naturalWidth < 50) setUnavailable(true); }} />
+    {lead && <figcaption>Image du flux · {article.source}</figcaption>}
+  </figure>;
+  if (!lead) return null;
+  const image = plates[domain.plate];
+  return <figure>
+    <img alt={image.alt} src={image.src} srcSet={image.small + ' 720w, ' + image.src + ' 1520w'} sizes="(max-width: 760px) 100vw, 710px" />
+    <figcaption>Illustration · {image.title} · <a target="_blank" rel="noopener noreferrer" href={image.url}>{image.credit}</a></figcaption>
+  </figure>;
 }
 
-function useNewsFeed(topic, biotechOnly, active) {
-  const filter = topic + ':' + biotechOnly;
-  const request = useRef(null);
-  const saved = useRef(new Map());
-  const [state, setState] = useState({ key: '', loading: true, error: false, data: null });
-  const fetchFeed = useCallback(async (refresh = false) => {
-    request.current?.abort();
-    const controller = new AbortController();
-    request.current = controller;
-    const previous = saved.current.get(filter) || null;
-    setState({ key: filter, loading: true, error: false, data: previous });
-    const timer = setTimeout(() => controller.abort(), 15000);
-    try {
-      const query = new URLSearchParams({ biotechOnly: String(biotechOnly), max: '25' });
-      if (topic) query.set('color', topic);
-      if (refresh) query.set('refresh', 'true');
-      const response = await fetch('/.netlify/functions/biotech-veille?' + query, { signal: controller.signal });
-      if (!response.ok || !response.headers.get('content-type')?.includes('application/json')) throw new Error();
-      const data = await response.json();
-      if (!Array.isArray(data.articles)) throw new Error();
-      if (request.current !== controller) return;
-      saved.current.set(filter, data);
-      setState({ key: filter, loading: false, error: false, data });
-    } catch {
-      if (request.current === controller) setState({ key: filter, loading: false, error: true, data: previous });
-    } finally {
-      clearTimeout(timer);
-    }
-  }, [topic, biotechOnly, filter]);
+function Story({ article, format, saved, onSave }) {
+  const domain = Object.hasOwn(topics, article.biotechColor) ? topics[article.biotechColor] : topics.multi;
+  const { Icon, label, color } = domain;
+  const lead = format === 'lead';
+  const dossier = format === 'resource';
+  const date = !dossier && validDate(article.pubDate) ? dateFormat.format(new Date(article.pubDate)) : null;
+  const BookmarkIcon = saved ? BookmarkCheck : Bookmark;
+  return <article id={dossier ? 'fiche-' + article.lesson : undefined} tabIndex={dossier ? -1 : undefined}
+    className={'press-story press-' + format} data-topic={color}>
+    {(lead || format === 'brief') && <NewsImage key={article.imageUrl} article={article} domain={domain} lead={lead} />}
+    <div className="story-source">
+      <span><Icon size={15} aria-hidden="true" />{label}</span>
+      <b>{article.source}</b>
+      {!dossier && (date ? <time dateTime={article.pubDate}>{date}</time> : <span>Date non communiquée</span>)}
+    </div>
+    <h3>
+      <a href={article.link} target="_blank" rel="noopener noreferrer">
+        {article.title}<ArrowUpRight size={17} aria-hidden="true" />
+        <span className="sr-only"> (source originale, nouvel onglet)</span>
+      </a>
+    </h3>
+    {format !== 'wire' && article.description && <p className="press-description">
+      {dossier ? article.description : excerpt(article.description, lead ? 260 : 175)}
+    </p>}
+    <div className="story-tools">
+      <ScienceReadingSheet article={article} lesson={dossier ? article.lesson : undefined} publicationDate={date} />
+      {!dossier && <button type="button" className="press-save" aria-pressed={saved}
+        aria-label={'Garder dans ma liste de lecture · ' + article.title}
+        title={saved ? 'Retirer de ma liste' : 'Garder pour plus tard sur cet appareil'}
+        onClick={() => onSave(article)}><BookmarkIcon size={19} aria-hidden="true" /></button>}
+    </div>
+  </article>;
+}
 
-  useEffect(() => {
-    if (active) fetchFeed();
-    return () => { const current = request.current; request.current = null; current?.abort(); };
-  }, [active, fetchFeed]);
-
-  return { ...(state.key === filter ? state : { loading: true, error: false, data: null }), refresh: () => fetchFeed(true) };
+function PressFilters({ topic, isNews, period, query, biotechOnly, change }) {
+  const [open, setOpen] = useState(Boolean(query || (isNews && (period || !biotechOnly))));
+  const applied = topic || query || (isNews && (period || !biotechOnly));
+  return <div className="press-filters">
+    <div className="press-sections">
+      <div role="group" aria-label="Domaine">
+        <button type="button" aria-pressed={!topic} data-topic="lagoon" onClick={() => change({ theme: '' })}>Tout</button>
+        {Object.entries(topics).map(([id, { label, Icon, color }]) =>
+          <button type="button" data-topic={color} key={id} aria-pressed={topic === id} onClick={() => change({ theme: id })}>
+            <Icon size={16} aria-hidden="true" />{label}
+          </button>)}
+      </div>
+      <select className="input" id="veille-theme" aria-label="Domaine" value={topic}
+        onChange={event => change({ theme: event.target.value })}>
+        <option value="">Tous les domaines</option>
+        {Object.entries(topics).map(([id, value]) => <option key={id} value={id}>{value.label}</option>)}
+      </select>
+      <button type="button" aria-controls="veille-filtres" aria-expanded={open} onClick={() => setOpen(!open)}>
+        {open ? <X size={17} /> : <SlidersHorizontal size={17} />}<span>Rechercher</span>
+      </button>
+    </div>
+    <div id="veille-filtres" hidden={!open}>
+      <label className="press-keyword" htmlFor="veille-recherche"><Search size={16} aria-hidden="true" />
+        <input id="veille-recherche" type="search" aria-label="Rechercher dans la sélection" placeholder="Mot, sujet ou source…"
+          onChange={event => change({ q: event.target.value })} value={query} />
+      </label>
+      {isNews && <>
+        <select id="veille-periode" className="input" aria-label="Date de publication" value={period} onChange={event => change({ jours: event.target.value })}>
+          <option value="">Toutes les dates</option>
+          <option value="30">30 derniers jours</option>
+          <option value="365">12 derniers mois</option>
+        </select>
+        <label><input type="checkbox" className="h-4 w-4 accent-biogy-700" checked={biotechOnly} onChange={event => change({ selection: event.target.checked ? '' : 'large' })} /> Mots-clés biotech uniquement</label>
+      </>}
+    </div>
+    {applied && <div className="press-selection">
+      <span>{[topics[topic]?.label, query && '« ' + query + ' »', isNews && period && (period === '30' ? '30 jours' : '12 mois'), isNews && !biotechOnly && 'Tous les sujets'].filter(Boolean).join(' · ')}</span>
+      <button type="button" onClick={() => change({ theme: '', q: '', jours: '', selection: '' })}>Effacer les filtres <X size={15} /></button>
+    </div>}
+  </div>;
 }
 
 export default function ScienceWatchPage() {
   const [params, setParams] = useSearchParams();
-  const [filtersOpen, setFiltersOpen] = useState(false);
   const topic = Object.hasOwn(topics, params.get('theme')) ? params.get('theme') : '';
-  const isResource = params.get('lecture') === 'ressources';
+  const tab = ['ressources', 'liste'].includes(params.get('lecture')) ? params.get('lecture') : '';
+  const isNews = !tab;
+  const isList = tab === 'liste';
   const biotechOnly = params.get('selection') !== 'large';
   const query = params.get('q') || '';
   const period = ['30', '365'].includes(params.get('jours')) ? params.get('jours') : '';
-  const feed = useNewsFeed(topic, biotechOnly, !isResource);
+  const feed = useNewsFeed(topic, biotechOnly, isNews);
+  const { bookmarks, toggle, notice, dismiss } = useReadingList();
+  useEffect(() => {
+    if (!notice) return;
+    const id = setTimeout(dismiss, 5000);
+    return () => clearTimeout(id);
+  }, [notice, dismiss]);
 
   function change(values) {
+    dismiss();
     const next = new URLSearchParams(params);
     for (const [key, value] of Object.entries(values)) {
       if (value) next.set(key, value);
@@ -104,96 +142,84 @@ export default function ScienceWatchPage() {
     }
     setParams(next, { replace: true, preventScrollReset: true });
   }
-  const queryWords = normalize(query.trim()).split(/\s+/).filter(Boolean);
-  const news = (feed.data?.articles || []).filter(article => !article.fallback);
-  const selected = (isResource ? resources : news).filter(article => {
-    if (topic && article.biotechColor !== topic) return false;
-    if (!isResource && period) {
-      const published = Date.parse(article.pubDate);
-      const age = Date.now() - published;
-      if (!Number.isFinite(age) || age < 0 || age > Number(period) * 86400000) return false;
-    }
-    const haystack = normalize([article.title, article.source, article.description].join(' '));
-    return queryWords.every(word => haystack.includes(word));
-  });
+  const goTo = lecture => change({ lecture, q: '', theme: '', jours: '', selection: '' });
+  const selected = selectArticles(isNews ? feed.data?.articles || [] : isList ? bookmarks : resources,
+    { topic, query, period: isNews ? period : '' });
+  const { lead, wire, next } = newsEdition(isNews ? selected : []);
   const updated = feed.data?.fetchedAt;
   const feeds = feed.data?.feeds;
+  const count = selected.length;
+  const unavailable = isNews && !feed.loading && !count;
+  const candidates = unavailable ? selectArticles(resources, { topic, query }) : [];
+  const suggestions = [candidates[0], candidates.find(article => article.biotechColor !== candidates[0]?.biotechColor) || candidates[1]].filter(Boolean);
+  const story = (article, format) => <Story key={article.link} article={article} format={format}
+    saved={bookmarks.some(row => row.link === article.link)} onSave={toggle} />;
+  const nav = [['', Newspaper, 'Actualités'], ['ressources', BookOpen, 'Dossiers'], ['liste', Bookmark, 'À lire' + (bookmarks.length ? ' · ' + bookmarks.length : '')]];
 
-  return (
-    <div className="page pb-14 pt-6 sm:pt-9">
-      <header className="grid items-center gap-4 border-b border-ink-900/20 pb-5 sm:grid-cols-[1fr_auto] sm:gap-8 sm:pb-7">
-        <div>
-          <p className="eyebrow">Veille scientifique</p>
-          <h1 className="mt-2 font-display text-[clamp(2.1rem,5vw,4.2rem)] leading-tight tracking-tight text-ink-900">L’actualité des <em className="text-biogy-700">biotechnologies</em></h1>
-          <p className="mt-2 max-w-2xl text-base leading-7 text-ink-700">Choisis un sujet, remonte à sa source et prépare une fiche de lecture pour en discuter en classe.</p>
-        </div>
-        <img src={PHOTOS.veille.src} srcSet={PHOTOS.veille.srcSet} sizes="210px" alt={PHOTOS.veille.alt} width={PHOTOS.veille.width} height={PHOTOS.veille.height} className="hidden h-28 w-44 rounded-frame object-cover sm:block lg:h-32 lg:w-52" />
-      </header>
-
-      <div role="group" aria-label="Type de lecture" className="mt-5 flex flex-wrap gap-2">
-        {[[false, Newspaper, 'Actualités'], [true, BookOpen, 'Ressources pédagogiques']].map(([value, Icon, label]) => (
-          <button type="button" aria-pressed={isResource === value} key={label} onClick={() => change({ lecture: value ? 'ressources' : '' })} className={'inline-flex min-h-11 items-center gap-2 rounded-pill border px-3.5 py-2 text-sm font-semibold ' + (isResource === value ? 'border-ink-900 bg-ink-900 text-paper' : 'border-ink-300 text-ink-800 hover:border-ink-900')}>
-            <Icon size={16} aria-hidden="true" />{label}
-          </button>
-        ))}
+  return <div className="page press-page">
+    <header className="press-masthead">
+      <div>
+        <p>Biotechnologies <span>·</span> Revue de presse</p>
+        <h1>La revue <em>Biogy</em></h1>
       </div>
-
-
-      <div className="mt-5 grid items-start gap-6 lg:mt-7 lg:grid-cols-[15rem_minmax(0,1fr)] lg:gap-10">
-        <aside aria-label="Filtrer la veille" className="rounded-frame border border-surface-line bg-paper-50 p-4">
-          <button type="button" className="flex min-h-9 w-full items-center justify-between gap-2 text-sm font-semibold text-ink-900 lg:hidden" aria-controls="veille-filtres" aria-expanded={filtersOpen} onClick={() => setFiltersOpen(!filtersOpen)}>
-            Filtrer la sélection <span className="text-biogy-800">{filtersOpen ? 'Masquer' : 'Afficher'}</span>
-          </button>
-          <div id="veille-filtres" className={(filtersOpen ? 'mt-3 block' : 'hidden') + ' lg:mt-0 lg:block'}>
-            <label htmlFor="veille-theme" className="block text-sm font-semibold text-ink-900">Domaine</label>
-            <select id="veille-theme" value={topic} onChange={event => change({ theme: event.target.value })} className="mt-1 w-full rounded-frame border border-ink-300 bg-white px-2 py-2.5 text-sm text-ink-900">
-              <option value="">Tous les domaines</option>
-              {Object.entries(topics).map(([id, value]) => <option key={id} value={id}>{value.label}</option>)}
-            </select>
-            {!isResource && <p className="mt-1 text-xs leading-5 text-ink-600">Le domaine correspond à la rubrique du flux.</p>}
-            <label htmlFor="veille-recherche" className="mt-4 block text-sm font-semibold text-ink-900">Rechercher dans la sélection</label>
-            <div className="relative mt-1">
-              <Search size={16} aria-hidden="true" className="pointer-events-none absolute left-2.5 top-3 text-ink-500" />
-              <input id="veille-recherche" type="search" value={query} onChange={event => change({ q: event.target.value })} placeholder="Mot ou source" className="w-full rounded-frame border border-ink-300 bg-white py-2.5 pl-8 pr-2 text-sm text-ink-900 dark:placeholder:text-ink-500" />
-            </div>
-            {!isResource && <>
-              <label htmlFor="veille-periode" className="mt-4 block text-sm font-semibold text-ink-900">Date de publication</label>
-              <select id="veille-periode" value={period} onChange={event => change({ jours: event.target.value })} className="mt-1 w-full rounded-frame border border-ink-300 bg-white px-2 py-2.5 text-sm text-ink-900">
-                <option value="">Toutes les dates</option><option value="30">30 derniers jours</option><option value="365">12 derniers mois</option>
-              </select>
-              <label className="mt-4 flex items-start gap-2 text-sm leading-5 text-ink-700">
-                <input type="checkbox" checked={biotechOnly} onChange={event => change({ selection: event.target.checked ? '' : 'large' })} className="mt-0.5 h-4 w-4 shrink-0 accent-biogy-700" />
-                Limiter aux mots-clés biotech
-              </label>
-            </>}
-            {(topic || query || (!isResource && (period || !biotechOnly))) && <button type="button" className="mt-3 min-h-9 text-sm font-semibold text-biogy-800 underline" onClick={() => change({ theme: '', q: '', jours: '', selection: '' })}>Effacer les filtres</button>}
-          </div>
-        </aside>
-
-        <section className="min-w-0">
-          <div className="mb-1 flex flex-wrap items-start justify-between gap-3">
-            <div className="min-w-0">
-              <h2 className="font-display text-3xl leading-tight text-ink-900">{isResource ? 'Dossiers pour approfondir' : 'Dernières publications'}</h2>
-              {isResource ? <p className="mt-1 max-w-prose text-sm leading-6 text-ink-600">Des documents de référence sélectionnés pour la classe, avec une piste de lecture pour chacun.</p>
-                : validDate(updated) && <p className="mt-1 text-xs leading-5 text-ink-600">Flux consultés le <time dateTime={updated}>{timeFormat.format(new Date(updated))}</time> (Paris){Number.isInteger(feeds?.successful) && Number.isInteger(feeds?.total) && ' · ' + feeds.successful + '/' + feeds.total + ' flux accessibles'}.</p>}
-            </div>
-            {!isResource && <button type="button" disabled={feed.loading} onClick={feed.refresh} className="btn-secondary min-h-10 disabled:opacity-60"><RefreshCw size={15} aria-hidden="true" className={feed.loading ? 'motion-safe:animate-spin' : ''} /> Actualiser</button>}
-          </div>
-          {!isResource && feed.error && <p role="alert" className="mt-3 rounded-frame border border-accent-500 bg-accent-50 px-4 py-3 text-sm text-ink-900">Les flux d’actualité sont momentanément indisponibles. {feed.data ? 'La dernière sélection chargée reste affichée.' : 'Tu peux réessayer ou utiliser les dossiers de référence.'}</p>}
-          <p role="status" aria-live="polite" className="my-4 text-sm text-ink-600">
-            {!isResource && feed.loading ? 'Consultation des sources en cours…' : isResource ? countLabel(selected.length, 'ressource', 'ressources') : feed.error && !feed.data ? '' : countLabel(selected.length, 'publication', 'publications')}
-          </p>
-          {selected.map((article, index) => <ArticleCard key={article.link} article={article} isResource={isResource} first={index === 0} />)}
-          {selected.length === 0 && (isResource || !feed.loading) && (
-            <div className="rounded-frame border border-dashed border-ink-300 bg-paper-50 p-5">
-              <h3 className="font-display text-xl text-ink-900">{query || (!isResource && period) ? 'Aucun résultat avec ces filtres' : isResource ? 'Aucune ressource dans ce domaine' : 'Aucune publication à afficher'}</h3>
-              <p className="mt-1 text-sm leading-6 text-ink-700">{query || (!isResource && period) ? 'Essaie un autre mot, une période plus large ou un autre domaine.' : 'Les dossiers permettent de poursuivre le travail de lecture.'}</p>
-              {!isResource && <button className="mt-2 inline-flex min-h-10 items-center gap-2 text-sm font-semibold text-biogy-800" onClick={() => change({ lecture: 'ressources', q: '' })} type="button">Voir les ressources pédagogiques <ArrowRight size={15} aria-hidden="true" /></button>}
-            </div>
-          )}
-          <Link to="/apprendre/terminale/l4-numerique" className="mt-6 inline-flex min-h-10 items-center gap-2 text-sm font-semibold text-biogy-800">Retrouver et citer une donnée scientifique <ArrowRight size={15} aria-hidden="true" /></Link>
-        </section>
+      <div role="group" aria-label="Type de lecture" className="press-nav">
+        {nav.map(([key, Icon, text]) => <button key={key} type="button" aria-pressed={tab === key}
+          onClick={() => goTo(key)}><Icon size={17} aria-hidden="true" />{text}</button>)}
       </div>
+    </header>
+    <PressFilters {...{ topic, isNews, period, query, biotechOnly, change }} />
+    <div className="press-stamp">
+      <p role="status">{isNews && feed.loading ? 'Consultation des sources en cours…' :
+        isNews ? countLabel(count, 'publication', 'publications') : isList ? countLabel(count, 'article enregistré', 'articles enregistrés') : countLabel(count, 'dossier', 'dossiers')}</p>
+      {isNews && <>
+        {validDate(updated) && <p>Sources consultées le <time dateTime={updated}>{timeFormat.format(new Date(updated))}</time> (Paris)</p>}
+        <button type="button" disabled={feed.loading} onClick={feed.refresh}>
+          <RefreshCw size={15} aria-hidden="true" className={feed.loading ? 'motion-safe:animate-spin' : ''} />Actualiser
+        </button>
+      </>}
     </div>
-  );
+    {isNews && feed.error && <p role="alert" className="notice mb-4">Les flux de presse sont momentanément indisponibles. {feed.data ? 'La dernière sélection chargée reste affichée.' : 'Tu peux réessayer ou utiliser les dossiers de référence.'}</p>}
+    {isNews && feed.loading && !count && <div className="press-loading" aria-hidden="true"><div /><div /></div>}
+    {lead && <div className={'press-cover' + (wire.length ? '' : ' solo')}>
+      <section>
+        <h2 className="press-label">À la une</h2>
+        {story(lead, 'lead')}
+      </section>
+      {wire.length > 0 && <section>
+        <h2 className="press-label">Le fil des actus</h2>
+        {wire.map(row => story(row, 'wire'))}
+      </section>}
+    </div>}
+    {next.length > 0 && <section className="press-more">
+      <h2 className="press-title">Dans la presse</h2>
+      <div className="press-stories">{next.map(row => story(row, 'brief'))}</div>
+    </section>}
+    {(tab === 'ressources' || suggestions.length > 0) && <section>
+      <div className="press-subtitle">
+        <h2 className="press-title">{isNews ? 'Dossiers de référence' : 'Les dossiers de la classe'}</h2>
+        {isNews && <button className="study-tool" onClick={() => goTo('ressources')} type="button">Tous les dossiers <ArrowRight size={15} /></button>}
+      </div>
+      <p className="mb-5 max-w-3xl leading-7 text-ink-700">{isNews && 'Pas d’article disponible dans cette sélection. '}Lis un document de référence, réponds aux trois questions de la fiche et retrouve le cours associé.</p>
+      <div className="press-library">{(isNews ? suggestions : selected).map(row => story(row, 'resource'))}</div>
+    </section>}
+    {isList && <section>
+      <h2 className="press-title">Ma liste de lecture</h2>
+      <p className="mb-4 max-w-3xl leading-7 text-ink-700">Utilise le marque-page à côté de « Ma fiche de lecture » pour retrouver un article ici. Les liens et tes réponses restent sur cet appareil.</p>
+      <div className="press-library">{selected.map(row => story(row, 'saved'))}</div>
+    </section>}
+    {!count && (!isNews || unavailable) && !suggestions.length && <div className="press-empty">
+      <h2 className="font-display text-2xl">{topic || query || (isNews && period) ? 'Aucun résultat avec ces filtres' : isList ? 'Aucun article enregistré' : 'Aucune publication à afficher'}</h2>
+      <button onClick={() => goTo(isNews ? 'ressources' : '')} className="study-tool" type="button">{isNews ? 'Tous les dossiers' : 'Voir les actualités'} <ArrowRight size={15} /></button>
+    </div>}
+    <aside className="press-method" aria-label="Comment lire la revue">
+      <BookOpen size={23} aria-hidden="true" />
+      <div>
+        <h2 className="font-display text-2xl">D’où vient l’information ?</h2>
+        {isNews && <p>Les titres renvoient à leur publication d’origine, parfois réservée aux abonnés. La sélection est automatique. La rubrique vient du titre ou, à défaut, du domaine de la source.
+          {Number.isInteger(feeds?.successful) && Number.isInteger(feeds?.total) && ' ' + feeds.successful + ' flux consultés sur ' + feeds.total + '.'}</p>}
+        <Link to="/apprendre/terminale/l4-numerique" className="mt-1 inline-flex min-h-10 items-center gap-2 font-semibold text-biogy-800">Retrouver et citer une donnée scientifique <ArrowRight size={15} aria-hidden="true" /></Link>
+      </div>
+    </aside>
+    <div role="status">{notice && <button className="press-notice" onClick={dismiss}>{notice}<X size={15} /></button>}</div>
+  </div>;
 }
