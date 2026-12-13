@@ -47,6 +47,11 @@ export default function TeacherGuide() {
             <p>Dans <Link to="/apprendre/terminale/s1-enzymes-voies#figure-interactive" target="_blank" rel="noopener noreferrer">S1 · Enzymes et voies métaboliques<span className="sr-only"> (nouvel onglet)</span></Link>, demande d’interpréter la figure, de terminer le quiz puis de corriger les erreurs. Projette la figure en plein écran et fais justifier une réponse à l’oral avant d’afficher le corrigé.</p>
           </aside>
           <details>
+            <summary>Comment projeter un lien vers une seule question ?</summary>
+            <p>Dans les activités guidées, clique sur le numéro de la question puis sur « Partager » en haut de la page. Vérifie la destination. Tu peux projeter le QR code, le télécharger ou copier le lien. Il ouvre un contenu public. Pour inscrire les élèves au groupe, utilise « Inviter ma classe ».</p>
+            <p>À côté de chaque question, « Documents » permet de revoir les données et de revenir à sa rédaction. Pour un tableau trop large, « Lire ligne par ligne » affiche chaque valeur avec son intitulé.</p>
+          </details>
+          <details>
             <summary>Comment lire les résultats ?</summary>
             <p>Une ouverture de cours indique une visite. L’élève signale sa lecture. Pour les questions rédigées, le suivi indique qu’une réponse a été saisie. Seule une copie de TP envoyée te donne accès au texte.</p>
             <p>La réussite porte sur les derniers essais complets. Dans « Quiz à reprendre en classe », ouvre une question pour distinguer les propositions choisies et les erreurs déjà corrigées. Les reprises laissent le score intact. Deux jours après une correction, « Qu’ai-je retenu ? » propose une nouvelle vérification.</p>

@@ -28,7 +28,8 @@ function choicesFor(item) {
 function QuestionData({ item }) {
   return <>
     {item.context && <p className="mb-4 leading-7 text-ink-700"><RichText text={item.context} /></p>}
-    {item.table && <TableViewport className="mb-5 rounded-card border border-surface-line">
+    {item.table && <TableViewport className="mb-5 rounded-card border border-surface-line"
+      alternative={{ headings: item.table.headers, rows: item.table.rows }}>
       <table className="w-full border-collapse text-left text-sm">
         <caption className="sr-only">Données de l’exercice</caption>
         <thead className="bg-paper-200"><tr>{item.table.headers.map(cell => <th key={cell} scope="col" className="p-3">{cell}</th>)}</tr></thead>

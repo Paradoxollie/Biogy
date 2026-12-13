@@ -76,7 +76,8 @@ function PathSession({ level, path, position, storageKey }) {
             <p className="mt-2 text-sm leading-6 text-ink-700">{stage.example}</p>
           </details>
           <p className="mt-5 leading-7 text-ink-800">{stage.context}</p>
-          <TableViewport className="mt-3 rounded-lg border border-surface-line">
+          <TableViewport className="mt-3 rounded-lg border border-surface-line"
+            alternative={{ headings: stage.table.headers, rows: stage.table.rows, caption: 'Données simulées pour cet exercice' }}>
             <table className="w-full border-collapse text-left text-sm">
               <caption className="bg-white px-3 py-2 text-left text-xs text-ink-600">Données simulées pour cet exercice</caption>
               <thead className="bg-paper-200"><tr>{stage.table.headers.map((value) => <th key={value} scope="col" className="border-t border-surface-line px-3 py-2">{value}</th>)}</tr></thead>

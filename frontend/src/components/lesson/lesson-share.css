@@ -1,0 +1,60 @@
+.lesson-share {
+  width: min(94vw, 58rem);
+  max-width: none;
+  max-height: 94dvh;
+  margin: auto;
+  padding: 0;
+  background: rgb(var(--card));
+  color: rgb(var(--ink-900));
+  border: 1px solid rgb(var(--paper-300));
+  border-radius: 1.15rem;
+  overscroll-behavior: contain;
+}
+.lesson-share::backdrop { background: #062e2a; }
+.lesson-share > div { padding: clamp(1rem, 3vw, 2rem); }
+.lesson-share header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 1rem;
+  margin-bottom: 1.25rem;
+  padding-bottom: 1rem;
+  border-bottom: 1px solid rgb(var(--paper-300));
+}
+.lesson-share header p { color: rgb(var(--biogy-800)); font-weight: 650; font-size: .85rem; }
+.lesson-share header h2 { font-size: clamp(1.38rem, 3vw, 2.2rem); line-height: 1.1; margin-top: .5rem; overflow-wrap: anywhere; }
+.lesson-share header button { flex-shrink: 0; width: 44px; height: 44px; padding: 0; }
+.lesson-share-content {
+  display: grid;
+  grid-template-columns: minmax(0, .92fr) minmax(0, 1fr);
+  align-items: center;
+  gap: clamp(1rem, 3vw, 2rem);
+}
+.lesson-share-qr {
+  width: 100%;
+  max-width: min(100%, 62dvh);
+  margin: auto;
+  overflow: hidden;
+  border: 1px solid rgb(var(--paper-300));
+  border-radius: .8rem;
+  background: white;
+}
+.lesson-share-qr canvas { display: block; width: 100% !important; height: auto !important; }
+.lesson-share .share-destination {
+  margin-block: 1rem;
+  font-size: 1.05rem;
+  line-height: 1.45;
+  font-weight: 650;
+  overflow-wrap: anywhere;
+  color: rgb(var(--biogy-800));
+}
+.lesson-share select { text-overflow: ellipsis; }
+.lesson-share .share-actions { display: flex; flex-wrap: wrap; gap: .55rem; margin-top: .7rem; }
+.lesson-share .share-actions button { padding-inline: .8rem; font-size: .88rem; }
+@media (max-width: 700px) {
+  .lesson-share-content { grid-template-columns: minmax(0, 1fr); gap: .85rem; }
+  .lesson-share-qr { max-width: min(29dvh, 14rem); }
+  .lesson-share .share-actions button { flex: 1 1 auto; }
+  .lesson-share .share-destination { font-size: .95rem; margin-block: .6rem; }
+  .lesson-share header { margin-bottom: .85rem; padding-bottom: .75rem; }
+}

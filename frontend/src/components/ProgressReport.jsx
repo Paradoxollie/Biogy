@@ -2,6 +2,7 @@ import React, { useEffect, useRef } from 'react';
 import { createPortal } from 'react-dom';
 import { Printer, X } from 'lucide-react';
 import { typesFor } from '../data/questionTypes';
+import { percentageText } from '../data/percentage';
 import { recallCounts } from '../data/practicePlan';
 import { nextStudyStep } from '../data/progressSummary';
 import { courseIndex } from '../data/courseIndex';
@@ -83,7 +84,7 @@ function Report({ summary, username, group, scope, date }) {
       <div><dt>Cours consultés</dt><dd>{summary.courses}</dd></div>
       <div><dt>Activités finies</dt><dd>{summary.done} / {summary.activities}</dd></div>
       <div><dt>Quiz terminés</dt><dd>{summary.quizzes}</dd></div>
-      <div><dt>Réponses justes</dt><dd>{summary.score === null ? '—' : summary.score + ' %'}</dd></div>
+      <div><dt>Réponses justes</dt><dd>{percentageText(summary.score)}</dd></div>
     </dl>
     {quizzes.length ? <QuizResults summary={summary} rows={quizzes} /> : <>
       <h3>Travaux récents</h3>

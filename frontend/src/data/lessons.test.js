@@ -4,6 +4,7 @@ import { curriculumLink } from './curriculumLink';
 import { loadAllLessons } from './lessonRegistry';
 import { modelLoaders } from '../components/lesson/modelLoaders';
 import { figureChecks } from './figureChecks';
+import { lessonLinks, publicSite } from './lessonLinks';
 
 // Validation des leçons de Première et Terminale au format 2 : chaque leçon doit être
 // complète, cohérente et rattachée à un chapitre ou une sous-partie existante.
@@ -114,6 +115,36 @@ test('les quiz de chapitre proposent des énoncés distincts et autonomes', () =
       stems.add(stem);
     }
   }
+});
+
+test('le partage cible les parties et questions publiées dans chaque chapitre', () => {
+  for (const lesson of Object.values(lessons)) {
+    const parts = lesson.course.parts.length;
+    const activities = lesson.guided.activities.length;
+    const questions = lesson.guided.activities.reduce((sum, a) => sum + a.questions.length, 0);
+    const link = (tab, hash) => lessonLinks(lesson, tab, hash).initial;
+    expect(link('cours', '#partie-' + parts)).toBe('#partie-' + parts);
+    expect(link('cours', '#partie-' + (parts + 1))).toBe('');
+    expect(link('cours', '#figure-interactive')).toBe(figureChecks[lesson.id] ? '#figure-interactive' : '');
+    expect(link('cours', '#copie-commentee')).toBe('#copie-commentee');
+    expect(link('guide', '#activite-' + activities)).toBe('?onglet=guide#activite-' + activities);
+    expect(link('guide', '#question-' + questions)).toBe('?onglet=guide#question-' + questions);
+    expect(link('guide', '#question-' + (questions + 1))).toBe('?onglet=guide');
+    expect(link('bilan', '#mot-1')).toBe('?onglet=bilan#mot-1');
+    expect(link('bilan', '#exercice-1')).toBe('?onglet=bilan#exercice-1');
+  }
+});
+
+test('les paramètres personnels restent hors du lien de partage', () => {
+  const lesson = lessons['c8b-spectrophotometrie'];
+  expect(publicSite('http://127.0.0.1:4178')).toBe('https://biogy.netlify.app');
+  expect(publicSite('https://biogy.vercel.app')).toBe('https://biogy.vercel.app');
+  expect(publicSite('https://biogy.netlify.app.example.org')).toBe('https://biogy.netlify.app');
+  expect(lessonLinks(lesson, 'guide', '#question-1&classe=exemple').initial).toBe('?onglet=guide');
+  expect(lessonLinks(lesson, 'quiz', '#classe=exemple').initial).toBe('?onglet=quiz');
+  expect(lessonLinks(lesson, 'bilan', '#question-1').initial).toBe('?onglet=bilan');
+  expect(lessonLinks(lesson, 'inconnu', '#qcm').initial).toBe('?onglet=quiz');
+  expect(lessonLinks(lesson, 'toString', '#classe=exemple').initial).toBe('');
 });
 
 describe.each(index.map(item => [item.id, lessons[item.id], item.levelId]))('Leçon %s', (id, lesson, level) => {

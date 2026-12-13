@@ -2,6 +2,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { ArrowDown, ArrowLeft, ArrowRight, ArrowUp, ChevronRight } from 'lucide-react';
 import { dateLabel } from '../data/progressSummary';
 import { classPage } from '../data/classOrder';
+import { percentageText } from '../data/percentage';
 
 const columns = [
   ['name', 'Pseudo', 'lagoon'],
@@ -78,7 +79,7 @@ export default function ClassRoster({ students, order, sort, activeTask, onOpen,
           <span className="roster-score"><small>Réussite</small>
             {s.score === null ? <>—<span className="sr-only"> Aucun quiz terminé</span></> :
               <span title={s.correct + ' réponses justes sur ' + s.possible}>
-                {s.score} %<span className="sr-only"> · {s.correct} sur {s.possible}</span>
+                {percentageText(s.score)}<span className="sr-only"> · {s.correct} sur {s.possible}</span>
                 <i aria-hidden="true" style={{ '--percent': s.score + '%' }} />
               </span>}
           </span>

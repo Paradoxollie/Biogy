@@ -38,13 +38,36 @@ export default function usePageNavigation() {
     window.addEventListener('scroll', save, { passive: true });
     main.addEventListener('click', remember, true);
     let watch;
+    let layout;
     let timeout;
+    const interactions = ['wheel', 'touchstart', 'pointerdown', 'keydown'];
     const stop = () => {
       watch?.disconnect();
+      layout?.disconnect();
       clearTimeout(timeout);
-      window.removeEventListener('wheel', stop);
-      window.removeEventListener('touchstart', stop);
-      window.removeEventListener('keydown', stop);
+      interactions.forEach(type => window.removeEventListener(type, stop, true));
+    };
+    const listen = ms => {
+      timeout = setTimeout(stop, ms);
+      interactions.forEach(type => window.addEventListener(type, stop, { passive: true, capture: true }));
+    };
+    const align = target => {
+      stop();
+      const position = () => target.scrollIntoView({ block: 'start', behavior: 'instant' });
+      position();
+      const lesson = target.closest('.lesson-grid');
+      if (!lesson || !window.ResizeObserver) return;
+      // Une illustration ou une police chargée après le texte peut déplacer
+      // le passage visé. Dès le premier geste, l’élève reprend la main.
+      layout = new ResizeObserver(() => {
+        if (!target.isConnected) return stop();
+        const top = parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop) || 0;
+        const margin = parseFloat(getComputedStyle(target).scrollMarginTop) || 0;
+        if (Math.abs(target.getBoundingClientRect().top - top - margin) > 2) position();
+      });
+      layout.observe(main);
+      layout.observe(lesson);
+      listen(3000);
     };
     const show = () => {
       if (restore) {
@@ -67,19 +90,16 @@ export default function usePageNavigation() {
       if (target.tabIndex === -1 && target.hasAttribute('tabindex') && (target.closest('.lesson-grid') || id.startsWith('fiche-'))) {
         target.focus({ preventScroll: true });
       }
-      target.scrollIntoView({ block: 'start', behavior: 'instant' });
+      align(target);
       return true;
     };
     if (!keep) {
       if (!id && !restore) window.scrollTo({ top: 0, behavior: 'instant' });
       if (!samePage || !old) main.focus({ preventScroll: true });
       if (!show()) {
-        watch = new MutationObserver(() => { if (show()) stop(); });
+        watch = new MutationObserver(() => { if (show() && !layout) stop(); });
         watch.observe(main, { childList: true, subtree: true });
-        timeout = setTimeout(stop, 8000);
-        window.addEventListener('wheel', stop, { passive: true });
-        window.addEventListener('touchstart', stop, { passive: true });
-        window.addEventListener('keydown', stop);
+        listen(8000);
       }
     }
     save();

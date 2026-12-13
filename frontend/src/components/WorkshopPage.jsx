@@ -18,7 +18,7 @@ const format = (value) => typeof value === 'number' ? value.toLocaleString('fr-F
 
 function DataTable({ document }) {
   return (
-    <TableViewport label={document.title}>
+    <TableViewport label={document.title} alternative={{ headings: document.columns, rows: document.rows, format }}>
       <table className="w-full border-collapse text-left text-sm">
         <caption className="sr-only">{document.title}</caption>
         <thead className="bg-paper-200">

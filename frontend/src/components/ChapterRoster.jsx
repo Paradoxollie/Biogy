@@ -1,5 +1,6 @@
 import React from 'react';
 import { ChevronRight } from 'lucide-react';
+import { percentageText } from '../data/percentage';
 
 const metrics = [
   ['active', 'Ont travaillé'], ['reviewed', 'Cours revu'], ['drafting', 'Ont rédigé'],
@@ -31,7 +32,7 @@ export default function ChapterRoster({ chapters, count, onOpen }) {
               <small>{title} </small>
               {key === 'rate' ? row.rate === null ? '—' :
                 <span className="chapter-score">
-                  <b>{row.rate} %</b>
+                  <b title={row.correct + ' réponses justes sur ' + row.total}>{percentageText(row.rate)}</b>
                   <span aria-hidden="true"><i style={{ width: row.rate + '%' }} /></span>
                 </span> : row[key]}
             </span>

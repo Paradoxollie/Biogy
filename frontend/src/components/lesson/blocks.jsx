@@ -221,9 +221,11 @@ export function Block({ block, figureNumber, onOpenImage, lessonId, location }) 
     case 'table':
       return (
         <div className="my-8">
-          <TableViewport className="rounded-frame border border-ink-900/10 bg-white"
+          <TableViewport className="lesson-table rounded-frame border border-ink-900/10 bg-white"
+            alternative={{ headings: block.head.map((cell, i) => <RichText plain key={i} text={cell} />), rows: block.rows,
+              format: cell => <RichText text={cell} />, caption: block.caption && <RichText text={block.caption} /> }}
             label={[location, block.caption || block.head.slice(0, 3).join(', ')].filter(Boolean).join(' · ')}>
-            <table className={`w-full border-collapse text-left text-[15px] ${block.head.length > 2 ? 'min-w-[480px]' : ''}`}>
+            <table className={`w-full border-collapse text-left text-[15px] ${block.head.length > 3 ? 'min-w-[480px]' : ''}`}>
               {block.caption && <caption className="px-4 pb-2 pt-3 text-left font-display text-lg text-ink-900"><RichText text={block.caption} /></caption>}
               <thead>
                 <tr className="bg-paper-200/70">

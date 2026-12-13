@@ -8,7 +8,7 @@ import { useAuth } from '../../context/AuthContext';
 
 export function SectionTitle({ id, eyebrow, title }) {
   return (
-    <header id={id} className="scroll-mt-28">
+    <header id={id} tabIndex={-1} className="scroll-mt-28">
       {eyebrow ? <p className="font-mono text-[11px] uppercase tracking-[0.18em] text-biogy-700">{eyebrow}</p> : null}
       <h2 className="mt-2 font-display text-[1.9rem] font-[450] leading-tight tracking-tight text-ink-900">{title}</h2>
     </header>

@@ -1,10 +1,12 @@
-import React, { useId, useState } from 'react';
-import { ArrowUpRight, CheckCircle2, Lightbulb, PenLine } from 'lucide-react';
+import React, { useEffect, useId, useRef, useState } from 'react';
+import { Link } from 'react-router-dom';
+import { ArrowUpRight, BookOpen, Check, CheckCircle2, Lightbulb, PenLine, X } from 'lucide-react';
 import RichText, { Paragraphs } from './RichText';
 import { Block, LessonFigure } from './blocks';
 import { readStorage, studentStorageKey, writeStorage } from '../../utils/storage';
 import { useAuth } from '../../context/AuthContext';
 import { useProgress } from '../../context/ProgressContext';
+import './guided-activity.css';
 
 function useDraft(storageKey) {
   const [value, setValue] = useState(() => {
@@ -19,26 +21,37 @@ function useDraft(storageKey) {
   return [value, update, saved];
 }
 
-function Question({ question, number, storageKey, lessonId }) {
+function Question({ question, number, storageKey, lessonId, showDocuments }) {
   const { track, records } = useProgress();
   const key = 'guide:' + lessonId.split('/').at(-1);
   const completed = records[key]?.marked?.includes(number - 1);
   const fieldId = useId();
+  const field = useRef(null);
   const [open, setOpen] = useState(null);
   const [draft, setDraft, saved] = useDraft(storageKey);
   const [writing, setWriting] = useState(Boolean(draft));
   const toggle = (panel) => setOpen((current) => (current === panel ? null : panel));
   return (
-    <li id={`question-${number}`} className="scroll-mt-40 border-t border-ink-900/10 py-5 first:border-t-0">
-      <div className="flex gap-4">
-        <span className="mt-0.5 shrink-0 font-mono text-[13px] font-medium text-biogy-700">Q{number}</span>
+    <li id={`question-${number}`} tabIndex={-1} className="scroll-mt-40 border-t border-ink-900/10 py-5 first:border-t-0">
+      <div className="guide-question flex gap-4">
+        <div className="guide-question-meta">
+          <span className="mt-0.5 shrink-0 font-mono text-[13px] font-medium text-biogy-700">Q{number}</span>
+          {completed && <span className="no-print guide-written"><Check size={14} aria-hidden="true" /> Rédigée</span>}
+          {showDocuments && <button className="no-print" type="button" aria-haspopup="dialog"
+            aria-label={'Revoir les documents de la question ' + number} onClick={() => showDocuments(number)}>
+            <BookOpen size={15} aria-hidden="true" />Documents
+          </button>}
+        </div>
         <div className="min-w-0 flex-1">
-          <p className="text-[16.5px] leading-7 text-ink-900"><RichText text={question.text} /></p>
+          <p id={fieldId + '-prompt'} className="text-[16.5px] leading-7 text-ink-900"><RichText text={question.text} /></p>
           {completed && !draft && <p className="no-print mt-2 text-sm text-biogy-800">Réponse déjà rédigée. Le texte est resté sur l’appareil utilisé.</p>}
-          <div className="no-print mt-3 flex flex-wrap gap-2">
+          <div className="guide-actions no-print mt-3 flex flex-wrap gap-2">
             <button
               type="button"
-              onClick={() => setWriting((value) => !value)}
+              onClick={() => {
+                if (!writing) requestAnimationFrame(() => field.current?.focus());
+                setWriting(!writing);
+              }}
               aria-expanded={writing}
               className={`inline-flex min-h-9 items-center gap-1.5 rounded-pill border px-3 text-[13px] font-medium transition-colors ${writing ? 'border-ink-900 bg-ink-900 text-paper' : 'border-ink-900/15 text-ink-700 hover:border-ink-900/40'}`}
             >
@@ -75,6 +88,8 @@ function Question({ question, number, storageKey, lessonId }) {
               <label className="sr-only" htmlFor={fieldId}>Ma réponse à la question {number}</label>
               <textarea
                 id={fieldId}
+                ref={field}
+                aria-describedby={fieldId + '-prompt'}
                 value={draft}
                 onChange={event => {
                   const value = event.target.value;
@@ -83,7 +98,7 @@ function Question({ question, number, storageKey, lessonId }) {
                 }}
                 rows={3}
                 placeholder="Écris ta réponse…"
-                className="paper-lined-bg mt-3 block w-full resize-y rounded-frame border border-ink-900/15 bg-white px-4 py-3 text-[15px] leading-6 text-ink-900 placeholder:text-ink-400 focus:border-biogy-600"
+                className="paper-lined-bg mt-3 block w-full resize-y rounded-frame border border-ink-900/15 bg-white px-4 py-3 text-base leading-6 text-ink-900 placeholder:text-ink-400 focus:border-biogy-600"
               />
               <p className="mt-1 text-xs text-ink-600" role="status">{saved ? 'Brouillon conservé sur cet appareil.' : 'Enregistrement indisponible. Copie ton texte avant de quitter.'}</p>
             </div>
@@ -135,10 +150,54 @@ function LessonDocument({ document, figureNumber, location, onOpenImage }) {
   );
 }
 
+function DocumentView({ number, question, onClose, children }) {
+  const modal = useRef(null);
+  const title = useId();
+  useEffect(() => {
+    const node = modal.current;
+    const origin = document.activeElement;
+    node.showModal();
+    return () => {
+      node.close();
+      if (origin?.isConnected) origin.focus({ preventScroll: true });
+    };
+  }, []);
+  return <dialog className="guide-document-view no-print" ref={modal} aria-labelledby={title} onCancel={onClose}
+    onClick={event => { if (event.target === modal.current) onClose(); }}>
+    <div>
+      <header>
+        <h2 className="font-display" id={title}>Documents · Q{number}</h2>
+        <button type="button" className="btn-secondary" aria-label="Retour à la question" onClick={onClose}><X size={18} /></button>
+      </header>
+      <div className="guide-document-body">
+        <p className="font-medium leading-7"><RichText text={question} /></p>
+        {children}
+        <button type="button" className="btn-primary mt-5" onClick={onClose}>Revenir à la question {number}</button>
+      </div>
+    </div>
+  </dialog>;
+}
+
 export default function GuidedActivity({ activity, index, lessonId, figureStart, questionStart = 1, onOpenImage, assigned, children }) {
   const { userInfo } = useAuth();
+  const { records } = useProgress();
+  const [reading, setReading] = useState(null);
+  const marked = records['guide:' + lessonId.split('/').at(-1)]?.marked || [];
+  const numbers = activity.questions.map((_, i) => questionStart + i);
+  const count = numbers.filter(number => marked.includes(number - 1)).length;
+  const query = reading && activity.questions[reading - questionStart];
+  const documents = activity.documents?.length ? (
+    <div className={`mt-6 grid grid-cols-1 gap-4 ${activity.documents.length > 1 && !activity.documents.some((doc) => doc.image) ? 'md:grid-cols-2' : ''}`}>
+      {activity.documents.map((document, docIndex) => {
+        const number = document.image
+          ? figureStart + activity.documents.slice(0, docIndex).filter(doc => doc.image).length : null;
+        return <LessonDocument key={docIndex} document={document} figureNumber={number} onOpenImage={onOpenImage}
+          location={`Activité ${index + 1}, document ${docIndex + 1}`} />;
+      })}
+    </div>
+  ) : null;
   return (
-    <section id={`activite-${index + 1}`} className="scroll-mt-28">
+    <section id={`activite-${index + 1}`} tabIndex={-1} className="scroll-mt-28">
       <header className="flex flex-wrap items-end justify-between gap-3">
         <div>
           <p className="font-mono text-[11px] uppercase tracking-[0.18em] text-biogy-700">
@@ -153,20 +212,27 @@ export default function GuidedActivity({ activity, index, lessonId, figureStart,
           </ul>
         ) : null}
       </header>
+      <nav className="guide-map no-print" aria-label={'Questions de l’activité ' + (index + 1)}>
+        <span>Réponses rédigées <b>{count}/{numbers.length}</b></span>
+        <div>
+          {numbers.map(number => {
+            const done = marked.includes(number - 1);
+            return <Link key={number} to={'?onglet=guide#question-' + number} data-done={done || undefined}
+              aria-label={`Q${number}, ${done ? 'réponse rédigée' : 'à rédiger'}`}>
+              {done && <Check size={14} aria-hidden="true" />}Q{number}
+            </Link>;
+          })}
+        </div>
+      </nav>
       {activity.context ? (
         <div className="mt-4 max-w-3xl"><Paragraphs text={activity.context} className="mt-2 text-[16.5px] leading-[1.75] text-ink-700" /></div>
       ) : null}
 
-      {activity.documents?.length ? (
-        <div className={`mt-6 grid grid-cols-1 gap-4 ${activity.documents.length > 1 && !activity.documents.some((doc) => doc.image) ? 'md:grid-cols-2' : ''}`}>
-          {activity.documents.map((document, docIndex) => {
-            const number = document.image
-              ? figureStart + activity.documents.slice(0, docIndex).filter(doc => doc.image).length : null;
-            return <LessonDocument key={docIndex} document={document} figureNumber={number} onOpenImage={onOpenImage}
-              location={`Activité ${index + 1}, document ${docIndex + 1}`} />;
-          })}
-        </div>
-      ) : null}
+      {documents}
+      {query && <DocumentView number={reading} question={query.text || query} onClose={() => setReading(null)}>
+        {activity.context && <Paragraphs text={activity.context} className="mt-3 text-ink-700" />}
+        {documents}
+      </DocumentView>}
 
       {activity.questions?.length ? (
         <div className="mt-6 rounded-frame border border-ink-900/10 bg-paper-50 px-5 sm:px-6">
@@ -181,6 +247,7 @@ export default function GuidedActivity({ activity, index, lessonId, figureStart,
                 question={typeof question === 'string' ? { text: question } : question}
                 number={questionStart + qIndex}
                 lessonId={lessonId}
+                showDocuments={documents ? setReading : null}
                 storageKey={storageKey}
               />;
             })}

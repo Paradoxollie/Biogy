@@ -164,7 +164,7 @@ export function progressSummary({ records = {}, submissions = [] }, level = '', 
   const possible = quizzes.reduce((total, item) => total + item.total, 0);
   return {
     corrected, rows: visible, latest: visible[0], courses: read.length, reviewed: read.filter(row => row.finished).length,
-    quizzes: quizzes.length, correct: score, possible, score: possible ? Math.round(score * 100 / possible) : null,
+    quizzes: quizzes.length, correct: score, possible, score: possible ? score * 100 / possible : null,
     activities: activities.length, done: activities.filter(row => row.finished).length,
     retry: visible.filter(row => row.retry),
     pending: visible.filter(row => !row.finished && (row.kind !== 'daily' || row.day === parisDay())),
@@ -232,7 +232,7 @@ export function difficultQuizzes(summaries) {
     const outstanding = ([i, total]) => total - (g.repairs.get(i) || 0);
     const ordered = [...g.errors].sort((a, b) => outstanding(b) - outstanding(a) || b[1] - a[1] || a[0] - b[0]);
     return {
-      ...g, rate: Math.round(g.correct / (g.total * g.count) * 100),
+      ...g, rate: 100 * g.correct / (g.total * g.count),
       hardest: ordered[0], indices: ordered.map(([i]) => i), toReview: outstanding(ordered[0]),
     };
   }).sort((a, b) => b.toReview - a.toReview || a.rate - b.rate || b.count - a.count);
@@ -266,9 +266,8 @@ export function classSummary(students) {
   const completed = students.filter(s => s.summary.quizzes).length;
   const results = students.flatMap(s => s.summary.rows.filter(r => ['quiz','revision'].includes(r.kind) && r.grade));
   const attempts = results.filter(r => r.attempts > 1);
-  const recomputedRate = field => !attempts.length ? null : Math.round(
-    100 * attempts.reduce((a, r) => a + r[field], 0) / attempts.reduce((a, r) => a + r.total, 0)
-  );
+  const possible = attempts.reduce((sum, row) => sum + row.total, 0);
+  const recomputedRate = field => possible ? 100 * attempts.reduce((sum, row) => sum + row[field], 0) / possible : null;
   return {
     count, active, started, completed, notStarted: count - active,
     repeats: attempts.length, firstRate: recomputedRate('first'), lastRate: recomputedRate('last'),

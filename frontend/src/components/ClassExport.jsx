@@ -2,10 +2,10 @@ import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Check, Download, FileSpreadsheet, LoaderCircle, Table2, X } from 'lucide-react';
 import { asCsv, classTables, legacyCsv } from '../data/classExport';
 import { downloadCsv, downloadFile } from '../services/classDownload';
+import { percentageText } from '../data/percentage';
 import TableViewport from './ui/TableViewport';
 import './class-export.css';
 
-const numberFormat = new Intl.NumberFormat('fr-FR', { style: 'percent', maximumFractionDigits: 2 });
 const dateFormat = new Intl.DateTimeFormat('fr-FR', { timeZone: 'Europe/Paris', year: 'numeric', month: '2-digit',
   day: '2-digit', hour: '2-digit', minute: '2-digit' });
 const form = (n, singular, plural) => n + ' ' + (n > 1 ? plural : singular);
@@ -15,7 +15,7 @@ function Preview({ table }) {
     if (value == null || value === '') return '—';
     if (kind === 'time') return dateFormat.format(new Date(value));
     if (kind === 'date') return value.split('-').reverse().join('/');
-    if (kind === 'rate') return numberFormat.format(value);
+    if (kind === 'rate') return percentageText(100 * value);
     return value;
   };
   return <div className="export-preview" style={{ '--band': '#' + table.color }}>
@@ -24,7 +24,9 @@ function Preview({ table }) {
       <span>{form(table.rows.length, 'ligne', 'lignes')}</span>
     </div>
     <p>{table.note}</p>
-    <TableViewport label={'Extrait du tableau ' + table.name}>
+    <TableViewport key={table.id} label={'Extrait du tableau ' + table.name}
+      alternative={{ headings: table.columns.map(c => c.label), rows: table.rows.slice(0, 3),
+        format: (value, j) => format(table.columns[j].kind, value) }}>
       <table>
         <caption className="sr-only">Aperçu des trois premières lignes</caption>
         <thead><tr>{table.columns.map(c => <th key={c.label} scope="col">{c.label}</th>)}</tr></thead>
