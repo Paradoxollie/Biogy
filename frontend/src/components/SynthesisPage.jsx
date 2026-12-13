@@ -5,8 +5,8 @@ import { useAuth } from '../context/AuthContext';
 import { useProgress } from '../context/ProgressContext';
 import { synthesisUrl } from '../data/synthesisIndex';
 import { dossiers, draftKey, hasWork, readWork, stages, studentText } from '../data/synthesis/work';
-import { BackToReader, Reader, jumpReader } from './synthesis/Documents';
-import { Breadcrumbs, Clock, PrintButton, SourceLinks, WorkActions, WorkStatus, useLocalWork, usePrintSheet } from './synthesis/Tools';
+import { BackToReader, Reader, focusRegion, jumpReader } from './synthesis/Documents';
+import { Breadcrumbs, Clock, DownloadSheet, PrintButton, SourceLinks, WorkActions, WorkStatus, WritingAssignment, useLocalWork, usePrintSheet } from './synthesis/Tools';
 import { Understand, Evidence, Plan } from './synthesis/Guide';
 import { Exemplar, Review, Write } from './synthesis/Writing';
 import { SynthesisSheet } from './synthesis/Sheets';
@@ -42,6 +42,7 @@ function Desk({ item }) {
   function go(next) {
     if (next === 4 && !work.handed) return;
     if (guided) update({ step: next }); else setPaperStep(next);
+    remember(null);
     setOnlyKey(false);
     requestAnimationFrame(() => {
       const target = document.getElementById('syn-stage') || question.current;
@@ -56,6 +57,7 @@ function Desk({ item }) {
     update({ handed: true, paper, step: 4 });
     milestone(0);
     setPaperStep(4);
+    remember(null);
     setOnlyKey(false);
     requestAnimationFrame(() => {
       document.getElementById('syn-stage')?.focus({ preventScroll: true });
@@ -65,6 +67,7 @@ function Desk({ item }) {
   const text = studentText(item, work);
   function restart() {
     update({ ...readWork(item), previous: text });
+    remember(null);
     setOnlyKey(false);
     setPaperStep(4);
     setDocument(documents[0].n);
@@ -72,9 +75,11 @@ function Desk({ item }) {
     question.current?.scrollIntoView({ block: 'start' });
   }
   const show = (n, from) => { remember(from); jumpReader(n, setDocument); };
-  const back = origin?.isConnected && origin.getClientRects().length ? () => {
-    origin.scrollIntoView({ block: 'center' });
-    origin.focus({ preventScroll: true });
+  const back = origin ? () => {
+    if (origin.isConnected && origin.getClientRects().length) {
+      origin.scrollIntoView({ block: 'center' });
+      origin.focus({ preventScroll: true });
+    } else focusRegion('syn-work');
     remember(null);
   } : null;
   const props = { work, update, item, go, handIn, guided, show, print, milestone };
@@ -89,7 +94,8 @@ function Desk({ item }) {
           {exam ? <Link className="study-tool" to="/bac/blanc">Retour à la partie I</Link> :
             guided ? <Link className="study-tool" to={synthesisUrl(id) + '?mode=chrono'}><Clock3 size={15}/> Essayer en 30 min</Link> :
               <Link className="study-tool" to={synthesisUrl(id)}>Retrouver le guide</Link>}
-          <PrintButton print={print}>Imprimer le sujet</PrintButton>
+          <DownloadSheet id={id}/>
+          <WritingAssignment id={id}/>
         </div>
       </header>
       <WorkStatus saved={saved}/>
@@ -100,7 +106,7 @@ function Desk({ item }) {
           <p>{item.prompt}</p>
           <p className="syn-hint">Données simulées{id === 'bleu' && ' · Documents 5 à 7 du bac blanc'}</p>
         </div>
-        {!guided && <Clock id={exam ? 'bac-blanc' : id} minutes={exam ? 180 : 30}/>}
+        {!guided && <Clock key={exam ? 'bac-blanc' : id} id={exam ? 'bac-blanc' : id} minutes={exam ? 180 : 30}/>}
       </section>
       <div id="syn-stage" className="syn-stage" tabIndex="-1">
         {guided ? <nav className="syn-tabs" aria-label="Étapes de rédaction">
@@ -114,7 +120,7 @@ function Desk({ item }) {
           {work.handed && <a className="syn-inline" href="#syn-save">Faire un nouvel essai</a>}
         </div>}
       </div>
-      <div className={'syn-desk-grid' + (!step ? ' syn-start' : '')}>
+      <div className={'syn-desk-grid' + (step !== 1 ? ' syn-start' : '')}>
         <Reader documents={documents} n={documentNumber} onChange={setDocument} back={back}>
           <details className="syn-reminder"><summary>Relire la consigne</summary><p>{item.prompt}</p></details>
         </Reader>

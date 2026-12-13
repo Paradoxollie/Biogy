@@ -7,7 +7,7 @@ import { readStorage, studentStorageKey } from '../utils/storage';
 import { synthesisUrl } from '../data/synthesisIndex';
 import { dossiers, draftKey, hasWork, readWork, stages, timings } from '../data/synthesis/work';
 import { annals, references } from '../data/synthesis/references';
-import { Breadcrumbs, PrintButton } from './synthesis/Tools';
+import { Breadcrumbs, DownloadSheet, PrintButton } from './synthesis/Tools';
 import { Spot, FieldNotes } from './synthesis/Illustrations';
 import { MethodSheet } from './synthesis/Sheets';
 import './topic-colors.css';
@@ -104,7 +104,10 @@ export default function SynthesisHome() {
         <p>En 2027, l’écrit dure 3 h. Tu analyses d’abord 6 à 9 documents pendant environ 2 h 30. La deuxième partie te demande un court paragraphe argumenté en lien avec ce travail. La question peut aussi ouvrir sur un enjeu de société.</p>
         <p><strong>La maîtrise de la langue compte pour 2 points sur 20</strong> sur l’ensemble de la copie. Vérifie les accords, la construction de tes phrases, le vocabulaire scientifique et l’ordre de tes idées.</p>
         <p>Les durées sont indicatives. Le texte officiel ne fixe ni nombre de lignes ni plan unique pour la synthèse.</p>
-        <PrintButton print={() => window.print()}>Imprimer la fiche méthode</PrintButton>
+        <div className="syn-launch">
+          <DownloadSheet id="methode"/>
+          <PrintButton print={() => window.print()}>Imprimer la fiche méthode</PrintButton>
+        </div>
         <div className="syn-links">{['assessment', 'language', 'guide'].map(key => <Reference key={key} item={references[key]}/>)}</div>
       </div>
       <div className="syn-timing">

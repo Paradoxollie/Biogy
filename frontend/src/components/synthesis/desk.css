@@ -53,6 +53,10 @@
 .syn-reader-paper thead th { background: rgb(var(--topic) / .07); color: rgb(var(--topic)); font-weight: 650; font-size: .86rem; }
 .syn-reader-paper tbody th { font-weight: 580; }
 .syn-reader-paper :is(.syn-protein,.syn-data-chart) { display: block; width: 100%; margin: .86rem 0; max-height: 15rem; }
+.syn-figure-frame { overflow-x: auto; }
+.syn-figure-frame[data-large] svg { width: max(34rem, 135%); max-height: none; }
+.syn-figure-frame:focus-visible { outline-offset: -.15rem; }
+.syn-figure .study-tool { font-size: .85rem; margin-block: -.35rem .25rem; }
 .syn-reader-paper .syn-reminder { margin-top: 1.2rem; border-top: 1px solid var(--line); font-size: .91rem; }
 .syn-reader-paper .syn-reminder summary { color: rgb(var(--topic)); }
 .syn-mobile-jump { display: none; }
@@ -187,8 +191,9 @@
   .syn-mobile-jump { display: flex; align-items: center; justify-content: center; gap: .45rem; color: rgb(var(--topic)); font-size: .88rem; font-weight: 605; min-height: 2.75rem; border-top: 1px solid var(--line); }
   .syn-work > .syn-mobile-jump { display: none; }
   .syn-start .syn-reader { order: 2; }
-  .syn-start .syn-reader > .syn-mobile-jump:not(.syn-go-back) { display: none; }
+  .syn-start .syn-mobile-jump:not(.syn-go-back) svg { transform: rotate(180deg); }
   .syn-start .syn-work > .syn-mobile-jump { display: flex; border-top: none; justify-content: flex-start; }
+  .syn-question .syn-mobile-jump { border-top: none; min-height: 2.45rem; font-size: .825rem; margin-top: .3rem; }
   .syn-stage { margin-bottom: .8rem; }
   .syn-tabs button { font-size: .83rem; gap: .4rem; }
   .syn-tabs button span:first-child { width: 1.65rem; height: 1.65rem; }

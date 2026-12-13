@@ -1,5 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { ArrowLeft, ArrowRight, Check, Printer, RotateCcw } from 'lucide-react';
+import { ArrowLeft, ArrowRight, Check, Download, Printer, RotateCcw } from 'lucide-react';
+import { formulas } from '../../data/formulas';
+import { revisionPdf } from '../../data/revisionPdf.mjs';
 import { FormulaFace, Rating, Calculation } from './FormulaFace';
 import { NotebookDialog } from './FormulaEditor';
 
@@ -15,8 +17,13 @@ export function PrintFormulas({ items, selected, close }) {
     return () => { cancelAnimationFrame(frame); window.removeEventListener('afterprint', finish); };
   }, [print]);
   return <>
-    <NotebookDialog title="Fiches à découper" onCancel={close}>
+    <NotebookDialog title="Fiches à découper" onCancel={close} printable>
       <p className="my-3 text-sm text-ink-700">Fiches de la liste affichée, avec tes notes. Choisis le format A4 et désactive les en-têtes du navigateur.</p>
+      <div className="mb-3">
+        <a className="study-tool" download href={revisionPdf('formules')}>
+          <Download size={16} aria-hidden="true"/>{formulas.length} fiches de cours sans tes notes · PDF
+        </a>
+      </div>
       <button className="study-tool" onClick={() => setPicked(all.length === items.length ? [] : items.map(i => i.id))}>
         {all.length === items.length ? 'Tout désélectionner' : 'Tout sélectionner'}
       </button>

@@ -4,6 +4,7 @@ Site pédagogique de Première et Terminale STL. Le catalogue et les quiz sont e
 
 - [Accès au site hébergé](https://biogy.netlify.app) et [état du service hébergé](https://biogy.onrender.com/api/health). La version en ligne dépend du dernier déploiement.
 - [Écrire ou réviser un cours](docs/guide-redaction-lecons.md) et [comprendre le suivi](docs/suivi-de-classe.md).
+- [Carnet de formules](https://biogy.netlify.app/formules), [atelier de synthèse](https://biogy.netlify.app/bac/synthese) et [bac blanc](https://biogy.netlify.app/bac/blanc). [Exemples pour une séance](docs/suivi-de-classe.md#écrire-une-synthèse-en-terminale).
 - React 18, React Router, Vite et Tailwind CSS côté navigateur. Express, MongoDB, Mongoose et JWT côté serveur. Les médias des projets utilisent Cloudinary.
 
 ## Voir la classe fictive
@@ -38,6 +39,12 @@ Pour conserver les données de développement, copier `backend/.env.example` ver
 Les deux niveaux utilisent le [format de leçon 2](docs/guide-redaction-lecons.md). Le sommaire référence les identifiants. Le navigateur charge les leçons séparément et construit un index pour la recherche et un autre pour le lexique lors de la compilation.
 
 Après modification des leçons, des exercices ou des ressources, exécuter `npm run catalog --prefix frontend`. Cette commande régénère `backend/learning/catalog.json`. Versionner ce fichier avec les contenus et redémarrer les processus d’API. Un test recalcule ce catalogue et signale les divergences.
+
+## Actualiser les PDF
+
+Après une modification des fiches de cours, des dossiers, des corrigés ou des styles d’impression, lancer `npm run supports --prefix frontend`. Le script compile le site puis imprime avec Chromium depuis une session vide, sans accès aux comptes. Il vérifie la pagination, la présence de la structure PDF et l’absence de lien local avant d’écrire dans `frontend/public/supports`.
+
+Contrôler visuellement les 28 fiches, la méthode, les quatre sujets courts, le bac blanc et les cinq corrigés. Vérifier en particulier les exposants, les tableaux et la séparation des copies et des réponses. Versionner les PDF avec leur source puis refaire `npm run build --prefix frontend` pour les inclure dans la compilation locale. Le parcours navigateur contrôle également les douze fichiers servis.
 
 ## Contrôler une modification
 

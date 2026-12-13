@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { ArrowDown, ArrowUp, BookOpen } from 'lucide-react';
+import { ArrowDown, ArrowUp, BookOpen, Undo2, ZoomIn, ZoomOut } from 'lucide-react';
 import TableViewport from '../ui/TableViewport';
 
 function Protein() {
@@ -52,6 +52,24 @@ function DataChart({ doc }) {
   </svg>;
 }
 
+function Figure({ doc, print }) {
+  const [large, zoom] = useState(false);
+  const protein = doc.figure === 'protein';
+  const content = protein ? <Protein/> : <DataChart doc={doc}/>;
+  if (print) return content;
+  const label = protein ? 'le schéma' : 'le graphique';
+  return <div className="syn-figure">
+    <div className="syn-figure-frame" data-large={large || undefined} tabIndex={large ? 0 : undefined}
+      role={large ? 'region' : undefined} aria-label={large ? 'Défilement horizontal · ' + doc.title : undefined}>
+      {content}
+    </div>
+    <button className="study-tool" onClick={() => zoom(!large)} aria-expanded={large}>
+      {large ? <ZoomOut size={15}/> : <ZoomIn size={15}/>} {large ? 'Réduire ' : 'Agrandir '}{label}
+    </button>
+    {large && <p className="syn-hint">Fais défiler {label} de gauche à droite.</p>}
+  </div>;
+}
+
 export function Document({ doc, print = false }) {
   const [headings, ...rows] = doc.table || [];
   const label = 'Document ' + doc.n + ' · ' + doc.title;
@@ -64,8 +82,7 @@ export function Document({ doc, print = false }) {
   return <article className="syn-doc" aria-label={label}>
     <p className="syn-kicker">Document {doc.n}</p><h3>{doc.title}</h3>
     <p>{doc.body}</p>
-    {doc.figure === 'protein' && <Protein/>}
-    {doc.figure && doc.figure !== 'protein' && <DataChart doc={doc}/>}
+    {doc.figure && <Figure doc={doc} print={print}/>}
     {table && (print ? table : <TableViewport label={label} alternative={{ headings, rows }}>{table}</TableViewport>)}
     {doc.note && <p>{doc.note}</p>}
     {doc.rule && <p className="syn-rule">{doc.rule}</p>}
@@ -73,7 +90,15 @@ export function Document({ doc, print = false }) {
   </article>;
 }
 
-export function Reader({ documents, n, onChange, children, back }) {
+// Les fragments #question-N choisissent la série du bac blanc. Les allers-retours
+// entre une question et les documents ne doivent pas modifier cette adresse.
+export function focusRegion(id) {
+  const el = document.getElementById(id);
+  el?.focus({ preventScroll: true });
+  el?.scrollIntoView({ block: 'start' });
+}
+
+export function Reader({ documents, n, onChange, children, back, question }) {
   const [selected, select] = useState(documents[0].n);
   const doc = documents.find(entry => entry.n === (n ?? selected)) || documents[0];
   const setDoc = value => {
@@ -91,8 +116,10 @@ export function Reader({ documents, n, onChange, children, back }) {
       <Document doc={doc} key={doc.n}/>
       {children}
     </div>
-    {back ? <button className="syn-mobile-jump syn-go-back" onClick={back}>Revenir à mon passage <ArrowDown size={14}/></button> :
-      <a className="syn-mobile-jump" href="#syn-work">Aller à ma copie <ArrowDown size={14} /></a>}
+    {back ? <button className="syn-mobile-jump syn-go-back" onClick={back}><Undo2 size={14}/>Revenir à mon passage</button> :
+      <button className="syn-mobile-jump" onClick={() => focusRegion(question ? 'question-' + question : 'syn-work')}>
+        Aller à ma copie{question && ' · Q' + question} <ArrowDown size={14} />
+      </button>}
   </aside>;
 }
 
@@ -106,6 +133,9 @@ export function jumpReader(n, setN) {
   if (box.top < 70 || box.top > window.innerHeight * 0.35) reader.scrollIntoView({ block: 'start' });
 }
 
-export function BackToReader() {
-  return <a href="#syn-reader" className="syn-mobile-jump"><ArrowUp size={14}/> Relire les documents</a>;
+export function BackToReader({ question, remember }) {
+  return <button className="syn-mobile-jump" onClick={() => { remember?.(); focusRegion('syn-reader'); }}
+    aria-label={question ? 'Relire les documents pour la Q' + question : undefined}>
+    <ArrowUp size={14}/> Relire les documents
+  </button>;
 }

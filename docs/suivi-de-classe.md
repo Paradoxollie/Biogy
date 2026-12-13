@@ -18,6 +18,37 @@ Dans **Activités guidées**, choisir le numéro de la question puis **Partager*
 
 Les repères numérotés montrent les réponses rédigées. **Documents** rouvre le support de la question sans afficher le brouillon. Dans un tableau trop large pour l’écran, **Lire ligne par ligne** associe à chaque donnée son en-tête de colonne. Cette option est aussi disponible dans l’aperçu des exports.
 
+## Mémoriser les formules
+
+Une fiche est ajoutée au carnet dès qu’un chapitre associé est ouvert. Les résultats des cours déjà étudiés comptent aussi. Une relation commune à plusieurs chapitres apparaît une seule fois. **Toutes** donne accès aux 28 modèles, même sans historique. **Mon carnet** réunit les fiches liées au travail et celles que l’élève a ajoutées. Une fiche retirée reste accessible dans **Toutes**.
+
+1. Partir d’une question courte. Par exemple, « Quelle masse de soluté y a-t-il par litre de solution ? » Faire nommer la grandeur recherchée et son unité avant d’afficher la [fiche](https://biogy.netlify.app/formules?fiche=concentration-masse).
+2. Faire toucher chaque symbole dans la légende puis reprendre l’exemple en expliquant la conversion du volume. Faire essayer **À toi de calculer** sans recopier l’exemple.
+3. Le lendemain, choisir **Me tester**. Restituer de mémoire, vérifier, puis reprendre les fiches marquées **À revoir**. Une autoévaluation ne produit pas de note.
+4. **Créer une fiche** accepte une expression et les légendes de l’élève. Les suggestions de symboles se vérifient à la main. **Modifier** personnalise une fiche sans changer le modèle commun. **Version du cours** permet de le restaurer.
+
+Pour distribuer les [28 fiches à découper](https://biogy.netlify.app/supports/biogy-formules.pdf), imprimer à taille réelle sur sept feuilles A4. Pour une sélection avec les mémos personnels, imprimer depuis le carnet de l’élève sur son propre appareil.
+
+## Écrire une synthèse en Terminale
+
+Pour une première séance de 55 minutes, ouvrir l’[atelier](https://biogy.netlify.app/bac/synthese) puis [le dossier des pommes](https://biogy.netlify.app/bac/synthese/pommes). Fermer le tableau de classe avant de projeter. Le bouton **Donner à la classe** demande le groupe et les étapes, sans lister les pseudos. Prévoir le [sujet vierge](https://biogy.netlify.app/supports/biogy-pommes-sujet.pdf) pour les élèves qui travaillent sur papier. Le corrigé reste accessible à la demande sur le site. Pour une évaluation sans accès au corrigé, distribuer seulement le sujet papier.
+
+| Durée | Travail demandé |
+|---|---|
+| 5 min | Faire expliquer les trois temps de l’exemple des gourdes. Quelle différence y a-t-il entre citer un chiffre et l’interpréter ? |
+| 5 min | Lire la consigne sur les pommes, entourer les verbes et reformuler le résultat attendu. |
+| 10 min | Choisir les données utiles. Refaire le calcul pour A1 et B1. Demander ce que mesure chaque indicateur. |
+| 5 min | Écrire une phrase par idée. Séparer la masse, la fermeté et la portée de l’essai. |
+| 12 min | Rédiger seul un premier paragraphe. Conserver cette première version avant de révéler le corrigé. |
+| 8 min | Comparer les arguments. Choisir un passage dans le corrigé, remonter jusqu’au document et expliquer le lien. Faire préciser ce que le chevauchement des intervalles autorise à conclure. |
+| 10 min | Relire avec la grille, réécrire puis faire lire une phrase avant et après amélioration. |
+
+Ensuite, proposer le lait puis le pot biosourcé en autonomie. Le [bac blanc](https://biogy.netlify.app/bac/blanc) et le dossier bleu utilisent la même question de synthèse et la même copie. Réserver ce dernier dossier pour le jour du bac blanc si les élèves doivent le découvrir. Les minuteurs sont facultatifs. Ils ne ferment jamais la copie.
+
+Dans **Suivi des élèves**, choisir le groupe, **Par élève** puis **Synthèses de Terminale** avec le filtre général des chapitres. **Suivre le groupe** sur une consigne de synthèse ouvre le dossier correspondant. Chaque pseudo apparaît à la dernière étape déclarée, y compris si l’élève écrit sur papier. « Aucune déclaration » ne signifie pas que l’élève n’a rien fait. Les questions renseignées du bac blanc ne sont pas un score. Les déclarations restent acquises après une nouvelle tentative.
+
+Les dossiers contiennent des données créées pour la classe. Le [Bulletin officiel applicable à la session 2027](https://www.education.gouv.fr/bo/2026/Special4/MENE2622647N) et son [annexe sur la maîtrise de la langue](https://www.education.gouv.fr/sites/default/files/document/annexe-attendus-et-observables-redactionnels-520717.pdf) précisent le cadre. Les 2 points de langue concernent l’ensemble de la copie. Le découpage de la séance et la grille de relecture sont des propositions pédagogiques.
+
 ## Un exemple avec la lumière
 
 - Ouvrir **C8b · Spectrophotométrie et absorbance** et sa figure interactive. Faire prévoir individuellement l’éclairement après deux filtres, puis confronter les réponses à la figure en plein écran.
@@ -66,6 +97,7 @@ Ouvrir **Excel et CSV** et vérifier la sélection puis les trois premières lig
 | Cours | Distinguer la consultation de la lecture déclarée. |
 | Quiz, Reprises et Essais | Comparer les résultats complets et vérifier ce qui a été corrigé depuis. Une absence de résultat reste vide. Un zéro indique un quiz terminé sans réponse juste. |
 | Activités et TP | Voir le travail déclaré et repérer les copies reçues ou à reprendre. Le classeur ne reprend pas les textes des copies. |
+| Synthèses | Retrouver les étapes déclarées par pseudo et par dossier commencé, ainsi que l’étape à venir. Les réponses de la partie I se comptent dans les activités. |
 | Défis | Retrouver la date du défi et le score initial, séparés des autres résultats. |
 | Chapitres, Résultats et Questions | Préparer une reprise collective par chapitre ou par type de question. |
 
@@ -79,6 +111,8 @@ Ouvrir **Excel et CSV** et vérifier la sélection puis les trois premières lig
 
 - Le compte est pseudonyme. Le rôle `admin` donne accès à l’ensemble des classes de cette installation, y compris les élèves sans groupe. Le filtre de groupe facilite la lecture et ne sépare pas les droits de plusieurs enseignants. Les profils des nouveaux comptes sont privés par défaut. Les messages du forum et le pseudo associé peuvent être publics.
 - Le serveur conserve le groupe, les étapes, les choix d’une série interrompue, les dix derniers scores datés par série, un compteur d’essais, les repères du premier et du dernier essai, le meilleur score et les reprises. Le suivi enseignant affiche la quantité de réponses d’un quiz en cours et les propositions incorrectes du dernier quiz terminé.
+- Le carnet de formules et les mémos personnels se synchronisent uniquement avec le compte de l’élève. Ils restent hors du suivi enseignant et des exports de classe. En cas de conflit, comparer les deux versions avant de choisir laquelle conserver.
+- Les brouillons et copies de synthèse et de bac blanc restent dans le navigateur utilisé. **Télécharger ma copie** permet de garder le texte et **Imprimer ma copie** de l’imprimer ou de l’enregistrer en PDF. Seul l’essai précédent est gardé localement quand on recommence. Télécharger les essais à conserver avant de changer d’appareil ou de quitter un poste partagé.
 - Les favoris et brouillons rédigés restent dans le navigateur. Les cartes et autoévaluations transmettent des états. Seules les copies de TP envoyées volontairement transmettent le document à corriger. Une publication au forum ou un projet partagé suit son propre circuit de publication.
 - Sur un poste partagé, conserver les textes utiles, attendre la synchronisation puis choisir **Quitter un poste partagé**. Une simple déconnexion conserve les brouillons locaux. Les PDF, classeurs et CSV téléchargés restent à gérer sur le poste. Une panne n’empêche pas d’écrire sur une page déjà chargée. Les réponses en attente sont renvoyées à la reconnexion avec le même compte et le même navigateur si son stockage est disponible.
 - La suppression d’un compte efface le profil, les résultats et les TP associés sur le serveur. Les publications, projets, téléchargements et données locales sont à traiter séparément. Il n’y a pas de purge automatique annuelle des comptes. Définir la durée de conservation et les personnes habilitées avec l’établissement avant l’ouverture à une classe réelle. Garder la correspondance entre identités et pseudos hors de Biogy.

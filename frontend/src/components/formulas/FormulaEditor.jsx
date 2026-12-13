@@ -4,18 +4,37 @@ import { cleanContent, limits } from '../../../../backend/learning/formulas.mjs'
 import { Equation } from './FormulaFace';
 import { suggestedTerms } from '../../data/formulaDeck';
 
-export function NotebookDialog({ title, children, onCancel, wide = false }) {
+export function NotebookDialog({ title, children, onCancel, wide = false, printable = false }) {
   const dialog = useRef(null);
   useEffect(() => {
     const node = dialog.current;
     const origin = document.activeElement;
     node.showModal();
     node.querySelector('input, [data-initial]')?.focus({ preventScroll: true });
+    // Une modale ouverte rend le reste de la page inerte, y compris les
+    // fiches que le navigateur doit baliser pour le lecteur d'écran du PDF.
+    let active;
+    const prepare = () => {
+      if (!node.open) return;
+      active = document.activeElement;
+      node.close();
+    };
+    const restore = () => {
+      if (node.open || !node.isConnected) return;
+      node.showModal();
+      active?.focus({ preventScroll: true });
+    };
+    if (printable) {
+      window.addEventListener('beforeprint', prepare);
+      window.addEventListener('afterprint', restore);
+    }
     return () => {
+      window.removeEventListener('beforeprint', prepare);
+      window.removeEventListener('afterprint', restore);
       node.close();
       origin?.focus({ preventScroll: true });
     };
-  }, []);
+  }, [printable]);
   return <dialog className="formula-dialog" data-wide={wide || undefined} aria-labelledby="formula-dialog-heading"
     ref={dialog} onCancel={event => { event.preventDefault(); onCancel(); }}>
     <div className="flex items-center justify-between gap-3">

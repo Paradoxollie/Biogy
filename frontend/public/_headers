@@ -8,3 +8,5 @@
   Cache-Control: public, max-age=0, must-revalidate
 /laboratoire/*
   Cache-Control: public, max-age=0, must-revalidate
+/supports/*
+  Cache-Control: public, max-age=0, must-revalidate

@@ -66,7 +66,7 @@ export default function LessonAssignment({ id, tab, onClose }) {
       <p className="mt-2 text-sm leading-6">{work.course.title} · {work.steps.map(step => step.title).join(' · ')}</p>
       <p className="mt-3 text-sm leading-6 text-ink-700">Les élèves retrouveront le travail dans « Ma progression ». Si la page est déjà ouverte, la consigne s’actualise toutes les 30 secondes.</p>
       <div className="mt-5 flex flex-wrap gap-2">
-        <button type="button" className="btn-primary" onClick={onClose}>Revenir au cours</button>
+        <button type="button" className="btn-primary" onClick={onClose}>{saved.lesson.startsWith('synthese:') ? 'Revenir au dossier' : 'Revenir au cours'}</button>
         <Link className="btn-secondary" to="/admin?onglet=suivi">Suivi des élèves</Link>
       </div>
     </Message>;

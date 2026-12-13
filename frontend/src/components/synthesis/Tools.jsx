@@ -1,12 +1,44 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { flushSync } from 'react-dom';
-import { ArrowUpRight, Clock3, Download, Pause, Play, Printer, RotateCcw } from 'lucide-react';
+import { createPortal, flushSync } from 'react-dom';
+import { ArrowUpRight, ClipboardList, Clock3, Download, Pause, Play, Printer, RotateCcw } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
+import { useProgress } from '../../context/ProgressContext';
+import { taskProgress } from '../../data/progressSummary';
 import { readStorage, studentStorageKey, writeStorage } from '../../utils/storage';
 import { clockKey, displayTime, remainingTime } from '../../data/synthesis/work';
 import { references } from '../../data/synthesis/references';
+import { revisionPdf } from '../../data/revisionPdf.mjs';
 import SyncStatus from '../SyncStatus';
+
+const LessonAssignment = lazy(() => import('../LessonAssignment'));
+
+export function WritingAssignment({ id, exam = false }) {
+  const { userInfo } = useAuth();
+  const { task, records } = useProgress();
+  const button = useRef(null);
+  const [open, show] = useState(false);
+  const lesson = 'synthese:' + id;
+  if (userInfo?.role !== 'admin') {
+    if (task?.lesson !== lesson || (exam && !task.steps?.includes('exam'))) return null;
+    const work = taskProgress(task, records);
+    return work && <Link className="study-tool" to="/progression#travail">
+      <ClipboardList size={15}/>Travail de la classe · {work.count}/{work.steps.length}
+    </Link>;
+  }
+  const close = () => {
+    show(false);
+    requestAnimationFrame(() => button.current?.focus({ preventScroll: true }));
+  };
+  return <>
+    <button className="study-tool" aria-haspopup="dialog" ref={button} onClick={() => show(true)}>
+      <ClipboardList size={15} aria-hidden="true"/>Donner à la classe
+    </button>
+    {open && createPortal(<Suspense fallback={<p role="status">Ouverture de la consigne…</p>}>
+      <LessonAssignment id={lesson} tab={exam ? 'exam' : 'writing'} onClose={close}/>
+    </Suspense>, document.body)}
+  </>;
+}
 
 export function useLocalWork(key, restore) {
   const { userInfo } = useAuth();
@@ -143,4 +175,11 @@ export function usePrintSheet() {
 
 export function PrintButton({ print, kind = 'subject', children }) {
   return <button className="study-tool" onClick={() => print(kind)}><Printer size={15} aria-hidden="true"/>{children}</button>;
+}
+
+export function DownloadSheet({ id, kind }) {
+  const title = id === 'methode' ? 'la méthode' : kind === 'key' ? 'le corrigé' : 'le sujet';
+  return <a className="study-tool" download href={revisionPdf(id, kind)}>
+    <Download size={15} aria-hidden="true"/>Télécharger {title} · PDF
+  </a>;
 }

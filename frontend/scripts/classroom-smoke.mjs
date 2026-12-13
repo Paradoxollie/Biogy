@@ -8,6 +8,7 @@ import axe from 'axe-core';
 import { strFromU8, unzipSync } from 'fflate';
 import fixture from '../../backend/scripts/dev-test-server.js';
 import { forCourse } from '../../backend/learning/formulas.mjs';
+import { revisionPdf } from '../src/data/revisionPdf.mjs';
 
 const lesson = 's1-enzymes-voies';
 const group = 'Terminale STL';
@@ -85,6 +86,19 @@ async function answer(page, index, wrong = false) {
 }
 
 try {
+  // Les réécritures SPA peuvent retourner un index HTML avec le statut 200.
+  for (const id of ['formules', 'methode', 'pommes', 'lactose', 'pots', 'bleu', 'blanc']) {
+    for (const kind of (['formules', 'methode'].includes(id) ? ['subject'] : ['subject', 'key'])) {
+      const path = revisionPdf(id, kind);
+      const res = await fetch(site + path);
+      assert.equal(res.status, 200, path);
+      assert.match(res.headers.get('content-type'), /application\/pdf/, path);
+      const pdf = Buffer.from(await res.arrayBuffer()).toString('latin1');
+      assert(pdf.startsWith('%PDF-') && pdf.includes('/StructTreeRoot'), path);
+      const expected = { formules: 7, methode: 1, blanc: kind === 'key' ? 4 : 6 };
+      assert.equal(pdf.match(/\/Type\s*\/Page\b/g)?.length, expected[id] || 2, path);
+    }
+  }
   const channel = process.env.PLAYWRIGHT_CHANNEL || (process.platform === 'win32' ? 'chrome' : undefined);
   browser = await chromium.launch({ channel });
   const teacher = await device(1366);
@@ -167,6 +181,10 @@ try {
   await checkPage(phone, 'Formule récupérée sur un autre appareil');
   await phone.goto(site + '/bac/synthese/pommes?mode=chrono');
   await phone.locator('#syn-first').fill(privateDraft);
+  await phone.getByRole('link', { name: 'Retrouver le guide' }).click();
+  await phone.locator('.syn-tabs').waitFor();
+  assert.equal(await phone.locator('#syn-first').inputValue(), privateDraft);
+  await phone.getByRole('link', { name: 'Essayer en 30 min' }).click();
   await button(phone, 'Conserver et relire').click();
   await button(phone, 'Comparer au corrigé annoté').click();
   await phone.locator('.syn-mark').nth(3).click();
@@ -183,6 +201,14 @@ try {
   assert((await phone.locator('.syn-manuscript').innerText()).includes(privateDraft));
   await phone.goto(site + '/bac/blanc#question-12');
   await phone.locator('#answer-12').fill('La différence reste à établir.');
+  await button(phone, 'Relire les documents pour la Q12').click();
+  await button(phone, 'Agrandir le graphique').click();
+  assert(await phone.locator('.syn-figure-frame').evaluate(el => el.scrollWidth > el.clientWidth));
+  await button(phone, 'Réduire le graphique').click();
+  await button(phone, 'Aller à ma copie · Q12').click();
+  assert.equal(new URL(phone.url()).hash, '#question-12');
+  assert.equal(await phone.evaluate(() => document.activeElement.id), 'question-12');
+  assert.equal(await phone.locator('#answer-12').inputValue(), 'La différence reste à établir.');
   await synced(phone);
   await checkPage(phone, 'Reprise de la partie I du bac blanc');
   await phone.goto(site + '/progression');
@@ -328,6 +354,51 @@ try {
   await phone.keyboard.press('Tab');
   assert(await phone.locator('.figure-practice').evaluate(block => block.contains(document.activeElement)));
   await checkPage(phone, 'Lien direct vers la figure');
+
+  // La classe passe du chapitre à un écrit. Les étapes déjà déclarées
+  // sont reconnues, et la première partie reste propre au bac complet.
+  await teacher.goto(site + '/bac/synthese/pommes');
+  await button(teacher, 'Donner à la classe').click();
+  await teacher.locator('#task-lesson').waitFor();
+  assert.equal(await teacher.locator('#task-lesson').inputValue(), 'synthese:pommes');
+  const picked = () => teacher.locator('.task-choice input:checked').evaluateAll(all => all.map(input => input.value));
+  assert.deepEqual(await picked(), ['draft', 'proofread', 'rewrite']);
+  await teacher.locator('#task-lesson').selectOption(lesson);
+  assert.deepEqual(await picked(), ['guide']);
+  assert.equal(await teacher.getByLabel('Activité à rédiger').inputValue(), '2');
+  await teacher.locator('#task-lesson').selectOption('synthese:lactose');
+  await teacher.locator('#task-lesson').selectOption('module-5-solutions');
+  assert.deepEqual(await picked(), ['course', 'quiz']);
+  await teacher.locator('#task-lesson').selectOption('synthese:pommes');
+  await teacher.locator('.task-choice input[value=rewrite]').uncheck();
+  await checkPage(teacher, 'Consigne de rédaction');
+  await button(teacher, 'Remplacer la consigne').click();
+  await button(teacher, 'Revenir au dossier').click();
+  await phone.goto(site + '/progression');
+  await work.getByText('Travail terminé', { exact: true }).waitFor();
+  assert.equal(await work.locator('.assignment-step').count(), 2);
+  await teacher.goto(site + '/bac/blanc');
+  await button(teacher, 'Donner à la classe').click();
+  await teacher.locator('#task-lesson').waitFor();
+  assert.deepEqual(await picked(), ['exam', 'draft', 'proofread', 'rewrite']);
+  assert(!(await teacher.locator('dialog[open]').innerText()).includes(pupil));
+  await button(teacher, 'Remplacer la consigne').click();
+  await button(teacher, 'Revenir au dossier').click();
+  await button(phone, 'Actualiser').click();
+  await work.locator('.is-next').filter({ hasText: '1/16 réponses renseignées' }).click();
+  await phone.waitForURL(site + '/bac/blanc#question-1');
+  await phone.locator('#answer-1').fill('Ma réponse à la première question.');
+  await synced(phone);
+  assert.equal(await button(phone, 'Donner à la classe').count(), 0);
+  await teacher.goto(site + '/admin?onglet=suivi');
+  await button(teacher, 'Suivre le groupe').click();
+  await teacher.locator('#writing-tracking[open]').waitFor();
+  assert.equal(await teacher.locator('#writing-tracking select').inputValue(), 'bleu');
+  assert((await teacher.locator('#writing-tracking').innerText()).includes('2/16'));
+  assert.equal(await teacher.locator('#chapter-tracking').inputValue(), '');
+  assert(!(await teacher.locator('body').innerText()).includes('Ma réponse à la première question.'));
+  assert.deepEqual(await teacher.locator('.task-summary dd').allTextContents(), ['0/1', '0/1', '0/1', '0/1']);
+  await checkPage(teacher, 'Consigne de bac blanc et visibilité de la classe');
   assert.deepEqual(errors, []);
   console.log('Parcours vérifié sur trois appareils avec invitation, reprise, carnet, synthèse, bac blanc, correction, bilan, exports et consigne ciblée.');
 } finally {

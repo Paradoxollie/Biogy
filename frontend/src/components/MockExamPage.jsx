@@ -7,7 +7,7 @@ import { readStorage, studentStorageKey } from '../utils/storage';
 import { blueContext, blueDocuments, blueQuestions, blueSections, skills } from '../data/synthesis/blueExam';
 import { dossiers, draftKey, examKey, paperText, readExam, readWork, studentText } from '../data/synthesis/work';
 import { BackToReader, Reader, jumpReader } from './synthesis/Documents';
-import { Breadcrumbs, Clock, PrintButton, SourceLinks, WorkActions, WorkStatus, useLocalWork, usePrintSheet } from './synthesis/Tools';
+import { Breadcrumbs, Clock, DownloadSheet, PrintButton, SourceLinks, WorkActions, WorkStatus, WritingAssignment, useLocalWork, usePrintSheet } from './synthesis/Tools';
 import { ExamSheet } from './synthesis/Sheets';
 import './topic-colors.css';
 import './synthesis/synthesis.css';
@@ -59,7 +59,8 @@ function Exam({ user }) {
       <Breadcrumbs exam/>
       <header className="syn-title">
         <div><p className="syn-kicker">Bac blanc · Biochimie, biologie et biotechnologies · 3 h</p><h1>Comment conserver le bleu ?</h1></div>
-        <div className="syn-title-actions"><PrintButton print={print}>Imprimer le sujet complet</PrintButton>
+        <div className="syn-title-actions"><DownloadSheet id="blanc"/>
+          <WritingAssignment id="bleu" exam/>
           <Link className="study-tool" to={partII}>Partie II · Synthèse<ArrowRight size={16}/></Link>
         </div>
       </header>
@@ -82,7 +83,7 @@ function Exam({ user }) {
         </Link>)}
         <Link to={partII}><b>Q17</b><span>Rédiger la synthèse</span></Link>
       </nav>
-      <Section key={section.first} {...{ pos, section, work, saveAnswer, previousAnswers, reveal, toggle }}/>
+      <Section key={section.first} {...{ requested, pos, section, work, saveAnswer, previousAnswers, reveal, toggle }}/>
       <div className="syn-blue-band">
         <div><p className="syn-kicker">Partie II · Q17 · 30 min</p><h3>Faut-il tout changer ?</h3>
           <p>Mobilise tes résultats et le budget du document 7 pour répondre au directeur.</p></div>
@@ -97,7 +98,10 @@ function Exam({ user }) {
       <details className="syn-read-only">
         <summary>Corrigé complet et repères pour la classe</summary>
         <p>Compare d’abord ta réponse à la question correspondante. Le corrigé propose une argumentation possible. Il n’attribue aucune note.</p>
-        <PrintButton kind="key" print={print}>Imprimer le corrigé complet</PrintButton>
+        <div className="syn-launch">
+          <DownloadSheet id="blanc" kind="key"/>
+          <PrintButton kind="key" print={print}>Imprimer le corrigé complet</PrintButton>
+        </div>
         <h3>Partie I · Par compétence</h3>
         <div className="syn-skill-list">{Object.entries(skills).map(([skill, name]) =>
           <p key={skill}><strong>{skill} · {name}</strong> {skill === 'C6' ? 'Toute la copie' :
@@ -119,16 +123,18 @@ function Solution({ q }) {
   return <div className="syn-note" data-topic="lagoon"><p>{q.answer}</p><p><strong>À vérifier. </strong>{q.check}</p></div>;
 }
 
-function Section({ section, pos, work, saveAnswer, previousAnswers, reveal, toggle }) {
+function Section({ section, requested, pos, work, saveAnswer, previousAnswers, reveal, toggle }) {
   const [n, setN] = useState(section.docs[0]);
+  const [active, setActive] = useState(null);
+  const initial = requested >= section.first && requested < section.first + section.questions.length ? requested : section.first;
+  const question = active?.requested === requested ? active.number : initial;
   const next = sections[pos + 1];
   const prev = sections[pos - 1];
   return <div className="syn-desk-grid">
-    <Reader documents={blueDocuments.slice(0, 6)} n={n} onChange={setN}>
+    <Reader documents={blueDocuments.slice(0, 6)} n={n} onChange={setN} question={question}>
       <p className="syn-hint">Les documents 1 à 6 sont disponibles tout au long de la partie I.</p>
     </Reader>
     <section className="syn-work" id="syn-work" tabIndex="-1">
-      <BackToReader/>
       <h2>{section.title}</h2>
       <p className="syn-hint">Durée indicative de {section.minutes} min · Les réponses se sauvegardent au fil de l’écriture.</p>
       <div className="syn-doc-jumps">
@@ -138,8 +144,10 @@ function Section({ section, pos, work, saveAnswer, previousAnswers, reveal, togg
         const number = section.first + i;
         const index = number - 1;
         const written = !!work.answers[index].trim();
-        return <article className="syn-question" key={number} id={'question-' + number} tabIndex="-1">
+        return <article className="syn-question" key={number} id={'question-' + number} tabIndex="-1"
+          onFocus={() => setActive({ requested, number })}>
           <h3>Q{number} <span>{q.skill} · {skills[q.skill]}</span>{written && <Check size={17} aria-label="Renseignée"/>}</h3>
+          <BackToReader question={number} remember={() => setActive({ requested, number })}/>
           <label htmlFor={'answer-' + number}>{q.text}</label>
           <textarea id={'answer-' + number} value={work.answers[index]} lang="fr" rows="4" maxLength="4000" placeholder="Ma réponse"
             onChange={event => saveAnswer(index, event.target.value)}/>

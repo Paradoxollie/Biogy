@@ -3,7 +3,7 @@ import { ArrowRight, Check, ChevronLeft, ChevronRight, Eye, EyeOff, PencilLine }
 import { connectors, countWords, differentText, languageChecks } from '../../data/synthesis/work';
 import { relecture } from '../../data/synthesis/relecture';
 import { DocLinks, StepHead, StepLinks } from './Guide';
-import { PrintButton } from './Tools';
+import { DownloadSheet, PrintButton } from './Tools';
 
 function WordCount({ text }) {
   const count = countWords(text);
@@ -53,7 +53,7 @@ export function Write({ item, work, update, go, handIn, guided }) {
     {canWrite ? <>
       <label className="syn-label" htmlFor="syn-first">Mon paragraphe</label>
       <textarea className="syn-writing" id="syn-first" value={text} ref={editor} rows="11" maxLength="7000" lang="fr"
-        onChange={event => update({ first: event.target.value })} placeholder="Écris ici ta réponse à la consigne."/>
+        onChange={event => update({ first: event.target.value, step: 3 })} placeholder="Écris ici ta réponse à la consigne."/>
       <WordCount text={text}/>
       <p className="syn-hint">Une fois le premier jet conservé, tu peux l’améliorer dans une deuxième version.</p>
       <StepLinks prev={guided ? () => go(2) : null} next={() => handIn(false)} label="Conserver et relire" disabled={!countWords(text)}/>
@@ -167,7 +167,10 @@ export function Exemplar({ item, show, print }) {
       <div data-topic="lagoon"><p className="syn-kicker">Après relecture</p><p>{item.weak[1]}</p></div>
       <p>{item.weak[2]}</p>
     </div>
-    <PrintButton print={print} kind="key">Imprimer le corrigé annoté</PrintButton>
+    <div className="syn-launch">
+      <DownloadSheet id={item.id} kind="key"/>
+      <PrintButton print={print} kind="key">Imprimer le corrigé annoté</PrintButton>
+    </div>
   </section>;
 }
 
