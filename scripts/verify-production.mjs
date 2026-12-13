@@ -41,6 +41,7 @@ const checks = [
   ['Private project feedback protected', async base => { await json(base, '/api/posts/mine', 401); }],
   ['Personal forum filter protected', async base => { await json(base, '/api/forum/topics/mine', 401); }],
   ['Personal progress protected', async base => { await json(base, '/api/progress/me', 401); }],
+  ['Private formulas protected', async base => { await json(base, '/api/progress/me/formulas', 401); }],
   ['Class summary protected', async base => { await json(base, '/api/progress/class', 401); }],
   ['Invitations protected', async base => { await json(base, '/api/progress/invitations', 401); }],
   ['Group assignments protected', async base => { await json(base, '/api/progress/task', 401); }],

@@ -1,0 +1,82 @@
+.syn-sheet { display: none; }
+@page biogy-dossier { size: A4 portrait; margin: 14mm 16mm; }
+
+@media print {
+  .syn:has(.syn-sheet) > :not(.syn-sheet) { display: none !important; }
+  .syn-sheet {
+    page: biogy-dossier;
+    display: block;
+    font: 10.1pt/1.49 'Inter', sans-serif;
+    color: #172f30;
+    background: white;
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
+    --line: #c1cdca;
+    --sheet: white;
+    --syn-dark: #172f30;
+    --syn-muted: #364d4b;
+    --topic: 11 76 72;
+  }
+  .syn-sheet [data-topic] { --topic: var(--topic-day) !important; }
+  .syn-sheet :is(h2,h3,h4,b,strong) { color: #113f3d; }
+  .syn-sheet .syn-leaf + .syn-leaf, .syn-sheet .syn-personal-print + .syn-personal-print { break-before: page; }
+  .syn-sheet :is(.syn-doc, .syn-paper-question, li, table) { break-inside: avoid; }
+  .syn-sheet .syn-imprint { display:flex; align-items:baseline; gap:4mm; font-size:9pt; font-weight:550; color:#215952; border-bottom:.42mm solid #225f55; margin-bottom:5mm; padding-bottom:1.55mm; }
+  .syn-imprint strong { font: 630 19pt/1 'Newsreader', Georgia, serif; letter-spacing:-.04em; }
+  .syn-imprint span { flex:1; }
+  .syn-imprint b, .syn-sheet .syn-kicker { font:600 8.3pt/1.4 'JetBrains Mono', monospace; color:#215952; }
+  .syn-sheet h2 { font-size:23pt; line-height:1.1; margin:0 0 3mm; }
+  .syn-sheet h3 { font-size:14.5pt; margin:5mm 0 1.8mm; line-height:1.12; }
+  .syn-sheet .syn-sheet-lead { color:#284944; font-weight:560; margin-bottom:4mm; }
+  .syn-sheet p + p { margin-top:1.85mm; }
+  .syn-sheet p.syn-question-print, .syn-sheet p.syn-rule { padding:2.9mm 3.8mm; margin:3mm 0; border-left:.8mm solid #2c7060; background:#edf5ee; color:#173632; }
+  .syn-sheet .syn-small, .syn-sheet p.syn-foot { font-size:9pt; line-height:1.42; color:#384f4f; margin-top:2mm; }
+  .syn-sheet .syn-sheet-sign { border-top:.2mm solid #c1cdca; margin-top:4mm; padding-top:2mm; color:#3e5652; font-size:8.5pt; }
+  .syn-sheet .syn-doc { background:white; padding:0; border:0; margin:4.5mm 0 0; font-size:10pt; line-height:1.47; }
+  .syn-sheet .syn-doc + .syn-doc { border-top:.25mm solid #c1cdca; padding-top:4mm; margin-top:5mm; }
+  .syn-sheet .syn-doc h3 { margin:1.4mm 0 2mm; font-size:15pt; }
+  .syn-sheet .syn-source-page .syn-doc { font-size:9.55pt; line-height:1.4; margin-top:3mm; }
+  .syn-sheet .syn-source-page .syn-doc + .syn-doc { padding-top:3.5mm; }
+  .syn-sheet .syn-source-page .syn-doc h3 { font-size:13.6pt; margin:1mm 0 1.6mm; }
+  .syn-sheet .syn-source-page .syn-doc svg { display:none; }
+  .syn-sheet .syn-print-bleu :is(p.syn-question-print, p.syn-rule) { padding:1.75mm 3mm; margin:1.85mm 0; }
+  .syn-sheet .syn-print-bleu .syn-doc { font-size:9.35pt; line-height:1.38; margin-top:1.8mm; }
+  .syn-sheet .syn-print-bleu .syn-doc + .syn-doc { padding-top:2mm; }
+  .syn-sheet .syn-print-bleu .syn-doc .syn-foot { font-size:8.85pt; line-height:1.3; }
+  .syn-sheet .syn-print-bleu .syn-doc table { margin:1.8mm 0; }
+  .syn-sheet .syn-print-bleu .syn-doc :is(th,td) { padding:.85mm 1.65mm; }
+  .syn-sheet .syn-doc .syn-protein { width:104mm; display:block; margin:3mm auto 1mm; }
+  .syn-sheet .syn-doc .syn-data-chart { display:block; width:95mm; margin:2mm auto; }
+  .syn-sheet .syn-paper-docs .syn-doc:has(.syn-data-chart) .syn-data-chart { width:88mm; float:right; margin:2mm 0 2mm 5mm; }
+  .syn-sheet .syn-paper-docs .syn-doc:has(.syn-data-chart) table { width:82mm; margin:3mm 0; }
+  .syn-sheet .syn-doc .syn-foot { clear:both; }
+  .syn-sheet table { width:100%; margin:2.5mm 0; font-size:9pt; line-height:1.35; border-spacing:0; border-collapse:collapse; text-align:left; font-variant-numeric:tabular-nums; }
+  .syn-sheet :is(th,td) { text-align:left; border:1px solid #becdc9; padding:1.4mm 2mm; font-weight:465; vertical-align:middle; }
+  .syn-sheet thead th { background:#e9f1ef; color:#173e3a; font-weight:625; }
+  .syn-sheet .syn-source-page :is(th, td), .syn-sheet .syn-paper-docs .syn-doc:has(.syn-data-chart) :is(th, td) { padding:1.1mm 1.65mm; font-size:8.85pt; }
+  .syn-sheet .syn-planner { table-layout:fixed; }
+  .syn-sheet .syn-planner td { height:11mm; }
+  .syn-sheet .syn-lines div { height:6.7mm; border-bottom:.18mm solid #98aca8; }
+  .syn-sheet .syn-id-line { margin:4mm 0; color:#31504d; }
+  .syn-sheet .syn-questions-print { font-size:11pt; line-height:1.58; }
+  .syn-sheet .syn-questions-print .syn-paper-question { margin-top:5.1mm; }
+  .syn-sheet .syn-questions-print h3 { margin-top:6mm; }
+  .syn-sheet .syn-answers-print { font-size:10.1pt; line-height:1.5; }
+  .syn-sheet .syn-answers-print .syn-paper-question { margin-top:4.35mm; }
+  .syn-sheet .syn-answers-print .syn-small { margin-top:1.35mm; font-size:9.35pt; }
+  .syn-sheet .syn-legend { margin-top:5mm; border-top:.25mm solid #c1cdca; }
+  .syn-sheet .syn-legend > div { display:grid; grid-template-columns:repeat(2,1fr); font-size:9pt; gap:1.2mm; }
+  .syn-sheet .syn-legend > div p { margin:0; }
+  .syn-sheet .syn-model-print { font:475 12pt/1.55 'Newsreader', Georgia, serif; }
+  .syn-sheet .syn-model-print sup { color:#185850; font:670 8pt/1 'Inter', sans-serif; padding-right:1mm; }
+  .syn-sheet .syn-model-print span:nth-child(even) { background:#eef4ed; }
+  .syn-sheet .syn-reasons li { display:grid; grid-template-columns:40mm 1fr; gap:3mm; border-top:1px solid #bdcbc6; padding:2.3mm 0; font-size:9.45pt; }
+  .syn-sheet .syn-reasons li span { display:block; font-size:8.75pt; }
+  .syn-sheet .syn-fact-guide { font-size:9.5pt; }
+  .syn-sheet .syn-fact-guide h3 { margin-top:4mm; }
+  .syn-sheet .syn-sheet-check ul, .syn-sheet .syn-method-check { list-style:square; padding-left:5mm; }
+  .syn-sheet .syn-sheet-check li { margin-top:1mm; font-size:9.35pt; }
+  .syn-sheet .syn-method-check li { margin-top:1.7mm; }
+  .syn-sheet .syn-personal-print h4 { margin:4mm 0 1.5mm; }
+  .syn-sheet .syn-personal-print p { white-space:pre-wrap; overflow-wrap:anywhere; }
+}

@@ -5,6 +5,7 @@ import { Apple, ArrowUp, Bookmark, BookOpen, ChartSpline, Check, CircleHelp, Cli
   Presentation, RotateCcw, Search, SlidersHorizontal, X } from 'lucide-react';
 import { loadFullTextIndex, searchCourses, suggestCourse } from '../data/courseIndex';
 import { findPassage } from '../data/searchMatch';
+import { studyShortcuts } from '../data/studyShortcuts';
 import { chapterLabels, sharedTopics, studyTopics, topicOf } from '../data/studyTopics';
 import { PENCILS } from '../data/visuals';
 import { catalog } from '../services/progress';
@@ -172,6 +173,8 @@ export default function CourseSearch({ quiz, selected, levels }) {
   const countFilters = [favorites, retryOnly, figures, started].filter(Boolean).length;
   const grouped = !query.trim() && !favorites && !retryOnly && !started;
   const suggestion = query && !pending && !results.length && !favorites && !figures && !retryOnly && !started && suggestCourse(query, level);
+  const shortcuts = theme || countFilters ? [] : studyShortcuts(query, level);
+  const resultCount = matches.length + shortcuts.length;
   const reset = () => setParams(quiz && level ? { niveau: level } : {}, { replace: true });
   const renderRow = item => <LessonRow key={item.id} item={item} records={records} quiz={quiz} query={query}
     topic={groups.find(group => group.id === topicOf(item))} heading={grouped}
@@ -206,17 +209,20 @@ export default function CourseSearch({ quiz, selected, levels }) {
       <div className="min-w-0">
         <div className={'library-result-count flex min-h-10 items-center justify-between gap-2 text-sm text-ink-600' + (grouped && !theme && !countFilters && !query ? ' is-default' : '')}>
           <h2 className="sr-only">Résultats</h2>
-          <p role="status">{pending ? 'Recherche dans les cours…' : `${matches.length} ${query ? 'résultat' : quiz ? 'quiz' : 'cours'}${query && matches.length > 1 ? 's' : ''}`}</p>
+          <p role="status">{pending ? 'Recherche dans les cours…' : `${resultCount} ${query ? 'résultat' : quiz ? 'quiz' : 'cours'}${query && resultCount > 1 ? 's' : ''}`}</p>
           {(theme || favorites || figures || query || retryOnly || started) && <button className="min-h-10 font-semibold text-biogy-800 underline" onClick={reset}>Réinitialiser</button>}
         </div>
         {partial && <p className="notice my-3" role="alert">La recherche est limitée aux titres et résumés. <button className="underline" onClick={retry}>Réessayer</button></p>}
+        {shortcuts.length > 0 && <nav className="mb-4 flex flex-wrap gap-2" aria-label="Outils associés">
+          {shortcuts.map(([path, title]) => <Link key={path} to={path} className="btn-secondary">{title}<CornerDownRight size={15}/></Link>)}
+        </nav>}
         {matches.length ? (grouped ? groups.map(group => {
           if (!group.count || !includesTopic(group.id)) return null;
           return <section key={group.id} className="library-group">
             <GroupTitle topic={group} count={group.count} quiz={quiz} level={choices.find(l => l.id === group.level).title} />
             <ul className="chapter-list">{group.items.map(renderRow)}</ul>
           </section>;
-        }) : <ul className="chapter-list results">{matches.map(renderRow)}</ul>) : !pending && <div className="card mt-3 p-6">
+        }) : <ul className="chapter-list results">{matches.map(renderRow)}</ul>) : !pending && !shortcuts.length && <div className="card mt-3 p-6">
           <h3 className="font-display text-2xl">Aucun résultat pour cette sélection</h3>
           {suggestion && <button className="study-tool" onClick={() => {
             change('q', suggestion);

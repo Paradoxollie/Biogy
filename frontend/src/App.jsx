@@ -12,6 +12,9 @@ const DailyPage = lazy(() => import('./components/DailyPage'));
 const LaboratoryPage = lazy(() => import('./components/LaboratoryPage'));
 const WorkshopPage = lazy(() => import('./components/WorkshopPage'));
 const BacPracticePage = lazy(() => import('./components/BacPracticePage'));
+const SynthesisHome = lazy(() => import('./components/SynthesisHome'));
+const SynthesisPage = lazy(() => import('./components/SynthesisPage'));
+const MockExamPage = lazy(() => import('./components/MockExamPage'));
 const LaboratoryActivityPage = lazy(() => import('./components/LaboratoryActivityPage'));
 const CourseChapterPage = lazy(loadChapter);
 const ShareProjectPage = lazy(() => import('./components/ShareProjectPage'));
@@ -67,6 +70,9 @@ function App() {
             <Route path="/laboratoire" element={<LaboratoryPage />} />
             <Route path="/laboratoire/entrainement/:workshopId" element={<WorkshopPage />} />
             <Route path="/bac" element={<BacPracticePage />} />
+            <Route path="/bac/synthese" element={<SynthesisHome />} />
+            <Route path="/bac/synthese/:id" element={<SynthesisPage />} />
+            <Route path="/bac/blanc" element={<MockExamPage />} />
             <Route path="/classe" element={<Navigate to="/laboratoire" replace />} />
             <Route path="/laboratoire/:activityId" element={<LaboratoryActivityPage />} />
             <Route path="/apprendre/:levelId" element={<ApprendrePage />} />

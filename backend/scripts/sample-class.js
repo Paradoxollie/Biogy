@@ -54,6 +54,8 @@ function createWork(i) {
   if (n === 5) return records;
   mark('guide:' + topic, n % 2 ? 3 : 24, 151 - i);
   if (n < 3) mark('critique:' + topic, 2, 148 - i);
+  if (i < 5) mark('synthese:pommes', [3, 2, 1, 3, 1][i], 64 - i);
+  if (i < 3) mark('bac:bleu', [16, 11, 4][i], 42 - i);
   if (n !== 3) mark('cards:' + topic, 5 + i, 143 - i);
   if (n < 3) complete(topic, [0, 1, 2, 4], 142 - i);
   const errors = [[0, 1, 3], [0, 4], [], [0, 2, 4, 6], [1]][n];

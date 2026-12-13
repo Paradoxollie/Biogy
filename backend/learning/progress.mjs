@@ -158,6 +158,11 @@ export function applyProgress(record, event, now = new Date().toISOString()) {
     return { ...previous, reviewed: event.reviewed, updatedAt: now };
   }
   check(validIndex(spec, index) && typeof checked === 'boolean');
+  if (key.startsWith('synthese:')) {
+    // Étapes déclarées au moins une fois. Un nouvel essai local ne retire
+    // jamais un travail déjà déclaré, même en cas d'envoi hors ordre.
+    if (!checked || (index > 0 && !previous.marked?.includes(index - 1))) return record;
+  }
   if (key.startsWith('critique:')) {
     // Une comparaison ne peut précéder la rédaction. Supprimer le texte
     // remet également la comparaison à faire, y compris après un envoi différé.

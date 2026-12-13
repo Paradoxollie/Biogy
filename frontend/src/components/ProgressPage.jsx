@@ -22,6 +22,7 @@ const activityIcons = {
   daily: [Sun, 'umber'], workshop: [ChartNoAxesCombined, 'marine'], submission: [FileChartColumn, 'marine'],
   figure: [ChartNoAxesCombined, 'lagoon'], guide: [NotebookPen, 'orchard'], cards: [Layers, 'iris'],
   critique: [NotepadText, 'iris'], notebook: [BookMarked, 'orchard'], reading: [BookOpen, 'rust'],
+  synthese: [NotebookPen, 'indigo'], bac: [NotepadText, 'marine'],
 };
 const filterColors = { retry: 'rust', pending: 'iris', courses: 'cobalt', quiz: 'berry', activities: 'orchard', daily: 'umber' };
 
@@ -194,6 +195,7 @@ export default function ProgressPage() {
       </div>
       <div className="flex flex-wrap items-center gap-3">
         <Link className="btn-secondary" to="/formules"><Layers size={17}/> Mes formules</Link>
+        {level !== 'premiere' && <Link className="btn-secondary" to="/bac/synthese"><NotebookPen size={17}/> Synthèse du bac</Link>}
         <LevelFilter level={level} onChange={setLevel} />
       </div>
     </div>

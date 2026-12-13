@@ -215,7 +215,7 @@ function Layout({ children }) {
               <h2>Pour étudier</h2>
               <Link to="/apprendre/premiere">Cours de Première</Link><Link to="/apprendre/terminale">Cours de Terminale</Link>
               <Link to="/quiz">Quiz par cours</Link><Link to="/laboratoire">Laboratoire</Link><Link to="/revisions">Révisions</Link>
-              <Link to="/bac">Préparer le bac</Link>
+              <Link to="/bac/synthese">Synthèse et bac blanc</Link>
             </nav>
             <nav aria-label="Communauté" className="notebook-footer-links">
               <h2>Communauté</h2>

@@ -388,6 +388,11 @@
   "workshop:tracabilite": {"level":"terminale","total":3,"expected":[1,23.2,2],"options":[3,0,3]},
   "bac:lactose": {"level":"terminale","total":4},
   "bac:pommes": {"level":"terminale","total":5},
+  "bac:bleu": {"level":"terminale","total":16},
+  "synthese:pommes": {"level":"terminale","total":3},
+  "synthese:lactose": {"level":"terminale","total":3},
+  "synthese:pots": {"level":"terminale","total":3},
+  "synthese:bleu": {"level":"terminale","total":3},
   "notebook:raisin": {"level":"terminale","total":3},
   "notebook:libre": {"level":"terminale","total":3}
 }

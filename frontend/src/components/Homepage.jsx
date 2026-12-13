@@ -121,7 +121,7 @@ export default function Homepage() {
             <img src={item.drawing.src} width={item.drawing.width} height={item.drawing.height} alt="" fetchpriority="low" decoding="async" />
           </Link>)}
         </div>
-        <Link to="/bac" className="home-bac"><GraduationCap size={22} strokeWidth={1.7} /><span>Préparer le bac</span><span className="hidden sm:inline">Dossiers de Terminale et entraînement à l’oral</span><ArrowRight size={18} /></Link>
+        <Link to="/bac/synthese" className="home-bac"><GraduationCap size={22} strokeWidth={1.7} /><span>Préparer le bac</span><span className="hidden sm:inline">Synthèse, bac blanc et entraînement à l’oral</span><ArrowRight size={18} /></Link>
       </section>
       {!userInfo && <div className="home-account">
         <ChartNoAxesColumn size={22} strokeWidth={1.7} aria-hidden="true" />

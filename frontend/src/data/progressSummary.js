@@ -3,13 +3,14 @@ import { workshopIndex } from './workshopIndex';
 import { learningPathIndex, learningPathUrl } from './learningPathIndex';
 import { catalog } from '../services/progress';
 import { parisDay } from '../../../backend/learning/daily.mjs';
+import { synthesisCases, synthesisUrl, writingMilestones } from './synthesisIndex';
 
 const courses = new Map(courseIndex.filter(c => c.content).map(c => [c.id, c]));
 const linkedWorkshops = new Map(workshopIndex.map(item => [item.id, courseIndex.find(c => item.course.path === c.path)]));
 const kinds = {
   course: 'Cours', self: 'Autoévaluation', quiz: 'Quiz', guide: 'Activités guidées', cards: 'Cartes', workshop: 'Atelier',
   critique: 'Copie commentée', figure: 'Figure interactive', reading: 'Fiche de lecture', daily: 'Défi du jour',
-  revision: 'Série de révision', bac: 'Bac', path: 'Parcours', submission: 'TP', notebook: 'Carnet de projet',
+  revision: 'Série de révision', bac: 'Bac', synthese: 'Synthèse', path: 'Parcours', submission: 'TP', notebook: 'Carnet de projet',
 };
 const labels = { premiere: 'Première', terminale: 'Terminale' };
 export const readingPath = lesson => '/actualites?lecture=ressources#fiche-' + lesson;
@@ -106,9 +107,15 @@ function describe(key, data) {
       if (step !== undefined) path += '#projet-' + (step + 1);
       detail = 'séances validées' + (marked.length && !finished ? ' · ' + marked.map(i => 'séance ' + (i + 1)).join(', ') : '');
     }
+    if (kind === 'synthese') {
+      title = synthesisCases.find(item => item.id === id)?.title;
+      path = synthesisUrl(id);
+      detail = 'étapes déclarées';
+      if (marked.length) detail += ' · ' + writingMilestones.filter((_, i) => marked.includes(i)).join(', ');
+    }
     if (kind === 'bac') {
-      title = id === 'pommes' ? 'Conservation des pommes' : 'Lait et lactose';
-      path = '/bac?dossier=' + id;
+      title = { pommes: 'Conservation des pommes', lactose: 'Lait et lactose', bleu: 'Bac blanc · La couleur bleue · Partie I' }[id];
+      path = id === 'bleu' ? '/bac/blanc' : '/bac?dossier=' + id;
       const firstBlank = Array.from({ length: data.total }, (_, i) => i).find(i => !marked.includes(i));
       if (firstBlank !== undefined) path += '#question-' + (firstBlank + 1);
       detail = 'réponses rédigées';

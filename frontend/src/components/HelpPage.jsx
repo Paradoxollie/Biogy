@@ -1,8 +1,9 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowRight, BookOpen, CircleHelp, ChartNoAxesColumn, FlaskConical, Layers, LockKeyhole, ChartSpline, MessagesSquare, Sun, Images, Newspaper } from 'lucide-react';
+import { ArrowRight, BookOpen, CircleHelp, ChartNoAxesColumn, FlaskConical, GraduationCap, Layers, LockKeyhole, ChartSpline, MessagesSquare, Sun, Images, Newspaper } from 'lucide-react';
 
 const destinations = [
+  { title: 'Terminale · Synthèse et bac blanc', path: '/bac/synthese', Icon: GraduationCap, text: 'Travaille un dossier avec un guide ou en 30 min. Rédige ton premier jet, compare-le au corrigé annoté et améliore ta réponse. Le bac blanc de 3 h se prête aussi au travail sur papier.' },
   { title: 'Cours', path: '/apprendre', Icon: BookOpen, text: 'Cherche une notion ou le code du chapitre. Le raccourci Ctrl + K ouvre la recherche depuis tout le site. Dans le cours, touche un mot souligné en pointillés pour lire sa définition ou ouvre le lexique. Tu peux ajouter une carte à revoir.' },
   { title: 'Figures interactives', path: '/apprendre?figures=1', Icon: ChartSpline, text: 'Choisis une figure, change un réglage et observe ce qui varie. Avant de répondre à la question, essaie de justifier ton choix à voix haute. Le nombre d’essais reste séparé du score du quiz.' },
   { title: 'Quiz', path: '/quiz', Icon: CircleHelp, text: 'Choisis un quiz directement. Vérifie ta réponse à chaque question, lis le corrigé puis reprends tes erreurs. Pour mélanger plusieurs chapitres, choisis « Reprendre mes erreurs ». Tu travailleras par séries de cinq questions au maximum. Seul un nouvel essai complet peut modifier ton score.' },
@@ -56,6 +57,7 @@ export default function HelpPage() {
             <p className="mt-2">Les 28 derniers défis terminés par niveau gardent leur date et leur premier score. Ton enseignante voit aussi combien de questions tu as tentées dans le défi en cours. Les défis sont comptés séparément.</p>
             <p className="mt-2">Deux jours après une correction, « Qu’ai-je retenu ? » propose une vérification facultative. Ton enseignante voit les questions vérifiées, la date, le nombre d’essais et si tu as retrouvé la réponse. Cette révision laisse ton score initial inchangé. Un nouveau quiz complet remplace les questions à revoir.</p>
             <p className="mt-2">Une lecture cochée est ta propre déclaration. Le suivi ne mesure pas ton temps de présence devant l’écran. Pour une question rédigée, il indique seulement si tu as écrit une réponse.</p>
+            <p className="mt-2">Dans l’<Link className="underline" to="/bac/synthese">atelier de synthèse de Terminale</Link>, tu déclares ton premier jet, ta relecture et ta réécriture. Le suivi conserve les étapes déjà faites, même si tu recommences. Les textes, les annotations et le minuteur restent dans ce navigateur. Ton enseignante peut voir les étapes déclarées et le nombre de réponses renseignées au bac blanc. Aucune note automatique n’est attribuée.</p>
           </div>
           <div>
             <h3 className="mb-1 font-semibold text-ink-900">Qu’est-ce qui est partagé ?</h3>
