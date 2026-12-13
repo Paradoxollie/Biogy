@@ -1,4 +1,7 @@
 import { catalog } from '../../../backend/learning/progress.mjs';
+import { forCourse } from '../../../backend/learning/formulas.mjs';
+import { synthesisCases, synthesisUrl } from './synthesisIndex';
+import { revisionPdf } from './revisionPdf.mjs';
 
 // Reconstruire les liens à partir du chapitre publié empêche de transmettre
 // un paramètre de session, une reprise personnelle ou un code d’invitation.
@@ -20,6 +23,7 @@ export function lessonLinks(lesson, tab, hash = '', sections = []) {
   if (catalog['figure:' + lesson.id]) intro.push(['#figure-interactive', 'La figure interactive']);
   if (catalog['critique:' + lesson.id]) intro.push(['#copie-commentee', 'La copie à corriger']);
   if (catalog['reading:' + lesson.id]) intro.push(['#fiche-lecture', 'La fiche de lecture']);
+  if (forCourse(lesson.id).length) intro.push(['/formules?cours=' + lesson.id, 'Les formules du chapitre']);
   const groups = [
     ['Accès direct', intro],
     ['Parties du cours', course.parts.map((part, i) => [
@@ -49,4 +53,34 @@ export function lessonLinks(lesson, tab, hash = '', sections = []) {
   }
   const exact = groups.some(([, items]) => items.some(([suffix]) => suffix === base + hash));
   return { groups, initial: exact ? base + hash : base };
+}
+
+// Construire les choix à partir du catalogue. On ne reprend jamais l’URL
+// courante, le contenu de la copie ou les paramètres d'une connexion.
+export function writingLinks(id, mode, hash = '') {
+  const found = synthesisCases.find(item => item.id === id);
+  if (!found) return null;
+  const exam = id === 'bleu' && mode === 'exam';
+  const path = synthesisUrl(id);
+  const guided = [path, 'Parcours guidé'];
+  const timed = [path + '?mode=chrono', 'Synthèse en 30 min'];
+  const groups = [['Synthèse', [guided, timed, [revisionPdf(id), 'Sujet de synthèse · PDF']]]];
+  let initial = mode === 'chrono' ? timed[0] : path;
+  if (id === 'bleu') {
+    const partII = path + '?mode=bac';
+    const questions = Array.from({ length: catalog['bac:bleu'].total }, (_, i) =>
+      ['/bac/blanc#question-' + (i + 1), 'Question ' + (i + 1)]);
+    groups.unshift(['Bac blanc', [
+      ['/bac/blanc', 'Sujet complet · 3 h'], [partII, 'Question 17 · Synthèse'],
+      [revisionPdf('blanc'), 'Sujet complet · PDF'],
+    ]]);
+    groups.push(['Partie I du bac blanc', questions]);
+    if (exam) initial = questions.find(([url]) => url === '/bac/blanc' + hash)?.[0] || '/bac/blanc';
+    else if (mode === 'bac') initial = partII;
+  }
+  groups.push(['Méthode', [[synthesisUrl(), 'Atelier de synthèse'], [revisionPdf('methode'), 'Fiche méthode · PDF']]]);
+  return {
+    item: { id: 'synthese-' + id, path: '', levelTitle: 'Terminale STL', code: exam ? 'Bac blanc' : 'Synthèse', title: found.title },
+    menu: { groups, initial, prompt: 'Quel support ouvrir ?' },
+  };
 }

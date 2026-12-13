@@ -25,6 +25,23 @@ const pupils = [
 const byName = (tables, name) => tables.find(t => t.id === name);
 
 describe('Résultats exportés', () => {
+  it('distingue les trois déclarations de synthèse sans exposer de copies ni de notes', () => {
+    const writer = (pseudo, count) => student(pseudo, Array.from({ length: count }, (_, index) =>
+      ({ key: 'synthese:lactose', index, checked: true, draft: 'brouillon très privé' })));
+    const tables = classTables({ students: [writer('Élève A', 1), writer('Élève B', 2), writer('Élève C', 3), pupils[2]] });
+    const writing = byName(tables, 'syntheses');
+    expect(writing.rows.map(row => row.slice(3, 7))).toEqual([
+      ['Oui', 'Non signalé', 'Non signalé', 'Relecture'],
+      ['Oui', 'Oui', 'Non signalé', 'Réécriture'],
+      ['Oui', 'Oui', 'Oui', 'Terminée'],
+    ]);
+    expect(writing.rows.every(row => row.length === writing.columns.length)).toBe(true);
+    expect(asCsv(writing)[0]).toEqual(['Pseudo', 'Groupe', 'Dossier', 'Premier jet', 'Relecture', 'Réécriture',
+      'Étape suivante', 'Dernière déclaration (UTC)']);
+    expect(JSON.stringify(tables)).not.toContain('brouillon très privé');
+    expect(byName(tables, 'quiz')).toBeUndefined();
+    expect(byName(classTables({ students: pupils }), 'syntheses')).toBeUndefined();
+  });
   it('sépare zéro, travail en cours et absence de résultat', () => {
     const sheets = classTables({ students: pupils });
     expect(sheets[0].rows.map(row => row.slice(5, 10))).toEqual([

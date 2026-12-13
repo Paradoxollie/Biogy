@@ -30,7 +30,7 @@ function Revisit({ level }) {
     {!!review.count && <Link to={review.path}>Reprendre mes erreurs ({review.count}) <ArrowRight size={15} /></Link>}
     {!!delayed.count && <Link to={delayed.path}>Qu’ai-je retenu ? ({delayed.count}) <ArrowRight size={15} /></Link>}
     {!!cards && <Link to={'/revisions?mode=cartes&niveau=' + level + '&cours=tous&reprise=1'}>Mes cartes à revoir ({cards}) <ArrowRight size={15} /></Link>}
-    {level === 'terminale' && <Link to="/bac">Dossiers du bac <GraduationCap size={17} aria-hidden="true" /></Link>}
+    {level === 'terminale' && <Link to="/bac/synthese">Synthèse et bac blanc <GraduationCap size={17} aria-hidden="true" /></Link>}
     <Link to={'/quiz?niveau=' + level}>Quiz par chapitre <ArrowRight size={15} /></Link>
   </nav>;
 }
@@ -58,6 +58,7 @@ export default function RevisionPage() {
         <p>Un calcul, une carte ou une méthode à retravailler ? Choisis ta séance.</p>
       </div>
       <img src={sketch} alt="" width="96" height="96" />
+      <Link className="btn-secondary no-print" to="/formules"><Layers size={16}/> Mes formules</Link>
       <label className="no-print">
         <span className="sr-only">Mon niveau</span>
         <select id="revision-level" className="input" value={level} onChange={event => select('niveau', event.target.value)}>

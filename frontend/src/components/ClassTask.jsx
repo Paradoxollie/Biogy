@@ -2,7 +2,9 @@ import React, { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowRight, BookOpenCheck, Check, X } from 'lucide-react';
 import { apiRequest } from '../services/request';
-import { taskDate, taskProgress, taskSteps } from '../data/progressSummary';
+import { taskDate, taskProgress, taskSteps, writingTaskSteps } from '../data/progressSummary';
+import { synthesisCases } from '../data/synthesisIndex';
+import { writingStepsFor } from '../../../backend/learning/writingTask.mjs';
 import { courseIndex } from '../data/courseIndex';
 import { loadLesson } from '../data/lessonRegistry';
 import { catalog } from '../services/progress';
@@ -10,7 +12,13 @@ import './class-task.css';
 
 const lessons = courseIndex.filter(c => c.content);
 const defaultSteps = ['course', 'quiz'];
-const available = (id, lesson) => !['figure', 'reading'].includes(id) || Boolean(catalog[id + ':' + lesson]);
+const assignments = synthesisCases.map(c => ({ id: 'synthese:' + c.id, title: c.title }));
+const available = (id, lesson) => {
+  const writing = writingStepsFor(lesson);
+  if (writing) return writing.includes(id);
+  return taskSteps.some(step => step.id === id) &&
+    (!['figure', 'reading'].includes(id) || Boolean(catalog[id + ':' + lesson]));
+};
 
 // Le menu natif tronque les longs titres, surtout sur téléphone.
 // Le navigateur conserve le libellé complet pour le lecteur d’écran.
@@ -70,10 +78,11 @@ export function TaskEditor({ groups, tasks, students = [], groupSizes, preset, i
   const [group, setGroup] = useState(initial.group || (groups.length === 1 ? groups[0] : ''));
   const current = tasks.find(t => t.group === group);
   const [lesson, setLesson] = useState(initial.lesson || current?.lesson || '');
+  const writing = writingStepsFor(lesson);
   const start = preset || (current?.lesson === lesson ? current : null);
   const [part, setPart] = useState(start?.part);
   const [activity, setActivity] = useState(start?.activity);
-  const [steps, setSteps] = useState(() => (start?.steps || defaultSteps).filter(id => available(id, lesson)));
+  const [steps, setSteps] = useState(() => (start?.steps || writing || defaultSteps).filter(id => available(id, lesson)));
   const [due, setDue] = useState(start?.due || '');
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
@@ -95,9 +104,14 @@ export function TaskEditor({ groups, tasks, students = [], groupSizes, preset, i
     return () => { modal.close(); if (origin?.isConnected) origin.focus({ preventScroll: true }); };
   }, []);
 
-  function chooseLesson(id, task) {
+  function chooseLesson(id, task, reset = false) {
     setLesson(id);
-    setSteps(values => values.filter(value => available(value, id)));
+    const options = writingStepsFor(id);
+    setSteps(values => {
+      if (reset || Boolean(writing) !== Boolean(options)) return task?.lesson === id ? task.steps : options || defaultSteps;
+      const keep = values.filter(value => available(value, id));
+      return options && !keep.length ? options : keep;
+    });
     setPart(task?.lesson === id ? task.part : undefined);
     setActivity(task?.lesson === id ? task.activity : undefined);
   }
@@ -107,8 +121,7 @@ export function TaskEditor({ groups, tasks, students = [], groupSizes, preset, i
     if (!preset) {
       const id = initial.lesson || task?.lesson || '';
       const existing = task?.lesson === id ? task : null;
-      setSteps(existing?.steps || defaultSteps);
-      chooseLesson(id, existing);
+      chooseLesson(id, existing, true);
       setDue(existing?.due || '');
     }
     setError('');
@@ -146,7 +159,7 @@ export function TaskEditor({ groups, tasks, students = [], groupSizes, preset, i
       </div>
       {remove ? <p className="mt-4 leading-7">La consigne « {previous?.course.title || current?.lesson} » disparaîtra pour {group}. Les lectures et résultats resteront dans la progression de chaque élève.</p>
         : groups.length === 0 ? <div className="mt-3">
-          <p>Rassemble d’abord les pseudos de ta classe dans un groupe. Tu pourras ensuite lui indiquer le chapitre à travailler.</p>
+          <p>Rassemble d’abord les pseudos de ta classe dans un groupe. Tu pourras ensuite choisir le travail à donner.</p>
           <button type="button" className="btn-primary mt-5" disabled={!students.length} onClick={onOrganise}>Créer un groupe</button>
           {!students.length && <p className="mt-3">Les élèves apparaîtront ici après leur inscription.</p>}
         </div> : <>
@@ -162,19 +175,26 @@ export function TaskEditor({ groups, tasks, students = [], groupSizes, preset, i
             <label>Date souhaitée <span className="font-normal text-ink-600">(facultatif)</span>
               <input id="task-date" type="date" className="input mt-1.5" value={due} onChange={event => setDue(event.target.value)} />
             </label>
-            <label className="col-span-full">Chapitre à travailler
+            <label className="col-span-full">Chapitre ou dossier à travailler
               <select id="task-lesson" value={lesson} required className="input mt-1.5" onChange={event => chooseLesson(event.target.value, current)}>
-                <option value="">Choisir un chapitre</option>
+                <option value="">Choisir un chapitre ou un dossier</option>
+                <optgroup label="Terminale · Synthèse et bac blanc">
+                  {assignments.map(c => <option key={c.id} value={c.id}>{c.title}{c.id === 'synthese:bleu' ? ' · Bac blanc' : ''}</option>)}
+                </optgroup>
                 {['premiere','terminale'].map(id => <optgroup key={id} label={id === 'premiere' ? 'Première' : 'Terminale'}>
                   {lessons.filter(c => c.levelId === id).map(c => <option key={c.id} value={c.id}>{c.code} · {c.title}</option>)}
                 </optgroup>)}
               </select>
-              <SelectionCaption value={lessons.find(item => item.id === lesson)?.title} />
+              <SelectionCaption threshold={writing ? 35 : 26} value={(writing ? assignments : lessons).find(item => item.id === lesson)?.title} />
             </label>
           </div>
           <fieldset className="my-4 min-w-0">
             <legend className="mb-1 text-sm font-semibold">Étapes demandées</legend>
-            {taskSteps.filter(step => (step.id !== 'retry' || steps.includes('quiz')) &&
+            {writing && <p className="mb-2 text-sm leading-6 text-ink-700">
+              Choisis les étapes à suivre. La rédaction précède toujours la relecture, puis la réécriture.
+              Les textes restent chez les élèves. Aucune note automatique.
+            </p>}
+            {(writing ? writingTaskSteps : taskSteps).filter(step => (step.id !== 'retry' || steps.includes('quiz')) &&
               available(step.id, lesson)).map(step =>
               <div key={step.id}>
                 <label className="task-choice">
@@ -205,7 +225,7 @@ export function TaskEditor({ groups, tasks, students = [], groupSizes, preset, i
         </>}
       {error && <p className="mt-3 rounded-card bg-accent-50 p-3 text-sm text-accent-900" role="alert">{error}</p>}
       {(remove || groups.length > 0) && <div className="mt-5 flex flex-wrap gap-2">
-        <button type="submit" className="btn-primary" disabled={busy || (!remove && (!steps.length || !group || !lesson))}>{busy ? 'Enregistrement…' : action}</button>
+        <button type="submit" className="btn-primary" disabled={busy || (!remove && (!draft || !group))}>{busy ? 'Enregistrement…' : action}</button>
         <button type="button" className="btn-secondary" disabled={busy} onClick={onClose}>Annuler</button>
       </div>}
     </form>

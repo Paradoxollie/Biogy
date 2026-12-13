@@ -1,4 +1,5 @@
 const mongoose = require('mongoose');
+const { examSteps } = require('../learning/writingTask.mjs');
 
 // Une seule consigne active par groupe. Les résultats restent attachés à
 // l’élève et au chapitre quand la consigne est remplacée ou retirée.
@@ -9,7 +10,7 @@ const schema = new mongoose.Schema({
   // Numéros tels qu’ils figurent dans les cours. Absents pour le chapitre entier.
   part: { type: Number, min: 1 },
   activity: { type: Number, min: 1 },
-  steps: [{ type: String, enum: steps }],
+  steps: [{ type: String, enum: [...steps, ...examSteps] }],
   due: { type: String, default: '' },
   version: { type: String, required: true, unique: true },
 }, { timestamps: true });

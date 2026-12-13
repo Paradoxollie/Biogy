@@ -78,9 +78,9 @@ const styles = () => {
 
 function highlight({ columns, rows }) {
   const conditions = [
-    ['Revu', 'Terminée', 'Corrigée', 'Corrigé', 'Réussi'],
+    ['Revu', 'Terminée', 'Corrigée', 'Corrigé', 'Réussi', 'Oui'],
     ['À reprendre', 'À retenter', 'À commencer'],
-    ['En cours', 'Consulté', 'Envoyé', 'Pas encore tenté'],
+    ['En cours', 'Consulté', 'Envoyé', 'Pas encore tenté', 'Non signalé'],
   ];
   let priority = 0;
   return columns.map(({ kind }, i) => {

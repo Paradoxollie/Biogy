@@ -6,6 +6,8 @@ import { workshops } from './workshops';
 import { learningPaths } from './learningPaths';
 import { appleQuestions } from './bacPommes';
 import { lactoseQuestions } from './bacLactose';
+import { synthesisCases, writingMilestones } from './synthesisIndex';
+import { blueQuestions } from './synthesis/blueExam';
 import resources from './scienceWatchResources.json';
 import { readingQuestions } from './readingQuestions';
 import { dailyPools } from '../../../backend/learning/daily.mjs';
@@ -63,6 +65,8 @@ export async function makeProgressCatalog() {
   }
   add('bac:lactose', 'terminale', lactoseQuestions.length);
   add('bac:pommes', 'terminale', appleQuestions.length);
+  add('bac:bleu', 'terminale', blueQuestions.length);
+  for (const { id } of synthesisCases) add('synthese:' + id, 'terminale', writingMilestones.length);
   add('notebook:raisin', 'terminale', 3);
   add('notebook:libre', 'terminale', 3);
   return catalog;

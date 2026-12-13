@@ -338,6 +338,34 @@ test('a class task follows group membership and can be changed without touching 
   assert.deepEqual(after.records[work.key].marked, [0]);
 });
 
+test('la classe peut recevoir un dossier de synthèse ou le bac blanc en conservant ses déclarations', async () => {
+  const pupil = (await request(app).post('/api/auth/join').send({ username: 'Encre37' }).expect(201)).body;
+  const group = 'Terminale écriture';
+  await request(app).put('/api/progress/class/' + pupil._id).set(auth(teacher)).send({ group }).expect(200);
+  const submit = (body, as = teacher) => request(app).put('/api/progress/task').set(auth(as)).send({ group, ...body });
+  const lesson = 'synthese:pommes';
+  const task = { lesson, steps: ['proofread', 'draft'] };
+  await submit(task, pupil).expect(403);
+  for (const bad of [{ lesson: 'synthese:libre' }, { lesson: 'bac:bleu' }, { lesson: 's1-enzymes-voies' },
+    { steps: ['quiz'] }, { steps: ['rewrite', 'course'] }, { steps: ['exam'] }, { steps: ['draft', 'draft'] },
+    { steps: ['guide'] }, { steps: [] }, { activity: 2 }, { part: 1 }, { steps: 'draft' }]) {
+    await submit({ ...task, ...bad }).expect(400);
+  }
+  const course = (await submit({ lesson: 's1-enzymes-voies', part: 2, steps: ['course'] }).expect(201)).body.task;
+  const writing = (await submit({ ...task, version: course.version }).expect(200)).body.task;
+  assert.deepEqual((await get(pupil)).body.task, { lesson, steps: ['draft', 'proofread'], due: '' });
+  assert.equal((await get(second)).body.task, null);
+  await record(pupil, { key: lesson, index: 0, checked: true }).expect(200);
+  const full = { lesson: 'synthese:bleu', steps: ['rewrite', 'proofread', 'draft', 'exam'] };
+  await submit({ ...full, version: course.version }).expect(409);
+  const exam = (await submit({ ...full, version: writing.version }).expect(200)).body.task;
+  const me = (await get(pupil)).body;
+  assert.deepEqual(me.task, { lesson: full.lesson, steps: ['exam', 'draft', 'proofread', 'rewrite'], due: '' });
+  assert.deepEqual(me.records[lesson].marked, [0]);
+  await request(app).delete('/api/progress/task/' + exam.version).set(auth(teacher)).expect(200);
+  assert.deepEqual((await get(pupil)).body.records[lesson].marked, [0]);
+});
+
 test('une copie à corriger ne mémorise que rédaction et comparaison dans cet ordre', async () => {
   const key = 'critique:s1-enzymes-voies';
   const written = { key, index: 0, checked: true, draft: 'brouillon privé' };

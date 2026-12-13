@@ -3,8 +3,8 @@ const ClassTask = require('../models/ClassTask');
 const ClassInvitation = require('../models/ClassInvitation');
 const User = require('../models/User');
 const { catalog } = require('../learning/progress.mjs');
+const { writingStepsFor } = require('../learning/writingTask.mjs');
 
-const order = ClassTask.stepOrder;
 const conflict = 'Cette consigne a déjà changé. Actualise le suivi pour retrouver la version en cours.';
 
 function validDay(value) {
@@ -42,13 +42,16 @@ async function setTask(req, res, next) {
   if (typeof group !== 'string' || !group.trim() || group.length > 40 || typeof version !== 'string') {
     return res.status(400).json({ message: 'Choisis un groupe existant.' });
   }
-  if (typeof lesson !== 'string' || !Object.hasOwn(catalog, 'course:' + lesson)) {
-    return res.status(400).json({ message: 'Choisis un chapitre du catalogue.' });
+  const writing = writingStepsFor(lesson);
+  const order = writing || ClassTask.stepOrder;
+  if (!writing && (typeof lesson !== 'string' || !Object.hasOwn(catalog, 'course:' + lesson))) {
+    return res.status(400).json({ message: 'Choisis un chapitre ou un dossier de synthèse du catalogue.' });
   }
   if (!Array.isArray(steps) || steps.length === 0 || steps.length > order.length ||
       new Set(steps).size !== steps.length || (steps.includes('retry') && !steps.includes('quiz')) ||
-      !steps.every(step => order.includes(step) && (step === 'retry' || Object.hasOwn(catalog, step + ':' + lesson)))) {
-    return res.status(400).json({ message: 'Choisis les étapes du travail. La reprise des erreurs demande aussi le quiz.' });
+      !steps.every(step => order.includes(step) && (writing || step === 'retry' || Object.hasOwn(catalog, step + ':' + lesson)))) {
+    return res.status(400).json({ message: writing ? 'Choisis les étapes de ce dossier.' :
+      'Choisis les étapes du travail. La reprise des erreurs demande aussi le quiz.' });
   }
   if (!validDay(due)) return res.status(400).json({ message: 'La date demandée est invalide.' });
   if (part !== undefined && (!steps.includes('course') || !Number.isInteger(part) ||

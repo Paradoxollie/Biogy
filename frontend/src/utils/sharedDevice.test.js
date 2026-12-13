@@ -6,6 +6,9 @@ const tabKey = 'biogy:lab:tp5:reprise';
 const guest = ['biogy:progress:v1:guest', 'biogy:study:guest', 'biogy:reponse:lesson:1', 'biogy:invite:lab:x:last-submission', 'biogy:carnet-projet:libre:v1', 'biogy:autoeval:x'];
 const personal = [progress, 'biogy:study:ana', 'biogy:eleve:ana:lab:tp5:draft', 'biogy:eleve:ana:biogy:reponse:x'];
 const unrelated = ['biogy:eleve:anabel:biogy:reponse:x', 'biogy:progress:v1:anabel', 'biogy:study:anabel', 'biogy:theme', 'app:key'];
+guest.push('biogy:formules:v1', 'biogy:bac:synthese:bleu');
+personal.push('biogy:eleve:ana:biogy:formules:v1', 'biogy:eleve:ana:biogy:bac:synthese:bleu');
+unrelated.push('biogy:eleve:anabel:biogy:formules:v1');
 function storage() {
   const values = new Map();
   return {
@@ -21,6 +24,12 @@ beforeEach(() => {
   sessionStorage.setItem(tabKey, JSON.stringify({ ticket: 'xyz' }));
 });
 afterEach(() => vi.unstubAllGlobals());
+it('preserves a pending private card before leaving a shared device', () => {
+  localStorage.setItem('userInfo', JSON.stringify(student));
+  localStorage.setItem('biogy:eleve:ana:biogy:formules:v1:envoi:pente', '{}');
+  expect(forgetOnDevice(student)).toContain('Mes formules');
+  expect(localStorage.getItem('userInfo')).toBeTruthy();
+});
 it('efface uniquement le mode visiteur et le transfert de TP dans cet onglet', () => {
   expect(forgetOnDevice(null)).toBe('');
   for (const key of guest) expect(localStorage.getItem(key)).toBeNull();

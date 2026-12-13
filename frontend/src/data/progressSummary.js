@@ -3,13 +3,15 @@ import { workshopIndex } from './workshopIndex';
 import { learningPathIndex, learningPathUrl } from './learningPathIndex';
 import { catalog } from '../services/progress';
 import { parisDay } from '../../../backend/learning/daily.mjs';
+import { writingSteps, writingStepsFor } from '../../../backend/learning/writingTask.mjs';
+import { synthesisCases, synthesisUrl, writingMilestones } from './synthesisIndex';
 
 const courses = new Map(courseIndex.filter(c => c.content).map(c => [c.id, c]));
 const linkedWorkshops = new Map(workshopIndex.map(item => [item.id, courseIndex.find(c => item.course.path === c.path)]));
 const kinds = {
   course: 'Cours', self: 'Autoévaluation', quiz: 'Quiz', guide: 'Activités guidées', cards: 'Cartes', workshop: 'Atelier',
   critique: 'Copie commentée', figure: 'Figure interactive', reading: 'Fiche de lecture', daily: 'Défi du jour',
-  revision: 'Série de révision', bac: 'Bac', path: 'Parcours', submission: 'TP', notebook: 'Carnet de projet',
+  revision: 'Série de révision', bac: 'Bac', synthese: 'Synthèse', path: 'Parcours', submission: 'TP', notebook: 'Carnet de projet',
 };
 const labels = { premiere: 'Première', terminale: 'Terminale' };
 export const readingPath = lesson => '/actualites?lecture=ressources#fiche-' + lesson;
@@ -106,9 +108,15 @@ function describe(key, data) {
       if (step !== undefined) path += '#projet-' + (step + 1);
       detail = 'séances validées' + (marked.length && !finished ? ' · ' + marked.map(i => 'séance ' + (i + 1)).join(', ') : '');
     }
+    if (kind === 'synthese') {
+      title = synthesisCases.find(item => item.id === id)?.title;
+      path = synthesisUrl(id);
+      detail = 'étapes déclarées';
+      if (marked.length) detail += ' · ' + writingMilestones.filter((_, i) => marked.includes(i)).join(', ');
+    }
     if (kind === 'bac') {
-      title = id === 'pommes' ? 'Conservation des pommes' : 'Lait et lactose';
-      path = '/bac?dossier=' + id;
+      title = { pommes: 'Conservation des pommes', lactose: 'Lait et lactose', bleu: 'Bac blanc · La couleur bleue · Partie I' }[id];
+      path = id === 'bleu' ? '/bac/blanc' : '/bac?dossier=' + id;
       const firstBlank = Array.from({ length: data.total }, (_, i) => i).find(i => !marked.includes(i));
       if (firstBlank !== undefined) path += '#question-' + (firstBlank + 1);
       detail = 'réponses rédigées';
@@ -285,6 +293,46 @@ export const taskSteps = [
   { id: 'retry', title: 'Corriger les erreurs', help: 'Réussir les questions manquées du dernier quiz, sans modifier le score initial.' },
 ];
 
+export const writingTaskSteps = [
+  { id: 'exam', title: 'Renseigner la partie I', help: 'Écris tes réponses aux 16 questions du bac blanc. Seules les questions renseignées sont signalées.' },
+  { id: 'draft', title: 'Rédiger un premier jet', help: 'Rédige ton paragraphe, puis conserve-le pour le relire. Tu peux aussi déclarer une copie sur papier.' },
+  { id: 'proofread', title: 'Relire la synthèse', help: 'Après le premier jet, vérifie chaque critère puis valide ta relecture.' },
+  { id: 'rewrite', title: 'Réécrire la synthèse', help: 'Une fois ta relecture validée, améliore ta réponse et confirme la réécriture.' },
+];
+
+function writingProgress(task, records, allowed) {
+  if (task.part != null || task.activity != null || !Array.isArray(task.steps) || !task.steps.length ||
+    new Set(task.steps).size !== task.steps.length || task.steps.some(step => !allowed.includes(step))) return null;
+  const item = synthesisCases.find(c => task.lesson === 'synthese:' + c.id);
+  if (!item) return null;
+  const full = task.steps.includes('exam');
+  const course = { id: task.lesson, levelId: 'terminale', levelTitle: 'Terminale STL',
+    code: full ? 'Bac blanc' : 'Synthèse', title: item.title, path: full ? '/bac/blanc' : synthesisUrl(item.id) };
+  const marked = describe(task.lesson, records[task.lesson])?.marked || [];
+  const steps = writingTaskSteps.filter(step => task.steps.includes(step.id)).map(step => {
+    if (step.id === 'exam') {
+      const exam = describe('bac:bleu', records['bac:bleu']);
+      const n = exam?.marked?.length || 0;
+      const total = catalog['bac:bleu'].total;
+      return { ...step, path: exam?.path || '/bac/blanc', done: n === total, started: n > 0,
+        detail: n + '/' + total + ' réponses renseignées' };
+    }
+    const index = writingSteps.indexOf(step.id);
+    const done = marked.includes(index);
+    const waiting = ['Premier jet à rédiger', 'Relecture à valider', 'Réécriture à terminer'];
+    const detail = done ? writingMilestones[index] + (index ? ' déclarée' : ' déclaré') : waiting[index];
+    return { ...step, path: synthesisUrl(item.id) + (full ? '?mode=bac' : ''), done, started: marked.length > 0, detail };
+  });
+  return taskState(task, course, steps);
+}
+
+function taskState(task, course, steps) {
+  if (!steps.length) return null;
+  const count = steps.filter(s => s.done).length;
+  return { ...task, course, steps, count, started: steps.some(s => s.started), finished: count === steps.length,
+    remaining: steps.filter(s => !s.done).map(s => s.title), next: steps.find(s => !s.done) };
+}
+
 const dueFormatter = new Intl.DateTimeFormat('fr-FR', { timeZone: 'UTC', day: 'numeric', month: 'long', year: 'numeric' });
 export function taskDate(due) {
   return due ? 'Pour le ' + dueFormatter.format(new Date(due + 'T12:00:00Z')) : 'Sans date limite';
@@ -293,6 +341,8 @@ export function taskDate(due) {
 // Les lectures, rédactions et cartes restent déclaratives. L’étape de reprise
 // utilise les corrections validées séparément du dernier score complet.
 export function taskProgress(task, records = {}) {
+  const writing = writingStepsFor(task?.lesson);
+  if (writing) return writingProgress(task, records, writing);
   const course = courses.get(task?.lesson);
   if (!course || !Array.isArray(task.steps)) return null;
   if (task.steps.some(step => step !== 'retry' && !catalog[step + ':' + course.id])) return null;
@@ -358,8 +408,5 @@ export function taskProgress(task, records = {}) {
     }
     return { ...step, title, help, detail, path, done, started };
   });
-  if (!steps.length) return null;
-  const count = steps.filter(s => s.done).length;
-  return { ...task, course, steps, count, started: steps.some(s => s.started), finished: count === steps.length,
-    remaining: steps.filter(s => !s.done).map(s => s.title), next: steps.find(s => !s.done) };
+  return taskState(task, course, steps);
 }

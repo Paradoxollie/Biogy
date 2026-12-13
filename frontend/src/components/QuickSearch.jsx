@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { ArrowRight, BookOpen, CircleHelp } from 'lucide-react';
 import { searchCourses, suggestCourse } from '../data/courseIndex';
 import { findPassage } from '../data/searchMatch';
+import { studyShortcuts } from '../data/studyShortcuts';
 import { useTextIndex } from './CourseSearch';
 import useStudyProgress from '../hooks/useStudyProgress';
 
@@ -10,14 +11,17 @@ export default function QuickSearch({ query, onSuggest }) {
   const { recent } = useStudyProgress();
   const { pending, partial } = useTextIndex(query);
   const matches = query.trim() ? searchCourses(query).filter(item => item.content) : [];
-  const suggestion = query.trim() && !pending && !matches.length && suggestCourse(query);
+  const shortcuts = studyShortcuts(query);
+  const total = shortcuts.length + matches.length;
+  const suggestion = query.trim() && !pending && !total && suggestCourse(query);
   return <section className="quick-matches">
     {query.trim() ? <>
       <p className="text-sm text-ink-600" role="status">{pending ? 'Recherche en cours…' :
-        matches.length ? `${matches.length} résultat${matches.length > 1 ? 's' : ''}` : 'Aucun cours trouvé. Essaie un autre mot.'}
+        total ? `${total} résultat${total > 1 ? 's' : ''}` : 'Aucun cours trouvé. Essaie un autre mot.'}
         {partial && ' Recherche limitée aux titres et résumés.'}
       </p>
       {suggestion && <button className="study-tool" onClick={() => onSuggest(suggestion)}>Rechercher « {suggestion} »</button>}
+      {shortcuts.map(([path, title]) => <Link key={path} to={path} className="quick-row font-semibold text-biogy-800">{title}<ArrowRight size={16}/></Link>)}
       {matches.slice(0, 5).map(item => {
         const passage = findPassage(item, query);
         return <div key={item.id} className="quick-row">
@@ -41,6 +45,8 @@ export default function QuickSearch({ query, onSuggest }) {
         <Link to="/apprendre/premiere" className="btn-secondary"><BookOpen size={16} />Première</Link>
         <Link to="/apprendre/terminale" className="btn-secondary"><BookOpen size={16} />Terminale</Link>
         <Link to="/quiz" className="btn-secondary"><CircleHelp size={16} />Tous les quiz</Link>
+        <Link to="/formules" className="btn-secondary">Mes formules</Link>
+        <Link to="/bac/synthese" className="btn-secondary">Synthèse et bac blanc</Link>
       </nav>
     </>}
   </section>;

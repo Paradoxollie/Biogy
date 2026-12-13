@@ -4,6 +4,7 @@ import { questionTypes, typesFor } from './questionTypes';
 import { chapterSummaries, chapterExport, lessonId } from './classChapters';
 import { recallCounts } from './practicePlan';
 import { percentageNumber } from './percentage';
+import { writingMilestones } from './synthesisIndex';
 
 const byId = new Map(courseIndex.filter(row => row.content).map(row => [row.id, row]));
 const quizRow = row => row.kind === 'quiz' || row.kind === 'revision';
@@ -21,7 +22,7 @@ const subject = [text('Niveau', 15), text('Code', 11), text('Chapitre', 40)];
 const sheet = (id, name, color, title, note, columns) => ({ id, name, color, title, note, columns, rows: [] });
 const topics = {
   class: '0F6559', lessons: '225198', tasks: '6A408C', events: '715515', quizzes: '873052',
-  results: '234D76', mistakes: '9A411E', reviews: '514690', lab: '096686', groups: '3D6526',
+  results: '234D76', mistakes: '9A411E', reviews: '514690', lab: '096686', groups: '3D6526', writing: '41488A',
 };
 
 function breakdown(students, rows) {
@@ -52,7 +53,7 @@ function breakdown(students, rows) {
 
 const progressUnits = {
   guide: 'Réponses renseignées', reading: 'Réponses renseignées', cards: 'Cartes comprises', critique: 'Étapes effectuées',
-  self: 'Objectifs cochés', bac: 'Réponses renseignées', notebook: 'Séances validées', path: 'Étapes validées',
+  self: 'Objectifs cochés', bac: 'Réponses renseignées', synthese: 'Étapes déclarées', notebook: 'Séances validées', path: 'Étapes validées',
   figure: 'Question réussie', workshop: 'Réponses justes',
 };
 
@@ -83,6 +84,9 @@ function studentTables({ students, selected, level }) {
     'Le suivi compte les réponses renseignées, les étapes ou les réussites selon l’activité. Les textes restent privés.',
     [...pupil, text('Niveau', 14), text('Code', 11), text('Activité', 22), text('Titre', 35), text('Unité', 23),
       number('Réalisé', 11), number('Sur', 9), state('État', 17), date('Dernier travail')]);
+  const writing = sheet('syntheses', 'Synthèses', topics.writing, 'Terminale · Suivi des synthèses commencées',
+    'Une ligne par dossier avec au moins une étape déclarée par l’élève. Ces déclarations incluent le travail sur papier. Aucun texte ni aucune note.',
+    [...pupil, text('Dossier', 37), ...writingMilestones.map(label => state(label, 17)), state('Étape suivante', 21), date('Dernière déclaration')]);
   const challenges = sheet('defis', 'Défis', topics.events, 'Défis quotidiens',
     'Premier score de la journée pour les 28 derniers défis terminés par niveau. Les défis sont séparés des quiz.',
     [...pupil, text('Niveau', 16), date('Jour du défi', true), number('Justes'), number('Sur'), rate(),
@@ -136,10 +140,15 @@ function studentTables({ students, selected, level }) {
         const status = row.retry ? 'À reprendre' : row.finished ? 'Terminée' : 'En cours';
         activities.rows.push([...identity, row.levelLabel, code, row.label, row.title, progressUnits[row.kind],
           value, row.total, status, row.updatedAt]);
+        if (row.kind === 'synthese' && value) {
+          const next = writingMilestones.find((_, i) => !row.marked.includes(i));
+          writing.rows.push([...identity, row.title, ...writingMilestones.map((_, i) => row.marked.includes(i) ? 'Oui' : 'Non signalé'),
+            next || 'Terminée', row.updatedAt]);
+        }
       }
     }
   }
-  return [overview, tasks, courses, quizzes, errors, attempts, activities, copies, challenges];
+  return [overview, tasks, courses, quizzes, errors, attempts, activities, writing, copies, challenges];
 }
 
 export function classTables(selection) {

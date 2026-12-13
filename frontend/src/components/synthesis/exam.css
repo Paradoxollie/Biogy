@@ -1,0 +1,41 @@
+.syn-exam-overview { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .35rem; margin-block: 1.65rem .66rem; }
+.syn-exam-steps { display: grid; grid-template-columns: repeat(5,1fr); gap: .58rem; margin-bottom: 1.4rem; }
+.syn-exam-steps a {
+  display: grid; align-content: start; gap: .25rem;
+  border: 1px solid var(--line); background: var(--sheet); border-radius: .55rem;
+  padding: .8rem .95rem; line-height: 1.48;
+}
+.syn-exam-steps a[aria-current] { border-color: rgb(var(--topic)); background: rgb(var(--topic) / .068); box-shadow: inset 0 -3px rgb(var(--topic)); }
+.syn-exam-steps b { color: rgb(var(--topic)); font-size: .86rem; font-weight: 690; }
+.syn-exam-steps span { font-size: .88rem; font-weight: 535; }
+.syn-exam .syn-work h2 + .syn-hint { margin-top: .55rem; }
+.syn-doc-jumps { display: flex; flex-wrap: wrap; gap: .45rem; margin-top: .85rem; }
+.syn-doc-jumps [aria-pressed=true] { color: var(--sheet); background: rgb(var(--topic)); }
+.syn-question { border-top: 1px solid var(--line); margin-top: 1.2rem; padding-top: 1.38rem; }
+.syn-question:target h3 { color: rgb(var(--topic)); }
+.syn-question h3 { display: flex; align-items: center; gap: .6rem; }
+.syn-question h3 span { font: 645 .83rem/1.45 'Inter', sans-serif; letter-spacing: 0; color: rgb(var(--topic)); }
+.syn-question label { display: block; font-size: 1rem; margin-block: .72rem; }
+.syn-question .syn-hint { margin-top: .5rem; }
+.syn-exam-solution { margin-top: .4rem; }
+.syn-exam-solution summary { color: rgb(var(--topic)); }
+.syn-exam-solution p + p { margin-top: .6rem; }
+.syn-exam .syn-read-only h3 { margin-block: 1.25rem .4rem; }
+.syn-exam .syn-read-only .syn-exam-solution { border-bottom: 1px solid var(--line); padding-block: .56rem; }
+.syn-paper-toggle { display: flex; align-items: baseline; gap: .6rem; padding: 1rem 0; font-size: .875rem; cursor: pointer; }
+.syn-paper-toggle input { align-self: flex-start; margin-top: .12rem; }
+.syn-skill-list { background: var(--sheet); border: 1px solid var(--line); border-radius: .56rem; padding: 1rem; font-size: .9rem; }
+.syn-skill-list p { display: flex; align-items: baseline; justify-content: space-between; flex-wrap: wrap; border-bottom: 1px solid var(--line); padding-block: .45rem; gap: .45rem; }
+.syn-skill-list p:last-child { border-bottom: 0; }
+@media (max-width: 760px) {
+  .syn-exam-steps { grid-template-columns: repeat(2,1fr); }
+  .syn-exam-steps a { padding: .62rem .76rem; }
+  .syn-exam-steps a:last-child { grid-column: 1 / -1; display: flex; gap: .7rem; }
+  .syn-exam-steps span { font-size: .84rem; }
+}
+@media (max-width: 500px) {
+  .syn-exam .syn-reader-toolbar div { flex-basis: 100%; justify-content: space-between; }
+  .syn-exam .syn-reader-toolbar button { flex: 1; }
+  .syn-exam .syn-prompt { padding-inline: .92rem; }
+  .syn-exam-overview p { font-size: .88rem; }
+}

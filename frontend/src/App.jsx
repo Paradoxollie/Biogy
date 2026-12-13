@@ -12,6 +12,9 @@ const DailyPage = lazy(() => import('./components/DailyPage'));
 const LaboratoryPage = lazy(() => import('./components/LaboratoryPage'));
 const WorkshopPage = lazy(() => import('./components/WorkshopPage'));
 const BacPracticePage = lazy(() => import('./components/BacPracticePage'));
+const SynthesisHome = lazy(() => import('./components/SynthesisHome'));
+const SynthesisPage = lazy(() => import('./components/SynthesisPage'));
+const MockExamPage = lazy(() => import('./components/MockExamPage'));
 const LaboratoryActivityPage = lazy(() => import('./components/LaboratoryActivityPage'));
 const CourseChapterPage = lazy(loadChapter);
 const ShareProjectPage = lazy(() => import('./components/ShareProjectPage'));
@@ -26,6 +29,7 @@ const TopicPage = lazy(() => import('./components/TopicPage'));
 const NewTopicPage = lazy(() => import('./components/NewTopicPage'));
 const ProfilePage = lazy(() => import('./components/ProfilePage'));
 const ProgressPage = lazy(() => import('./components/ProgressPage'));
+const FormulasPage = lazy(() => import('./components/FormulasPage'));
 const ProfileEditPage = lazy(() => import('./components/ProfileEditPage'));
 const RevisionPage = lazy(() => import('./components/RevisionPage'));
 const HelpPage = lazy(() => import('./components/HelpPage'));
@@ -59,12 +63,16 @@ function App() {
             <Route path="/quiz/defi" element={<DailyPage />} />
             <Route path="/mes-copies" element={<MyCopiesPage />} />
             <Route path="/progression" element={<ProgressPage />} />
+            <Route path="/formules" element={<FormulasPage />} />
             <Route path="/revisions" element={<RevisionPage />} />
             <Route path="/aide" element={<HelpPage />} />
             <Route path="/change-password" element={<ChangePasswordPage />} />
             <Route path="/laboratoire" element={<LaboratoryPage />} />
             <Route path="/laboratoire/entrainement/:workshopId" element={<WorkshopPage />} />
             <Route path="/bac" element={<BacPracticePage />} />
+            <Route path="/bac/synthese" element={<SynthesisHome />} />
+            <Route path="/bac/synthese/:id" element={<SynthesisPage />} />
+            <Route path="/bac/blanc" element={<MockExamPage />} />
             <Route path="/classe" element={<Navigate to="/laboratoire" replace />} />
             <Route path="/laboratoire/:activityId" element={<LaboratoryActivityPage />} />
             <Route path="/apprendre/:levelId" element={<ApprendrePage />} />

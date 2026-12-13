@@ -98,6 +98,7 @@ function PracticeDossier({ id }) {
         <span className="mr-1 text-sm font-semibold">Choisir un dossier</span>
         <Link to="/bac?dossier=lactose" aria-current={!apples ? 'page' : undefined} className={apples ? 'btn-secondary' : 'btn-primary'}>Lait et lactose</Link>
         <Link to="/bac?dossier=pommes" aria-current={apples ? 'page' : undefined} className={apples ? 'btn-primary' : 'btn-secondary'}>Conservation des pommes</Link>
+        <Link to="/bac/synthese" className="btn-ghost">Synthèse et bac blanc <ArrowRight size={16}/></Link>
       </nav>
       <div className="no-print mt-4 flex flex-wrap items-center gap-x-4 gap-y-2 text-sm text-ink-600">
         <SyncStatus /><p>Ton texte reste sur cet appareil. Le suivi indique quelles questions tu as rédigées.</p>
@@ -156,6 +157,7 @@ function PracticeDossier({ id }) {
         </ul></details>
       </section>
       <nav aria-label="Poursuivre la préparation" className="no-print mt-6 flex flex-wrap gap-3">
+        <Link className="btn-primary" to={'/bac/synthese/' + id}>Rédiger la synthèse de ce dossier <ArrowRight size={16}/></Link>
         <Link className="btn-secondary" to={apples ? '/apprendre/terminale/l3-mesures' : '/laboratoire/entrainement/controle-qualite'}>{apples ? 'Revoir la fiabilité des mesures' : 'Reprendre la règle de décision'} <ArrowRight size={16}/></Link>
         <a className="btn-ghost" href="https://eduscol.education.gouv.fr/5199/annales-des-epreuves-du-baccalaureat-des-voies-generale-et-technologique" target="_blank" rel="noreferrer"><BookOpen size={16}/> Consulter les annales officielles</a>
       </nav>

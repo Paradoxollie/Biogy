@@ -4,6 +4,7 @@ import { percentageText } from '../data/percentage';
 import { ArrowDown, ArrowLeft, ArrowUp, Download, KeyRound, ListChecks, QrCode, RefreshCw, Search, SlidersHorizontal, UsersRound } from 'lucide-react';
 import { apiRequest } from '../services/request';
 import { classSnapshot } from '../services/classSnapshot';
+import ClassWriting from './ClassWriting';
 import { courseIndex, normalizeSearch } from '../data/courseIndex';
 import { dateLabel, progressSummary, difficultQuizzes, classSummary, taskProgress } from '../data/progressSummary';
 import { chapterSummaries, visibleChapters } from '../data/classChapters';
@@ -144,6 +145,7 @@ export default function TeacherProgress({ userInfo, onUnauthorized, initial = {}
   const [students, setStudents] = useState(null);
   const [tasks, setTasks] = useState([]);
   const [assignment, setAssignment] = useState(null);
+  const [writingFocus, setWritingFocus] = useState(0);
   const [studentId, setStudentId] = useState(initial.studentId || '');
   const origin = useRef(null);
   function showStudent(id, button) {
@@ -226,7 +228,10 @@ export default function TeacherProgress({ userInfo, onUnauthorized, initial = {}
       ...s, work: taskProgress(byGroup.get(s.group), s.records), summary: progressSummary(s, level, selected),
     }));
   }, [students, tasks, level, selected]);
-  const activeTask = taskProgress(tasks.find(t => t.group === group && t.lesson === chapter));
+  const writingVisible = !byChapter && !selected && level !== 'premiere';
+  const activeTask = taskProgress(tasks.find(t => t.group === group &&
+    (t.lesson === chapter || (writingVisible && t.lesson.startsWith('synthese:')))));
+  const writingId = activeTask?.lesson.startsWith('synthese:') ? activeTask.lesson.slice('synthese:'.length) : '';
   const state = !activeTask && status.startsWith('task-') ? '' : status;
   const current = all.find(s => s._id === studentId);
   const showFilters = level || chapter || query || group || state;
@@ -264,13 +269,21 @@ export default function TeacherProgress({ userInfo, onUnauthorized, initial = {}
     setLoading(false);
   }
   function followTask(task) {
+    const writing = task.lesson.startsWith('synthese:');
     setByChapter(false);
-    setChapter(task.lesson);
+    setChapter(writing ? '' : task.lesson);
     setGroup(task.group);
-    setLevel('');
+    setLevel(writing ? 'terminale' : '');
+    if (writing) setWritingFocus(i => i + 1);
     setQuery('');
     setStatus('');
-    requestAnimationFrame(() => document.getElementById('chapter-tracking')?.focus());
+    requestAnimationFrame(() => {
+      const panel = writing && document.getElementById('writing-tracking');
+      if (panel) {
+        panel.open = true;
+        jumpTo(panel.querySelector('summary'));
+      } else document.getElementById('chapter-tracking')?.focus();
+    });
   }
   function saveTask(name, task) {
     invalidateSnapshot();
@@ -441,6 +454,7 @@ export default function TeacherProgress({ userInfo, onUnauthorized, initial = {}
         {activeTask && !!filtered.length && <TaskSummary work={activeTask} students={filtered} />}
         <div className="class-insights">
         <RecentWork students={filtered} stamp={stamp} onStudent={showStudent} download={downloadCsv} />
+        {writingVisible && <ClassWriting key={writingId + ':' + writingFocus} assigned={writingId} students={filtered} onStudent={showStudent}/>}
         <QuestionReport students={filtered} onStudent={showStudent} teacher download={downloadCsv} />
         {!byChapter && !!quizzes.length && <Topics quizzes={quizzes} students={filtered} onStudent={showStudent} />}
         </div>

@@ -3,7 +3,7 @@ import { readStorage } from './storage';
 // Même marqueur dans le TP autonome. Aucun pseudo ni identifiant n’est gardé
 // dans ce signal qui empêche un autre onglet de restaurer un brouillon effacé.
 export const resetKey = user => 'biogy:poste:' + (user?._id ? 'compte' : 'invite');
-const guestDraft = /^biogy:(?:reponse|critique|autoeval|bac|parcours|atelier|carnet-projet|veille:(?:fiche|a-lire)|projet:legende|forum:nouveau|invite:lab)(?::|$)/;
+const guestDraft = /^biogy:(?:reponse|critique|autoeval|bac|formules|parcours|atelier|carnet-projet|veille:(?:fiche|a-lire)|projet:legende|forum:nouveau|invite:lab)(?::|$)/;
 const labDraft = /^biogy:lab:[^:]+:draft$/;
 const transfer = /^biogy:lab:[^:]+:reprise$/;
 
@@ -35,6 +35,7 @@ function inspect(user) {
   };
   return {
     waiting: local.some(key => key.startsWith(progress + ':queue:')),
+    formulas: user && local.some(key => key.startsWith('biogy:' + owner + ':biogy:formules:v1:envoi:')),
     drafts: local.filter(study),
     tab: keys(sessionStorage).filter(perTab),
   };
@@ -47,7 +48,8 @@ export function forgetOnDevice(user) {
         (current?.token && current._id !== user?._id)) {
       return 'La session a changé. Recharge la page avant de continuer.';
     }
-    const { waiting, drafts, tab } = inspect(user);
+    const { waiting, formulas, drafts, tab } = inspect(user);
+    if (formulas) return 'Des fiches restent à envoyer. Ouvre « Mes formules » et synchronise ton carnet avant de quitter ce poste.';
     if (waiting) return 'Des résultats attendent encore leur envoi. Actualise ta progression puis réessaie.';
     localStorage.setItem(resetKey(user), String(Date.now()));
     for (const key of drafts) localStorage.removeItem(key);

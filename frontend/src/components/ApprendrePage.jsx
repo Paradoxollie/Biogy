@@ -48,7 +48,7 @@ export default function ApprendrePage({ quiz = false }) {
           {quiz ? 'Choisis un quiz, reprends une série en cours ou corrige tes erreurs.' : 'Choisis un thème ou cherche directement une notion.'}
         </p>
       </div>
-      {quiz ? <DailyLink level={selected?.id} /> : selected?.id === 'terminale' ? <Link to="/bac" className="btn-secondary"><GraduationCap size={17} /><span className="hidden sm:inline">Dossiers d’entraînement au bac</span><span className="sm:hidden">Bac</span></Link>
+      {quiz ? <DailyLink level={selected?.id} /> : selected?.id === 'terminale' ? <Link to="/bac/synthese" className="btn-secondary"><GraduationCap size={17} /><span className="hidden sm:inline">Synthèse et bac blanc</span><span className="sm:hidden">Synthèse</span></Link>
         : <Link to="/progression" className="btn-secondary">
           <span className="hidden sm:inline">Ma progression</span><span className="sm:hidden">Progression</span> <ArrowRight size={16} />
         </Link>}
@@ -62,7 +62,7 @@ export default function ApprendrePage({ quiz = false }) {
         <h2 id="guided-paths" className="font-display text-3xl">Travailler une méthode</h2>
         {quiz && <div className="flex flex-wrap gap-3">
           <Link className="btn-secondary" to={'/revisions?niveau=' + (selected?.id || 'premiere')}>Révisions par méthode <ArrowRight size={16} /></Link>
-          {selected?.id !== 'premiere' && <Link className="btn-secondary" to="/bac">Dossiers du bac <GraduationCap size={16} /></Link>}
+          {selected?.id !== 'premiere' && <Link className="btn-secondary" to="/bac/synthese">Synthèse et bac blanc <GraduationCap size={16} /></Link>}
         </div>}
       </div>
       <div className="mt-4 grid gap-4 md:grid-cols-2">

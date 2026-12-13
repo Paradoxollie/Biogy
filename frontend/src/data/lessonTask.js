@@ -1,4 +1,5 @@
 import { catalog } from '../../../backend/learning/progress.mjs';
+import { writingSteps, writingStepsFor } from '../../../backend/learning/writingTask.mjs';
 
 // Le lien ouvert par la prof donne la sélection initiale. Un repère absent
 // ou hors du chapitre ne doit jamais se transformer en numéro inventé.
@@ -8,6 +9,8 @@ function anchor(hash, name, maximum) {
 }
 
 export function lessonTask(id, tab, hash = '') {
+  const writing = writingStepsFor(id);
+  if (writing) return { steps: tab === 'exam' ? writing : writingSteps };
   const parts = catalog['course:' + id]?.total;
   if (!parts) return null;
   if (tab === 'quiz' || hash === '#qcm') return { steps: ['quiz', 'retry'] };

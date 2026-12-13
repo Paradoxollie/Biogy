@@ -3,7 +3,7 @@ import { Check, Copy, Download, X } from 'lucide-react';
 import { QRCodeCanvas } from 'qrcode.react';
 import { courseIndex } from '../../data/courseIndex';
 import { loadLesson } from '../../data/lessonRegistry';
-import { lessonLinks, publicSite } from '../../data/lessonLinks';
+import { lessonLinks, publicSite, writingLinks } from '../../data/lessonLinks';
 import { reviewSections } from './Review';
 import './lesson-share.css';
 
@@ -13,7 +13,7 @@ function PublicLink({ item, menu }) {
   const input = useRef(null);
   const qr = useRef(null);
   const origin = publicSite(window.location.origin);
-  const url = origin + item.path + target;
+  const url = origin + (target.startsWith('/') ? '' : item.path) + target;
   const label = menu.groups.flatMap(([, items]) => items).find(([suffix]) => suffix === target)[1];
   async function copy() {
     try {
@@ -37,7 +37,7 @@ function PublicLink({ item, menu }) {
         bgColor="#ffffff" fgColor="#082f2f" aria-label={'QR code · ' + label} role="img" />
     </div>
     <div className="min-w-0">
-      <label htmlFor="share-destination" className="text-sm font-semibold">Où arriver dans le chapitre ?</label>
+      <label htmlFor="share-destination" className="text-sm font-semibold">{menu.prompt || 'Où arriver dans le chapitre ?'}</label>
       <select className="input mt-2 w-full" id="share-destination" value={target}
         onChange={event => { setTarget(event.target.value); setCopied(''); }}>
         {menu.groups.map(([name, items]) => <optgroup key={name} label={name}>
@@ -64,21 +64,23 @@ function PublicLink({ item, menu }) {
   </div>;
 }
 
-export default function LessonShare({ id, tab, hash, onClose }) {
+export default function LessonShare({ id, tab, hash, onClose, writing = false }) {
   const dialog = useRef(null);
-  const [menu, setMenu] = useState(null);
+  const resource = writing ? writingLinks(id, tab, hash) : null;
+  const [loaded, setMenu] = useState(null);
+  const menu = resource?.menu || loaded;
   const [error, setError] = useState(false);
-  const item = courseIndex.find(entry => entry.id === id && entry.content);
+  const item = resource?.item || courseIndex.find(entry => entry.id === id && entry.content);
 
   useEffect(() => {
     const node = dialog.current;
     let active = true;
     node.showModal();
-    loadLesson(id).then(lesson => {
+    if (!writing) loadLesson(id).then(lesson => {
       if (active) setMenu(lessonLinks(lesson, tab, hash, reviewSections(lesson.review)));
     }).catch(() => { if (active) setError(true); });
     return () => { active = false; node.close(); };
-  }, [id, tab, hash]);
+  }, [id, tab, hash, writing]);
 
   return <dialog ref={dialog} className="lesson-share no-print" aria-labelledby="share-title"
     onCancel={onClose} onClick={event => { if (event.target === dialog.current) onClose(); }}>

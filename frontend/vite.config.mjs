@@ -2,9 +2,10 @@ import { defineConfig } from 'vite';
 import { fileURLToPath } from 'node:url';
 import react from '@vitejs/plugin-react';
 import { searchIndexPlugin } from './searchIndexPlugin.mjs';
+import { revisionPacksPlugin } from './scripts/revisionPacks.mjs';
 
 export default defineConfig({
-  plugins: [react(), searchIndexPlugin(), {
+  plugins: [react(), searchIndexPlugin(), revisionPacksPlugin(), {
     name: 'biogy-revision',
     transformIndexHtml() {
       const sha = process.env.VERCEL_GIT_COMMIT_SHA || process.env.COMMIT_REF;

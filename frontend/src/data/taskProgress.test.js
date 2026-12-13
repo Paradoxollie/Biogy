@@ -2,6 +2,7 @@ import { describe, it, expect } from 'vitest';
 import { mergeProgress, catalog } from '../../../backend/learning/progress.mjs';
 import { taskProgress, taskDate, taskSteps } from './progressSummary';
 import { lessonTask } from './lessonTask';
+import { writingLinks } from './lessonLinks';
 import { courseIndex } from './courseIndex';
 
 const id = 's1-enzymes-voies';
@@ -18,6 +19,54 @@ function checks(kind, checked) {
 }
 
 describe('travail de la classe', () => {
+  it('partage le support voulu sans le corrigé, les paramètres privés ni une fausse question', () => {
+    expect(writingLinks('autre', 'exam')).toBeNull();
+    expect(writingLinks('pommes', 'chrono').menu.initial).toBe('/bac/synthese/pommes?mode=chrono');
+    expect(writingLinks('bleu', 'bac').menu.initial).toBe('/bac/synthese/bleu?mode=bac');
+    expect(writingLinks('bleu', 'exam', '#question-99').menu.initial).toBe('/bac/blanc');
+    expect(writingLinks('bleu', 'exam', '#question-14&code=exemple').menu.initial).toBe('/bac/blanc');
+    const { menu } = writingLinks('bleu', 'exam', '#question-14');
+    expect(menu.initial).toBe('/bac/blanc#question-14');
+    expect(menu.groups.flatMap(([, choices]) => choices.map(([link]) => link)).every(link =>
+      /^\/(?:supports\/biogy-|bac\/)/.test(link) && !link.includes('corrige'))).toBe(true);
+  });
+  it('donne chaque dossier en utilisant les étapes déjà déclarées, sans le texte des élèves', () => {
+    for (const lesson of Object.keys(catalog).filter(key => key.startsWith('synthese:'))) {
+      const task = { lesson, ...lessonTask(lesson, 'writing') };
+      expect(task.steps).toEqual(['draft', 'proofread', 'rewrite']);
+      const course = taskProgress(task).course;
+      expect(course.levelId).toBe('terminale');
+      expect(course.path).toBe('/bac/synthese/' + lesson.split(':')[1]);
+      for (let count = 0; count <= 3; count++) {
+        const row = { total: 3, marked: [0, 1, 2].slice(0, count), text: 'ma rédaction privée' };
+        const work = taskProgress(task, { [lesson]: row });
+        expect(work.count).toBe(count);
+        expect(work.next?.id).toBe(task.steps[count]);
+        expect(work.finished).toBe(count === 3);
+        expect(JSON.stringify(work)).not.toContain(row.text);
+        expect(work.steps.every(s => s.path === course.path && s.title && s.help && s.detail)).toBe(true);
+      }
+    }
+  });
+
+  it('reprend la première question vide du bac blanc puis passe à la synthèse', () => {
+    const lesson = 'synthese:bleu';
+    const task = { lesson, ...lessonTask(lesson, 'exam') };
+    expect(task.steps).toEqual(['exam', 'draft', 'proofread', 'rewrite']);
+    const records = { 'bac:bleu': { total: 16, marked: [0, 2, 6] } };
+    expect(taskProgress(task).next.path).toBe('/bac/blanc');
+    expect(taskProgress(task, records).next.path).toBe('/bac/blanc#question-2');
+    expect(taskProgress(task, records).next.detail).toContain('3/16');
+    records['bac:bleu'].marked = Array.from({ length: 16 }, (_, i) => i);
+    expect(taskProgress(task, records).next.path).toBe('/bac/synthese/bleu?mode=bac');
+    expect(taskProgress({ lesson, steps: ['exam'] }, records).finished).toBe(true);
+    expect(taskProgress(task, records).finished).toBe(false);
+    expect(taskProgress({ lesson: 'synthese:lactose', steps: ['exam'] })).toBeNull();
+    expect(taskProgress({ lesson: 'synthese:inconnu', steps: ['draft'] })).toBeNull();
+    for (const invalid of [{ steps: [] }, { steps: ['draft', 'draft'] }, { steps: ['quiz'] }, { part: 1 }, { activity: 2 }]) {
+      expect(taskProgress({ ...task, ...invalid })).toBeNull();
+    }
+  });
   it('propose toutes les étapes de chacun des cours publiés', () => {
     const lessons = courseIndex.filter(c => c.content);
     for (const course of lessons) {
